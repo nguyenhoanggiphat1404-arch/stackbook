@@ -1,6 +1,6 @@
 {
   "name": "stackbook",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A handbook of every installed AI skill, and a popup that offers the 3 best skills for each task.",
   "contextFileName": "rules/AGENTS.md"
 }

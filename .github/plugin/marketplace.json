@@ -1,0 +1,15 @@
+{
+  "name": "stackbook",
+  "owner": {
+    "name": "Phat Nguyen",
+    "url": "https://github.com/nguyenhoanggiphat1404-arch"
+  },
+  "plugins": [
+    {
+      "name": "stackbook",
+      "description": "A handbook of every installed AI skill, and a popup that offers the 3 best skills for each task.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

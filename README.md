@@ -77,17 +77,20 @@ agy plugin install https://github.com/nguyenhoanggiphat1404-arch/stackbook
 gemini extensions install https://github.com/nguyenhoanggiphat1404-arch/stackbook
 ```
 
-**Cursor, GitHub Copilot, Windsurf, Cline, OpenCode, Kiro and 70+ more:**
+**Any other agent** (Cursor, GitHub Copilot, Windsurf, Cline, OpenCode, Kiro and 70+ more):
 
 ```
 npx skills add nguyenhoanggiphat1404-arch/stackbook
 ```
 
+For the popup without a hook, copy the agent's rule file from this repo (`.cursor/rules/`, `.windsurf/rules/`, `.clinerules/`, `.kiro/steering/`, `AGENTS.md` and more). Step by step for every agent: **[INSTALL.md](INSTALL.md)**.
+
 | Platform | Popup | Handbook |
 | --- | --- | --- |
 | Claude Code, Codex, ChatGPT desktop | On its own, every new task (prompt hook) | Yes |
 | Antigravity, Gemini CLI | On its own (always-on rule) | Yes |
-| Claude desktop app, Cursor, Copilot and the rest | When the agent picks the skill | Yes |
+| Cursor, Windsurf, Cline, Kiro, Copilot, Qoder (with the rule file) | On its own (always-on rule) | Yes |
+| Claude desktop app and skills-only installs | When the agent picks the skill | Yes |
 
 **Just the web page, no plugin:** Python 3.8+, nothing else.
 

@@ -1,0 +1,12 @@
+{
+  "name": "stackbook",
+  "version": "0.2.1",
+  "description": "A handbook of every installed AI skill, and a popup that offers the 3 best skills for each task.",
+  "author": {
+    "name": "Phat Nguyen",
+    "url": "https://github.com/nguyenhoanggiphat1404-arch"
+  },
+  "homepage": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "repository": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "license": "MIT"
+}

@@ -1,4 +1,4 @@
-import os, sys, tempfile, unittest
+import os, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "stackbook", "scripts"))
 import stackbook
 
@@ -34,6 +34,14 @@ class CollectTest(unittest.TestCase):
             s = {x["name"]: x for x in stackbook.collect([root])}
             self.assertEqual(list(s), ["release-notes"])
             self.assertEqual(s["release-notes"]["description"], "Writes release notes. Use when shipping.")
+
+
+class PlatformFilesTest(unittest.TestCase):
+    def test_platform_copies_match_the_source_rule(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        r = subprocess.run([sys.executable, os.path.join(root, "scripts", "build_platforms.py"), "--check"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":
