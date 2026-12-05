@@ -1,0 +1,9 @@
+{
+  "name": "stackbook",
+  "version": "0.1.7",
+  "description": "A handbook of every installed skill, and a popup that offers the 3 best skills for each task.",
+  "author": { "name": "Phat Nguyen" },
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}

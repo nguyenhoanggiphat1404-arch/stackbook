@@ -10,14 +10,15 @@ You installed a few skill packs, and now there are 200 skills you can't name. Cl
 
 ## Install
 
-**Claude Code** (two commands, inside Claude Code):
+StackBook is two skills (`stackbook`, `skill-popup`) plus a small prompt hook. The skills follow the open SKILL.md standard, so they run in most AI agents. The hook, which makes the popup appear on its own, needs an agent that supports prompt hooks.
 
-```
-/plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
-/plugin install stackbook
-```
-
-**Claude desktop app:** download `stackbook.plugin` from the latest release and open it.
+| Platform | Install | Popup appears on its own? |
+| --- | --- | --- |
+| **Claude Code** | `/plugin marketplace add nguyenhoanggiphat1404-arch/stackbook` then `/plugin install stackbook` | Yes (hook) |
+| **Claude desktop app** | Download `stackbook.plugin` from Releases and open it | Yes, as a skill |
+| **OpenAI Codex** | `codex plugin marketplace add nguyenhoanggiphat1404-arch/stackbook`, then install StackBook from the Plugins directory | Yes (hook) |
+| **Gemini CLI** | `gemini extensions install https://github.com/nguyenhoanggiphat1404-arch/stackbook-gemini` | Yes (hook) |
+| **Cursor, GitHub Copilot, Windsurf, Cline, OpenCode, Kiro and 70+ more** | `npx skills add nguyenhoanggiphat1404-arch/stackbook` | When the agent picks the skill (these agents have no prompt hook that can add context) |
 
 Then:
 - Type `/stackbook` (or "show my skills") to build your skill handbook.
@@ -42,14 +43,7 @@ python3 skills/stackbook/scripts/stackbook.py
 
 ## Where it looks
 
-With no arguments, StackBook scans the folders that exist out of these:
-
-| Folder | Used by |
-| --- | --- |
-| `~/.claude/skills` | Claude Code personal skills |
-| `~/.claude/plugins` | Claude Code and Claude app plugins |
-| `~/.codex/skills`, `~/.agents/skills` | Codex and other agents using SKILL.md |
-| `.claude/skills` | Skills in the current project |
+With no arguments, StackBook scans the personal and project skill folders of Claude Code, Claude plugins, Codex, Gemini CLI, GitHub Copilot, Cursor, Windsurf, Cline, OpenCode, Kiro, Kilo Code, Factory, Junie, OpenHands and Crush, plus the shared `~/.agents/skills`. A skill installed in several agents shows up once.
 
 Skills somewhere else? Pass the folders yourself:
 

@@ -2,7 +2,7 @@
 
 CLI:  python3 suggest.py "write a PRD for a gym app"     -> prints top 3
 Hook: reads Claude Code's UserPromptSubmit JSON on stdin and, when 2+ skills fit,
-      prints context telling Claude to offer them with AskUserQuestion.
+      prints context telling the agent to offer them as a pick list.
 """
 import json, math, os, re, sys, time
 

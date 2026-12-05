@@ -216,7 +216,15 @@ def popup_demo(skills):
                    f'<span>&middot; {html.escape(s["what"][:90])}</span></div></div>' for s in picks[:3])
 
 
-DEFAULT_ROOTS = ["~/.claude/skills", "~/.claude/plugins", "~/.codex/skills", "~/.agents/skills", ".claude/skills"]
+DEFAULT_ROOTS = [  # personal + project skill folders of the common agents (Agent Skills / SKILL.md standard)
+    "~/.claude/skills", "~/.claude/plugins", "~/.codex/skills", "~/.codex/plugins", "~/.agents/skills",
+    "~/.config/agents/skills", "~/.gemini/skills", "~/.gemini/extensions", "~/.copilot/skills",
+    "~/.cursor/skills", "~/.codeium/windsurf/skills", "~/.cline/skills", "~/.config/opencode/skills",
+    "~/.kiro/skills", "~/.kilocode/skills", "~/.factory/skills", "~/.junie/skills", "~/.openhands/skills",
+    "~/.config/crush/skills",
+    ".claude/skills", ".agents/skills", ".codex/skills", ".github/skills", ".gemini/skills", ".cursor/skills",
+    ".windsurf/skills", ".cline/skills", ".opencode/skills", ".kiro/skills",
+]
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Build StackBook, a local website of every AI skill you have installed.")

@@ -1,6 +1,6 @@
 {
   "name": "stackbook",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Find the right skill without remembering it: a handbook of every installed skill, and a popup that offers the 3 best skills for each task.",
   "author": { "name": "Phat Nguyen" },
   "license": "MIT",
