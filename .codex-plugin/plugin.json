@@ -1,9 +1,20 @@
 {
   "name": "stackbook",
-  "version": "0.1.7",
-  "description": "A handbook of every installed skill, and a popup that offers the 3 best skills for each task.",
-  "author": { "name": "Phat Nguyen" },
+  "version": "0.2.0",
+  "description": "A handbook of every installed AI skill, and a popup that offers the 3 best skills for each task.",
+  "author": {
+    "name": "Phat Nguyen",
+    "url": "https://github.com/nguyenhoanggiphat1404-arch"
+  },
   "license": "MIT",
   "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  "hooks": "./hooks/claude-codex-hooks.json",
+  "homepage": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "repository": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "interface": {
+    "displayName": "StackBook",
+    "shortDescription": "Find the right skill without remembering it",
+    "developerName": "Phat Nguyen",
+    "category": "Productivity"
+  }
 }

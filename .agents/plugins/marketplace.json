@@ -1,0 +1,21 @@
+{
+  "name": "stackbook",
+  "interface": {
+    "displayName": "StackBook"
+  },
+  "plugins": [
+    {
+      "name": "stackbook",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/nguyenhoanggiphat1404-arch/stackbook.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

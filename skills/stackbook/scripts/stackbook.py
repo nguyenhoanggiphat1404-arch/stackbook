@@ -240,7 +240,11 @@ if __name__ == "__main__":
     assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
     data = json.dumps(skills).replace("</", "<\\/")
     with open(a.out, "w", encoding="utf-8") as f:
-        f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
+        tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
+        if os.path.exists(tpl):  # the full StackBook UI; the built-in page below is the fallback
+            f.write(open(tpl, encoding="utf-8").read().replace("__DATA__", data, 1))
+        else:
+            f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
     print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes -> {a.out}")
     if not a.no_open:
         webbrowser.open("file://" + os.path.abspath(a.out))
