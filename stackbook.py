@@ -21,17 +21,30 @@ STOP = set("a an and or the to of for in on with when use this that is are be it
 GENERIC = {"create", "design", "use", "check", "review", "edit", "make", "build", "write", "writer", "growth", "post", "script", "page", "test", "product", "claude", "content", "social", "media", "skills", "canva", "figma", "remotion", "image", "video", "creator", "instagram", "tiktok", "youtube", "linkedin", "pinterest", "threads", "facebook", "doc"}
 
 
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+
+
 def read_skill(path):
     text = open(path, encoding="utf-8", errors="ignore").read()
     m = re.match(r"---\s*\n(.*?)\n---", text, re.S)
     if not m:
         return None
-    meta = {}
-    for line in m.group(1).splitlines():
-        k, _, v = line.partition(":")
-        if v and not line.startswith(" "):
-            meta[k.strip()] = v.strip().strip('"').strip("'").replace("\\n", " ").replace('\\"', '"')
-    if not meta.get("name") or not meta.get("description"):
+    meta, lines, i = {}, m.group(1).splitlines(), 0
+    while i < len(lines):
+        k, _, v = lines[i].partition(":")
+        i += 1
+        if not v or lines[i - 1].startswith((" ", "\t")):
+            continue
+        v = v.strip()
+        if v in (">", ">-", ">+", "|", "|-", "|+"):  # YAML block scalar: gather indented lines
+            block = []
+            while i < len(lines) and (lines[i].startswith((" ", "\t")) or not lines[i].strip()):
+                block.append(lines[i].strip())
+                i += 1
+            v = " ".join(b for b in block if b)
+        meta[k.strip()] = v.strip('"').strip("'").replace("\\n", " ").replace('\\"', '"')
+    # names from other people's files reach Claude's context: allow plain names only
+    if not SAFE_NAME.fullmatch(meta.get("name", "")) or not meta.get("description"):
         return None
     return meta
 
@@ -42,9 +55,10 @@ def plugin_name(path):
         pj = os.path.join(d, ".claude-plugin", "plugin.json")
         if os.path.exists(pj):
             try:
-                return json.load(open(pj)).get("name") or os.path.basename(d)
+                name = json.load(open(pj)).get("name") or os.path.basename(d)
             except ValueError:
-                return os.path.basename(d)
+                name = os.path.basename(d)
+            return name if SAFE_NAME.fullmatch(str(name)) else "unnamed-plugin"
         d = os.path.dirname(d)
     return "personal"
 
