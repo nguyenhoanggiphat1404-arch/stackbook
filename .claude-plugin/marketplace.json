@@ -1,6 +1,6 @@
 {
   "name": "stackbook",
-  "owner": { "name": "Nguyễn Hoàng Gia Phát" },
+  "owner": { "name": "Phat Nguyen" },
   "metadata": { "description": "StackBook: find the right skill without remembering it." },
   "plugins": [
     {

@@ -13,7 +13,7 @@ You installed a few skill packs, and now there are 200 skills you can't name. Cl
 **Claude Code** (two commands, inside Claude Code):
 
 ```
-/plugin marketplace add <your-account>/stackbook
+/plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
 /plugin install stackbook
 ```
 
@@ -27,7 +27,7 @@ Then:
 **Just the website, no plugin:** you need Python 3.8+, nothing else.
 
 ```bash
-git clone https://github.com/<your-account>/stackbook.git
+git clone https://github.com/nguyenhoanggiphat1404-arch/stackbook.git
 cd stackbook
 python3 skills/stackbook/scripts/stackbook.py
 ```
