@@ -1,0 +1,224 @@
+"""StackBook: build a local skill handbook website from installed SKILL.md files.
+
+Usage: python3 stackbook.py [root ...] [-o stackbook.html] [--no-open]
+With no roots, scans the usual skill folders of Claude Code, Codex and other agents.
+"""
+import argparse, glob, html, json, os, re, webbrowser
+
+JOBS = {  # first matching job wins, so order matters
+    "Docs & files": ["docx", "pdf", "xlsx", "pptx", "word document", "spreadsheet"],
+    "Social & content": ["instagram", "tiktok", "linkedin", "youtube", "caption", "social", "reel", "thread", "hashtag", "creator"],
+    "Video & audio": ["video", "remotion", "audio", "voice", "music", "podcast", "animation"],
+    "Design": ["design", "figma", "canva", "ui", "mockup", "wireframe", "brand", "thumbnail", "image"],
+    "Data & charts": ["data", "chart", "dashboard", "sql", "query", "visualiz", "metric", "statistic"],
+    "Requirements & specs": ["prd", "srs", "brd", "user story", "use case", "acceptance", "requirement", "api", "test", "spec", "bpmn", "diagram"],
+    "Research & planning": ["research", "brainstorm", "roadmap", "competitor", "strategy", "plan", "idea"],
+    "Writing": ["writ", "copy", "tone", "email", "newsletter", "story"],
+}
+STOP = set("a an and or the to of for in on with when use this that is are be it as by from your you any into its their them like such who what which user users skill skills claude".split())
+
+
+GENERIC = {"create", "design", "use", "check", "review", "edit", "make", "build", "write", "writer", "growth", "post", "script", "page", "test", "product", "claude", "content", "social", "media", "skills", "canva", "figma", "remotion", "image", "video", "creator", "instagram", "tiktok", "youtube", "linkedin", "pinterest", "threads", "facebook", "doc"}
+
+
+def read_skill(path):
+    text = open(path, encoding="utf-8", errors="ignore").read()
+    m = re.match(r"---\s*\n(.*?)\n---", text, re.S)
+    if not m:
+        return None
+    meta = {}
+    for line in m.group(1).splitlines():
+        k, _, v = line.partition(":")
+        if v and not line.startswith(" "):
+            meta[k.strip()] = v.strip().strip('"').strip("'").replace("\\n", " ").replace('\\"', '"')
+    if not meta.get("name") or not meta.get("description"):
+        return None
+    return meta
+
+
+def plugin_name(path):
+    d = os.path.dirname(path)
+    while d not in ("/", ""):
+        pj = os.path.join(d, ".claude-plugin", "plugin.json")
+        if os.path.exists(pj):
+            try:
+                return json.load(open(pj)).get("name") or os.path.basename(d)
+            except ValueError:
+                return os.path.basename(d)
+        d = os.path.dirname(d)
+    return "personal"
+
+
+def split_desc(desc):
+    m = re.search(r"\b(Use (?:this )?(?:skill )?(?:when|whenever|for|to)\b.*)", desc, re.I)
+    what = desc[: m.start()].strip() if m and m.start() > 0 else desc.split(". ")[0]
+    when = m.group(1) if m else ""
+    return what.rstrip(". ") + ".", when
+
+
+def words(s):
+    return {w for w in re.findall(r"[a-z]{3,}", s.lower()) if w not in STOP}
+
+
+def stems(name):
+    return {w[:7] for w in words(name.replace("-", " ")) if len(w) >= 5 and w not in GENERIC}
+
+
+def job_of(s):
+    text = (s["name"].replace("-", " ") + " " + s["what"]).lower()
+    for job, keys in JOBS.items():
+        if any(k in text for k in keys):
+            return job
+    return "Other"
+
+
+def collect(roots):
+    seen, skills = set(), []
+    for root in roots:
+        for path in glob.glob(os.path.join(os.path.expanduser(root), "**", "SKILL.md"), recursive=True):
+            meta = read_skill(path)
+            if not meta:
+                continue
+            plug = plugin_name(path)
+            key = (plug, meta["name"])
+            if key in seen:
+                continue
+            seen.add(key)
+            what, when = split_desc(meta["description"])
+            skills.append({"id": f"{plug}:{meta['name']}", "name": meta["name"], "plugin": plug,
+                           "description": meta["description"], "what": what, "when": when})
+    for s in skills:
+        s["job"] = job_of(s)
+        s["_w"] = words(s["name"].replace("-", " ") + " " + s["description"])
+    for s in skills:  # overlap = high word overlap (same plugin only counts within one job)
+        sims = []
+        for o in skills:
+            if o is s or o["plugin"] == s["plugin"] and o["job"] != s["job"]:
+                continue
+            j = len(s["_w"] & o["_w"]) / (len(s["_w"] | o["_w"]) or 1)
+            same_name = stems(s["name"]) & stems(o["name"])
+            if j >= 0.22 or same_name:
+                sims.append((j, o["id"]))
+        s["overlaps"] = [i for _, i in sorted(sims, reverse=True)[:3]]
+    for s in skills:
+        del s["_w"]
+    return sorted(skills, key=lambda s: (s["job"], s["id"]))
+
+
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>StackBook</title><link rel="icon" href="__LOGO__">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"><style>
+:root{--ink:#26251e;--ink60:rgba(38,37,30,.6);--rule:rgba(38,37,30,.1);--edge:rgba(38,37,30,.025);--paper:#f7f7f4;--putty:#f2f1ed;--inset:#ebeae5;--control:#e6e5e0;--pill:#cdcdc9;--stone:#d9d5cf;--sage:#cfcebc;--orange:#f54e00}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{font:400 16px/1.5 Inter,system-ui,sans-serif;margin:0;background:var(--paper);color:var(--ink);letter-spacing:.005em}
+a{color:inherit;text-decoration:none}.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;letter-spacing:.04em;font-size:15px;text-transform:uppercase}
+.mark{width:24px;height:24px}.mark i{position:absolute;left:0;right:0;height:5px;border-radius:1px;background:var(--ink)}
+.mark i:nth-child(1){top:0}.mark i:nth-child(2){top:6.5px;opacity:.6}.mark i:nth-child(3){top:13px;opacity:.3}
+.links{display:flex;gap:36px;font-size:16px}.links a:hover{color:var(--ink60)}
+.right{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 15px;font:400 15px Inter,system-ui,sans-serif;border:1px solid transparent;cursor:pointer;background:none;color:var(--ink)}
+.pill.out{border-color:var(--pill)}.pill.dark{background:var(--ink);color:var(--paper)}.pill.soft{background:var(--control);border-color:var(--edge)}
+.pill.big{padding:13px 22px;font-size:17px}
+.hero{padding:112px 0 44px}h1{font-weight:400;font-size:40px;line-height:1.15;letter-spacing:-.02em;margin:0 0 30px}h1 span{display:block;color:var(--ink60)}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}#q{flex:0 1 460px;padding:13px 22px;font:400 17px Inter,system-ui,sans-serif;color:var(--ink);background:var(--control);border:1px solid var(--edge);border-radius:99px;outline:none}
+#q::placeholder{color:var(--ink60)}#q:focus{border-color:var(--pill);background:var(--putty)}
+.stage{background:var(--stone);border-radius:4px;padding:56px 24px;display:flex;justify-content:center;margin-top:20px}
+.win{width:100%;max-width:720px;background:var(--paper);border-radius:10px;box-shadow:0 30px 60px rgba(38,37,30,.18),0 0 0 1px var(--rule);overflow:hidden}
+.bar{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;height:34px;border-bottom:1px solid var(--rule);background:var(--putty);font-size:13px;color:var(--ink60);text-align:center}
+.dots{display:flex;gap:6px;padding-left:12px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--pill)}
+.chat{padding:22px 24px;font-size:15px}.prompt{background:var(--putty);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;margin-bottom:16px}
+.ask{color:var(--ink60);font-size:13px;margin-bottom:8px}.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;margin-bottom:6px}
+.opt:first-of-type{background:var(--inset)}.radio{width:14px;height:14px;border:1px solid var(--ink60);border-radius:50%;margin-top:4px;flex:none}.opt:first-of-type .radio{border:4px solid var(--ink)}
+.opt b{font-weight:500}.opt div span{color:var(--ink60)}.caption{text-align:center;font-size:14px;color:var(--ink60);margin:14px 0 0}
+section.block{padding:90px 0 0}.lead{font-size:22px;letter-spacing:-.005em;margin:0 0 6px}.lead span{color:var(--ink60)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:24px}
+.tile{background:var(--putty);border:1px solid var(--edge);border-radius:4px;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:400 17px Inter,system-ui,sans-serif;color:var(--ink)}
+.tile small{font-size:13px;color:var(--ink60)}.tile:hover,.tile[aria-pressed=true]{background:var(--inset)}.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--control);border-radius:99px;padding:4px;margin-top:24px}
+.seg button{border:0;background:none;border-radius:99px;padding:8px 16px;font:400 15px Inter,system-ui,sans-serif;color:var(--ink60);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(38,37,30,.12)}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;margin-top:28px;align-items:start}
+.side{position:sticky;top:20px;display:flex;flex-direction:column;gap:2px}.side button{display:flex;justify-content:space-between;border:0;background:none;text-align:left;padding:8px 12px;border-radius:4px;font:400 15px Inter,system-ui,sans-serif;color:var(--ink60);cursor:pointer}
+.side button:hover{color:var(--ink)}.side button[aria-pressed=true]{background:var(--putty);color:var(--ink)}.side button span{color:var(--ink60)}
+.side .sl{font-size:13px;color:var(--ink60);padding:0 12px 8px;letter-spacing:.04em;text-transform:uppercase}
+h2{font-weight:400;font-size:26px;letter-spacing:-.02em;margin:0 0 16px}main h2:not(:first-child){margin-top:56px}h2 span{color:var(--ink60)}
+.grid{columns:2 300px;column-gap:10px}.grid .card{break-inside:avoid;margin-bottom:10px}
+.av{width:38px;height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;color:var(--ink)}
+.head{display:flex;gap:12px;align-items:center}.quote{margin-top:14px;padding:12px 14px;background:var(--inset);border-radius:4px;font-size:15px}.quote b{font-weight:500}
+.card{background:var(--putty);border:1px solid var(--edge);border-radius:4px;padding:20px;scroll-margin-top:24px}.card:target{box-shadow:inset 0 0 0 1px var(--ink)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.id{font-size:22px;letter-spacing:-.01em;line-height:1.25;word-break:break-word}
+.badge{flex:none;font-size:13px;color:var(--orange);background:rgba(245,78,0,.1);border-radius:6px;padding:2px 8px}
+.plug{font-size:15px;color:var(--ink60);margin-top:2px}.lbl{font-size:15px;color:var(--ink60);margin-top:18px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.txt{font-size:15px;margin-top:10px}.ov{list-style:none;padding:0;margin:10px 0 0;font-size:15px}.ov li{display:flex;gap:10px;margin-top:6px}.ov li:before{content:"\\2713";color:var(--ink60)}
+.ov a{color:var(--orange)}.ov a:hover{text-decoration:underline}.empty{color:var(--ink60);padding:40px 0}
+footer{margin-top:110px;background:var(--putty);padding:40px 0;font-size:14px;color:var(--ink60)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;flex-wrap:wrap}.wrap{padding:0 20px}.links{display:none}nav{grid-template-columns:1fr 1fr}h1{font-size:30px}}
+</style></head><body>
+<div class="wrap"><nav><a class="logo" href="#"><img class="mark" src="__LOGO__" alt="">StackBook</a>
+<div class="links"><a href="#popup">Popup</a><a href="#plugins">Plugins</a><a href="#skills">Skills</a></div>
+<div class="right"><span class="pill out" id="stats"></span><a class="pill dark" href="#skills">Browse</a></div></nav>
+<section class="hero"><h1>Every skill you have, in one place.<span>Search by the job, not the name.</span></h1>
+<div class="searchrow"><input id="q" type="search" placeholder="What do you want to do?" aria-label="Search skills"><a class="pill big dark" href="#skills">Find a skill &rarr;</a><a class="pill big soft" href="#popup">See the popup &rarr;</a></div></section>
+<div class="stage" id="popup"><div class="win"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div>skill-popup</div><div></div></div>
+<div class="chat"><div class="prompt">write a PRD for a gym booking app</div><div class="ask">3 skills fit this. Pick one:</div>__POPUP__
+<div class="opt"><span class="radio"></span><div><b>No skill</b> <span>&middot; answer normally</span></div></div></div></div></div>
+<p class="caption">The popup shows up only when two or more skills fit, and never more than three.</p>
+<section class="block" id="plugins"><p class="lead">Your plugins. <span>Tap one to see only its skills.</span></p><div class="tiles" id="tiles"></div></section>
+<section class="block" id="skills"><p class="lead">All skills. <span>Grouped by the job they do.</span></p><div class="layout"><aside class="side" id="seg"><div class="sl">Jobs</div></aside><main id="main"></main></div></section></div>
+<footer><div class="wrap">StackBook &middot; built locally from the SKILL.md files on this machine. Nothing leaves your computer.</div></footer>
+<script>
+const S=__DATA__;const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let job=null,plug=null;const TONES=['#d9d5cf','#cfcebc','#b6b9be','#cac6be','#e6e5e0'];const jobs=[...new Set(S.map(s=>s.job))];
+document.getElementById('stats').textContent=S.length+' skills';
+const seg=document.getElementById('seg');
+['All',...jobs].forEach(j=>{const b=document.createElement('button');b.innerHTML=esc(j)+'<span>'+(j==='All'?S.length:S.filter(s=>s.job===j).length)+'</span>';b.setAttribute('aria-pressed',j==='All');
+b.onclick=()=>{job=j==='All'?null:j;seg.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));draw();document.getElementById('skills').scrollIntoView()};seg.appendChild(b)});
+const counts={};S.forEach(s=>counts[s.plugin]=(counts[s.plugin]||0)+1);const tiles=document.getElementById('tiles');
+Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([p,n])=>{const t=document.createElement('button');t.className='tile';t.setAttribute('aria-pressed',false);
+t.innerHTML=esc(p)+'<small>'+n+(n===1?' skill':' skills')+'</small>';t.onclick=()=>{plug=plug===p?null:p;tiles.querySelectorAll('.tile').forEach(x=>x.setAttribute('aria-pressed',x===t&&plug===p));draw();location.hash='skills'};tiles.appendChild(t)});
+function score(s,q){if(!q)return 1;const t=(s.id+' '+s.description).toLowerCase();return q.split(/\\s+/).filter(w=>w.length>1&&t.includes(w)).length}
+function draw(){const q=document.getElementById('q').value.toLowerCase().trim();let h='';
+for(const j of jobs){if(job&&j!==job)continue;const list=S.filter(s=>s.job===j&&(!plug||s.plugin===plug)).map(s=>[score(s,q),s]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+if(!list.length)continue;h+='<h2>'+esc(j)+' <span>'+list.length+'</span></h2><div class="grid">';
+for(const s of list){const tone=TONES[[...s.plugin].reduce((a,c)=>a+c.charCodeAt(0),0)%TONES.length];
+h+='<div class="card" id="'+esc(s.id)+'"><div class="top"><div class="head"><div class="av" style="background:'+tone+'">'+esc(s.name[0].toUpperCase())+'</div><div><div class="id">'+esc(s.name)+'</div><div class="plug">'+esc(s.plugin)+'</div></div></div>'+(s.overlaps.length?'<span class="badge">Look-alike</span>':'')+'</div>'+
+'<div class="txt" style="margin-top:14px">'+esc(s.what)+'</div>'+
+(s.when?'<div class="quote"><b>Reach for it</b> '+esc(s.when.replace(/^Use (this )?(skill )?/i,''))+'</div>':'')+
+(s.overlaps.length?'<div class="lbl">Looks like</div><ul class="ov">'+s.overlaps.map(o=>'<li><a href="#'+esc(o)+'">'+esc(o)+'</a></li>').join('')+'</ul>':'')+'</div>'}h+='</div>'}
+document.getElementById('main').innerHTML=h||'<p class="empty">No skill matches. Try other words.</p>'}
+document.getElementById('q').oninput=()=>{draw();};document.getElementById('q').onkeydown=e=>{if(e.key==='Enter')location.hash='skills'};draw();
+</script></body></html>"""
+
+
+LOGO = "data:image/svg+xml," + '%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%2326251e%22%20opacity%3D%22.3%22%20transform%3D%22rotate%28-14%2014%2016%29%22/%3E%3Crect%20x%3D%2224%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%2326251e%22%20opacity%3D%22.3%22%20transform%3D%22rotate%2810%2030%2014%29%22/%3E%3Crect%20x%3D%2212%22%20y%3D%2226%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%2326251e%22%20opacity%3D%22.55%22%20transform%3D%22rotate%28-6%2018%2032%29%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2212%22%20width%3D%2214%22%20height%3D%2240%22%20rx%3D%222%22%20fill%3D%22%2326251e%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2212%22%20width%3D%2214%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%23f54e00%22/%3E%3Cpath%20d%3D%22M24%2046h10m-4-4%204%204-4%204%22%20stroke%3D%22%2326251e%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E'
+
+
+def popup_demo(skills):
+    want = ["ba-toolkit:prd", "product-management:write-spec", "ba-toolkit:prd-epic"]
+    by_id = {s["id"]: s for s in skills}
+    picks = [by_id[i] for i in want if i in by_id] or skills[:3]
+    return "".join(f'<div class="opt"><span class="radio"></span><div><b>{html.escape(s["id"])}</b> '
+                   f'<span>&middot; {html.escape(s["what"][:90])}</span></div></div>' for s in picks[:3])
+
+
+DEFAULT_ROOTS = ["~/.claude/skills", "~/.claude/plugins", "~/.codex/skills", "~/.agents/skills", ".claude/skills"]
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Build StackBook, a local website of every AI skill you have installed.")
+    ap.add_argument("roots", nargs="*", help="folders to scan (default: the usual Claude Code / Codex skill folders)")
+    ap.add_argument("-o", "--out", default="stackbook.html")
+    ap.add_argument("--no-open", action="store_true", help="don't open the page in the browser")
+    a = ap.parse_args()
+    roots = a.roots or [r for r in DEFAULT_ROOTS if os.path.isdir(os.path.expanduser(r))]
+    print("Scanning:", ", ".join(roots) or "nothing found")
+    skills = collect(roots)
+    if not skills:
+        raise SystemExit("No SKILL.md files found. Pass the folder that holds your skills, e.g. python3 stackbook.py ~/my-skills")
+    assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
+    data = json.dumps(skills).replace("</", "<\\/")
+    with open(a.out, "w", encoding="utf-8") as f:
+        f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
+    print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes -> {a.out}")
+    if not a.no_open:
+        webbrowser.open("file://" + os.path.abspath(a.out))

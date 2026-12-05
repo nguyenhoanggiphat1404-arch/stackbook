@@ -1,0 +1,5 @@
+stackbook.html
+__pycache__/
+.DS_Store
+logo/*.html
+logo/*.png

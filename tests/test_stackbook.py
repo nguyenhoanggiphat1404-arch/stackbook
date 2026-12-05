@@ -1,0 +1,28 @@
+import os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import stackbook
+
+
+def skill(root, folder, name, desc):
+    d = os.path.join(root, folder)
+    os.makedirs(d)
+    with open(os.path.join(d, "SKILL.md"), "w") as f:
+        f.write(f"---\nname: {name}\ndescription: {desc}\n---\nbody\n")
+
+
+class CollectTest(unittest.TestCase):
+    def test_reads_groups_and_links_look_alikes(self):
+        with tempfile.TemporaryDirectory() as root:
+            skill(root, "a", "brainstorm", "Capture rough ideas. Use when starting a project.")
+            skill(root, "b", "product-brainstorming", "Brainstorm product ideas with a partner.")
+            skill(root, "c", "xlsx", "Edit spreadsheet files.")
+            skill(root, "d", "broken", "")  # no description: skipped
+            s = {x["name"]: x for x in stackbook.collect([root])}
+            self.assertEqual(set(s), {"brainstorm", "product-brainstorming", "xlsx"})
+            self.assertEqual(s["brainstorm"]["when"], "Use when starting a project.")
+            self.assertIn("personal:product-brainstorming", s["brainstorm"]["overlaps"])
+            self.assertEqual(s["xlsx"]["job"], "Docs & files")
+
+
+if __name__ == "__main__":
+    unittest.main()
