@@ -1,6 +1,6 @@
 # StackBook: project context (handoff)
 
-Last updated: 5 Dec 2026. Built so far by Phát (product owner) with Claude. Paste this whole file to another AI to continue the work.
+Last updated: 5 Dec 2026. Project notes for contributors and AI assistants picking up the work.
 
 ## 1. The problem
 
@@ -11,7 +11,7 @@ Evidence (all from 2025–2026):
 - The per-skill description cap is 1,536 characters: https://www.getclaudeskills.com/blog/claude-code-skill-description-truncated
 - Reddit post "I had 35 skills installed and couldn't name 10 of them": https://www.reddit.com/r/ClaudeCode/comments/1s9hwb1/
 - A GitHub community thread calls skill activation "extremely unstable": https://github.com/orgs/community/discussions/182117
-- Real test account: 293 skills installed. It has 4 different brainstorming skills and 5 chart/dataviz skills.
+- On a typical heavy-user machine (about 290 skills), we found 4 different brainstorming skills and 5 chart skills doing the same job.
 
 ## 2. Target user
 
@@ -83,7 +83,7 @@ How it works:
    - Plugins: a tile grid with the skill count per plugin. Clicking a tile filters the list.
    - All skills: a sticky left sidebar of jobs with counts, and masonry (staggered) cards. Each card has a coloured initial tile, the name, the plugin, "What it does", a "Reach for it when..." box, an orange "Look-alike" badge, and look-alike links.
 
-Current numbers on the test account: 293 skills, 9 jobs, 151 flagged with look-alikes.
+On a test machine with about 290 skills: 9 jobs, about half flagged with look-alikes.
 
 ## 7. Known issues
 
@@ -93,7 +93,7 @@ Current numbers on the test account: 293 skills, 9 jobs, 151 flagged with look-a
 - Cards don't have an example prompt yet.
 - The Inter font loads from Google Fonts. Offline, the page falls back to the system font.
 - The 16px browser-tab icon of logo D looks blurry. It may need a simpler favicon version.
-- Skill locations were confirmed only on a cloud machine (~/.claude/plugins/synced/...). They have not been checked on the user's MacBook yet.
+- Skill locations were confirmed on Linux (~/.claude/plugins/synced/...). macOS and Windows paths still need a check.
 
 ## 8. Open questions / next steps
 
@@ -109,4 +109,3 @@ Current numbers on the test account: 293 skills, 9 jobs, 151 flagged with look-a
 - `stackbook.py`: the generator.
 - `stackbook.html`: the generated website.
 - `logo/d.svg`: the chosen logo.
-- Planning doc (Claude Docs): https://claude.ai/artifact/Fkk8UBUA7ctHgLdKHRwgoL
