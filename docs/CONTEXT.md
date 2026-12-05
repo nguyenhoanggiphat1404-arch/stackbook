@@ -88,7 +88,7 @@ On a test machine with about 290 skills: 9 jobs, about half flagged with look-al
 ## 7. Known issues
 
 - Matching is keyword-based. Vietnamese and English descriptions only match through skill names. Some pairs are still missed, e.g. social-media-skills:idea-generation-and-ideation is not linked to the brainstorm skills.
-- 151 of 293 flagged as look-alikes is probably too many. The flags need a human review.
+- About half of all skills flagged as look-alikes is probably too many. The flags need a human review.
 - Some skills have no "Use when" text in their file, so their card has no "when to use" part.
 - Cards don't have an example prompt yet.
 - The Inter font loads from Google Fonts. Offline, the page falls back to the system font.
