@@ -8,17 +8,29 @@
 
 You installed a few skill packs, and now there are 200 skills you can't name. Claude doesn't remember them all either: past a size limit, it drops skill descriptions from its context and stops picking them. StackBook reads every `SKILL.md` on your machine and builds one local web page so you can find the right skill in seconds.
 
-## Quick start
+## Install
 
-You need Python 3.8 or newer. Nothing else to install.
+**Claude Code** (two commands, inside Claude Code):
+
+```
+/plugin marketplace add <your-account>/stackbook
+/plugin install stackbook
+```
+
+**Claude desktop app:** download `stackbook.plugin` from the latest release and open it.
+
+Then:
+- Type `/stackbook` (or "show my skills") to build your skill handbook.
+- Start a task as usual. When two or more skills fit, a popup offers the best 3 in your language.
+- Say "turn the StackBook popup off for good" to switch the popup off.
+
+**Just the website, no plugin:** you need Python 3.8+, nothing else.
 
 ```bash
 git clone https://github.com/<your-account>/stackbook.git
 cd stackbook
-python3 stackbook.py
+python3 skills/stackbook/scripts/stackbook.py
 ```
-
-Your browser opens `stackbook.html`. That's it.
 
 ## What you get
 
@@ -42,23 +54,31 @@ With no arguments, StackBook scans the folders that exist out of these:
 Skills somewhere else? Pass the folders yourself:
 
 ```bash
-python3 stackbook.py ~/my-skills ~/work/skills
+python3 skills/stackbook/scripts/stackbook.py ~/my-skills ~/work/skills
 ```
 
 Options: `-o file.html` to change the output name, `--no-open` to skip opening the browser.
 
 Run it again after you add or remove skills, and the page updates.
 
+## How the popup works
+
+1. A small hook checks each prompt. English and Vietnamese prompts are matched against your skills by keyword; other languages get a light filter.
+2. If two or more skills fit, Claude picks the best 3 by meaning and asks you, in your language.
+3. Questions, small talk and follow-ups are skipped.
+
+On a 100-prompt test across many fields, the hook made the right call 97 times (`python3 tests/hook_cases.py`).
+
 ## Coming next
 
-- **skill-popup:** when you send a prompt, a small card shows the 3 skills that fit best, each with one line on what it will do.
-- Smarter matching, so skills described in different languages still get linked.
+- Better matching for languages other than English and Vietnamese.
 - An online version where people share the skills they actually use.
 
 ## Run the tests
 
 ```bash
-python3 -m unittest discover tests
+python3 -m unittest discover tests   # unit tests
+python3 tests/hook_cases.py          # 100-prompt popup test
 ```
 
 ## License

@@ -1,0 +1,13 @@
+{
+  "name": "stackbook",
+  "owner": { "name": "Nguyễn Hoàng Gia Phát" },
+  "metadata": { "description": "StackBook: find the right skill without remembering it." },
+  "plugins": [
+    {
+      "name": "stackbook",
+      "source": "./",
+      "description": "A handbook of every installed skill, and a popup that offers the 3 best skills for each task.",
+      "version": "0.1.6"
+    }
+  ]
+}
