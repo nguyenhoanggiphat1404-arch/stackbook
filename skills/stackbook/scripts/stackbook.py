@@ -25,7 +25,8 @@ SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 
 
 def read_skill(path):
-    text = open(path, encoding="utf-8", errors="ignore").read()
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        text = f.read()
     m = re.match(r"---\s*\n(.*?)\n---", text, re.S)
     if not m:
         return None
@@ -51,12 +52,14 @@ def read_skill(path):
 
 def plugin_name(path):
     d = os.path.dirname(path)
-    while d not in ("/", ""):
+    # Stop at the filesystem root: dirname("/") == "/" and dirname("C:\\") == "C:\\".
+    while d and os.path.dirname(d) != d:
         pj = os.path.join(d, ".claude-plugin", "plugin.json")
         if os.path.exists(pj):
             try:
-                name = json.load(open(pj)).get("name") or os.path.basename(d)
-            except ValueError:
+                with open(pj, encoding="utf-8") as f:
+                    name = json.load(f).get("name") or os.path.basename(d)
+            except (ValueError, OSError, AttributeError):
                 name = os.path.basename(d)
             return name if SAFE_NAME.fullmatch(str(name)) else "unnamed-plugin"
         d = os.path.dirname(d)
@@ -242,7 +245,8 @@ if __name__ == "__main__":
     with open(a.out, "w", encoding="utf-8") as f:
         tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
         if os.path.exists(tpl):  # the full StackBook UI; the built-in page below is the fallback
-            f.write(open(tpl, encoding="utf-8").read().replace("__DATA__", data, 1))
+            with open(tpl, encoding="utf-8") as t:
+                f.write(t.read().replace("__DATA__", data, 1))
         else:
             f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
     print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes -> {a.out}")

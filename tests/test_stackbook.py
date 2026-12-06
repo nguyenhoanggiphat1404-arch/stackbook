@@ -10,6 +10,15 @@ def skill(root, folder, name, desc):
         f.write(f"---\nname: {name}\ndescription: {desc}\n---\nbody\n")
 
 
+class PluginNameTest(unittest.TestCase):
+    def test_stops_at_windows_drive_root(self):
+        import ntpath
+        from unittest import mock
+        with mock.patch.object(stackbook.os, "path", ntpath):
+            self.assertEqual(stackbook.plugin_name("C:\\Users\\me\\.claude\\skills\\x\\SKILL.md"), "personal")
+            self.assertEqual(stackbook.plugin_name("C:\\SKILL.md"), "personal")
+
+
 class CollectTest(unittest.TestCase):
     def test_reads_groups_and_links_look_alikes(self):
         with tempfile.TemporaryDirectory() as root:

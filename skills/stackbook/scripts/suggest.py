@@ -19,12 +19,14 @@ def load_skills():
     roots = [r for r in stackbook.DEFAULT_ROOTS if os.path.isdir(os.path.expanduser(r))]
     try:
         if time.time() - os.path.getmtime(CACHE) < 600:
-            return json.load(open(CACHE))
+            with open(CACHE, encoding="utf-8") as f:
+                return json.load(f)
     except (OSError, ValueError):
         pass
     skills = stackbook.collect(roots)
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    json.dump(skills, open(CACHE, "w"))
+    with open(CACHE, "w", encoding="utf-8") as f:
+        json.dump(skills, f)
     return skills
 
 
