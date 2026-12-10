@@ -8,7 +8,7 @@ import json, math, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stackbook
-from vi_terms import has_task_verb, is_vietnamese, to_english
+from vi_terms import VI_ASCII, has_task_verb, is_vietnamese, starts_with_task_verb, to_english
 
 CACHE = os.path.expanduser("~/.cache/stackbook/skills.json")
 OFF_FILE = os.path.expanduser("~/.config/stackbook/popup-off")
@@ -34,7 +34,23 @@ STOP = stackbook.STOP - {"user", "users"}
 VERBS = {"write", "make", "create", "design", "draw", "build", "turn", "plan", "help", "need", "want", "give", "show", "next", "from", "into", "with", "about", "please", "notes"}
 
 
-QUESTION = re.compile(r"[?？؟]|[吗呢嗎]\s*$|か\s*$|까\s*$|^(what|how|why|when|where|which|who|is|are|can|could|does|should)\b|\b(là sao|tại sao|vì sao|thế nào|là gì)\s*$|(?<!được )\bkhông\s*$", re.I)
+QUESTION = re.compile(r"[?？؟]|[吗呢嗎]\s*$|か\s*$|까\s*$|^(what|how|why|when|where|which|who|is|are|can|could|does|should)\b|\b(là sao|tại sao|vì sao|thế nào|là gì)\s*$|(?<!được )\bkhông\s*$|\b(làm sao|thì sao)\b", re.I)
+# English openers that tell a story ("I finished...", "my site is live") or ask for things no skill does.
+NOT_A_TASK = set("i i'm i've i'd my our we we're they he she it it's the today yesterday tonight all time traffic "
+                 "translate tell book install push pull commit deploy recommend remind suggest solve teach pick".split())
+LEAD_IN = re.compile(r"^(please|pls|hey|ok|so|now|also|then|help me|i need to|i want to|i'd like to|i need|i want|we need to|we need|let's)\b[\s,]*", re.I)
+
+
+def opens_like_task(text):
+    """English tasks open with an action ('write a PRD', 'I need to build...'), not a statement."""
+    low = text.lower().strip()
+    while True:
+        cut = LEAD_IN.sub("", low, count=1)
+        if cut == low:
+            break
+        low = cut
+    first = low.split()[0] if low.split() else ""
+    return first not in NOT_A_TASK
 
 
 def clean(prompt):
@@ -115,12 +131,15 @@ def should_popup(prompt, skills):
     any task-length, non-question message to Claude, which picks (or skips) by meaning."""
     text = clean(prompt)
     if is_vietnamese(text):  # translate task words, then match like English
-        if QUESTION.search(text) or not long_enough(text) or not has_task_verb(text):
+        # "kiểm tra X có lỗi không" opens with a command, so its trailing "không" is not a question
+        asks = QUESTION.search(text) and not starts_with_task_verb(text)
+        if asks or not long_enough(text) or not has_task_verb(text):
             return False
-        english = to_english(text) + " " + " ".join(re.findall(r"\b[a-zA-Z]{2,}\b", text))
+        ascii_words = [w for w in re.findall(r"\b[a-zA-Z]{2,}\b", text) if w.lower() not in VI_ASCII]
+        english = to_english(text) + " " + " ".join(ascii_words)
         return len(matches(english, skills)) >= 2
     if is_english(text):
-        return len(suggestions(text, skills)) >= 2
+        return opens_like_task(text) and len(suggestions(text, skills)) >= 2
     return long_enough(text) and not text.startswith("/") and not QUESTION.search(text)
 
 

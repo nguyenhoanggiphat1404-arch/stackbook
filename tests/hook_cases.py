@@ -1,4 +1,4 @@
-"""500 prompts across domains (100 here, 400 in hook_cases_extra.py): should the popup hook fire?
+"""1000 prompts across domains (100 here, 400 in hook_cases_extra.py, 500 from common Vietnamese jobs in hook_cases_vn.py): should the popup hook fire?
 
 FIRE  = a real task where 2+ installed skills could help
 QUIET = a task no installed skill covers, a question, small talk or a follow-up
@@ -78,11 +78,11 @@ def fires(prompt):
 
 if __name__ == "__main__":
     sys.path.insert(0, HERE)
-    import hook_cases_extra as extra
-    FIRE += extra.FIRE
-    QUIET += extra.QUIET
+    import hook_cases_extra as extra, hook_cases_vn as vn
+    FIRE += extra.FIRE + vn.FIRE
+    QUIET += extra.QUIET + vn.QUIET
     total = len(FIRE) + len(QUIET)
-    assert total == 500 and len(set(FIRE + QUIET)) == total, total
+    assert total == 1000 and len(set(FIRE + QUIET)) == total, total
     with ThreadPoolExecutor(8) as pool:
         fired = dict(zip(FIRE + QUIET, pool.map(fires, FIRE + QUIET)))
     missed = [p for p in FIRE if not fired[p]]
@@ -90,6 +90,10 @@ if __name__ == "__main__":
     print(f"Should fire : {len(FIRE) - len(missed)}/{len(FIRE)} fired")
     print(f"Should stay quiet: {len(QUIET) - len(wrong)}/{len(QUIET)} quiet")
     print(f"Total correct: {total - len(missed) - len(wrong)}/{total}")
+    # Every 5th case is the held-out exam: judge changes by it, never tune rules to it.
+    exam_f, exam_q = FIRE[::5], QUIET[::5]
+    print(f"Held-out exam: missed {sum(not fired[p] for p in exam_f)}/{len(exam_f)}, "
+          f"extra {sum(fired[p] for p in exam_q)}/{len(exam_q)}")
     for p in missed:
         print("  MISSED:", p)
     for p in wrong:
