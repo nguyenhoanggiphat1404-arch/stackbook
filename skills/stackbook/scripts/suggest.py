@@ -12,7 +12,7 @@ from vi_terms import has_task_verb, is_vietnamese, to_english
 
 CACHE = os.path.expanduser("~/.cache/stackbook/skills.json")
 OFF_FILE = os.path.expanduser("~/.config/stackbook/popup-off")
-MIN_WORDS, MIN_SCORE, HINTS = 5, 6.0, 8
+MIN_WORDS, MIN_SCORE, HINTS = 4, 5.0, 8
 
 
 def load_skills():
