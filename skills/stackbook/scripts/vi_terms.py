@@ -1,4 +1,6 @@
 """Vietnamese task words -> English skill keywords, so Vietnamese prompts match English skill descriptions."""
+import re
+
 VI_TERMS = {
     # documents & specs
     "đặc tả": "spec specification", "yêu cầu": "requirements", "tài liệu": "document docs",
@@ -28,6 +30,15 @@ VI_TERMS = {
     "trang chiếu": "slides", "người theo dõi": "followers growth",
 }
 VI_LETTERS = set("ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
+
+
+VI_TASK_VERBS = ("viết", "vẽ", "tạo", "làm", "thiết kế", "soạn", "lập", "dựng", "phân tích", "tóm tắt", "chuyển", "lên kế hoạch")
+
+
+def has_task_verb(text):
+    """A Vietnamese task names what to make ('viết PRD', 'vẽ sơ đồ'); chat like 'mình chat bên claude code' does not."""
+    low = text.lower()
+    return any(re.search(rf"(?<!\w){v}(?!\w)", low) for v in VI_TASK_VERBS)
 
 
 def is_vietnamese(text):

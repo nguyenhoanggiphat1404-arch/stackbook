@@ -8,7 +8,7 @@ import json, math, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stackbook
-from vi_terms import is_vietnamese, to_english
+from vi_terms import has_task_verb, is_vietnamese, to_english
 
 CACHE = os.path.expanduser("~/.cache/stackbook/skills.json")
 OFF_FILE = os.path.expanduser("~/.config/stackbook/popup-off")
@@ -57,7 +57,7 @@ def name_hit(word, name):
     parts = re.split(r"[-:]", name)
     if word in VERBS or len(word) < 3:
         return False
-    return (len(word) >= 4 and word[:4] in flat) or any(len(p) >= 3 and (word.startswith(p) or p.startswith(word)) for p in parts)
+    return (len(word) >= 4 and word[:4] in flat) or any(len(p) >= 3 and (word.startswith(p) or (len(word) >= 4 and p.startswith(word))) for p in parts)
 
 
 def rank(prompt, skills):
@@ -102,7 +102,12 @@ def suggestions(prompt, skills):
 
 
 def matches(text, skills):
-    return [(sc, s) for sc, s in rank(text, skills)[:HINTS] if sc >= MIN_SCORE]
+    """Skills above the bar. A strong top hit (e.g. 'bpmn') pulls in close relatives at half the bar."""
+    ranked = rank(text, skills)[:HINTS]
+    if not ranked:
+        return []
+    bar = MIN_SCORE / 2 if ranked[0][0] >= 1.5 * MIN_SCORE else MIN_SCORE
+    return [(sc, s) for sc, s in ranked if sc >= bar]
 
 
 def should_popup(prompt, skills):
@@ -110,7 +115,7 @@ def should_popup(prompt, skills):
     any task-length, non-question message to Claude, which picks (or skips) by meaning."""
     text = clean(prompt)
     if is_vietnamese(text):  # translate task words, then match like English
-        if QUESTION.search(text) or not long_enough(text):
+        if QUESTION.search(text) or not long_enough(text) or not has_task_verb(text):
             return False
         english = to_english(text) + " " + " ".join(re.findall(r"\b[a-zA-Z]{2,}\b", text))
         return len(matches(english, skills)) >= 2
