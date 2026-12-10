@@ -1,10 +1,11 @@
-"""100 prompts across domains: should the popup hook fire?
+"""500 prompts across domains (100 here, 400 in hook_cases_extra.py): should the popup hook fire?
 
 FIRE  = a real task where 2+ installed skills could help
 QUIET = a task no installed skill covers, a question, small talk or a follow-up
 Run: python3 tests/hook_cases.py
 """
 import json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(HERE, "..", "skills", "stackbook", "scripts", "suggest.py")
@@ -76,12 +77,19 @@ def fires(prompt):
 
 
 if __name__ == "__main__":
-    assert len(FIRE) + len(QUIET) == 100, len(FIRE) + len(QUIET)
-    missed = [p for p in FIRE if not fires(p)]
-    wrong = [p for p in QUIET if fires(p)]
+    sys.path.insert(0, HERE)
+    import hook_cases_extra as extra
+    FIRE += extra.FIRE
+    QUIET += extra.QUIET
+    total = len(FIRE) + len(QUIET)
+    assert total == 500 and len(set(FIRE + QUIET)) == total, total
+    with ThreadPoolExecutor(8) as pool:
+        fired = dict(zip(FIRE + QUIET, pool.map(fires, FIRE + QUIET)))
+    missed = [p for p in FIRE if not fired[p]]
+    wrong = [p for p in QUIET if fired[p]]
     print(f"Should fire : {len(FIRE) - len(missed)}/{len(FIRE)} fired")
     print(f"Should stay quiet: {len(QUIET) - len(wrong)}/{len(QUIET)} quiet")
-    print(f"Total correct: {100 - len(missed) - len(wrong)}/100")
+    print(f"Total correct: {total - len(missed) - len(wrong)}/{total}")
     for p in missed:
         print("  MISSED:", p)
     for p in wrong:
