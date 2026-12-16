@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://nguyenhoanggiphat1404-arch.github.io/stackbook/"><b>Open StackBook on the web</b></a>: browse 1,200+ community skills, or load your own handbook.</p>
 
-![StackBook: every skill you have, in one place](docs/hero.png)
+![StackBook on the web: your handbook with 284 skills, search by job, look-alikes flagged](docs/hero.png)
 
 **97 of 100 prompts, the right call.** Pop up when two or more skills fit, stay quiet on questions, small talk and follow-ups. Tested across 100 prompts in English and Vietnamese, plus 60 fresh ones it never saw while being tuned (59 right).
 
@@ -26,21 +26,27 @@ StackBook fixes both sides. It gives you a handbook of everything you've install
 
 ## The popup
 
-![skill-popup offering three PRD skills for "write a PRD for a gym booking app"](docs/popup.png)
+![skill-popup offering three data skills for "make a chart from my sales data"](docs/popup.png)
 
-You type `write a PRD for a gym booking app`. Three of your skills could do it, so StackBook asks, in your language, with one line on what each would do and a "No skill" option. Type `thanks!` or `why is this failing?` and nothing happens.
+You type `make a chart from my sales data`. Three of your skills could do it, so StackBook asks, in your language, with one line on what each would do and a "No skill" option. Type `thanks!` or `why is this failing?` and nothing happens.
 
 A small hook does the quick filter on every prompt (keywords, English and Vietnamese). The agent then picks the three by meaning, so skills described in any language still get matched.
 
 ## The handbook
 
-![The catalog: every skill grouped by job, with look-alikes flagged](docs/catalog.png)
+![The handbook: every installed skill grouped by job](docs/catalog.png)
 
-Type `/stackbook` (or just "show my skills"). You get one local web page with every installed skill, grouped by the job it does. Search by what you want to do, not by a name you've forgotten. Skills that do the same thing are flagged, so you can pick one and stop wondering.
+Type `/stackbook` (or just "show my skills"). You get `stackbook.html`, a file listing every installed skill. Drop it on the [web page](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) and your skills show up grouped by the job they do. The file is read in your browser and never uploaded. Search by what you want to do, not by a name you've forgotten. Skills that do the same thing are flagged, so you can pick one and stop wondering.
 
-![Look-alike clusters across plugins](docs/lookalikes.png)
+![Look-alikes only: skills that do the same job, linked to each other](docs/lookalikes.png)
 
 It reads skills from Claude Code, Claude plugins, Codex, Gemini CLI, Antigravity, GitHub Copilot, Cursor, Windsurf, Cline, OpenCode, Kiro and the shared `~/.agents/skills`. A skill installed in several agents shows up once.
+
+## Community
+
+![Community catalog sorted by GitHub stars, with filters by role, job and platform](docs/community.png)
+
+The Community tab lists 1,200+ skills from aitmpl.com and the most-installed GitHub skill repos, sorted by GitHub stars. Filter by role, job or platform, and hide the ones you already have. Each skill has a button that copies its install command.
 
 ## Install
 
