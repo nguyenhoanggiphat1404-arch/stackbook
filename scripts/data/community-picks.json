@@ -1,0 +1,711 @@
+[
+ {
+  "repo": "nexscope-ai/eCommerce-Skills",
+  "skill": "eCommerce-Skills",
+  "whatVi": "Hỗ trợ người bán online nghiên cứu sản phẩm, tự động hóa marketing, tối ưu chuỗi cung ứng và phân tích kinh doanh.",
+  "useVi": "Tìm ngách sản phẩm, kiểm soát tồn kho và phân tích doanh thu cho shop thương mại điện tử Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "AgriciDaniel/claude-seo",
+  "skill": "claude-seo",
+  "whatVi": "Tập hợp 26 sub-skill và 19 sub-agent để rà soát SEO kỹ thuật, E-E-A-T, Schema, Local SEO và SEO thương mại điện tử.",
+  "useVi": "Tối ưu website thương mại điện tử và khả năng tìm kiếm địa phương cho chuỗi cửa hàng tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "coreyhaines31/marketingskills",
+  "skill": "content-strategy",
+  "whatVi": "Xây dựng kế hoạch nội dung bằng cách chọn chủ đề, gom nhóm từ khóa và xác định thứ tự sản xuất.",
+  "useVi": "Sắp xếp lịch bài blog, fanpage và website bán hàng cho đội marketing quy mô nhỏ tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "coreyhaines31/marketingskills",
+  "skill": "ai-seo",
+  "whatVi": "Áp dụng GEO/AEO để nội dung có cơ hội được AI Overviews và các công cụ tìm kiếm AI trích dẫn.",
+  "useVi": "Tăng khả năng thương hiệu Việt xuất hiện trong câu trả lời của Google AI Overview, ChatGPT và Perplexity.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "kostja94/marketing-skills",
+  "skill": "marketing-skills",
+  "whatVi": "Cung cấp hơn 160 workflow marketing mã nguồn mở, gồm SEO on-page, nội dung cho hơn 40 loại trang, quảng cáo trả phí và mạng xã hội.",
+  "useVi": "Thống nhất cách viết bài bán hàng, làm landing page và triển khai quảng cáo Facebook, Google, TikTok.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "coreyhaines31/marketingskills",
+  "skill": "seo-audit",
+  "whatVi": "Rà soát SEO kỹ thuật của website, từ cấu trúc trang, tốc độ tải đến thẻ meta và khả năng lập chỉ mục.",
+  "useVi": "Cải thiện khả năng xuất hiện trên Google của website bán hàng, dịch vụ và bất động sản tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "LeadMagic/gtm-skills",
+  "skill": "gtm-skills",
+  "whatVi": "Nghiên cứu người mua có dẫn chứng, kết hợp product marketing, outbound, RevOps, ABM và chăm sóc khách hàng.",
+  "useVi": "Lập chiến lược đưa sản phẩm mới ra thị trường và tự động hóa chăm sóc khách hàng tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "coreyhaines31/marketingskills",
+  "skill": "programmatic-seo",
+  "whatVi": "Thiết kế chiến lược SEO theo dữ liệu có cấu trúc để tạo nhiều landing page cùng một hệ thống.",
+  "useVi": "Triển khai trang danh mục sản phẩm, dự án bất động sản hoặc dịch vụ theo từng quận, tỉnh và thành phố.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "ericosiu/ai-marketing-skills",
+  "skill": "ai-marketing-skills",
+  "whatVi": "Hỗ trợ thử nghiệm tăng trưởng, quản lý pipeline bán hàng, vận hành nội dung, tiếp cận khách hàng và tự động hóa tài chính.",
+  "useVi": "Giúp doanh nghiệp nhỏ và nhà sáng lập tại Việt Nam vận hành phễu marketing, bán hàng bằng AI.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "louisblythe/Sales-Skills",
+  "skill": "Sales-Skills",
+  "whatVi": "Bộ hướng dẫn bán hàng B2B cho SDR, AE và quản lý doanh thu, từ nghiên cứu khách hàng đến kịch bản tiếp cận và chốt giao dịch.",
+  "useVi": "Áp dụng cho bán phần mềm, dịch vụ doanh nghiệp và môi giới bất động sản giá trị cao tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "googleworkspace/cli",
+  "skill": "gws-drive",
+  "whatVi": "Dùng dòng lệnh gws để quản lý file, thư mục và bộ nhớ dùng chung trên Google Drive.",
+  "useVi": "Sắp xếp, đồng bộ và thiết lập quyền truy cập kho tài liệu doanh nghiệp trên Drive.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "googleworkspace/cli",
+  "skill": "gws-gmail",
+  "whatVi": "Hỗ trợ tìm kiếm, đọc, phân loại và gửi email trên Gmail theo quy trình tự động.",
+  "useVi": "Lọc thư khách hàng, hóa đơn, đối tác và chuẩn bị phản hồi email nhanh hơn.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "internal-comms",
+  "whatVi": "Biên soạn cập nhật tiến độ, bản tin, thông báo nội bộ và tài liệu hỏi đáp thường gặp (FAQ).",
+  "useVi": "Thống nhất thông tin trong công ty, hướng dẫn nhân sự và chuẩn bị FAQ chăm sóc khách hàng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "heyman333/agent-notion-template-docs",
+  "skill": "agent-notion-template-docs",
+  "whatVi": "Chuẩn hóa cấu trúc và cách trình bày tài liệu theo phong cách Notion cho Codex, Claude Code.",
+  "useVi": "Biên soạn SOP, tài liệu đào tạo nhân sự và wiki nội bộ gọn, dễ tra cứu.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "googleworkspace/cli",
+  "skill": "gws-calendar",
+  "whatVi": "Tổ chức lịch họp, sự kiện và thời gian làm việc thông qua Google Calendar.",
+  "useVi": "Sắp lịch hẹn khách hàng, nhắc cuộc họp nhóm và hạn chế các khung giờ bị trùng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "pdf",
+  "whatVi": "Đọc và trích xuất dữ liệu PDF, tạo tài liệu mới, điền biểu mẫu và tự động xử lý nội dung.",
+  "useVi": "Xử lý hồ sơ pháp lý, lấy dữ liệu hóa đơn hoặc chứng từ và xuất báo giá PDF gửi khách hàng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "xlsx",
+  "whatVi": "Xây dựng, chỉnh sửa và tự động hóa file Excel (.xlsx), hỗ trợ công thức cùng phân tích dữ liệu.",
+  "useVi": "Lập báo cáo thu chi, dòng tiền, quản lý kho và theo dõi KPI cho doanh nghiệp Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "googleworkspace/cli",
+  "skill": "gws-workflow",
+  "whatVi": "Liên kết Gmail, Drive, Sheets, Docs và Calendar thành quy trình làm việc xuyên ứng dụng.",
+  "useVi": "Xây dựng trợ lý văn phòng cho doanh nghiệp Việt Nam sử dụng Google Workspace.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "googleworkspace/cli",
+  "skill": "gws-sheets",
+  "whatVi": "Tự động đọc, ghi và cập nhật nhiều dòng dữ liệu trên Google Sheets.",
+  "useVi": "Đồng bộ đơn hàng, theo dõi OKR và quản lý tài chính cá nhân hoặc doanh nghiệp bằng Sheets.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "docx",
+  "whatVi": "Soạn mới, chỉnh sửa và phân tích file Microsoft Word (.docx) với cấu trúc tài liệu hoàn chỉnh.",
+  "useVi": "Chuẩn bị hợp đồng, đề xuất kinh doanh, công văn và báo cáo bằng tiếng Việt.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "pptx",
+  "whatVi": "Tạo và cập nhật bài thuyết trình PowerPoint (.pptx) với cách tổ chức nội dung rõ ràng.",
+  "useVi": "Soạn slide gọi vốn, giới thiệu dự án và báo cáo công việc theo tuần hoặc tháng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "serpapi/skills",
+  "skill": "serpapi-web-search",
+  "whatVi": "Trả về kết quả có cấu trúc từ hơn 130 công cụ tìm kiếm, gồm Google Search, Maps, Shopping và Scholar.",
+  "useVi": "Nghiên cứu từ khóa tại Việt Nam, tổng hợp đánh giá Google Maps địa phương và đối chiếu giá bán.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "firecrawl/skills",
+  "skill": "firecrawl-build-interact",
+  "whatVi": "Thực hiện thao tác trình duyệt liên tiếp, gồm nhấp, điền form, chuyển trang và xử lý bước đăng nhập.",
+  "useVi": "Đăng nhập cổng đối tác, lấy báo cáo định kỳ và tổng hợp dữ liệu theo quy trình.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "browser-use/browser-use",
+  "skill": "browser-use",
+  "whatVi": "Framework mã nguồn mở cho phép AI agent điều khiển trình duyệt và xử lý tác vụ nhiều bước.",
+  "useVi": "Tự động đăng nội dung, kiểm tra cổng thông tin và thu thập dữ liệu thị trường, bất động sản Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "vercel-labs/agent-browser",
+  "skill": "agent-browser",
+  "whatVi": "Cho AI agent mở website, nhấp, cuộn, điền biểu mẫu và kiểm tra giao diện thực tế.",
+  "useVi": "Tra cứu thông tin, theo dõi giá đối thủ và tự động thao tác trên website chưa có API.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "firecrawl/skills",
+  "skill": "firecrawl-build-scrape",
+  "whatVi": "Lấy dữ liệu từ từng trang web và đưa nội dung đã làm sạch vào mã nguồn ứng dụng.",
+  "useVi": "Thu thập tin tức, bảng giá và thông tin sản phẩm trên báo điện tử hoặc sàn thương mại điện tử Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "commercial",
+  "whatVi": "Tạo ảnh sản phẩm và quảng cáo theo lô cho thương mại điện tử, kết hợp video giới thiệu và prompt theo định hướng an toàn thương hiệu.",
+  "useVi": "Sản xuất bộ ảnh, video bán hàng cho Shopee, TikTok Shop và Facebook Ads.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "character-design",
+  "whatVi": "Thiết kế nhân vật gốc bằng các neo nhận diện (identity anchors), giữ khuôn mặt và trang phục nhất quán giữa các cảnh.",
+  "useVi": "Tạo KOL ảo hoặc linh vật thương hiệu xuất hiện xuyên suốt loạt video marketing.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "Bomx/super-video-maker-skill",
+  "skill": "super-video-maker-skill",
+  "whatVi": "Kết nối HeyGen avatar, tạo ảnh, Remotion, HyperFrames, FFmpeg, phụ đề và nhạc nền trong một pipeline video.",
+  "useVi": "Vận hành quy trình sản xuất video bán hàng hoặc đào tạo từ đầu đến cuối cho doanh nghiệp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "3b1b/manim",
+  "skill": "manim",
+  "whatVi": "Engine Python để dựng hoạt hình toán học, đồ thị, biểu đồ và minh họa kiến thức.",
+  "useVi": "Sản xuất video giải thích tài chính, tăng trưởng và kiến thức giáo dục bằng hình ảnh trực quan.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "slack-gif-creator",
+  "whatVi": "Tạo GIF chuyển động mượt với dung lượng phù hợp cho ứng dụng trò chuyện.",
+  "useVi": "Minh họa cách dùng sản phẩm bằng GIF hoặc tạo meme tương tác cho cộng đồng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "canvas-design",
+  "whatVi": "Thiết kế poster, thiệp và các ấn phẩm có bố cục trực quan, xuất thành PNG hoặc PDF.",
+  "useVi": "Làm poster khuyến mãi, bìa tài liệu và infographic để chia sẻ trên Facebook, Zalo.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "veniceai/skills",
+  "skill": "venice-image-generate",
+  "whatVi": "Tạo ảnh qua API với nhiều lựa chọn phong cách và cấu hình đầu ra.",
+  "useVi": "Chuẩn bị ảnh minh họa bài viết, banner quảng cáo và concept sản phẩm.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "AgriciDaniel/claude-youtube",
+  "skill": "claude-youtube",
+  "whatVi": "Phân tích và tối ưu YouTube theo ba tầng: điều phối, thu thập ngữ cảnh và kiểm soát chất lượng.",
+  "useVi": "Chuẩn hóa quá trình sản xuất nội dung, nghiên cứu từ khóa và SEO cho kênh YouTube chuyên đề.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "Jakeschincariol/youtube-agent-skill",
+  "skill": "youtube-agent-skill",
+  "whatVi": "Tập hợp 11 kỹ năng YouTube, gồm viết kịch bản với 21 công thức hook, phân tích retention và tìm đoạn để làm Shorts.",
+  "useVi": "Cải thiện CTR tiêu đề, thumbnail và tái sử dụng video dài thành nhiều Shorts cho khán giả Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "nexu-io/open-design",
+  "skill": "fal-3d",
+  "whatVi": "Chuyển văn bản hoặc ảnh 2D thành mô hình 3D phục vụ mockup, AR và tài nguyên trò chơi.",
+  "useVi": "Tạo mô hình nội thất, quà tặng hoặc vật phẩm phong thủy để giới thiệu xoay 360 độ trên web.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "Vincentwei1021/video-shotcraft",
+  "skill": "video-shotcraft",
+  "whatVi": "Tổ chức quy trình video sản phẩm gồm chụp màn hình thật, storyboard, hoạt họa Remotion, cắt theo nhạc và kiểm tra từng khung hình.",
+  "useVi": "Làm video promo 1080p cho website, phần mềm và landing page theo nhận diện thương hiệu.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "heygen-com/skills",
+  "skill": "skills",
+  "whatVi": "Tạo AI Avatar cá nhân hóa và tự động sản xuất video thông qua HeyGen v3 Video Agent.",
+  "useVi": "Dùng MC ảo nói tiếng Việt cho giới thiệu sản phẩm, đào tạo và bản tin hằng ngày.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "typefully/agent-skills",
+  "skill": "typefully",
+  "whatVi": "Soạn, lên lịch và tự động đăng bài lên X, LinkedIn, Threads, Bluesky cùng Mastodon.",
+  "useVi": "Phát triển thương hiệu cá nhân và phân phối nội dung trên nhiều nền tảng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "storyboard-to-short-film",
+  "whatVi": "Biến storyboard thành phim ngắn, bao gồm video đã render, bảng cảnh và các lớp âm thanh riêng.",
+  "useVi": "Tự động hóa các bước từ kịch bản đến video để xuất bản trên YouTube hoặc TikTok.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "veniceai/skills",
+  "skill": "venice-video",
+  "whatVi": "Hỗ trợ tạo video AI và chuyển nội dung âm thanh, video thành văn bản (transcription).",
+  "useVi": "Làm clip minh họa và lấy transcript cuộc họp, phỏng vấn bằng tiếng Việt.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "ecommerce-product-photography",
+  "whatVi": "Tạo bộ ảnh thống nhất theo SKU, gồm ảnh chính (hero), cận cảnh chi tiết và bối cảnh sử dụng (lifestyle).",
+  "useVi": "Làm ảnh AI cho nhiều sản phẩm thời trang, mỹ phẩm, phong thủy và gia dụng, giảm nhu cầu chụp studio.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "ugc",
+  "whatVi": "Tạo video UGC với người review, talking-head, mở hộp, phản ứng và video dọc có lời đọc.",
+  "useVi": "Làm nội dung review hoặc đập hộp cho TikTok, Reels, Shorts của shop và KOC Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "n0an/ffmpeg-skill",
+  "skill": "ffmpeg-skill",
+  "whatVi": "Tập hợp công thức FFmpeg theo tác vụ để AI tạo lệnh xử lý video và âm thanh phù hợp.",
+  "useVi": "Nén video, chuyển khung 16:9 sang 9:16, tách nhạc và ghép phụ đề tự động.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "localize-and-repurpose",
+  "whatVi": "Bản địa hóa lời đọc, đồng bộ thời gian phụ đề và điều chỉnh khung hình theo từng nền tảng.",
+  "useVi": "Việt hóa video nước ngoài hoặc chuyển video YouTube ngang thành các clip TikTok, Reels dọc.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "fal-recipes",
+  "whatVi": "Cung cấp pipeline mẫu cho nhép môi, thử đồ ảo, phục hồi ảnh cũ và tạo video kèm âm thanh.",
+  "useVi": "Tạo nội dung thử đồ cho shop thời trang hoặc video MC ảo nói tiếng Việt khớp khẩu hình.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "elevenlabs/skills",
+  "skill": "skills",
+  "whatVi": "Hỗ trợ tạo giọng đọc tự nhiên (TTS), nhân bản giọng nói (voice cloning) và hội thoại âm thanh.",
+  "useVi": "Lồng tiếng Việt cho TikTok, YouTube, sách nói hoặc tổng đài chăm sóc khách hàng tự động.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "fal-prompting",
+  "whatVi": "Hướng dẫn viết prompt theo từng model ảnh, video như Kling, GPT Image 2 và Happy Horse.",
+  "useVi": "Diễn đạt yêu cầu tạo ảnh, video rõ hơn, giảm các lượt thử API không cần thiết.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "smixs/visual-skills",
+  "skill": "visual-skills",
+  "whatVi": "Bộ kỹ năng đạo diễn AI hỗ trợ prompt và điều phối Kling, Veo, Seedance, Runway Gen-4, Luma cùng Sora.",
+  "useVi": "Tạo cảnh phim AI cho quảng cáo thương hiệu, bất động sản và nội dung giải trí.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "remotion-dev/skills",
+  "skill": "remotion-best-practices",
+  "whatVi": "Hướng dẫn AI agent lập trình video tự động bằng React/TypeScript theo các thực hành của Remotion.",
+  "useVi": "Render hàng loạt TikTok, Reels hoặc Shorts về sản phẩm và tin tức tài chính.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "veniceai/skills",
+  "skill": "venice-audio-speech",
+  "whatVi": "Chuyển văn bản thành giọng nói (TTS), cho phép chọn giọng, định dạng và phát âm thanh streaming.",
+  "useVi": "Sản xuất lời đọc cho video ngắn, podcast và clip giới thiệu sản phẩm.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "runwayml/skills",
+  "skill": "skills",
+  "whatVi": "Hướng dẫn tích hợp Runway API và SDK chính thức để tự động hóa quá trình tạo video.",
+  "useVi": "Bổ sung tạo video AI vào ứng dụng riêng hoặc luồng tự động hóa n8n.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "MieMieeeee/comfyui-agent-skill",
+  "skill": "comfyui-agent-skill",
+  "whatVi": "Gọi workflow ComfyUI trên máy chủ cục bộ qua CLI và nhận kết quả ở định dạng JSON.",
+  "useVi": "Chạy hàng loạt ảnh, video bằng GPU tại chỗ với Flux, SDXL, Wan mà không phải trả phí API.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "Sunwood-ai-labs/hyperframes-motion-reel-skill",
+  "skill": "hyperframes-motion-reel-skill",
+  "whatVi": "Kết hợp HyperFrames, GSAP, SVG/Canvas để dựng showreel motion graphics đồng bộ nhạc ở 120 BPM và 60 FPS.",
+  "useVi": "Tạo video highlight dự án, tổng kết sự kiện và quảng cáo cắt theo nhịp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "browser-use/video-use",
+  "skill": "video-use",
+  "whatVi": "Cho coding agent chỉnh video bằng bộ lọc màu grade.py, hoạt họa và hiệu ứng FFmpeg.",
+  "useVi": "Chỉnh màu, chèn hiệu ứng cho nhiều video ngắn trước khi xuất bản.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "heygen-com/liveavatar-agent-skills",
+  "skill": "liveavatar-agent-skills",
+  "whatVi": "Kết nối avatar tương tác thời gian thực với giọng nói ElevenLabs.",
+  "useVi": "Xây trợ lý livestream hoặc nhân viên tư vấn qua video trực tiếp trên website bán hàng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "fal-workflow",
+  "whatVi": "Tạo workflow JSON hoặc điều phối CLI genmedia để tự động chạy chuỗi bước sinh ảnh, video.",
+  "useVi": "Kết nối n8n và máy chủ nội bộ để vận hành dây chuyền sản xuất nội dung hằng ngày.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "nateherkai/herk-edit-kit",
+  "skill": "herk-edit-kit",
+  "whatVi": "Bộ công cụ biên tập trên HyperFrames cho Codex/Claude Code, sử dụng footage sẵn có của người dùng.",
+  "useVi": "Biến video quay thô bằng điện thoại thành clip có cắt ghép, chữ và hiệu ứng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "runwayml/runway-studio-skills",
+  "skill": "runway-studio-skills",
+  "whatVi": "Đưa công cụ tạo, chỉnh sửa video của Runway Studio vào quy trình làm việc với AI agent.",
+  "useVi": "Dựng video sáng tạo, thay bối cảnh và bổ sung kỹ xảo cho nội dung marketing.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "fal-models-catalog",
+  "whatVi": "Danh mục chọn lọc model cho 10 nhóm tác vụ, gồm text-to-image, image-to-video, video-to-video, 3D và âm thanh.",
+  "useVi": "Hỗ trợ agent chọn model phù hợp yêu cầu, cân nhắc đồng thời chi phí và chất lượng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "kajisho5/ffmpeg-skill",
+  "skill": "ffmpeg-skill",
+  "whatVi": "Dùng FFmpeg cục bộ để AI coding agent xây dựng đồ thị cắt ghép và kiểm soát quá trình dựng video.",
+  "useVi": "Tự động biên tập trên máy cá nhân, gồm iMac, với công cụ miễn phí và không cần dịch vụ dựng cloud.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "product-ad-campaign",
+  "whatVi": "Chuẩn bị tài nguyên quảng cáo đồng bộ: hình chủ đạo, phiên bản theo từng kênh và video chuyển động.",
+  "useVi": "Triển khai chiến dịch ra mắt sản phẩm trên Facebook, TikTok, Zalo và website với kích thước phù hợp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "veniceai/skills",
+  "skill": "venice-audio-music",
+  "whatVi": "Tạo nhạc nền AI theo yêu cầu qua API, theo dõi hàng đợi và tải bản nhạc hoàn chỉnh.",
+  "useVi": "Chuẩn bị nhạc nền cho TikTok, Reels, YouTube và livestream bán hàng, theo điều khoản sử dụng của dịch vụ.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "browser-act/skills",
+  "skill": "youtube-api-skill",
+  "whatVi": "Tự động lấy thông tin video, lượt xem, bình luận, lượt thích và dữ liệu kênh YouTube theo từ khóa.",
+  "useVi": "Theo dõi kênh đối thủ, tìm chủ đề đang lên trong tài chính, crypto và bất động sản.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "veniceai/skills",
+  "skill": "venice-image-edit",
+  "whatVi": "Tự động chỉnh ảnh qua API, gồm tăng độ phân giải (upscale) và tách nền.",
+  "useVi": "Xử lý hàng loạt ảnh sản phẩm để đăng Shopee, TikTok Shop hoặc website bán hàng.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "nexu-io/open-design",
+  "skill": "fal-vision",
+  "whatVi": "Phân tích ảnh bằng cách tách đối tượng, nhận diện vật thể, đọc chữ (OCR) và hỏi đáp nội dung.",
+  "useVi": "Lấy thông tin từ ảnh hóa đơn, sổ đỏ, bảng giá đối thủ hoặc phân loại ảnh sản phẩm.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "storytelling",
+  "whatVi": "Lên storyboard và xây phim ngắn nhiều cảnh, chú trọng sự liên tục của câu chuyện và hình ảnh.",
+  "useVi": "Sản xuất video kể chuyện thương hiệu, clip có cốt truyện dành cho mạng xã hội.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "fal-ai-community/skills",
+  "skill": "cinematography",
+  "whatVi": "Hướng dẫn góc quay, ánh sáng, ống kính, màu sắc và chuyển động máy cho ảnh, video theo ngôn ngữ điện ảnh.",
+  "useVi": "Cải thiện hình ảnh TVC, video giới thiệu bất động sản và sản phẩm cao cấp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "heygen-com/hyperframes",
+  "skill": "hyperframes",
+  "whatVi": "Dựng video mã nguồn mở bằng HTML/CSS/JavaScript và GSAP, hỗ trợ xem trước trực tiếp và xuất MP4.",
+  "useVi": "Làm video chữ động, intro sản phẩm, tin tức tài chính hoặc crypto có hiển thị dấu tiếng Việt.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "elayadesign/skills",
+  "skill": "figma-designer",
+  "whatVi": "Hỗ trợ agent lên bố cục trong Figma và phát triển thành thiết kế landing page hoàn chỉnh.",
+  "useVi": "Rút ngắn khâu làm mockup web, app trước khi chuyển sang lập trình.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "brand-guidelines",
+  "whatVi": "Áp dụng quy chuẩn thương hiệu về màu, logo và phông chữ vào các sản phẩm AI tạo ra.",
+  "useVi": "Giữ tài liệu, hình ảnh thống nhất với nhận diện công ty, chẳng hạn Welhome hoặc Khổng Khôi.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "theme-factory",
+  "whatVi": "Tạo, áp dụng hệ chủ đề màu sắc và typography cho tài liệu, slide cùng website.",
+  "useVi": "Đồng bộ báo cáo, bài thuyết trình và web theo màu sắc thương hiệu hoặc định hướng phong thủy.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "vercel-labs/skills",
+  "skill": "next-best-practices",
+  "whatVi": "Cung cấp các mẫu kiến trúc và thực hành tối ưu hiệu năng khi phát triển Next.js.",
+  "useVi": "Xây website tải nhanh, hỗ trợ SEO cho dự án thương mại và PropTech tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "skill": "ui-ux-pro-max-skill",
+  "whatVi": "Bổ sung hướng dẫn tư duy UI/UX và xây dựng hệ thống giao diện cho AI agent.",
+  "useVi": "Lên thiết kế web hoặc ứng dụng di động và giảm công sức thiết kế ban đầu.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "frontend-design",
+  "whatVi": "Hỗ trợ thiết kế, lập trình giao diện web và component UI dùng trong sản phẩm thực tế.",
+  "useVi": "Xây dựng landing page bán hàng, website công ty và dashboard quản trị có bố cục chỉn chu.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "WordPress/agent-skills",
+  "skill": "agent-skills",
+  "whatVi": "Bộ skill WordPress hướng dẫn phát triển block, theme và plugin theo các yêu cầu bảo mật.",
+  "useVi": "Tùy biến, nâng cấp và tối ưu website doanh nghiệp hoặc trang tin WordPress tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "callstackincubator/agent-skills",
+  "skill": "react-native-best-practices",
+  "whatVi": "Hướng dẫn cải thiện hiệu năng của ứng dụng di động viết bằng React Native.",
+  "useVi": "Phát triển ứng dụng iOS/Android mượt hơn với đội ngũ quy mô nhỏ.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "vercel-labs/agent-skills",
+  "skill": "web-design-guidelines",
+  "whatVi": "Kiểm tra mã giao diện theo Web Interface Guidelines và yêu cầu về khả năng truy cập.",
+  "useVi": "Rà soát, cải thiện trải nghiệm người dùng trên website doanh nghiệp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "vercel-labs/skills",
+  "skill": "find-skills",
+  "whatVi": "Khám phá và cài đặt các AI agent skill mã nguồn mở trên skills.sh bằng CLI.",
+  "useVi": "Mở rộng bộ kỹ năng cho Claude Code, Gemini CLI và Cursor theo nhu cầu công việc.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "czlonkowski/n8n-skills",
+  "skill": "n8n-skills",
+  "whatVi": "Hướng dẫn viết Custom Code Tool, cấu hình node và xây workflow n8n cho công việc thực tế.",
+  "useVi": "Tự thiết kế quy trình báo cáo, mạng xã hội và CRM trên n8n, gồm môi trường iMac.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "anthropics/skills",
+  "skill": "mcp-builder",
+  "whatVi": "Hướng dẫn tạo MCP server nhằm kết nối AI agent với API và dịch vụ nội bộ.",
+  "useVi": "Xây cổng tích hợp với phần mềm kế toán, CRM, n8n hoặc Zalo OA tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "JuliusBrussee/caveman",
+  "skill": "caveman",
+  "whatVi": "Kết hợp skill và local proxy để nén đầu ra công cụ, rút gọn phản hồi, tiết kiệm token và vẫn khôi phục được bản gốc.",
+  "useVi": "Giảm lượng token và chi phí API khi vận hành AI agent thường xuyên.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "stablyai/orca",
+  "skill": "orca",
+  "whatVi": "Chạy nhiều coding agent như Claude Code, Codex và Gemini CLI trên các worktree riêng biệt.",
+  "useVi": "Giao việc song song cho nhiều bot AI, tách môi trường mã nguồn để hạn chế xung đột.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "obra/superpowers",
+  "skill": "superpowers",
+  "whatVi": "Tập hợp kỹ năng brainstorming, writing-plans, điều phối nhiều subagent và kiểm thử có hệ thống.",
+  "useVi": "Tổ chức mô hình nhiều agent theo tầng để quản lý đồng thời các dự án.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "tmolavi/n8n-agent-skills",
+  "skill": "n8n-agent-skills",
+  "whatVi": "Hướng dẫn agent thiết kế, lint, debug và vận hành workflow n8n ổn định.",
+  "useVi": "Giảm công sức tìm, sửa lỗi trong các luồng tự động hóa n8n nhiều bước.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "composiohq/composio",
+  "skill": "composio",
+  "whatVi": "Kết nối AI agent với hơn 1.000 ứng dụng bên ngoài qua cơ chế xác thực được quản lý sẵn.",
+  "useVi": "Liên kết CRM, Notion, Slack, Gmail và Sheets để tự động hóa công việc doanh nghiệp.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "DietrichGebert/ponytail",
+  "skill": "ponytail",
+  "whatVi": "Hướng dẫn agent tư duy tinh gọn như lập trình viên senior, tái sử dụng mã và rà soát bảo mật, hiệu năng.",
+  "useVi": "Hạn chế mã dư thừa do AI tạo ra để hệ thống gọn hơn và thuận tiện bảo trì.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "mattpocock/skills",
+  "skill": "skills",
+  "whatVi": "Bộ kỹ năng phát triển phần mềm gồm code-review, TDD, grill-me, diagnosing-bugs và tổ chức kiến trúc codebase.",
+  "useVi": "Thống nhất chất lượng mã, giảm lỗi khi dùng AI xây dựng website hoặc phần mềm.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "MiniMax-AI/skills",
+  "skill": "skills",
+  "whatVi": "Bộ 11 kỹ năng cho AI agent phát triển phần mềm và tạo tài liệu, nội dung đa phương tiện.",
+  "useVi": "Mở rộng khả năng lập trình và xử lý tài liệu trong hệ sinh thái mô hình MiniMax.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "cloudflare/skills",
+  "skill": "cloudflare",
+  "whatVi": "Tập hợp kỹ năng sử dụng Cloudflare Workers, Pages, R2/D1, AI, bảo mật và mạng.",
+  "useVi": "Triển khai website hoặc API tốc độ cao với chi phí phù hợp và bổ sung khả năng chống DDoS.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "supabase/agent-skills",
+  "skill": "postgres-best-practices",
+  "whatVi": "Hướng dẫn thiết kế dữ liệu, viết truy vấn và tối ưu PostgreSQL trên Supabase.",
+  "useVi": "Phát triển backend chi phí thấp, có khả năng mở rộng cho startup và ứng dụng tại Việt Nam.",
+  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
+ },
+ {
+  "repo": "blader/humanizer",
+  "skill": "humanizer",
+  "whatVi": "Xoá dấu vết văn AI, làm câu chữ Claude viết ra tự nhiên như người viết.",
+  "useVi": "Viết bài, email, caption nghe tự nhiên hơn.",
+  "note": "Nhóm FB Claude: top 14 skill nên cài (66 like, 147 bình luận, 26 chia sẻ)",
+  "fb": true
+ },
+ {
+  "repo": "mattpocock/skills",
+  "skill": "grill-me",
+  "whatVi": "Phỏng vấn ngược bạn từng vòng câu hỏi để làm rõ kế hoạch hoặc thiết kế trước khi làm.",
+  "useVi": "Chốt yêu cầu dự án, ý tưởng sản phẩm trước khi code.",
+  "note": "Nhóm FB AI Artworks VN: Skills For Real Engineers 1.2 (88 like, 74 chia sẻ)",
+  "fb": true
+ },
+ {
+  "repo": "mvanhorn/last30days-skill",
+  "skill": "last30days",
+  "whatVi": "Tổng hợp những gì cộng đồng bàn về một chủ đề trong 30 ngày qua.",
+  "useVi": "Nghiên cứu xu hướng, đối thủ, chủ đề nóng.",
+  "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
+  "fb": true
+ },
+ {
+  "repo": "obra/superpowers",
+  "skill": null,
+  "whatVi": "Bộ quy trình làm việc cho AI: brainstorm, lập kế hoạch, TDD, debug có hệ thống, review code.",
+  "useVi": "Giúp AI làm dự án code theo quy trình bài bản.",
+  "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
+  "fb": true
+ },
+ {
+  "repo": "elementalsouls/Claude-BugHunter",
+  "skill": null,
+  "whatVi": "Bộ 85 skill săn lỗi bảo mật và red-team cho Claude Code.",
+  "useVi": "Dành cho người làm bảo mật, bug bounty. Chỉ dùng trên hệ thống bạn được phép kiểm thử.",
+  "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
+  "fb": true
+ },
+ {
+  "repo": "affaan-m/everything-claude-code",
+  "skill": null,
+  "whatVi": "Bộ tổng hợp lớn gồm agent, lệnh, skill, rule và hook cho Claude Code.",
+  "useVi": "Thiết lập Claude Code đầy đủ cho lập trình viên.",
+  "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
+  "fb": true
+ },
+ {
+  "repo": "xtieume/testcase",
+  "skill": "testcase",
+  "whatVi": "Đưa requirement vào, AI viết test case (positive, negative, boundary…) rồi tự rà lại case còn thiếu, xuất CSV.",
+  "useVi": "Viết test case cho dự án phần mềm, QA.",
+  "note": "Nhóm FB AI Artworks VN (10 like, 14 chia sẻ)",
+  "fb": true
+ },
+ {
+  "repo": "xtieume/testcase",
+  "skill": "docs-review",
+  "whatVi": "Đối chiếu tài liệu với spec, chấm từng ý có, thiếu hay mâu thuẫn, kèm trích dẫn.",
+  "useVi": "Rà tài liệu dự án so với yêu cầu.",
+  "note": "Nhóm FB AI Artworks VN (10 like, 14 chia sẻ)",
+  "fb": true
+ },
+ {
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "skill": "ui-ux-pro-max",
+  "whatVi": "Gợi ý thiết kế UI/UX chuyên nghiệp: màu, font, bố cục, phát hiện lỗi tương phản và nút quá nhỏ.",
+  "useVi": "Rà soát và làm đẹp website, landing page.",
+  "note": "Bài FB Phan Đông Giang: Top 100 AI Skill (33 like, 14 chia sẻ)",
+  "fb": true
+ }
+]

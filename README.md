@@ -15,6 +15,8 @@
   <img src="https://img.shields.io/badge/license-MIT-f54e00" alt="MIT license">
 </p>
 
+<p align="center"><a href="https://nguyenhoanggiphat1404-arch.github.io/stackbook/"><b>Open StackBook on the web</b></a>: browse 1,200+ community skills, or load your own handbook.</p>
+
 ![StackBook: every skill you have, in one place](docs/hero.png)
 
 **97 of 100 prompts, the right call.** Pop up when two or more skills fit, stay quiet on questions, small talk and follow-ups. Tested across 100 prompts in English and Vietnamese, plus 60 fresh ones it never saw while being tuned (59 right).

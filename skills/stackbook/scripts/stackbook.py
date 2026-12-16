@@ -219,6 +219,21 @@ def popup_demo(skills):
                    f'<span>&middot; {html.escape(s["what"][:90])}</span></div></div>' for s in picks[:3])
 
 
+def write_page(skills, out):
+    """Write the handbook page for these skills to `out` (creating its folder)."""
+    out = os.path.expanduser(out)
+    if os.path.dirname(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+    data = json.dumps(skills).replace("</", "<\\/")
+    with open(out, "w", encoding="utf-8") as f:
+        tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
+        if os.path.exists(tpl):  # the full StackBook UI; the built-in page below is the fallback
+            with open(tpl, encoding="utf-8") as t:
+                f.write(t.read().replace("__DATA__", data, 1))
+        else:
+            f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
+
+
 DEFAULT_ROOTS = [  # personal + project skill folders of the common agents (Agent Skills / SKILL.md standard)
     "~/.claude/skills", "~/.claude/plugins", "~/.codex/skills", "~/.codex/plugins", "~/.agents/skills",
     "~/.config/agents/skills", "~/.gemini/skills", "~/.gemini/extensions", "~/.copilot/skills",
@@ -241,14 +256,7 @@ if __name__ == "__main__":
     if not skills:
         raise SystemExit("No SKILL.md files found. Pass the folder that holds your skills, e.g. python3 stackbook.py ~/my-skills")
     assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
-    data = json.dumps(skills).replace("</", "<\\/")
-    with open(a.out, "w", encoding="utf-8") as f:
-        tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
-        if os.path.exists(tpl):  # the full StackBook UI; the built-in page below is the fallback
-            with open(tpl, encoding="utf-8") as t:
-                f.write(t.read().replace("__DATA__", data, 1))
-        else:
-            f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
+    write_page(skills, a.out)
     print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes -> {a.out}")
     if not a.no_open:
-        webbrowser.open("file://" + os.path.abspath(a.out))
+        webbrowser.open("file://" + os.path.abspath(os.path.expanduser(a.out)))

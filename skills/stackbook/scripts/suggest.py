@@ -12,21 +12,38 @@ from vi_terms import VI_ASCII, has_task_verb, is_vietnamese, starts_with_task_ve
 
 CACHE = os.path.expanduser("~/.cache/stackbook/skills.json")
 OFF_FILE = os.path.expanduser("~/.config/stackbook/popup-off")
+HANDBOOK = os.path.expanduser("~/.stackbook/stackbook.html")
 MIN_WORDS, MIN_SCORE, HINTS = 4, 5.0, 8
 
 
-def load_skills():
+def load_skills(notes=None):
+    """Installed skills, re-scanned at most every 10 minutes. When a re-scan finds skills added
+    or removed, rebuild the handbook so the web's Refresh button picks them up; new ones also get a line in `notes`."""
     roots = [r for r in stackbook.DEFAULT_ROOTS if os.path.isdir(os.path.expanduser(r))]
+    old = None
     try:
+        with open(CACHE, encoding="utf-8") as f:
+            old = json.load(f)
         if time.time() - os.path.getmtime(CACHE) < 600:
-            with open(CACHE, encoding="utf-8") as f:
-                return json.load(f)
+            return old
     except (OSError, ValueError):
         pass
     skills = stackbook.collect(roots)
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, "w", encoding="utf-8") as f:
         json.dump(skills, f)
+    if notes is not None and old is not None:
+        now, before = {s["id"] for s in skills}, {s["id"] for s in old}
+        added, removed = sorted(now - before), before - now
+        if added or removed:
+            try:
+                stackbook.write_page(skills, HANDBOOK)  # keep the handbook in step, uninstalls included
+            except OSError:
+                return skills
+            if added:
+                names = ", ".join(i.split(":")[-1] for i in added[:3]) + (" ..." if len(added) > 3 else "")
+                notes.append(f"StackBook: {len(added)} new skill(s) installed ({names}). The handbook at {HANDBOOK} "
+                             "was rebuilt. Tell the user this in one short line, and that they can click Refresh on the StackBook web.")
     return skills
 
 
@@ -152,9 +169,13 @@ def hook():
 
 def run_hook():
     data = json.load(sys.stdin)
+    notes = []
+    skills = load_skills(notes)
+    for note in notes:
+        print(note)
     if os.environ.get("STACKBOOK_POPUP") == "off" or os.path.exists(OFF_FILE):
         return
-    if not should_popup(data.get("prompt", ""), load_skills()):
+    if not should_popup(data.get("prompt", ""), skills):
         return
     print("skill-popup: several installed skills may fit this request. Before doing anything else, choose the 3 skills "
           "from your available skills that fit it best, judging by meaning. Then call AskUserQuestion with one option per "
