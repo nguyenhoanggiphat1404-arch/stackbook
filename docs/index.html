@@ -1045,6 +1045,7 @@
     .skill-ico.is-brand { background: #ffffff; border-color: #d2d2d7; }
     [data-theme="dark"] .skill-ico.is-brand { background: #f5f5f7; border-color: #333336; }
     .skill-ico.is-brand img { width: 68%; height: 68%; object-fit: contain; display: block; }
+    .skill-ico .skill-logo[src^="skill-icons/art-"],
     .skill-ico .skill-logo[src="skill-icons/ponytail.png"] { object-fit:contain; padding:2px; box-sizing:border-box }
     .skill-ico.has-logo { position: relative; overflow: hidden; }
     .skill-ico .skill-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; border-radius: inherit; }
@@ -3148,11 +3149,13 @@
         "landing-page-polish": { kind: "brand", key: "figma" }
       };
 
+      let repoIcons = {};
       const ORG_LOGOS = {"101-skills": "https://avatars.githubusercontent.com/u/301088244?s=80&v=4", "wordpress": "https://avatars.githubusercontent.com/u/276006?s=80&v=4", "leadmagic": "https://avatars.githubusercontent.com/u/131629789?s=80&v=4", "anthropics": "https://avatars.githubusercontent.com/u/76263028?s=80&v=4", "browser-act": "https://avatars.githubusercontent.com/u/255086931?s=80&v=4", "better-auth": "https://avatars.githubusercontent.com/u/163827765?s=80&v=4", "amplitude": "https://avatars.githubusercontent.com/u/2291562?s=80&v=4", "browser-use": "https://avatars.githubusercontent.com/u/192012301?s=80&v=4", "cloudflare": "https://avatars.githubusercontent.com/u/314135?s=80&v=4", "composiohq": "https://avatars.githubusercontent.com/u/128464815?s=80&v=4", "callstackincubator": "https://avatars.githubusercontent.com/u/40356278?s=80&v=4", "convex": "https://avatars.githubusercontent.com/u/81530787?s=80&v=4", "firebase": "https://avatars.githubusercontent.com/u/1335026?s=80&v=4", "fal-ai-community": "https://avatars.githubusercontent.com/u/165324665?s=80&v=4", "designed-by-ai": "https://avatars.githubusercontent.com/u/324864681?s=80&v=4", "heygen-com": "https://avatars.githubusercontent.com/u/65394575?s=80&v=4", "googleworkspace": "https://avatars.githubusercontent.com/u/3708359?s=80&v=4", "firecrawl": "https://avatars.githubusercontent.com/u/135057108?s=80&v=4", "flowkit-labs": "https://avatars.githubusercontent.com/u/316082748?s=80&v=4", "larksuite": "https://avatars.githubusercontent.com/u/54944174?s=80&v=4", "higgsfield-ai": "https://avatars.githubusercontent.com/u/146205480?s=80&v=4", "nextlevelbuilder": "https://avatars.githubusercontent.com/u/246974152?s=80&v=4", "nexu-io": "https://avatars.githubusercontent.com/u/263625318?s=80&v=4", "nexscope-ai": "https://avatars.githubusercontent.com/u/265748764?s=80&v=4", "obsidianmd": "https://avatars.githubusercontent.com/u/65011256?s=80&v=4", "remotion-dev": "https://avatars.githubusercontent.com/u/85344006?s=80&v=4", "prisma": "https://avatars.githubusercontent.com/u/17219288?s=80&v=4", "prime-skills": "https://avatars.githubusercontent.com/u/304254504?s=80&v=4", "serpapi": "https://avatars.githubusercontent.com/u/34724717?s=80&v=4", "runwayml": "https://avatars.githubusercontent.com/u/37351293?s=80&v=4", "stablyai": "https://avatars.githubusercontent.com/u/127256420?s=80&v=4", "vercel-labs": "https://avatars.githubusercontent.com/u/108547162?s=80&v=4", "stripe": "https://avatars.githubusercontent.com/u/856813?s=80&v=4", "uizze": "https://avatars.githubusercontent.com/u/307993953?s=80&v=4", "veniceai": "https://avatars.githubusercontent.com/u/161416315?s=80&v=4", "squirrelscan": "https://avatars.githubusercontent.com/u/252655516?s=80&v=4", "typefully": "https://avatars.githubusercontent.com/u/74496113?s=80&v=4"};
       const BRAND_ORGS = {"supabase": "supabase", "stripe": "stripe", "notion": "makenotion", "slack": "slackapi", "figma": "figma", "github": "github", "docker": "docker", "kubernetes": "kubernetes", "k8s": "kubernetes", "aws": "aws", "azure": "Azure", "gcp": "GoogleCloudPlatform", "firebase": "firebase", "vercel": "vercel", "nextjs": "vercel", "shopify": "Shopify", "wordpress": "WordPress", "n8n": "n8n-io", "cloudflare": "cloudflare", "sentry": "getsentry", "postgres": "postgres", "postgresql": "postgres", "prisma": "prisma", "openai": "openai", "anthropic": "anthropics", "playwright": "microsoft", "terraform": "hashicorp", "mongodb": "mongodb", "redis": "redis", "grafana": "grafana", "datadog": "DataDog", "linear": "linear", "jira": "atlassian", "confluence": "atlassian", "hubspot": "HubSpot", "salesforce": "salesforce", "twilio": "twilio", "remotion": "remotion-dev", "heygen": "heygen-com", "elevenlabs": "elevenlabs", "airtable": "Airtable", "zapier": "zapier", "tailwind": "tailwindlabs", "tailwindcss": "tailwindlabs", "react": "facebook", "langchain": "langchain-ai", "huggingface": "huggingface", "pytorch": "pytorch", "pandas": "pandas-dev", "dbt": "dbt-labs", "snowflake": "snowflakedb", "databricks": "databricks", "obsidian": "obsidianmd", "canva": "canva", "firecrawl": "firecrawl", "convex": "convex", "gemini": "google-gemini", "flutter": "flutter", "unity": "Unity-Technologies", "godot": "godotengine", "expo": "expo", "svelte": "sveltejs", "vue": "vuejs", "angular": "angular", "django": "django", "fastapi": "fastapi", "rails": "rails", "laravel": "laravel", "kafka": "apache", "airflow": "apache", "spark": "apache"};
       function skillLogo(skill) {
         if (!skill) return '';
         const name = (skill.name || '').toLowerCase();
+        if (skill.repo && repoIcons[skill.repo]) return 'skill-icons/' + repoIcons[skill.repo].file;
         if (skill.repo === 'dietrichgebert/ponytail' || (!skill.repo && /^ponytail(?:-|$)/.test(name))) return 'skill-icons/ponytail.png';
         if (skill.repo === 'mattpocock/skills' || (!skill.repo && name === 'grill-me')) return 'skill-icons/matt-pocock.png';
         if (skill.logo) return skill.logo;
@@ -3188,7 +3191,11 @@
         const logo = skillLogo(skill);
         if (logo) {
           const glyph = GLYPH_SVGS[spec.key] || GLYPH_SVGS['doc-text'];
-          return '<span class="skill-ico is-glyph has-logo ' + (spec.tone || 'tone-ink') + '" style="' + boxStyle + '" aria-hidden="true">' + glyph +
+          const icon = repoIcons[skill.repo];
+          const label = icon && (state.lang === 'vi'
+            ? { project: 'Logo dự án', organization: 'Ảnh tổ chức GitHub', author: 'Ảnh tác giả GitHub' }
+            : { project: 'Project logo', organization: 'GitHub organization', author: 'GitHub author' })[icon.kind];
+          return '<span title="' + esc(label ? label + ' · ' + skill.repo : '') + '" class="skill-ico is-glyph has-logo ' + (spec.tone || 'tone-ink') + '" style="' + boxStyle + '" aria-hidden="true">' + glyph +
             '<img class="skill-logo" src="' + esc(logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" /></span>';
         }
         if (spec.kind === 'brand' && VNLOGOS_BRAND_URIS[spec.key]) {
@@ -4950,10 +4957,12 @@
 
       async function loadGithubCatalog() {
         try {
-          const [res, snapshot] = await Promise.all([
+          const [icons, res, snapshot] = await Promise.all([
+            fetch('skill-icons/sources.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
             fetch('catalog-github.json', { cache: 'no-cache' }),
             fetch('repo-stars.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
+          repoIcons = icons || {};
           repoStars = snapshot?.stars || {};
           starDate = snapshot?.updatedAt?.slice(0, 10) || '';
           if (!res.ok) return;

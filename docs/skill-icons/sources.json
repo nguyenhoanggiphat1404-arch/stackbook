@@ -1,0 +1,642 @@
+{
+  "101-skills/superpowers": {
+    "file": "av-101-skills.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/301088244?s=120&v=4"
+  },
+  "aaron-he-zhu/aaron-marketing-skills": {
+    "file": "av-aaron-he-zhu.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/139607425?s=120&v=4"
+  },
+  "abubakrchan/product-launch-motion": {
+    "file": "av-abubakrchan.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/89600478?s=120&v=4"
+  },
+  "addyosmani/agent-skills": {
+    "file": "av-addyosmani.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/110953?s=120&v=4"
+  },
+  "addyosmani/web-quality-skills": {
+    "file": "av-addyosmani.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/110953?s=120&v=4"
+  },
+  "affaan-m/ecc": {
+    "file": "art-affaan-m__ecc.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/affaan-m/ecc/main/assets/ecc-icon.svg"
+  },
+  "affaan-m/everything-claude-code": {
+    "file": "art-affaan-m__ecc.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/affaan-m/ecc/main/assets/ecc-icon.svg"
+  },
+  "agricidaniel/claude-seo": {
+    "file": "art-agricidaniel__claude-seo.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/agricidaniel/claude-seo/main/assets/plugin-logo.png"
+  },
+  "agricidaniel/claude-youtube": {
+    "file": "av-agricidaniel.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/223140489?s=120&v=4"
+  },
+  "amplitude/mcp-marketplace": {
+    "file": "av-amplitude.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/2291562?s=120&v=4"
+  },
+  "anthropics/skills": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "arvindrk/extract-design-system": {
+    "file": "av-arvindrk.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/7334372?s=120&v=4"
+  },
+  "ayghri/i-have-adhd": {
+    "file": "art-ayghri__i-have-adhd.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/ayghri/i-have-adhd/main/logo.png"
+  },
+  "barty-bart/motion-graphics": {
+    "file": "av-barty-bart.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/169445477?s=120&v=4"
+  },
+  "better-auth/skills": {
+    "file": "av-better-auth.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/163827765?s=120&v=4"
+  },
+  "blader/humanizer": {
+    "file": "art-blader__humanizer.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/blader/humanizer/main/.codex-plugin/logo.png"
+  },
+  "bomx/super-video-maker-skill": {
+    "file": "av-bomx.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/46754033?s=120&v=4"
+  },
+  "browser-act/skills": {
+    "file": "av-browser-act.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/255086931?s=120&v=4"
+  },
+  "browser-use/browser-use": {
+    "file": "av-browser-use.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/192012301?s=120&v=4"
+  },
+  "browser-use/video-use": {
+    "file": "av-browser-use.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/192012301?s=120&v=4"
+  },
+  "callstackincubator/agent-skills": {
+    "file": "av-callstackincubator.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/40356278?s=120&v=4"
+  },
+  "charlie947/motion-graphics-skills": {
+    "file": "av-charlie947.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/255382850?s=120&v=4"
+  },
+  "claude-office-skills/skills": {
+    "file": "av-claude-office-skills.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/258027507?s=120&v=4"
+  },
+  "cloudflare/security-audit-skill": {
+    "file": "av-cloudflare.jpg",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/314135?s=120&v=4"
+  },
+  "cloudflare/skills": {
+    "file": "art-cloudflare__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/cloudflare/skills/main/icon.png"
+  },
+  "composiohq/composio": {
+    "file": "art-composiohq__composio.svg",
+    "kind": "project",
+    "source": "https://brand.composio.dev/logos/Logomark-Black.svg"
+  },
+  "conardli/garden-skills": {
+    "file": "av-conardli.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/30708545?s=120&v=4"
+  },
+  "convex/agent-skills": {
+    "file": "av-convex.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/81530787?s=120&v=4"
+  },
+  "coreyhaines31/marketingskills": {
+    "file": "av-coreyhaines31.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/34802794?s=120&v=4"
+  },
+  "czlonkowski/n8n-skills": {
+    "file": "av-czlonkowski.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/56956555?s=120&v=4"
+  },
+  "designed-by-ai/skills": {
+    "file": "av-designed-by-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/324864681?s=120&v=4"
+  },
+  "dietrichgebert/ponytail": {
+    "file": "ponytail.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/DietrichGebert/ponytail/main/assets/logo.png"
+  },
+  "digitalsamba/agent-video-toolkit": {
+    "file": "av-digitalsamba.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/116197983?s=120&v=4"
+  },
+  "ecliptic-ai/skills": {
+    "file": "av-ecliptic-ai.jpg",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/202462386?s=120&v=4"
+  },
+  "elayadesign/skills": {
+    "file": "av-elayadesign.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/218383883?s=120&v=4"
+  },
+  "elementalsouls/claude-bughunter": {
+    "file": "av-elementalsouls.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/49252733?s=120&v=4"
+  },
+  "elevenlabs/skills": {
+    "file": "av-elevenlabs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/94471909?s=120&v=4"
+  },
+  "emilkowalski/skills": {
+    "file": "art-emilkowalski__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/emilkowalski/skills/main/.claude-plugin/icon.png"
+  },
+  "emily2040/seedance-2.0": {
+    "file": "av-emily2040.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/191656017?s=120&v=4"
+  },
+  "ericosiu/ai-marketing-skills": {
+    "file": "av-ericosiu.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/2354382?s=120&v=4"
+  },
+  "fabriqaai/ffmpeg-analyse-video-skill": {
+    "file": "av-fabriqaai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/251339068?s=120&v=4"
+  },
+  "fal-ai-community/skills": {
+    "file": "av-fal-ai-community.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/165324665?s=120&v=4"
+  },
+  "firebase/agent-skills": {
+    "file": "art-firebase__agent-skills.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/firebase/agent-skills/main/assets/firebase-agent-skills_logo.svg"
+  },
+  "firecrawl/cli": {
+    "file": "av-firecrawl.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/135057108?s=120&v=4"
+  },
+  "firecrawl/skills": {
+    "file": "av-firecrawl.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/135057108?s=120&v=4"
+  },
+  "flowkit-labs/skills": {
+    "file": "av-flowkit-labs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/316082748?s=120&v=4"
+  },
+  "gencraft-labs/skills": {
+    "file": "av-gencraft-labs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/338605454?s=120&v=4"
+  },
+  "google-labs-code/stitch-skills": {
+    "file": "av-google-labs-code.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/161364575?s=120&v=4"
+  },
+  "googleworkspace/cli": {
+    "file": "av-googleworkspace.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/3708359?s=120&v=4"
+  },
+  "greensock/gsap-skills": {
+    "file": "art-greensock__gsap-skills.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/greensock/gsap-skills/main/assets/gsap-icon-square.svg"
+  },
+  "heygen-com/hyperframes": {
+    "file": "art-heygen-com__hyperframes.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/heygen-com/hyperframes/main/assets/icon.png"
+  },
+  "heygen-com/liveavatar-agent-skills": {
+    "file": "av-heygen-com.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/65394575?s=120&v=4"
+  },
+  "heygen-com/skills": {
+    "file": "art-heygen-com__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/heygen-com/skills/master/assets/icon.png"
+  },
+  "heyman333/agent-notion-template-docs": {
+    "file": "av-heyman333.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/22214150?s=120&v=4"
+  },
+  "higgsfield-ai/skills": {
+    "file": "art-higgsfield-ai__skills.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/higgsfield-ai/skills/main/assets/icon.svg"
+  },
+  "iart-ai/ad-video-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "iart-ai/explainer-video-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "iart-ai/kinetic-typography-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "iart-ai/map-animation-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "iart-ai/motion-design-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "iart-ai/tiktok-video-skills": {
+    "file": "av-iart-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "intellectronica/agent-skills": {
+    "file": "av-intellectronica.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/46264?s=120&v=4"
+  },
+  "jakeschincariol/youtube-agent-skill": {
+    "file": "av-jakeschincariol.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/196724947?s=120&v=4"
+  },
+  "jakubkrehel/make-interfaces-feel-better": {
+    "file": "av-jakubkrehel.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/87530089?s=120&v=4"
+  },
+  "jimliu/baoyu-skills": {
+    "file": "av-jimliu.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/648674?s=120&v=4"
+  },
+  "josiahsiegel/claude-plugin-marketplace": {
+    "file": "av-josiahsiegel.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/5522990?s=120&v=4"
+  },
+  "juliusbrussee/caveman": {
+    "file": "art-juliusbrussee__caveman.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/juliusbrussee/caveman/main/extension/icons/icon128.png"
+  },
+  "kajisho5/ffmpeg-skill": {
+    "file": "art-kajisho5__ffmpeg-skill.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/kajisho5/ffmpeg-skill/main/.codex-plugin/icon.png"
+  },
+  "kostja94/marketing-skills": {
+    "file": "av-kostja94.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/168074885?s=120&v=4"
+  },
+  "larksuite/cli": {
+    "file": "av-larksuite.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/54944174?s=120&v=4"
+  },
+  "leadmagic/gtm-skills": {
+    "file": "art-leadmagic__gtm-skills.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/leadmagic/gtm-skills/main/assets/leadmagic.svg"
+  },
+  "liamrjohnston/remotion-motion-graphics-skill": {
+    "file": "av-liamrjohnston.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/193749584?s=120&v=4"
+  },
+  "louisblythe/sales-skills": {
+    "file": "av-louisblythe.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/3523701?s=120&v=4"
+  },
+  "lwmxiaobei/yt-dlp-skill": {
+    "file": "av-lwmxiaobei.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/16284775?s=120&v=4"
+  },
+  "mattpocock/skills": {
+    "file": "matt-pocock.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/28293365?s=120&v=4"
+  },
+  "melvynx/video-agent-skills": {
+    "file": "av-melvynx.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/56388157?s=120&v=4"
+  },
+  "mengto/skills": {
+    "file": "av-mengto.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/1065452?s=120&v=4"
+  },
+  "miemieeeee/comfyui-agent-skill": {
+    "file": "av-miemieeeee.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/62429387?s=120&v=4"
+  },
+  "minimax-ai/minimax-h3": {
+    "file": "av-minimax-ai.jpg",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/194880281?s=120&v=4"
+  },
+  "minimax-ai/skills": {
+    "file": "av-minimax-ai.jpg",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/194880281?s=120&v=4"
+  },
+  "moh4696/cinematic-skill": {
+    "file": "av-moh4696.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/110087282?s=120&v=4"
+  },
+  "mvanhorn/last30days-skill": {
+    "file": "art-mvanhorn__last30days-skill.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/mvanhorn/last30days-skill/main/assets/icon.svg"
+  },
+  "nateherkai/herk-edit-kit": {
+    "file": "av-nateherkai.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/253835467?s=120&v=4"
+  },
+  "nexscope-ai/amazon-skills": {
+    "file": "av-nexscope-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/265748764?s=120&v=4"
+  },
+  "nexscope-ai/ecommerce-skills": {
+    "file": "av-nexscope-ai.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/265748764?s=120&v=4"
+  },
+  "nextlevelbuilder/ui-ux-pro-max-skill": {
+    "file": "av-nextlevelbuilder.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/246974152?s=120&v=4"
+  },
+  "nexu-io/open-design": {
+    "file": "art-nexu-io__open-design.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/nexu-io/open-design/main/apps/web/public/app-icon.svg"
+  },
+  "nicolapocock/claude-reel-editor": {
+    "file": "av-nicolapocock.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/276747883?s=120&v=4"
+  },
+  "nutlope/hallmark": {
+    "file": "art-nutlope__hallmark.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/nutlope/hallmark/main/site/apple-touch-icon.png"
+  },
+  "obra/superpowers": {
+    "file": "art-obra__superpowers.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/obra/superpowers/main/assets/app-icon.png"
+  },
+  "obsidianmd/obsidian-skills": {
+    "file": "av-obsidianmd.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/65011256?s=120&v=4"
+  },
+  "openmontageinc/openmontage": {
+    "file": "art-openmontageinc__openmontage.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/OpenMontageInc/OpenMontage/main/assets/monty-light.svg"
+  },
+  "pbakaus/impeccable": {
+    "file": "art-pbakaus__impeccable.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/pbakaus/impeccable/main/cursor-plugin/assets/icon.png"
+  },
+  "prime-skills/runcomfy-agent-skills": {
+    "file": "av-prime-skills.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/304254504?s=120&v=4"
+  },
+  "prisma/skills": {
+    "file": "av-prisma.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/17219288?s=120&v=4"
+  },
+  "reelary/skills": {
+    "file": "av-reelary.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/222165882?s=120&v=4"
+  },
+  "remotion-dev/skills": {
+    "file": "av-remotion-dev.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/85344006?s=120&v=4"
+  },
+  "renezander030/capcut-cli": {
+    "file": "av-renezander030.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/96420681?s=120&v=4"
+  },
+  "runwayml/runway-studio-skills": {
+    "file": "av-runwayml.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/37351293?s=120&v=4"
+  },
+  "runwayml/skills": {
+    "file": "art-runwayml__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/runwayml/skills/main/assets/logo.png"
+  },
+  "samber/developer-relations-skills": {
+    "file": "art-samber__developer-relations-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/samber/developer-relations-skills/main/assets/logo-square.png"
+  },
+  "samuraigpt/generative-media-skills": {
+    "file": "art-samuraigpt__generative-media-skills.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/samuraigpt/generative-media-skills/main/assets/icon.svg"
+  },
+  "scenario-labs/skills": {
+    "file": "art-scenario-labs__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/scenario-labs/skills/main/resources/scenario-logo.png"
+  },
+  "serpapi/skills": {
+    "file": "av-serpapi.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/34724717?s=120&v=4"
+  },
+  "smixs/visual-skills": {
+    "file": "av-smixs.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/32239508?s=120&v=4"
+  },
+  "social-media-skills/skills": {
+    "file": "av-social-media-skills.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/305020074?s=120&v=4"
+  },
+  "sonilo-ai/skills": {
+    "file": "art-sonilo-ai__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/sonilo-ai/skills/main/assets/logo.png"
+  },
+  "squirrelscan/skills": {
+    "file": "av-squirrelscan.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/252655516?s=120&v=4"
+  },
+  "stablyai/orca": {
+    "file": "art-stablyai__orca.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/stablyai/orca/main/resources/build/icon.png"
+  },
+  "stripe/ai": {
+    "file": "av-stripe.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/856813?s=120&v=4"
+  },
+  "sunwood-ai-labs/hyperframes-motion-reel-skill": {
+    "file": "av-sunwood-ai-labs.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/108736814?s=120&v=4"
+  },
+  "supabase/agent-skills": {
+    "file": "av-supabase.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/54469796?s=120&v=4"
+  },
+  "theplasmak/faster-whisper": {
+    "file": "av-theplasmak.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/59949361?s=120&v=4"
+  },
+  "tmolavi/n8n-agent-skills": {
+    "file": "av-tmolavi.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/86704654?s=120&v=4"
+  },
+  "typefully/agent-skills": {
+    "file": "av-typefully.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/74496113?s=120&v=4"
+  },
+  "uditakhourii/adhd": {
+    "file": "av-uditakhourii.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/156824020?s=120&v=4"
+  },
+  "uizze/uizze": {
+    "file": "art-uizze__uizze.png",
+    "kind": "project",
+    "source": "https://uizze.com/brand/icons/uizze-web-app-icon-192x192.png"
+  },
+  "veniceai/skills": {
+    "file": "art-veniceai__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/veniceai/skills/main/assets/logo.png"
+  },
+  "vercel-labs/agent-browser": {
+    "file": "av-vercel-labs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/108547162?s=120&v=4"
+  },
+  "vercel-labs/agent-skills": {
+    "file": "av-vercel-labs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/108547162?s=120&v=4"
+  },
+  "vercel-labs/skills": {
+    "file": "av-vercel-labs.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/108547162?s=120&v=4"
+  },
+  "video-db/skills": {
+    "file": "av-video-db.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/153916972?s=120&v=4"
+  },
+  "vincentwei1021/video-shotcraft": {
+    "file": "art-vincentwei1021__video-shotcraft.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/vincentwei1021/video-shotcraft/main/assets/brand/logo-mark.svg"
+  },
+  "wordpress/agent-skills": {
+    "file": "av-wordpress.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/276006?s=120&v=4"
+  },
+  "wshobson/agents": {
+    "file": "av-wshobson.png",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/553618?s=120&v=4"
+  },
+  "wyattblue/auto-editor": {
+    "file": "art-wyattblue__auto-editor.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/wyattblue/auto-editor/master/docs/src/favicon/apple-touch-icon.png"
+  },
+  "xtieume/testcase": {
+    "file": "av-xtieume.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/107537167?s=120&v=4"
+  },
+  "zc277584121/marketing-skills": {
+    "file": "av-zc277584121.jpg",
+    "kind": "author",
+    "source": "https://avatars.githubusercontent.com/u/17022025?s=120&v=4"
+  }
+}
