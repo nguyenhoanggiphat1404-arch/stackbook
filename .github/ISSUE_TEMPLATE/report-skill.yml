@@ -1,0 +1,29 @@
+name: Report a skill
+description: A skill in the web catalog is broken, unsafe, mislabelled, or yours and you want it removed.
+title: "[skill] "
+labels: ["catalog"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill name
+      description: As shown on the StackBook web page.
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong?
+      options:
+        - Looks unsafe or malicious
+        - Install command doesn't work
+        - Wrong description or category
+        - I'm the author and want it removed or changed
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Links, error messages, or what you expected.

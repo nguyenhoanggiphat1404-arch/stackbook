@@ -1029,6 +1029,8 @@
     .skill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
     .skill-id-wrap { display: flex; align-items: center; gap: var(--space-2-5); min-width: 0; flex: 1; }
     .skill-id-wrap > div { min-width: 0; flex: 1; }
+    .repo-stars { display:inline-flex; align-items:center; margin-left:7px; padding:2px 7px; border-radius:6px; background:color-mix(in srgb,#e7a319 14%,transparent); color:var(--ink); font:600 12px/1.55 var(--font-mono,monospace); text-decoration:none; white-space:nowrap; vertical-align:middle }
+    .repo-stars:hover,.repo-stars:focus-visible { text-decoration:underline; background:color-mix(in srgb,#e7a319 26%,transparent) }
     .skill-badges { display: flex; gap: 4px; align-items: center; flex: none; }
 
     /* Per-skill 3-tier icons (vnlogos brand, StackBook Option D, workflow glyphs) */
@@ -1936,6 +1938,8 @@
   a.brand { min-height: 40px; }
       .seg-tab { height: auto; }
     }
+    .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-secondary); }
+    .footer-meta .warn { color: var(--state-review); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -2263,6 +2267,10 @@
         </div>
         <span id="footer-keys"></span>
       </div>
+      <div class="footer-meta">
+        <span id="footer-catalog"></span>
+        <span class="footer-links"><a href="https://github.com/nguyenhoanggiphat1404-arch/stackbook" target="_blank" rel="noopener" id="footer-repo"></a> · <a href="https://github.com/nguyenhoanggiphat1404-arch/stackbook/issues/new/choose" target="_blank" rel="noopener" id="footer-issue"></a></span>
+      </div>
     </div>
   </footer>
 
@@ -2484,6 +2492,7 @@
           sortRelevance: "Sort: Relevance",
           sortName: "Sort: Name A–Z",
           sortOverlaps: "Sort: Most look-alikes",
+          sortStars: "Sort by GitHub stars",
           sortRecommended: "Sort: Recommended for you",
           sortSafe: "Sort: Safest first",
           gridLabel: "Grid",
@@ -2570,6 +2579,10 @@
           ecoCredit: "Icons: vnlogos",
           footerCopy: "<strong>StackBook</strong> · “The right skill, right on time.” · Read in your browser, never uploaded · Icons via <a href=\"https://github.com/RinNguyens/vnlogos\" target=\"_blank\" rel=\"noopener\">vnlogos</a> (MIT / owner trademarks).",
           footerKeys: "Press <span class=\"kbd\">⌘K</span> to search · <span class=\"kbd\">Esc</span> to close",
+          footerRepo: "Source on GitHub",
+          footerIssue: "Feedback / report a skill",
+          catLive: "aitmpl.com live", catCache: "aitmpl.com saved copy", catOffline: "aitmpl.com unreachable: showing 150 offline skills",
+          catGh: "GitHub list updated", catLabel: "Catalog",
           toastProfileSaved: "Community feed tailored to your role",
           toastProfileCleared: "Profile cleared",
           toastCopied: "Copied: "
@@ -2640,6 +2653,7 @@
           sortRelevance: "Sắp xếp: Độ khớp",
           sortName: "Sắp xếp: Tên A–Z",
           sortOverlaps: "Sắp xếp: Trùng nhiều nhất",
+          sortStars: "Nhiều sao GitHub nhất",
           sortRecommended: "Sắp xếp: Gợi ý cho bạn",
           sortSafe: "Sắp xếp: An toàn nhất",
           gridLabel: "Lưới",
@@ -2726,6 +2740,10 @@
           ecoCredit: "Logo: vnlogos",
           footerCopy: "<strong>StackBook</strong> · “The right skill, right on time.” · Đọc trên trình duyệt, không upload · Logo từ <a href=\"https://github.com/RinNguyens/vnlogos\" target=\"_blank\" rel=\"noopener\">vnlogos</a> (MIT / thương hiệu thuộc chủ sở hữu).",
           footerKeys: "Nhấn <span class=\"kbd\">⌘K</span> để tìm · <span class=\"kbd\">Esc</span> để đóng",
+          footerRepo: "Mã nguồn trên GitHub",
+          footerIssue: "Góp ý / báo skill lỗi",
+          catLive: "aitmpl.com trực tiếp", catCache: "aitmpl.com bản đã lưu", catOffline: "Không tải được aitmpl.com: đang hiện 150 skill offline",
+          catGh: "Danh sách GitHub cập nhật", catLabel: "Catalog",
           toastProfileSaved: "Đã cập nhật gợi ý theo hồ sơ của bạn",
           toastProfileCleared: "Đã xóa hồ sơ gợi ý",
           toastCopied: "Đã copy: "
@@ -2806,7 +2824,7 @@
         cJob: 'All',
         cPlatform: 'All',
         cScan: 'all',
-        cSort: 'recommended',
+        cSort: 'stars',
         cLimit: 60,
         cHideCovered: false,
         cFiltersOpen: false,
@@ -3376,6 +3394,7 @@
 
         const cSort = document.getElementById('comm-sort');
         cSort.innerHTML =
+          '<option value="stars">' + esc(t('sortStars')) + '</option>' +
           '<option value="recommended">' + esc(t('sortRecommended')) + '</option>' +
           '<option value="name">' + esc(t('sortName')) + '</option>' +
           '<option value="safe">' + esc(t('sortSafe')) + '</option>';
@@ -3429,6 +3448,7 @@
         document.getElementById('palette-legend').textContent = t('paletteLegend');
         document.getElementById('footer-copy').innerHTML = t('footerCopy');
         document.getElementById('footer-keys').innerHTML = t('footerKeys');
+        renderCatalogInfo();
         renderEcosystemStrip();
       }
 
@@ -3865,6 +3885,32 @@
       }
 
       let usingSample=false;
+      function starLink(c) {
+        if (!Number.isFinite(c.stars)) return '';
+        const label = c.repo + ' · ' + c.stars.toLocaleString('en-US') + ' GitHub stars · ' + starDate;
+        const count = c.stars >= 1000 ? +(c.stars / 1000).toFixed(1) + 'k' : c.stars;
+        return '<a class="repo-stars" target="_blank" rel="noopener noreferrer" href="https://github.com/' +
+          esc(c.repo) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">★ ' + count + '</a>';
+      }
+
+      // Give each leading repository one slot before showing its other skills.
+      function rankRepos(rows, searching = false) {
+        const main = c => c.repo && c.repo.endsWith('/' + c.name.toLowerCase()) ? 1 : 0;
+        rows.sort((a, b) => (searching ? b.qScore - a.qScore : 0) ||
+          (b.c.stars ?? -1) - (a.c.stars ?? -1) || main(b.c) - main(a.c) ||
+          b.rec.score - a.rec.score || b.c.pop - a.c.pop || a.c.name.localeCompare(b.c.name));
+        if (searching) return rows;
+        const seen = new Set(), first = [], rest = [];
+        for (const row of rows) {
+          const {repo, stars} = row.c;
+          if (stars > 0 && !seen.has(repo) && first.length < 12) {
+            seen.add(repo);
+            first.push(row);
+          } else rest.push(row);
+        }
+        return first.concat(rest);
+      }
+
       function renderCommunity() {
         const sample=state.lang==='vi'?' · Dữ liệu mẫu':' · Sample data';
         for(const k of ['c','p']) document.getElementById(k+'-eyebrow').textContent=t(k+'Eyebrow')+(k==='p'&&usingSample?sample:'');
@@ -3877,9 +3923,10 @@
           rec: recommendForUser(c, state.profile)
         }));
 
-        const worth = analyzed
+        let worth = analyzed
           .filter((x) => !x.match && x.c.scan !== 'risky')
           .sort((a, b) => b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
+        if (state.cSort === 'stars' && !state.profile) worth = rankRepos(worth);
         const covered = analyzed
           .filter((x) => !!x.match)
           .sort((a, b) => b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
@@ -3913,7 +3960,7 @@
                 '<div class="foryou-main">' +
                   renderSkillIcon(c, 28) +
                   '<div>' +
-                    '<div class="foryou-row-title">' + esc(c.name) + badge + '</div>' +
+                    '<div class="foryou-row-title">' + esc(c.name) + starLink(c) + badge + '</div>' +
                     '<div class="foryou-row-note">' + esc(state.profile && rec.reasons.length ? rec.reasons.join(' · ') : gap) + '</div>' +
                   '</div>' +
                 '</div>' +
@@ -4002,7 +4049,7 @@
         }
 
         const q = state.cQuery.trim();
-        const visible = analyzed
+        let visible = analyzed
           .map((item) => ({ ...item, qScore: q ? scoreSkill(item.c, q) : 1 }))
           .filter(({ c, match, qScore }) => {
             if (state.cRole !== 'All' && !(c.roles || []).includes(state.cRole)) return false;
@@ -4014,7 +4061,9 @@
             return true;
           });
 
-        if (state.cSort === 'name') {
+        if (state.cSort === 'stars') {
+          visible = rankRepos(visible, !!q);
+        } else if (state.cSort === 'name') {
           visible.sort((a, b) => a.c.name.localeCompare(b.c.name));
         } else if (state.cSort === 'safe') {
           const rank = { safe: 0, review: 1, risky: 3 };
@@ -4026,7 +4075,7 @@
         const hasCommFilters = Boolean(q || state.cRole !== 'All' || state.cJob !== 'All' || state.cPlatform !== 'All' || state.cScan !== 'all' || state.cHideCovered);
         document.getElementById('community-summary').innerHTML =
           '<span><strong>' + visible.length + '</strong> ' + esc(t('skillsShown')) +
-          (state.profile ? ' · ' + esc(t('rankedSuffix')) : '') + '</span>' +
+          (state.cSort === 'stars' && starDate ? ' · GitHub ★ ' + esc(starDate) : state.profile && state.cSort === 'recommended' ? ' · ' + esc(t('rankedSuffix')) : '') + '</span>' +
           (hasCommFilters ? ' <button type="button" class="link-btn" id="comm-clear-filters">' + esc(t('clearFilters')) + '</button>' : '');
 
         const clearBtn = document.getElementById('comm-clear-filters');
@@ -4061,7 +4110,7 @@
             '<div class="skill-head">' +
               '<div class="skill-id-wrap">' +
                 renderSkillIcon(c, 36) +
-                '<div><button type="button" class="skill-name" data-open-comm="' + esc(c.id) + '">' + esc(c.name) + '</button><div class="skill-plug">' + esc(c.author) + ' · ' + esc(jobLabel(c.job)) + '</div></div>' +
+                '<div><button type="button" class="skill-name" data-open-comm="' + esc(c.id) + '">' + esc(c.name) + '</button>' + starLink(c) + '<div class="skill-plug">' + esc(c.author) + ' · ' + esc(jobLabel(c.job)) + '</div></div>' +
               '</div>' +
               (badge ? '<div class="skill-badges">' + badge + '</div>' : '') +
             '</div>' +
@@ -4830,12 +4879,21 @@
 
       let AITMPL_ROWS = [];
       let GITHUB_SKILLS = [];
+      let repoStars = {}, starDate = '';
+      const extraRepos = [
+        ['ayghri/i-have-adhd', 'Keep coding agent replies short and put the next action first.', 'Đưa việc cần làm lên đầu và rút gọn câu trả lời của AI.'],
+        ['UditAkhourii/adhd', 'Explore several approaches in parallel and compare them before choosing one.', 'Khám phá nhiều hướng giải quyết song song rồi so sánh để chọn phương án.']
+      ].map(([repo, description, whatVi]) => {
+        const name = repo.split('/')[1], url = 'https://github.com/' + repo;
+        return { repo, name, path: repo + '/' + name, description, whatVi, url, install: 'npx skills add ' + url };
+      });
 
       function mapGithub(g) {
         const base = mapAitmpl([g.path, g.name, g.repo.split('/')[0], g.description, '', g.installs]);
         return {
           ...base,
           id: 'community:gh:' + g.path,
+          repo: g.repo.toLowerCase(), stars: repoStars[g.repo.toLowerCase()],
           author: g.repo + (g.official ? ' ✓' : ''),
           logo: ORG_LOGOS[g.repo.split('/')[0].toLowerCase()] || '',
           platforms: ['Claude Code', 'Cursor', 'Codex'],
@@ -4854,12 +4912,14 @@
       function setCatalog(rows) {
         if (rows) AITMPL_ROWS = rows;
         const merged = AITMPL_ROWS.map(mapAitmpl);
-        const names = new Set(merged.map((c) => c.name.toLowerCase()));
+
         const byName = new Map(merged.map((c) => [c.name.toLowerCase(), c]));
         GITHUB_SKILLS.forEach((g) => {
           const key = g.name.toLowerCase();
           const same = byName.get(key);
-          if (same) {
+          // Never attach GitHub stars to an unrelated template with the same name.
+          if (same && same.repo === g.repo) return;
+          if (same && !same.repo && !Number.isFinite(g.stars)) {
             if (g.pick) Object.assign(same, { pick: true, note: g.note, whatVi: g.whatVi || same.whatVi, useVi: g.useVi || same.useVi });
             if (!same.logo && g.logo) same.logo = g.logo;
             return;
@@ -4872,14 +4932,33 @@
 
       async function loadGithubCatalog() {
         try {
-          const res = await fetch('catalog-github.json', { cache: 'no-cache' });
+          const [res, snapshot] = await Promise.all([
+            fetch('catalog-github.json', { cache: 'no-cache' }),
+            fetch('repo-stars.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+          ]);
+          repoStars = snapshot?.stars || {};
+          starDate = snapshot?.updatedAt?.slice(0, 10) || '';
           if (!res.ok) return;
           const data = await res.json();
-          GITHUB_SKILLS = (data.skills || []).filter((g) => g && g.path && g.name && g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --skill [\w.:-]+)?$/.test(g.install)).map(mapGithub);
+          catalogInfo.ghAt = data.generatedAt || '';
+          GITHUB_SKILLS = [...(data.skills || []), ...extraRepos].filter((g) => g && g.path && g.name && g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --skill [\w.:-]+)?$/.test(g.install)).map(mapGithub);
           setCatalog();
           renderStaticI18n();
           renderAll();
         } catch (_) { /* opened from disk or offline: aitmpl only */ }
+      }
+
+      const catalogInfo = { mode: 'offline', at: 0, ghAt: '' };
+      function renderCatalogInfo() {
+        const el = document.getElementById('footer-catalog');
+        if (!el) return;
+        document.getElementById('footer-repo').textContent = t('footerRepo');
+        document.getElementById('footer-issue').textContent = t('footerIssue');
+        const fmt = (d) => new Date(d).toLocaleDateString(state.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const live = catalogInfo.mode === 'live' ? t('catLive')
+          : catalogInfo.mode === 'cache' ? t('catCache') + ' (' + timeAgo(catalogInfo.at) + ')'
+          : '<span class="warn">' + t('catOffline') + '</span>';
+        el.innerHTML = t('catLabel') + ': ' + live + (catalogInfo.ghAt ? ' · ' + t('catGh') + ' ' + fmt(catalogInfo.ghAt) : '');
       }
 
       async function loadLiveCatalog() {
@@ -4895,6 +4974,7 @@
             (c.scan && c.scan.severity) || '', c.downloads || 0
           ]).sort((a, b) => b[5] - a[5]);
           if (rows.length < 20) return;
+          catalogInfo.mode = 'live';
           setCatalog(rows);
           try { localStorage.setItem('stackbook_catalog_v1', JSON.stringify({ at: Date.now(), rows })); } catch (_) {}
           renderStaticI18n();
@@ -4963,7 +5043,9 @@
       } catch (_) {}
       try {
         const cached = JSON.parse(localStorage.getItem('stackbook_catalog_v1') || 'null');
-        setCatalog(cached && Array.isArray(cached.rows) && cached.rows.length >= 20 ? cached.rows : AITMPL_FALLBACK);
+        const okCache = cached && Array.isArray(cached.rows) && cached.rows.length >= 20;
+        if (okCache) { catalogInfo.mode = 'cache'; catalogInfo.at = cached.at || 0; }
+        setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       loadLiveCatalog();
       loadGithubCatalog();
@@ -5038,5 +5120,6 @@
       renderAll();
     })();
   </script>
+<script data-goatcounter="https://phathropic.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

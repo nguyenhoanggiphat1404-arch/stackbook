@@ -75,6 +75,18 @@ cd stackbook
 python3 skills/stackbook/scripts/stackbook.py
 ```
 
+## Updating
+
+**Claude Code**: run this in your terminal, then start a new session:
+
+```
+claude plugin update stackbook@stackbook
+```
+
+To get new versions on their own, run `/plugin`, open the `stackbook` marketplace and turn auto-update on.
+
+**Other agents and skills only**: run your install command again.
+
 ## Turning the popup off
 
 Say "turn the StackBook popup off for good". That creates `~/.config/stackbook/popup-off`. Delete the file to turn the popup back on.
