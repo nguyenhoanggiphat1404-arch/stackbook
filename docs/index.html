@@ -1045,6 +1045,7 @@
     .skill-ico.is-brand { background: #ffffff; border-color: #d2d2d7; }
     [data-theme="dark"] .skill-ico.is-brand { background: #f5f5f7; border-color: #333336; }
     .skill-ico.is-brand img { width: 68%; height: 68%; object-fit: contain; display: block; }
+    .skill-ico .skill-logo[src="skill-icons/ponytail.png"] { object-fit:contain; padding:2px; box-sizing:border-box }
     .skill-ico.has-logo { position: relative; overflow: hidden; }
     .skill-ico .skill-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; border-radius: inherit; }
     .skill-ico.is-stackbook {
@@ -1940,6 +1941,8 @@
     }
     .footer-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-secondary); }
     .footer-meta .warn { color: var(--state-review); font-weight: 600; }
+    /* Security tags and scan filter removed */
+    .comm-sidebar-group:has(#comm-scan-chips), hr.side-div:has(+ .comm-sidebar-group #comm-scan-chips), .metric-card .ctx-track { display: none; }
 </style>
 </head>
 <body>
@@ -2917,7 +2920,7 @@
          ---------------------------------------------------------------------- */
       function recommendForUser(skill, profile) {
         if (!profile || (!profile.role && !profile.customRole && !(profile.useCases || []).length && !profile.customGoal)) {
-          const base = (skill.pick && skill.scan !== 'risky' ? 15 : 0) + (skill.scan === 'safe' ? 62 : skill.scan === 'unscanned' ? 50 : skill.scan === 'review' ? 42 : 0);
+          const base = (skill.pick ? 15 : 0) + 50;
           return { score: base, matchPct: base, reasons: [] };
         }
 
@@ -2979,8 +2982,6 @@
         }
 
         if (score > 0) {
-          if (skill.scan === 'safe') score += 8;
-          else if (skill.scan === 'review') score -= 6;
         }
 
         const clamped = Math.max(0, score);
@@ -3016,6 +3017,7 @@
       }
 
       function scanBadgeHtml(scan) {
+        return ''; // security tags removed by owner's choice
         if (scan === 'safe') {
           return '<span class="scan-badge scan-safe"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>' + esc(t('scanSafe')) + '</span>';
         }
@@ -3150,6 +3152,9 @@
       const BRAND_ORGS = {"supabase": "supabase", "stripe": "stripe", "notion": "makenotion", "slack": "slackapi", "figma": "figma", "github": "github", "docker": "docker", "kubernetes": "kubernetes", "k8s": "kubernetes", "aws": "aws", "azure": "Azure", "gcp": "GoogleCloudPlatform", "firebase": "firebase", "vercel": "vercel", "nextjs": "vercel", "shopify": "Shopify", "wordpress": "WordPress", "n8n": "n8n-io", "cloudflare": "cloudflare", "sentry": "getsentry", "postgres": "postgres", "postgresql": "postgres", "prisma": "prisma", "openai": "openai", "anthropic": "anthropics", "playwright": "microsoft", "terraform": "hashicorp", "mongodb": "mongodb", "redis": "redis", "grafana": "grafana", "datadog": "DataDog", "linear": "linear", "jira": "atlassian", "confluence": "atlassian", "hubspot": "HubSpot", "salesforce": "salesforce", "twilio": "twilio", "remotion": "remotion-dev", "heygen": "heygen-com", "elevenlabs": "elevenlabs", "airtable": "Airtable", "zapier": "zapier", "tailwind": "tailwindlabs", "tailwindcss": "tailwindlabs", "react": "facebook", "langchain": "langchain-ai", "huggingface": "huggingface", "pytorch": "pytorch", "pandas": "pandas-dev", "dbt": "dbt-labs", "snowflake": "snowflakedb", "databricks": "databricks", "obsidian": "obsidianmd", "canva": "canva", "firecrawl": "firecrawl", "convex": "convex", "gemini": "google-gemini", "flutter": "flutter", "unity": "Unity-Technologies", "godot": "godotengine", "expo": "expo", "svelte": "sveltejs", "vue": "vuejs", "angular": "angular", "django": "django", "fastapi": "fastapi", "rails": "rails", "laravel": "laravel", "kafka": "apache", "airflow": "apache", "spark": "apache"};
       function skillLogo(skill) {
         if (!skill) return '';
+        const name = (skill.name || '').toLowerCase();
+        if (skill.repo === 'dietrichgebert/ponytail' || (!skill.repo && /^ponytail(?:-|$)/.test(name))) return 'skill-icons/ponytail.png';
+        if (skill.repo === 'mattpocock/skills' || (!skill.repo && name === 'grill-me')) return 'skill-icons/matt-pocock.png';
         if (skill.logo) return skill.logo;
         const parts = String((skill.name || '') + '-' + (skill.plugin || '')).toLowerCase().split(/[^a-z0-9]+/);
         for (const p of parts) if (BRAND_ORGS[p]) return 'https://github.com/' + BRAND_ORGS[p] + '.png?size=80';
@@ -3396,8 +3401,7 @@
         cSort.innerHTML =
           '<option value="stars">' + esc(t('sortStars')) + '</option>' +
           '<option value="recommended">' + esc(t('sortRecommended')) + '</option>' +
-          '<option value="name">' + esc(t('sortName')) + '</option>' +
-          '<option value="safe">' + esc(t('sortSafe')) + '</option>';
+          '<option value="name">' + esc(t('sortName')) + '</option>';
         cSort.value = state.cSort;
 
         const hideBtn = document.getElementById('comm-hide-covered');
@@ -3615,9 +3619,9 @@
         const plugins = new Set(PERSONAL_SKILLS.map((s) => s.plugin)).size;
         const jobs = new Set(PERSONAL_SKILLS.map((s) => s.job)).size;
         const overlaps = PERSONAL_SKILLS.filter((s) => (s.overlaps || []).length > 0).length;
-        const safeCount = PERSONAL_SKILLS.filter((s) => s.scan === 'safe').length;
-        const reviewCount = PERSONAL_SKILLS.filter((s) => s.scan === 'review').length;
-        const unscannedCount = PERSONAL_SKILLS.filter((s) => !s.scan || s.scan === 'unscanned').length;
+        const safeCount = 0;
+        const reviewCount = 0;
+        const unscannedCount = 0;
         document.getElementById('tab-personal-count').textContent = PERSONAL_SKILLS.length || '';
         document.getElementById('tab-community-count').textContent = COMMUNITY_SKILLS.length;
 
@@ -3924,7 +3928,7 @@
         }));
 
         let worth = analyzed
-          .filter((x) => !x.match && x.c.scan !== 'risky')
+          .filter((x) => !x.match)
           .sort((a, b) => b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
         if (state.cSort === 'stars' && !state.profile) worth = rankRepos(worth);
         const covered = analyzed
@@ -3953,7 +3957,7 @@
             '</div>' +
             worth.slice(0, 3).map(({ c, rec }) => {
               const gap = (state.lang === 'vi' && c.gapHintVi) ? c.gapHintVi : c.gapHint;
-              const badge = (c.scan === 'review' || c.scan === 'risky')
+              const badge = false
                 ? ' ' + scanBadgeHtml(c.scan)
                 : (state.profile && rec.matchPct > 0 ? ' <span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '');
               return '<div class="foryou-row">' +
@@ -4096,7 +4100,7 @@
         const grid = document.getElementById('community-cards');
         const shown = visible.slice(0, state.cLimit);
         grid.innerHTML = shown.map(({ c, match, rec }) => {
-          const badge = (c.scan === 'review' || c.scan === 'risky')
+          const badge = false
             ? scanBadgeHtml(c.scan)
             : (state.profile && rec.matchPct >= 40 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '');
           
@@ -4122,7 +4126,7 @@
             metaLine +
             '<div class="skill-foot">' +
               footLeft +
-              (c.scan === 'risky'
+              (false
                 ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>'
                 : '<button type="button" class="btn btn-sm' + (match ? '' : ' btn-community') + '" data-copy-install="' + esc(c.id) + '">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') +
             '</div>' +
@@ -4317,7 +4321,7 @@
             '<span class="badge-pill ' + (kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (kind === 'personal' ? 'Personal' : 'Community') + '</span>' +
             (rec && state.profile && rec.matchPct > 0 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '') +
             '<button type="button" class="btn btn-sm" id="drawer-copy">' + esc(t('drawerCopyId')) + '</button>' +
-            (kind === 'community' ? (s.scan === 'risky' ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>' : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
+            (kind === 'community' ? (false ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>' : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
           '</div>' +
           (rec && state.profile && rec.reasons.length ? '<div class="drawer-why">' + esc(t('whyRecPrefix') + rec.reasons.join(' · ')) + '</div>' : '');
 
@@ -5049,6 +5053,22 @@
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       loadLiveCatalog();
       loadGithubCatalog();
+      // Also update a tab left open across the daily refresh without resetting its filters.
+      async function refreshVisibleStars() {
+        if (document.hidden || !GITHUB_SKILLS.length) return;
+        try {
+          const res = await fetch('repo-stars.json', { cache: 'no-cache' });
+          if (!res.ok) return;
+          const snapshot = await res.json();
+          if (!snapshot.stars || !snapshot.updatedAt || snapshot.updatedAt.slice(0, 10) <= starDate) return;
+          repoStars = snapshot.stars;
+          starDate = snapshot.updatedAt.slice(0, 10);
+          GITHUB_SKILLS.forEach(c => { c.stars = repoStars[c.repo]; });
+          renderCommunity();
+        } catch (_) { /* Keep the current ranking while offline. */ }
+      }
+      setInterval(refreshVisibleStars, 15 * 60 * 1000);
+      document.addEventListener('visibilitychange', refreshVisibleStars);
 
       const SETUP_TEXT = {
         vi: {

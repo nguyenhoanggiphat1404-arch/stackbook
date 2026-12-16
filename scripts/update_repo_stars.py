@@ -32,6 +32,12 @@ if __name__ == "__main__":
                 print("Unavailable:", jobs[job])
     if len(stars) < len(repos) * .9:
         raise SystemExit("Incomplete refresh, keeping previous snapshot")
-    data = {"updatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "stars": stars}
+    previous = json.loads(target.read_text())["stars"] if target.exists() else {}
+    missing = repos.difference(stars)
+    for repo in missing:
+        if repo in previous:
+            stars[repo] = previous[repo]
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
+    data = {"updatedAt": now.isoformat(), "stars": stars, "unavailable": sorted(missing)}
     target.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
-    print(len(stars), "of", len(repos))
+    print(len(repos) - len(missing), "of", len(repos), "updated")
