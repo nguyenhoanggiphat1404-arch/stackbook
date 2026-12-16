@@ -3903,7 +3903,7 @@
         const seen = new Set(), first = [], rest = [];
         for (const row of rows) {
           const {repo, stars} = row.c;
-          if (stars > 0 && !seen.has(repo) && first.length < 12) {
+          if (stars > 0 && !seen.has(repo)) {
             seen.add(repo);
             first.push(row);
           } else rest.push(row);
@@ -4893,7 +4893,7 @@
         return {
           ...base,
           id: 'community:gh:' + g.path,
-          repo: g.repo.toLowerCase(), stars: repoStars[g.repo.toLowerCase()],
+          repo: g.repo.toLowerCase().replace(/^affaan-m\/everything-claude-code$/, 'affaan-m/ecc'), stars: repoStars[g.repo.toLowerCase()],
           author: g.repo + (g.official ? ' ✓' : ''),
           logo: ORG_LOGOS[g.repo.split('/')[0].toLowerCase()] || '',
           platforms: ['Claude Code', 'Cursor', 'Codex'],
