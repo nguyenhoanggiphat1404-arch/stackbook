@@ -1,11 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logo/d-dark.svg">
-    <img src="logo/d.svg" width="84" alt="StackBook logo">
-  </picture>
+  <img src="docs/readme-banner.svg" width="100%" alt="StackBook: a handbook for every AI skill you install. Run /stackbook.">
 </p>
-
-<h1 align="center">StackBook</h1>
 
 <p align="center"><em>You installed 300 skills. You remember six. StackBook remembers the rest.</em></p>
 
