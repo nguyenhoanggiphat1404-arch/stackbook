@@ -1620,14 +1620,14 @@
 "url": "https://github.com/firecrawl/cli"
 },
 {
-"path": "pbakaus/impeccable/audit",
-"name": "audit",
+"path": "pbakaus/impeccable/impeccable",
+"name": "impeccable",
 "repo": "pbakaus/impeccable",
-"description": "a user-authored audit skill",
+"description": "Use to design, redesign, critique, audit, polish or animate a frontend: websites, landing pages, dashboards, app UI, components, native iOS/Android screens, or a design system (DESIGN.md).",
 "installs": 81861,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/pbakaus/impeccable --skill audit",
+"install": "npx skills add https://github.com/pbakaus/impeccable --skill impeccable",
 "url": "https://github.com/pbakaus/impeccable"
 },
 {

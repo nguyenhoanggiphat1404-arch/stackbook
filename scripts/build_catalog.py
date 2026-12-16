@@ -46,7 +46,7 @@ def read_repo(path):
     """Map skill folder name and frontmatter name -> (meta, flagged)."""
     found = {}
     for root, dirs, files in os.walk(path):
-        dirs[:] = [d for d in dirs if d != ".git"]
+        dirs[:] = [d for d in dirs if d not in (".git", "tests", "test", "fixtures", "__fixtures__")]
         if "SKILL.md" not in files:
             continue
         with open(os.path.join(root, "SKILL.md"), encoding="utf-8", errors="replace") as f:
