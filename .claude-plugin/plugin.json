@@ -13,7 +13,7 @@
     "handbook",
     "productivity"
   ],
-  "homepage": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
-  "repository": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "homepage": "https://github.com/stackbookhq/stackbook",
+  "repository": "https://github.com/stackbookhq/stackbook",
   "hooks": "./hooks/claude-codex-hooks.json"
 }
