@@ -12,7 +12,7 @@ META = {
     "version": "0.2.3",
     "description": "A handbook of every installed AI skill, and a popup that offers the 3 best skills for each task.",
     "author": {"name": "Phat Nguyen", "url": "https://github.com/nguyenhoanggiphat1404-arch"},
-    "repo": "https://github.com/stackbookhq/stackbook",
+    "repo": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
 }
 SHORT = "Find the right skill without remembering it"
 

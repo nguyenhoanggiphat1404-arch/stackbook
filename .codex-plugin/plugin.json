@@ -9,8 +9,8 @@
   "license": "MIT",
   "skills": "./skills/",
   "hooks": "./hooks/claude-codex-hooks.json",
-  "homepage": "https://github.com/stackbookhq/stackbook",
-  "repository": "https://github.com/stackbookhq/stackbook",
+  "homepage": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "repository": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
   "interface": {
     "displayName": "StackBook",
     "shortDescription": "Find the right skill without remembering it",
