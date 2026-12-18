@@ -2139,8 +2139,8 @@
     @media(max-width:800px){.lab-grid{grid-template-columns:1fr}.lab-stage>svg{max-height:330px}.lab-bar{padding:16px}.lab-info{gap:13px}.lab-stage{padding:20px 14px}.lab-layer text{font-size:16px}}
     @media(max-width:480px){#view-anatomy .btn{padding:0 11px}.lab-switch{width:100%}.lab-switch button{flex:1}.lab-scale{font-size:10px}.lab-bar{gap:12px}.lab-info h2{font-size:22px}}
 </style>
-  <link rel="stylesheet" href="anatomy-structure.css">
-  <script defer src="anatomy-structure.js"></script>
+  <link rel="stylesheet" href="anatomy-structure.css?v=b6d371e">
+  <script defer src="anatomy-structure.js?v=b6d371e"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -5457,7 +5457,7 @@
         const options=sel.tree?.files||[];
         lab('paths').hidden=options.length<2;
         lab('paths').disabled=!!sel.pending&&!sel.packed;
-        lab('paths').innerHTML='<option value="">'+esc(v('Chọn SKILL.md','Choose SKILL.md'))+' ('+options.length+')</option>'+
+        lab('paths').innerHTML='<option value="">'+esc(sel.remote.id==='community:gh:stablyai/orca'?v('Tổng quan Orca','Orca overview'):v('Chọn SKILL.md','Choose SKILL.md'))+' ('+options.length+')</option>'+
           options.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
         if(sel.path && options.includes(sel.path))lab('paths').selectedIndex=options.indexOf(sel.path)+1;
         lab('paths').setAttribute('aria-label',v('Các tệp trong repo','Repository files'));
@@ -5526,8 +5526,9 @@
         }
       }
       lab('paths').onchange=e=>{
-        if(!e.target.value)return;
-        if(location.protocol!=='file:')history.replaceState(null,'','#anatomy/'+encodeURIComponent(labSelection.remote.id+'#'+e.target.value));
+        if(!e.target.value&&labSelection.remote.id!=='community:gh:stablyai/orca')return;
+        const suffix=e.target.value?'#'+e.target.value:'';
+        if(location.protocol!=='file:')history.replaceState(null,'','#anatomy/'+encodeURIComponent(labSelection.remote.id+suffix));
         readCommunity(labSelection.remote,e.target.value,labSelection.tree);
       };
       lab('reload').onclick=()=>readCommunity(labSelection.remote,labSelection.path,labSelection.tree,true);
