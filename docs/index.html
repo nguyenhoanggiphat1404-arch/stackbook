@@ -2123,7 +2123,6 @@
     #lab-results button>*{flex-shrink:0}
     #lab-results button .lab-name,#lab-results small{min-width:0;flex-shrink:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     #lab-results small{margin-left:auto;color:var(--ink-secondary);max-width:38%;text-align:right}
-    .lab-example{grid-column:1/-1;border-top:1px solid var(--border-subtle);margin-top:10px;padding-top:6px}
     @media(max-width:700px){
       #lab-results{grid-template-columns:minmax(0,1fr)}
       .lab-group{padding:0}
@@ -2145,7 +2144,7 @@
   <script defer src="anatomy-studio.js?v=vi12"></script>
   <script defer src="anatomy-ecc.js?v=vi12"></script>
   <script defer src="anatomy-language.js?v=vi13"></script>
-  <script defer src="anatomy-structure.js?v=vi12"></script>
+  <script defer src="anatomy-structure.js?v=nosample1"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -2504,7 +2503,7 @@
       </div>
       <div id="lab-alert" role="alert"></div>
       <div id="lab-loading" role="status" class="lab-note" hidden></div>
-      <div class="lab-box">
+      <div class="lab-box" id="lab-content" hidden>
         <div class="lab-line" id="lab-remote" hidden>
           <span id="lab-status" role="status"></span>
           <select id="lab-paths" hidden></select>
@@ -2525,7 +2524,7 @@
         </details>
         <pre class="lab-source" id="lab-source" tabindex="0" hidden></pre>
       </div>
-      <p class="lab-note" id="lab-note"></p>
+      <p class="lab-note" id="lab-note" hidden></p>
     </section>
   </main>
 
@@ -3763,8 +3762,8 @@
 
       function switchSection(sec, opts) {
         state.section = sec;
-        const selected=labSelection.remote||(labSelection.kind==='community'?labSelection.skill:null);
-        const child=labSelection.chosen||(labSelection.remote?.bundle&&labSelection.path);
+        const selected=labSelection?.remote||(labSelection?.kind==='community'?labSelection.skill:null);
+        const child=labSelection?.chosen||(labSelection?.remote?.bundle&&labSelection.path);
         if(!opts?.keepRoute && location.protocol!=='file:' && (sec==='anatomy'||location.hash.startsWith('#anatomy')))history.replaceState(null,'',location.pathname+location.search+(sec==='anatomy'?'#anatomy'+(selected?'/'+encodeURIComponent(selected.id+(child?'#'+child:'')):''):''));
         document.getElementById('view-anatomy').classList.toggle('hidden',sec!=='anatomy');
         root.setAttribute('data-section', sec);
@@ -5382,9 +5381,7 @@
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
-      const sampleSkill = "---\nname: stackbook\ndescription: Builds StackBook, a handbook of every installed skill grouped by job, with look-alikes flagged. Use for \"what skills do I have\", \"show my skills\", \"which skill does X\", cleaning up skills, or /stackbook.\n---\n\n# StackBook\n\nBuild the handbook and give it to the user.\n\n## With a shell (Claude Code, Cowork, desktop app)\n\n1. Run the generator from this skill's base directory:\n   `python3 <base>/scripts/stackbook.py -o ~/.stackbook/stackbook.json`\n   This also opens the StackBook website in the browser with the skills already loaded. In a cloud sandbox the user cannot see (claude.ai, a web or phone chat), add `--no-open`.\n   With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.\n2. If it prints \"No SKILL.md files found\", go to the fallback below.\n3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then one line: \"StackBook is open in your browser.\" (or, after `--no-open`: \"Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/\"). No file list, no table.\n4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file.\n\n## Fallback without a shell\n\nBuild `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name`, `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.\n\n## Turning the popup off or on\n\n- Off for good (all chats, all projects): create the empty file `~/.config/stackbook/popup-off` (`mkdir -p ~/.config/stackbook && touch ~/.config/stackbook/popup-off`).\n- Back on: delete that file.\n- Confirm in one line which state it is now in.\n\n## Answering \"which skill should I use for X\"\n\nSkip the handbook. Name the best 1 to 3 skills from your available skills, one line each on what it would do for X.\n";
-      const sampleEntry = () => ({ raw:sampleSkill, file:'StackBook / SKILL.md', icon:{name:'stackbook'} });
-      let labSelection = sampleEntry(), labIndex=0, sourceMode=false;
+      let labSelection = null, labIndex=0, sourceMode=false;
       const labText = value => String(value || '').trim();
       function parseSkill(raw) {
         const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
@@ -5707,8 +5704,6 @@
         const v=words;
         document.getElementById('tab-anatomy-label').textContent='Anatomy';
         if(state.section!=='anatomy'){lastLabView='';return}
-        if(state.lang==='vi')loadLabLanguage(labSelection);
-        const d=labParts(),s=labSelection.skill;
         document.getElementById('brand-context').textContent='Anatomy';
         lab('title').textContent='Anatomy';
         lab('intro').textContent=v('Xem cách skill hoạt động và đối chiếu từng phần với SKILL.md.','See how a skill works and trace each part to SKILL.md.');
@@ -5721,6 +5716,13 @@
         lab('search').placeholder=v('Tìm trong Personal và Community…','Search Personal and Community…');
         lab('search').setAttribute('aria-label',lab('search').placeholder);
         lab('map').textContent=v('Cấu trúc','Structure');
+        lab('content').hidden=lab('note').hidden=!labSelection;
+        if(!labSelection){
+          if(!lab('chooser').hidden)labResults();
+          return;
+        }
+        if(state.lang==='vi')loadLabLanguage(labSelection);
+        const d=labParts(),s=labSelection.skill;
         remoteStatus();
         lab('raw').textContent=s?v('Tóm tắt','Catalog data'):'SKILL.md';
         lab('current').innerHTML=renderSkillIcon(labSelection.icon || s || {name:d.name},40)+
@@ -5773,26 +5775,24 @@
       function labResults(){
         const q=fold(lab('search').value.trim());
         const ranked=rankRepos(COMMUNITY_SKILLS.map(c=>({c,rec:{score:0}})));
-        const rows=[{name:'StackBook',sample:true,skill:sampleEntry().icon},
+        const rows=[
           ...PERSONAL_SKILLS.map(skill=>({skill,kind:'personal',name:skill.name})),
           ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name}))];
         const found=rows.filter(r=>fold([r.name,r.skill?.author,r.skill?.plugin].join(' ')).includes(q))
           .sort((a,b)=>Number(fold(b.name)===q)-Number(fold(a.name)===q));
         const groups={personal:[],community:[]};
-        let example='';
         found.forEach((r,i)=>{
-          const detail=r.sample?words('Ví dụ · SKILL.md','Example · SKILL.md'):r.kind==='personal'?r.skill.plugin:r.skill.author;
+          const detail=r.kind==='personal'?r.skill.plugin:r.skill.author;
           const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+esc(r.name)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
-          if(r.sample)example='<div class="lab-example">'+row+'</div>';
-          else groups[r.kind].push(row);
+          groups[r.kind].push(row);
         });
         function group(kind,label){
           const matches=groups[kind];
           const empty=kind==='personal'&&!PERSONAL_SKILLS.length?words('Bạn chưa thêm skill vào Personal.','No skills added to Personal yet.'):words('Không có kết quả trong ','No matches in ')+label+'.';
           return '<section class="lab-group" aria-label="'+label+'"><h3>'+label+'<span>'+matches.length.toLocaleString(state.lang)+'</span></h3><div class="lab-matches">'+(matches.join('')||'<p>'+empty+'</p>')+'</div></section>';
         }
-        lab('results').innerHTML=group('personal','Personal')+group('community','Community')+example;
-        lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r.sample?sampleEntry():r)}};
+        lab('results').innerHTML=group('personal','Personal')+group('community','Community');
+        lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r)}};
       }
       function loadLabText(raw,file){
         if(!raw.trim()||raw.includes('\0')||raw.length>1000000){lab('alert').textContent=words('Chọn tệp văn bản có nội dung, tối đa 1 MB.','Choose a non-empty text file up to 1 MB.');return}

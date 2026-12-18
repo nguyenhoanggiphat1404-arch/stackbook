@@ -26,14 +26,7 @@ function build(d,v,heading,remote){
  const first=lines.findIndex((l,i)=>i>d.end&&l.trim())+1;
  const entry=find(/^description:/)||first;
  const item=(icon,vi,en,sub,eng,n)=>add(icon,v(vi,en),v(sub,eng),n);
- if(d.name==='stackbook'&&body.includes('stackbook.json')&&body.includes('--no-open')&&body.includes('stackbook.py')){
-  scene='stackbook';
-  title=v('Từ thư mục skill đến sổ tay Personal','From skill folders to your Personal handbook');
-  item('files','Quét thư mục','Scan folders','Tìm các tệp SKILL.md đã cài trên máy.','Find installed SKILL.md files.',find(/it scans the usual/));
-  item('fork','Phân nhóm','Group by job','Xếp theo công việc và đánh dấu skill có chức năng giống nhau.','Organize by job and flag overlapping skills.',entry);
-  item('file','stackbook.json','stackbook.json','Lưu danh sách skill vào ~/.stackbook/.','Save the skill list in ~/.stackbook/.',find(/stackbook\.py .*stackbook\.json/));
-  item('window','Mở Personal','Open Personal','Trình duyệt mở sẵn sổ tay. Trên cloud, kéo tệp vào Personal.','Open the preloaded handbook or drop the file into Personal on cloud.',find(/Drop .*stackbook/));
- }else if(d.name.toLowerCase()==='adhd'&&at(/Phase 1.*Diverge/i)&&at(/Phase 2.*Focus/i)&&at(/Output shape/i)){
+ if(d.name.toLowerCase()==='adhd'&&at(/Phase 1.*Diverge/i)&&at(/Phase 2.*Focus/i)&&at(/Output shape/i)){
   scene='adhd';
   title=v('Mở rộng ý tưởng rồi lọc theo từng góc nhìn','Explore different perspectives, then narrow the field');
   item('input','Bài toán mở','Open question','Kiểm tra xem bài toán có cần nhiều hướng giải hay không.','Check whether the problem needs divergent ideas.',at(/Pre-flight/i)||entry);
@@ -421,18 +414,6 @@ function exhibit(d,model,choice,v,esc,state={}){
   summary=t('Đầu tiên phải thấy lỗi xuất hiện. Chỉ sửa đủ để đúng, rồi thử thêm một trường hợp.','See the failure, fix just enough, then test another case.');
   result=t(['Đúng mức vẫn mất phí','Vừa đủ là được miễn','Dưới mức vẫn tính phí'],['Threshold still charged','Exactly enough ships free','Below threshold still pays'])[n];
   note=t(['Quy định ghi “từ 500.000 đ” nhưng cửa hàng chỉ miễn khi đơn cao hơn mức đó.','Cho phép cả đơn bằng đúng mức quy định. Phí thực tế đã khớp với kỳ vọng.','Giảm giá trị đơn một đồng để kiểm tra quy tắc còn đúng ở phía bên kia.'],['The shop only waives the fee above the threshold.','Include equality. The actual fee now matches.','Lower the order by one đồng to check the other side.'])[n];lineNo=nodes[n+1].line;
- }else if(scene==='stackbook'){
-  lead=t('Từ những skill rời rạc đến một sổ tay','A handbook from scattered skills');
-  prompt=t('Bạn muốn tìm công cụ để…','Find a skill for…');
-  options=t(['Làm báo cáo','Thiết kế','Xử lý dữ liệu'],['Reporting','Design','Data']);
-  const files=[['docx','pdf','pptx'],['frontend-design','brand','figma'],['csv','xlsx','charts']];
-  summary=t('StackBook đọc mô tả, nhóm skill theo công việc và đánh dấu những lựa chọn gần giống nhau.','StackBook reads descriptions, groups skills by job and flags similar tools.');
-  art=box(39,68,518,272,'#1e4267',15)+box(46,59,506,271,'#95a1ad',12)+box(52,49,494,274,'#fffff8',10)+
-  repeat(18,i=>path('M295 '+(63+i*14)+'v7','#bfbab0',3))+path('M299 50v273','#d4d2c8',2)+
-  repeat(3,i=>box(541,86+i*56,i===n?46:28,45,['#7cb4ff','#bb9be5','#51bf9c'][i],5))+
-  txt(77,89,'Personal',25,'#202323',700)+repeat(3,i=>box(71,111+i*53,196,42,i===n?'#e0ecff':'#f6f5ee',6)+txt(87,138+i*53,options[i],16,i===n?'#174b99':'#46454a',600))+
-  g(txt(324,89,options[n],20,'#232525',650)+repeat(3,i=>g(box(323,114+i*54,34,39,['#dfebff','#f9e9ce','#d8f2e8'][i],6)+path('M332 '+(126+i*54)+'h16m-16 6h12m-12 6h14','#445370')+txt(368,139+i*54,files[n][i],15,'#243039',600),i)),0,'page');
-  result=files[n].join(' · ');note=t('Trên máy, sổ tay mở ngay trong Personal. Nếu dùng bản chat trên web, bạn có thể kéo tệp stackbook.json vào Personal.','Your handbook opens in Personal locally. In web chat, drop stackbook.json into Personal.');lineNo=nodes[3].line;
  }else if(scene==='frontend-design'||scene==='pptx'){
   const slides=scene==='pptx';
   lead=slides?t('Chỉnh bài thuyết trình từ bản gốc','Work with a presentation'):t('Cùng một nội dung, bố cục thay đổi ra sao?','How does a layout take shape?');
