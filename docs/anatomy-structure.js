@@ -693,48 +693,64 @@ function mountReader(root,d,model,v,esc){
  }
 }
 let curatedExamples;
-// The repository overview and its orchestration skill share this example.
+// A single hub for concurrent agents, shared by the overview and orchestration.
 function orcaOverview(root,v,logos){
+ const gemini='<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="oc-star" x2=".9" y2="1"><stop stop-color="#ef9586"/><stop offset=".48" stop-color="#a295ff"/><stop offset="1" stop-color="#459afa"/></linearGradient></defs><path fill="url(#oc-star)" d="M24 0Q27 21 48 24Q27 27 24 48Q21 27 0 24Q21 21 24 0"/></svg>';
  const slack='<svg aria-hidden="true" viewBox="0 0 24 24">'+['#36c5f0','#2eb67d','#ecb22e','#e01e5a'].map((color,i)=>'<g fill="'+color+'" transform="rotate('+i*90+' 12 12)"><rect x="1" y="7" width="10" height="4.5" rx="2.25"/><path d="M11 6H8.75A2.25 2.25 0 1 1 11 3.75Z"/></g>').join('')+'</svg>';
  const linear='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#9399ff"/><path d="M0 5L19 24M0 10L14 24M0 15L9 24" stroke="#121820" stroke-width="1.6"/></svg>';
- const sources=[['Slack',slack],['Linear',linear],['GitHub',logos.github]];
- const examples=[
-  v(['Sửa nút thanh toán trên điện thoại','Làm nút dễ bấm hơn','Thử đặt hàng','Thanh toán','Giỏ hàng','Thanh toán','Nút mới và kết quả đặt thử đã sẵn sàng.'],
-    ['Fix mobile checkout','Make the button easier to tap','Place a test order','Pay now','Cart','Payment','The updated button and test order are ready.']),
-  v(['Thêm ô nhập mã giảm giá','Tạo ô nhập mã','Kiểm tra cách tính giá','Áp dụng','Giảm 10%','100.000đ → 90.000đ','Bạn có thể xem ô nhập mã và giá sau khi giảm.'],
-    ['Add a discount field','Build the coupon field','Verify the discount','Apply','10% off','$100 → $90','Review the coupon field and the discounted price.']),
-  v(['Sửa ô tìm kiếm tiếng Việt','Cho phép gõ không dấu','Thử cả hai cách viết','Tìm','“cà phê”','“ca phe”','Cả hai cách gõ đều tìm thấy cà phê.'],
-    ['Fix Vietnamese search','Support unaccented text','Test both spellings','Search','“cà phê”','“ca phe”','Both spellings now find the same coffee.'])
+ const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="'+d+'"/></svg>';
+ // Brand silhouettes from Simple Icons (CC0), embedded for offline use.
+ const apps=[
+  ['Slack',slack,'#63d5ba'],['Linear',linear,'#a2abff'],['GitHub',logos.github,'#edf2ff'],
+  ['Gmail',icon('M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z'),'#ff887c'],['Calendar',icon('M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z'),'#88baff'],
+  ['Sentry',icon('M13.91 2.505c-.873-1.448-2.972-1.448-3.844 0L6.904 7.92a15.478 15.478 0 0 1 8.53 12.811h-2.221A13.301 13.301 0 0 0 5.784 9.814l-2.926 5.06a7.65 7.65 0 0 1 4.435 5.848H2.194a.365.365 0 0 1-.298-.534l1.413-2.402a5.16 5.16 0 0 0-1.614-.913L.296 19.275a2.182 2.182 0 0 0 .812 2.999 2.24 2.24 0 0 0 1.086.288h6.983a9.322 9.322 0 0 0-3.845-8.318l1.11-1.922a11.47 11.47 0 0 1 4.95 10.24h5.915a17.242 17.242 0 0 0-7.885-15.28l2.244-3.845a.37.37 0 0 1 .504-.13c.255.14 9.75 16.708 9.928 16.9a.365.365 0 0 1-.327.543h-2.287c.029.612.029 1.223 0 1.831h2.297a2.206 2.206 0 0 0 1.922-3.31z'),'#baaaff'],['Vercel',icon('M12 2 24 22H0Z'),'#fafafa'],
+  ['Notion',icon('M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z'),'#e8eef7'],['Webhooks','<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M16 6a4 4 0 1 0-6 3.46L6 17m-3-3a4 4 0 1 0 7 3h8m-2 3.46A4 4 0 1 0 16 13.54L12 6"/><circle cx="12" cy="6" r="1"/><circle cx="6" cy="17" r="1"/><circle cx="18" cy="17" r="1"/></svg>','#86ddf7']
  ];
- const wire=(d,delay)=>'<path d="'+d+'"/><path class="oc-ray" pathLength="100" style="--wait:'+delay+'s" d="'+d+'"/>';
- const lines=paths=>'<svg class="oc-wires" viewBox="0 0 600 42" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>';
+ const agents=[
+  ['Claude Code',logos.claude,'#ff956d'],['Codex',logos.codex,'#65acff'],['Gemini',gemini,'#ae9eff'],
+  ['Cursor',logos.cursor,'#e4f1ff'],['Copilot',icon('M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z'),'#bdacff'],
+  ['OpenCode',icon('M22 24H2V0h20zM17 4.8H7v14.4h10z'),'#e6ebef'],['Antigravity',logos.antigravity,'#77baff'],
+  ['Mistral Vibe',icon('M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z'),'#ffa648'],['Grok',icon('M22 1 9 14l5-1zM2 23 15 10l-5 1zM17 3A10 10 0 0 0 3 17l2-2A7.5 7.5 0 0 1 15 5ZM7 21A10 10 0 0 0 21 7l-2 2A7.5 7.5 0 0 1 9 19Z'),'#e5efff']
+ ];
+ const all=apps.concat(agents);
+ // Irregular orbits. Wires and buttons share coordinates so they stay aligned.
+ const positions=[
+  [110,144,.94],[353,67,.8],[705,96,1],[884,206,.79],[577,52,.83],
+  [176,405,.77],[794,437,.84],[908,346,.91],[335,503,.72],
+  [339,199,1.14],[649,272,1.17],[490,445,1.07],[242,300,.98],[773,193,.89],
+  [66,285,.74],[625,489,.91],[242,112,.75],[333,398,.83]
+ ];
+ const stars=Array.from({length:255},(_,i)=>{
+  const x=1000*((i*0.61803399)%1),y=580*((i*i*.173205+i*.317)%1);
+  return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(i%17? .55+i%4*.17:1.6)+'" opacity="'+(.14+i%7*.093)+'"/>';
+ }).join('');
+ const sky='<svg class="oc-sky" viewBox="0 0 1000 580" preserveAspectRatio="none" aria-hidden="true"><g fill="#bfdcff">'+stars+'</g><g fill="none" stroke="#88baf5" stroke-width=".9"><ellipse cx="500" cy="290" rx="456" ry="166" transform="rotate(-14 500 290)" opacity=".16"/><ellipse cx="500" cy="290" rx="360" ry="191" transform="rotate(22 500 290)" opacity=".13"/><ellipse cx="500" cy="290" rx="207" ry="130" transform="rotate(-33 500 290)" opacity=".18" stroke-dasharray="3 6"/></g></svg>';
+ const routes=all.map(([, ,color],i)=>{
+  const [x,y]=positions[i],bend=i%3===0?-.13:.16;
+  const d='M'+x+' '+y+' Q'+((x+500)/2+(290-y)*bend)+' '+((y+290)/2+(x-500)*bend)+' 500 290';
+  return '<g style="--light:'+color+';--delay:-'+((i*1.37)%3.4)+'s"><path d="'+d+'"/><path class="oc-flow" pathLength="100" d="'+d+'"/></g>';
+ }).join('');
+ const nodes=all.map(([name,icon,color],i)=>{
+  const [x,y,size]=positions[i];
+  return '<button type="button" class="oc-node" style="--light:'+color+';left:'+x/10+'%;top:'+y/5.8+'%;--size:'+size+';--drift:'+(5+i%5)+'s;--lag:-'+i*1.37+'s" aria-pressed="false"><span>'+icon+'</span><b>'+name+'</b></button>';
+ }).join('');
  root.classList.remove('sr-expanded');
- root.innerHTML='<section class="oc-stage"><div class="oc-cap">'+v('Ví dụ tương tác','Interactive example')+' · Orca</div><h2>'+v('Một yêu cầu, hai AI cùng làm','One request, two AI agents working together')+'</h2><div class="oc-sources" role="group" aria-label="'+v('Chọn nơi gửi yêu cầu','Choose a request source')+'">'+sources.map(([name,logo],i)=>'<button type="button" data-oc="'+i+'">'+logo+name+'</button>').join('')+'</div><div class="oc-demo" aria-live="polite"></div><div class="oc-foot"><a href="https://orca.dev/" target="_blank" rel="noopener">orca.dev ↗</a><button type="button">↻ '+v('Xem lại','Replay')+'</button></div></section>';
- const buttons=[...root.querySelectorAll('[data-oc]')];
- let active=0;
- function show(i){
-  active=i;
-  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-  const [request,design,test,action,a,b,report]=examples[i];
-  const top=[100,300,500].map((x,j)=>{
-   const d='M'+x+' 0C'+x+' 26 300 16 300 42';
-   return i===j?wire(d,0):'<path d="'+d+'"/>';
-  }).join('');
-  const workers=[['claude','Claude Code',design],['codex','Codex',test]].map(([key,label,task],j)=>
-   '<div class="oc-agent"><div class="oc-who">'+logos[key]+label+'</div><strong>'+task+'</strong>'+
-   (j?'<div class="oc-tests"><span>'+a+'</span><span>'+b+'</span></div>':
-    '<div class="oc-preview">'+(i?'<span>'+(i===1?'SAVE10':'ca phe')+'</span>':'<s>'+action+'</s><em>→</em>')+'<b>'+action+'</b></div>')+'</div>').join('');
-  root.querySelector('.oc-demo').innerHTML=lines(top)+
-   '<div class="oc-hub"><img width="50" height="50" src="skill-icons/art-stablyai__orca.png" alt=""><div><b>Orca</b><span>'+request+'</span></div></div>'+
-   lines(wire('M300 0C300 22 150 13 150 42',.65)+wire('M300 0C300 22 450 13 450 42',.65))+
-   '<div class="oc-team">'+workers+'</div>'+
-   lines(wire('M150 0C150 26 300 16 300 42',2.5)+wire('M450 0C450 26 300 16 300 42',2.5))+
-   '<div class="oc-result"><b>'+v('Chờ bạn duyệt','Ready for review')+'</b><span>'+report+'</span></div>';
- }
- buttons.forEach((b,i)=>b.onclick=()=>show(i));
- root.querySelector('.oc-foot button').onclick=()=>show(active);
- show(0);
+ root.innerHTML='<section class="oc-stage"><h2>'+v('Orca kết nối ứng dụng và trợ lý AI','Orca connects your apps and AI agents')+'</h2><div class="oc-network">'+sky+'<svg class="oc-links" viewBox="0 0 1000 580" preserveAspectRatio="none" aria-hidden="true">'+routes+'</svg><div class="oc-core"><img src="skill-icons/art-stablyai__orca.png" alt=""><b>Orca</b></div>'+nodes+'</div><div class="oc-foot"><a href="https://orca.dev/" target="_blank" rel="noopener">orca.dev ↗</a><button type="button" class="oc-pause"></button></div></section>';
+ const stage=root.querySelector('.oc-stage'),pause=stage.querySelector('.oc-pause');
+ const buttons=[...stage.querySelectorAll('.oc-node')],wires=stage.querySelectorAll('.oc-links g');
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  const selected=button.getAttribute('aria-pressed')==='true'?-1:i;
+  buttons.forEach((b,j)=>{
+   if((i<9)!==(j<9))return;
+   b.setAttribute('aria-pressed',String(selected===j));
+   wires[j].classList.toggle('oc-bright',selected===j);
+   wires[j].classList.toggle('oc-fade',selected!==-1&&selected!==j);
+  });
+ });
+ pause.textContent=v('Ⅱ Tạm dừng','Ⅱ Pause');
+ pause.onclick=()=>{pause.textContent=stage.toggleAttribute('data-paused')?v('▶ Tiếp tục','▶ Resume'):v('Ⅱ Tạm dừng','Ⅱ Pause')};
 }
+
 window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
  if(remote?.id==='community:gh:stablyai/orca'&&logos&&(!listing.path||listing.path==='skills/orchestration/SKILL.md')){
