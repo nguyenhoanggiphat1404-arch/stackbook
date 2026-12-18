@@ -1149,30 +1149,42 @@
     .scan-review { color: var(--state-review); background: var(--state-review-soft); }
     .scan-unscanned { color: var(--ink-secondary); background: var(--surface-control); }
     .scan-risky { color: #b91c1c; background: rgba(185, 28, 28, 0.10); }
-    #personal-setup { display:none; max-width:1080px; margin:clamp(32px,6vw,88px) auto; }
+    #personal-setup { display:none; max-width:1080px; margin:clamp(28px,4vw,64px) auto; }
     #view-personal.needs-setup > :not(#personal-setup) { display:none }
     #view-personal.needs-setup #personal-setup {
-      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
-      gap:clamp(32px,5vw,76px); align-items:start;
+      display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+      gap:28px clamp(32px,6vw,84px); align-items:start;
     }
+    .setup-intro { grid-column:1/-1 }
+    .setup-import { min-width:0; align-self:center }
+    #personal-setup .hero-tagline { max-width:64ch }
+    #personal-setup .setup-step h2 { font-size:19px; letter-spacing:-.025em }
+    #personal-setup .setup-cmd { border-color:var(--border-subtle); padding:13px 15px }
+    #setup-copy2 { background:var(--personal); color:var(--personal-ink); border-color:transparent }
+    #setup-cmd2-text { color:var(--personal); font-size:16px; font-weight:600 }
     #personal-setup h1 { font-size:clamp(32px,4vw,48px); line-height:1.13; letter-spacing:-.04em; margin:14px 0; text-wrap:balance }
-    #personal-setup .hero-tagline { font-size:16px; line-height:1.55; margin:0 0 24px }
+    #personal-setup .hero-tagline { font-size:16px; line-height:1.55; margin:0 }
     #personal-setup .eyebrow { color:var(--personal) }
     #setup-drop {
       display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;
-      padding:32px 16px; border:1.5px dashed var(--personal); border-radius:20px;
+      padding:32px 16px; border:1.5px dashed var(--personal-border); border-radius:20px;
       background:color-mix(in srgb,var(--personal) 5%,var(--surface-card)); color:var(--ink);
       cursor:pointer; font:inherit; transition:background .2s,box-shadow .2s;
     }
     #setup-drop > * { pointer-events:none }
-    #setup-drop svg { color:var(--personal); transition:transform .28s cubic-bezier(.2,.85,.3,1.25) }
+    #setup-drop svg { color:var(--personal); max-width:100%; margin-bottom:6px }
+    #setup-drop small { font-family:var(--font-mono) }
+    @media (prefers-reduced-motion:no-preference) {
+      #setup-drop .setup-sheet { transition:transform .35s cubic-bezier(.2,.85,.3,1.25) }
+      #setup-drop:is(:hover,:focus-visible) .setup-sheet { transform:translateY(-7px) }
+      #setup-drop.is-dragover .setup-sheet { transform:translateY(10px) }
+      .setup-import { animation:setup-in .42s .12s backwards }
+    }
     #setup-drop strong { font-size:17px }
     #setup-drop small, .setup-privacy { font-size:13px; color:var(--ink-secondary); line-height:1.5 }
     #setup-drop span { margin-top:6px; background:var(--personal); color:var(--personal-ink); padding:10px 22px; border-radius:24px; font-size:14px; font-weight:600 }
     #setup-drop:is(:hover,.is-dragover,:focus-visible) { background:var(--personal-soft); box-shadow:0 0 0 4px var(--personal-soft) }
-    #setup-drop:is(:hover,:focus-visible) svg { transform:translateY(-4px) }
-    #setup-drop.is-dragover { border-style:solid }
-    #setup-drop.is-dragover svg { transform:translateY(-5px) scale(1.16) }
+    #setup-drop.is-dragover { border-style:solid; border-color:var(--personal) }
     .setup-privacy { text-align:center; margin:12px 0 0 }
     #setup-error { font-size:14px; color:var(--ink); line-height:1.5; margin-top:12px; overflow-wrap:anywhere }
     #setup-error:empty { display:none }
@@ -1200,7 +1212,12 @@
     }
     @media (max-width:800px) {
       #view-personal.needs-setup #personal-setup { grid-template-columns:minmax(0,1fr); max-width:540px }
-      #setup-drop { padding:22px 12px }
+      .setup-import { grid-row:2 }
+      #setup-drop { display:grid; grid-template-columns:72px minmax(0,1fr); gap:5px 10px; text-align:left; padding:16px }
+      #setup-drop svg { grid-row:1/4; height:auto; margin:0 }
+      #setup-drop strong { font-size:15px }
+      #setup-drop span { justify-self:start; margin:4px 0 0; padding:10px 17px }
+      .setup-privacy { margin-top:8px }
     }
     @media (max-width:480px) {
       .setup-cmd { grid-template-columns:minmax(0,1fr) }
@@ -2168,16 +2185,6 @@
           <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n-setup="eyebrow"></span></div>
           <h1 data-i18n-setup="title"></h1>
           <p class="hero-tagline" data-i18n-setup="lead"></p>
-          <button type="button" id="setup-drop" aria-describedby="setup-privacy">
-            <svg aria-hidden="true" width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 23v7a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-7M20 25V5m-8 8 8-8 8 8"/>
-            </svg>
-            <strong data-i18n-setup="drop"></strong>
-            <small>stackbook.json · HTML</small>
-            <span data-i18n-setup="choose"></span>
-          </button>
-          <p class="setup-privacy" id="setup-privacy" data-i18n-setup="privacy"></p>
-          <div role="alert" id="setup-error"></div>
         </div>
         <ol class="setup-steps">
           <li class="setup-step"><div>
@@ -2200,6 +2207,27 @@
             <h2 data-i18n-setup="s3t"></h2><p data-i18n-setup="s3p"></p>
           </div></li>
         </ol>
+        <div class="setup-import">
+          <button type="button" id="setup-drop" aria-describedby="setup-privacy">
+            <svg aria-hidden="true" width="212" height="142" viewBox="0 0 212 142" fill="none" stroke-linejoin="round">
+              <path d="M31 104V36a8 8 0 0 1 8-8h43l13 13h78a8 8 0 0 1 8 8v55Z" fill="currentColor" opacity=".32"/>
+              <g class="setup-sheet" stroke="currentColor" fill="var(--surface-card)">
+                <rect x="65" y="19" width="86" height="94" rx="8" transform="rotate(-12 108 66)"/>
+                <rect x="72" y="16" width="84" height="99" rx="8" transform="rotate(10 114 65)"/>
+                <rect x="65" y="10" width="84" height="105" rx="8"/>
+                <path d="M91 27q-5 0-5 5v3q0 4-5 4 5 0 5 4v3q0 5 5 5m30-24q5 0 5 5v3q0 4 5 4-5 0-5 4v3q0 5-5 5" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M99 35h14m-14 8h9" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <path d="M22 70q-1-8 8-8h152q9 0 8 8l-10 48q-1 7-9 7H41q-8 0-9-7Z" fill="currentColor"/>
+              <path d="M93 94h26m-13-13v26" stroke="var(--personal-ink)" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <strong data-i18n-setup="drop"></strong>
+            <small>stackbook.json</small>
+            <span data-i18n-setup="choose"></span>
+          </button>
+          <p class="setup-privacy" id="setup-privacy" data-i18n-setup="privacy"></p>
+          <div role="alert" id="setup-error"></div>
+        </div>
       </div>
       <div class="hero">
         <div class="hero-head">
@@ -2244,7 +2272,7 @@
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <span class="privacy-text"></span>
             </span>
-            <input id="dropzone-input" type="file" accept=".html,.htm,.json" hidden />
+            <input id="dropzone-input" type="file" accept=".json" hidden />
           </div>
         </div>
 
@@ -2654,7 +2682,7 @@
           filtersBtn: "Filters",
           privacy: "Read in your browser, never uploaded.",
           pEyebrow: "Personal / Local handbook",
-          pHeroTitle: "A handbook for every skill you install.",
+          pHeroTitle: "Your installed skills",
           pHeroTagline: "Search by task and spot skills that do the same job. Your file stays in this browser.",
           pSearchPlaceholder: "Search by the job, not the name (e.g. write a PRD, chart, PDF)...",
           tryLabel: "Try:",
@@ -2815,7 +2843,7 @@
           filtersBtn: "Bộ lọc",
           privacy: "Đọc ngay trên trình duyệt, không upload lên server.",
           pEyebrow: "Personal / Sổ tay riêng",
-          pHeroTitle: "Sổ tay cho mọi skill bạn cài.",
+          pHeroTitle: "Skill của bạn",
           pHeroTagline: "Tìm theo đầu việc và phát hiện skill trùng chức năng. File chỉ được đọc trên trình duyệt.",
           pSearchPlaceholder: "Tìm theo việc bạn cần làm (vd: viết PRD, làm biểu đồ, PDF, slide)...",
           tryLabel: "Thử nhanh:",
@@ -4418,7 +4446,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         10. DRAG-AND-DROP STACKBOOK.HTML PARSER (IN-BROWSER ONLY)
+         10. DRAG-AND-DROP STACKBOOK.JSON PARSER (IN-BROWSER ONLY)
          ---------------------------------------------------------------------- */
       function parseImportedHandbook(file) {
         if (!file) return;
@@ -4430,17 +4458,11 @@
           error.textContent = message;
           if (PERSONAL_SKILLS.length || state.section !== 'personal') showToast(message);
         };
+        if (!/\.json$/i.test(file.name)) return reportError();
         reader.onerror = reportError;
         reader.onload = () => {
-          const text = String(reader.result || '');
-          let parsed = null;
-          const match = text.match(/const\s+RAW_SKILLS\s*=\s*(\[[\s\S]*?\]);\s*\n/);
-          if (match) {
-            try { parsed = JSON.parse(match[1]); } catch (_) {}
-          }
-          if (!parsed && file.name.endsWith('.json')) {
-            try { parsed = JSON.parse(text); } catch (_) {}
-          }
+          let parsed;
+          try { parsed = JSON.parse(reader.result); } catch (_) { return reportError(); }
           if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item => item && typeof item.name === "string" && item.name.trim())) {
             PERSONAL_SKILLS = parsed.map((item) => ({
               id: item.id || ('personal:' + item.name),
@@ -5277,7 +5299,7 @@
       async function pickHandbook() {
         if (!window.showOpenFilePicker) { fileInput.click(); return; }
         try {
-          const [handle] = await window.showOpenFilePicker({ types: [{ description: 'StackBook', accept: { 'text/html': ['.html', '.htm'], 'application/json': ['.json'] } }] });
+          const [handle] = await window.showOpenFilePicker({ excludeAcceptAllOption: true, types: [{ description: 'StackBook JSON', accept: { 'application/json': ['.json'] } }] });
           await handleDb('put', handle);
           parseImportedHandbook(await handle.getFile());
         } catch (e) {
@@ -5287,7 +5309,7 @@
 
       async function refreshHandbook() {
         const handle = await handleDb('get');
-        if (handle) {
+        if (handle && /\.json$/i.test(handle.name)) {
           try {
             let perm = await handle.queryPermission({ mode: 'read' });
             if (perm !== 'granted') perm = await handle.requestPermission({ mode: 'read' });
@@ -6004,22 +6026,22 @@
 
       const SETUP_TEXT = {
         vi: {
-          eyebrow: 'Personal · Sổ tay cá nhân', title: 'Mở sổ tay skill của bạn',
-          lead: 'Chọn tệp để tìm và quản lý các skill đã cài. Nếu chưa có tệp, làm theo 3 bước hướng dẫn.',
-          drop: 'Kéo thả tệp vào đây', choose: 'Chọn tệp', privacy: 'Tệp được đọc trên thiết bị của bạn, không tải lên máy chủ.',
+          eyebrow: 'Personal · Sổ tay cá nhân', title: 'Sổ tay skill của bạn',
+          lead: 'Tìm skill theo công việc và xem những skill nào có chức năng giống nhau.',
+          drop: 'Đã có sổ tay? Thả tệp vào đây', choose: 'Chọn tệp', privacy: 'Tệp được đọc trên thiết bị của bạn, không tải lên máy chủ.',
           s1t: 'Cài StackBook', s1p: 'Chọn công cụ AI rồi sao chép lệnh cài đặt bên dưới.',
-          s2t: 'Tạo sổ tay', s2p: 'Gửi câu này cho AI để quét các skill đã cài và tạo tệp stackbook.json.',
-          s3t: 'Mở tệp trong Personal', s3p: 'Chọn stackbook.json trong thư mục .stackbook trên máy. Khi tệp thay đổi, bấm “Làm mới” để cập nhật.',
-          copy: 'Sao chép', error: 'Không đọc được sổ tay. Hãy chọn lại stackbook.json (hoặc stackbook.html bản cũ).'
+          s2t: 'Tạo sổ tay', s2p: 'Gửi lệnh này cho AI để tập hợp các skill đã cài.',
+          s3t: 'Personal tự mở trên máy tính', s3p: 'Các skill sẽ hiện sẵn trong trình duyệt. Nếu dùng chat trên web hoặc điện thoại, tải stackbook.json từ cuộc trò chuyện rồi chọn tệp ở đây.',
+          copy: 'Sao chép', error: 'Không đọc được sổ tay. Hãy chọn lại stackbook.json.'
         },
         en: {
-          eyebrow: 'Personal · Skill handbook', title: 'Open your skill handbook',
-          lead: 'Choose a file to search and manage your installed skills. Follow the three steps to create your first handbook.',
-          drop: 'Drop your handbook here', choose: 'Choose file', privacy: 'Your file stays on this device. Nothing is uploaded.',
+          eyebrow: 'Personal · Skill handbook', title: 'Your skill handbook',
+          lead: 'Find installed skills by task and see which ones do the same job.',
+          drop: 'Already have a handbook? Drop it here', choose: 'Choose file', privacy: 'Your file stays on this device. Nothing is uploaded.',
           s1t: 'Install StackBook', s1p: 'Choose your AI tool and copy the install command below.',
           s2t: 'Create your handbook', s2p: 'Send this to your AI to scan your installed skills and create stackbook.json.',
-          s3t: 'Open the file in Personal', s3p: 'Choose stackbook.json from the .stackbook folder on your computer. Click Refresh when the file changes.',
-          copy: 'Copy', error: 'Could not read this handbook. Choose stackbook.json (or an older stackbook.html).'
+          s3t: 'Personal opens automatically on desktop', s3p: 'Your skills appear in your browser. In a web or mobile chat, download stackbook.json from the conversation and choose it here.',
+          copy: 'Copy', error: 'Could not read this handbook. Choose stackbook.json.'
         }
       };
       const SETUP_CMDS = {
