@@ -2115,10 +2115,27 @@
     .lab-panel{border:1px solid var(--border-subtle);padding:16px;background:var(--surface-card);border-radius:16px;margin-bottom:16px}
     #lab-search,#lab-text{padding:13px 15px;border:1px solid var(--border-strong);background:var(--surface-putty);border-radius:10px;width:100%;font-size:16px;color:var(--ink)}
     #lab-text{min-height:170px;font:14px/1.5 var(--font-mono);resize:vertical}
-    #lab-results{max-height:265px;overflow:auto;margin-top:10px}
+    #lab-results{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lab-group{--tone:var(--personal);--wash:var(--personal-soft);padding-right:14px}
+    .lab-group+.lab-group{--tone:var(--community);--wash:var(--community-soft);padding:0 0 0 14px;border-left:1px solid var(--border-subtle)}
+    .lab-group h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:4px 10px 8px;font-size:15px;font-weight:600}
+    .lab-group h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tone)}
+    .lab-group h3 span{font:500 12px/20px var(--font-mono);background:var(--wash);color:var(--tone);padding:0 7px;border-radius:10px}
+    .lab-matches{max-height:min(32vh,276px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;padding:0 3px}
+    .lab-matches p{margin:12px 7px;color:var(--ink-secondary);font-size:14px}
     #lab-results button{display:flex;width:100%;gap:10px;align-items:center;border:0;padding:10px;background:none;text-align:left;border-radius:9px;color:var(--ink);overflow-wrap:anywhere}
-    #lab-results button:hover{background:var(--lab-wash)}
-    #lab-results small{margin-left:auto;color:var(--ink-secondary);text-align:right}
+    #lab-results button:is(:hover,:focus-visible){background:var(--wash,var(--lab-wash))}
+    #lab-results button:focus-visible{outline-offset:-2px}
+    #lab-results button>*{flex-shrink:0}
+    #lab-results button .lab-name,#lab-results small{min-width:0;flex-shrink:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #lab-results small{margin-left:auto;color:var(--ink-secondary);max-width:38%;text-align:right}
+    .lab-example{grid-column:1/-1;border-top:1px solid var(--border-subtle);margin-top:10px;padding-top:6px}
+    @media(max-width:700px){
+      #lab-results{grid-template-columns:minmax(0,1fr)}
+      .lab-group{padding:0}
+      .lab-group+.lab-group{border-left:0;border-top:1px solid var(--border-subtle);margin-top:12px;padding:12px 0 0}
+      .lab-matches{max-height:23vh}
+    }
     .lab-panel .lab-line{margin-top:10px}
     #lab-alert:not(:empty){margin:12px 0;color:var(--state-review)}
     #lab-loading:not([hidden]) ~ :is(.lab-box,#lab-note){display:none}
@@ -5721,7 +5738,20 @@
           ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name}))];
         const found=rows.filter(r=>fold([r.name,r.skill?.author,r.skill?.plugin].join(' ')).includes(q))
           .sort((a,b)=>Number(fold(b.name)===q)-Number(fold(a.name)===q));
-        lab('results').innerHTML=found.map((r,i)=>'<button data-pick="'+i+'">'+renderSkillIcon(r.skill,26)+esc(r.name)+'<small>'+esc(r.sample?'SKILL.md':r.kind==='personal'?'Personal':'Community · '+(r.skill.author||''))+'</small></button>').join('')||words('Không tìm thấy skill.','No matching skills.');
+        const groups={personal:[],community:[]};
+        let example='';
+        found.forEach((r,i)=>{
+          const detail=r.sample?words('Ví dụ · SKILL.md','Example · SKILL.md'):r.kind==='personal'?r.skill.plugin:r.skill.author;
+          const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+esc(r.name)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
+          if(r.sample)example='<div class="lab-example">'+row+'</div>';
+          else groups[r.kind].push(row);
+        });
+        function group(kind,label){
+          const matches=groups[kind];
+          const empty=kind==='personal'&&!PERSONAL_SKILLS.length?words('Bạn chưa thêm skill vào Personal.','No skills added to Personal yet.'):words('Không có kết quả trong ','No matches in ')+label+'.';
+          return '<section class="lab-group" aria-label="'+label+'"><h3>'+label+'<span>'+matches.length.toLocaleString(state.lang)+'</span></h3><div class="lab-matches">'+(matches.join('')||'<p>'+empty+'</p>')+'</div></section>';
+        }
+        lab('results').innerHTML=group('personal','Personal')+group('community','Community')+example;
         lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r.sample?sampleEntry():r)}};
       }
       function loadLabText(raw,file){
@@ -5749,7 +5779,11 @@
       lab('map').onclick=()=>{sourceMode=false;labRender()};
       lab('raw').onclick=()=>{sourceMode=true;labRender()};
       lab('search').oninput=labResults;
-      lab('search').onkeydown=e=>{if(e.key==='Enter')lab('results').querySelector('button')?.click()};
+      lab('search').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){
+          const results=lab('results');
+          const first=lab('search').value.trim()?results.querySelector('[data-pick="0"]'):results.querySelector('button');
+          first?.click();
+        }};
       document.getElementById('view-anatomy').addEventListener('keydown',e=>{
         if(e.key==='Escape'){const trigger=lab('editor').hidden?'pick':'paste';labPanel('');lab(trigger).focus()}
       });
