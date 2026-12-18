@@ -173,7 +173,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   options=labels;result=answers[n];note=notes[n];lineNo=nodes[idx]?.line||lineNo;
  };
  if(scene==='find-skills'){
-  lead=t('Bạn muốn làm gì? Tìm công cụ từ việc đó.','Start with a task to find a skill');
+  lead=t('Tìm và cài skill phù hợp với công việc','Find and install a skill for a task');
   prompt=t('Chọn việc đang cần làm','Choose your task');
   options=t(['Đọc hóa đơn','Làm slide','Chỉnh hợp đồng'],['Read invoices','Make slides','Edit a contract']);
   const tools=['pdf','pptx','docx'];
@@ -184,7 +184,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t('Tìm theo nhu cầu, xem công cụ phổ biến rồi kiểm tra nguồn và khả năng đáp ứng. Bạn quyết định có cài hay không.','Search by need, check popularity, then verify the source and fit. You decide whether to install.');
   lineNo=d.lines.findIndex(l=>/Verify Quality Before Recommending/i.test(l))+1;
  }else if(scene==='systematic-debugging'){
-  lead=t('Vì sao đèn bàn không sáng?','Why is the desk lamp dark?');
+  lead=t('Tìm nguyên nhân gốc trước khi sửa lỗi','Find the root cause before fixing a bug');
   prompt=t('Thử kiểm tra từng nguyên nhân','Test one cause at a time');
   options=t(['Bật công tắc','Thử ổ điện','Cắm lại dây'],['Switch on','Check outlet','Reconnect']);
   const on=n===2;
@@ -200,7 +200,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Bật công tắc mà đèn vẫn tối. Ghi nhận hiện tượng trước khi thay bóng.','Ổ điện có nguồn. Kiểm tra tiếp điểm nối giữa đèn và ổ điện.','Cắm lại dây rồi bật đèn để kiểm chứng. Chỉ thay đổi một yếu tố nên biết cách nào đã khắc phục lỗi.'],['Reproduce the failure before replacing anything.','The outlet works. Inspect the connection.','Reconnect and test again. Changing one thing isolates the cause.'])[n];
   lineNo=d.lines.findIndex(l=>[/^## Phase 1:/i,/^## Phase 3:/i,/^## Phase 4:/i][n].test(l))+1;
  }else if(scene==='skill-creator'){
-  lead=t('Hướng dẫn mới có giúp ghi biên bản tốt hơn?','Does the new skill improve meeting notes?');
+  lead=t('Tạo và kiểm tra chất lượng hướng dẫn cho AI','Create and test instructions for an AI skill');
   prompt=t('So sánh cùng một cuộc họp','Compare the same meeting');
   options=t(['Không dùng skill','Dùng bản nháp','Sau góp ý'],['Without skill','First draft','After feedback']);
   const names=t(['Việc cần làm','Người phụ trách','Hạn hoàn thành'],['Action','Owner','Deadline']);
@@ -219,7 +219,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   result=labels[n];note=t(['Đầu vào là ảnh đã duyệt. Hoàn thành khi đã chọn đúng một ảnh rõ nét.','Chỉ thay ảnh của sản phẩm cần sửa. Giữ nguyên tên và giá.','Mở trang bán hàng và so sánh với ảnh đã duyệt.'],['Start with approved photos. Choose one clear image.','Update only the image. Keep the name and price.','Open the page and compare with the approved photo.'])[n];
   summary=t('Mỗi việc nhỏ có kết quả kiểm tra được. Thời gian trên hình là ví dụ.','Each task has a checkable outcome. Times are illustrative.');lineNo=d.lines.findIndex(l=>/2-5 minutes/.test(l))+1;
  }else if(scene==='copy-editing'){
-  lead=t('Một câu quảng cáo, bảy lượt biên tập','Seven passes over one line of copy');
+  lead=t('Biên tập nội dung quảng cáo qua từng lượt rà soát','Edit marketing copy in focused passes');
   prompt=t('Bạn đang muốn kiểm tra điều gì?','What should the editor check?');
   options=t(['Dễ hiểu','Giọng điệu','Lợi ích','Bằng chứng','Cụ thể','Cảm xúc','Rủi ro'],['Clarity','Voice','Benefit','Proof','Specificity','Emotion','Risk']);
   const edits=t(['Lưu hóa đơn','Giữ hóa đơn của bạn','Tìm lại ngay khi cần','Xem bản dùng thử','Tìm theo ngày mua','Yên tâm khi đổi hàng','Thử mà không cần thẻ'],['Save receipts','Keep your receipts','Find them when needed','See the demo','Find by purchase date','Return items with ease','Try without a card']);
@@ -229,7 +229,7 @@ function exhibit(d,model,choice,v,esc,state={}){
    repeat(7,i=>box(93+i*62,285,51,9,i===n?'#296a55':'#d8d2c6',4));
   result=options[n];note=t('Câu tô màu là một hướng viết thử. Chỉ giữ lời hứa nếu sản phẩm thực sự làm được điều đó.','The highlight is a possible rewrite. Keep claims only when supported by the product.');lineNo=d.lines.findIndex(l=>l.includes('### Sweep '+(n+1)+':'))+1;
  }else if(scene==='launch-strategy'){
-  lead=t('Từ lần thử đầu tiên đến ngày ra mắt','From first tryout to public launch');
+  lead=t('Lên kế hoạch ra mắt sản phẩm','Plan a product launch');
   options=t(['Nội bộ','Nhóm nhỏ','Thử rộng','Truy cập sớm','Công khai'],['Internal','Alpha','Beta','Early access','Public']);prompt=t('Chọn đợt ra mắt','Choose a launch phase');
   const cuts=[4,10,22,40,72];
   art=box(174,26,272,54,paper,9,line)+centered(310,60,t('Bản phát hành','Release'),20,blue)+repeat(72,i=>{
@@ -239,7 +239,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   result=options[n];note=t(['Thử với chính nhóm làm sản phẩm, ghi lại lỗi rõ nhất.','Mời vài người phù hợp và quan sát họ dùng thử.','Mở cho nhiều nhóm hơn để tìm những tình huống còn thiếu.','Mời những người đã đăng ký sớm và theo dõi phản hồi.','Công bố rộng rãi và tiếp tục theo dõi sau ngày ra mắt.'],['Test with the team.','Invite a small group and observe.','Broaden testing to catch new cases.','Invite the waiting list and gather feedback.','Launch publicly and continue monitoring.'])[n];
   summary=t('Màu xanh biểu thị nhóm được mời. Số người chỉ để minh họa.','Green marks invited people. Counts are illustrative.');lineNo=d.lines.findIndex(l=>l.includes('### Phase '+(n+1)+':'))+1;
  }else if(scene==='page-cro'){
-  lead=t('Điều gì khiến khách ngại đặt lịch?','What stops a visitor from booking?');
+  lead=t('Tìm điểm khiến khách bỏ cuộc trên trang web','Find where a web page loses customers');
   prompt=t('Thử thay đổi trên trang','Try a page change');options=t(['Làm rõ lợi ích','Nút đặt lịch','Bớt câu hỏi'],['Clarify the offer','Booking button','Fewer fields']);
   art=box(73,33,474,311,paper,15,line)+box(73,33,474,43,'#215745',13)+txt(97,61,'MỘC   /   Studio',15,'#fff',650)+
    g(txt(105,117,t('Học làm gốm trong 90 phút','Make pottery in 90 minutes'),22,ink,650),1)+
@@ -247,7 +247,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   result=options[n];note=t(['Khách thấy ngay sẽ học gì và mất bao lâu.','Tên nút nói rõ điều gì sẽ xảy ra khi bấm.','Chỉ hỏi thông tin cần để xác nhận. Muốn biết có hiệu quả không, hãy so sánh số lượt đặt lịch.'],['Show what visitors learn and how long it takes.','Describe what happens when clicked.','Keep only essential details. Compare completed bookings to evaluate the change.'])[n];
   lineNo=d.lines.findIndex(l=>[/Value Proposition Clarity/i,/CTA Placement/i,/Friction Points/i][n].test(l))+1;
  }else if(scene==='pdf'){
-  lead=t('Bạn muốn lấy gì từ tập tài liệu?','What do you need from a document?');
+  lead=t('Trích xuất và sắp xếp nội dung tệp PDF','Extract and organize PDF content');
   options=t(['Tách một trang','Ghép tài liệu','Lấy bảng số liệu','Đọc bản quét'],['Extract a page','Merge files','Extract a table','Read a scan']);
   prompt=t('Chọn công việc trên tệp PDF','Choose a PDF task');
   const page=(x,y,k,c)=>box(x+4,y+6,124,167,'#10182926',5)+box(x,y,124,167,'#fffdf7',4,'#d3cfc5')+
@@ -264,7 +264,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Tạo bản riêng để gửi đúng trang cần thiết. Tài liệu gốc vẫn còn đủ trang.','Gộp các tệp theo thứ tự bạn chọn để người nhận chỉ cần mở một tài liệu.','Đọc từng hàng và cột. Bốn thanh bên trái giúp bạn thấy ngay tháng nào cao nhất.','Nhận dạng chữ trên bản quét. Nên đối chiếu các con số với bản gốc.'],['Keep a separate copy of page 2.','Join the files in the chosen order.','Read each row and compare the values.','Recognize the printed text, then double-check the numbers.'])[n];
   lineNo=d.lines.findIndex(l=>[/split pdf|split.*page/i,/merge pdf/i,/Text and Table Extraction/i,/Extract Text from Scanned/i][n].test(l))+1||nodes[0].line;
  }else if(scene==='docx'){
-  lead=t('Sửa giá trong hợp đồng, vẫn nhìn thấy ai đã sửa','A price change you can trace');
+  lead=t('Chỉnh sửa tài liệu Word và theo dõi thay đổi','Edit Word documents with tracked changes');
   options=t(['Bản ban đầu','Theo dõi sửa đổi','Chấp nhận sửa'],['Original','Track changes','Accept edit']);
   prompt=t('Xem hợp đồng ở trạng thái nào?','Choose a document state');
   art=box(95,39,395,314,'#0002',4)+box(85,30,395,314,'#fffcf4',4,'#cfcac2')+
@@ -277,7 +277,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Đọc giá hiện tại trước khi sửa.','Giá cũ bị gạch đi nhưng vẫn còn trong lịch sử sửa đổi. Người đọc có thể xem và quyết định.','Bản sạch chỉ giữ giá mới sau khi chấp nhận thay đổi.'],['Read the existing amount.','Keep the previous amount visible so someone can review it.','The clean copy keeps the accepted price.'])[n];
   lineNo=d.lines.findIndex(l=>n===2?/clean (copy|document)|Accepting Tracked/i.test(l):/tracked changes/i.test(l)&&!l.startsWith('description:'))+1||nodes[0].line;
  }else if(scene==='remotion-captions'){
-  lead=t('Câu nói và phụ đề có khớp nhau?','Does the caption match the voice?');
+  lead=t('Canh thời gian phụ đề theo lời thoại','Sync captions to spoken words');
   prompt=t('Chọn một thời điểm trong video','Select a moment in the video');
   options=['00:01','00:03','00:05'];
   const captions=t(['Hôm nay','mình cùng học','một điều mới.'],['Today','let’s learn','something new.']);
@@ -287,7 +287,7 @@ function exhibit(d,model,choice,v,esc,state={}){
    '<g data-slider="'+(134+n*175)+'" style="transform:translateX('+(134+n*175)+'px)">'+path('M0 262V355',amber,2)+dot(0,264,5,amber)+'</g>';
   result=captions[n];note=t('Mỗi câu có thời điểm bắt đầu và kết thúc. Phụ đề tương ứng hiện lên đúng lúc lời nói vang lên.','Each caption has a time range. The matching phrase appears as it is spoken.');lineNo=d.lines.findIndex(l=>/Displaying captions/i.test(l))+1;
  }else if(scene==='remotion-render'){
-  lead=t('Từ một thiết kế đến tệp video','From composition to video');
+  lead=t('Xuất video từ dự án Remotion','Export a video from a Remotion project');
   prompt=t('Bạn cần xuất gì?','Choose the export');
   options=t(['Video đầy đủ','Một ảnh tĩnh','Một số khung hình'],['Full video','One still','Selected frames']);
   const frame=(x,y,i)=>box(x,y,149,95,'#123449',6)+dot(x+31+i*22,y+29,15,'#ffcf79')+path('M'+x+' '+(y+74)+'l48-31 52 26 26-12 23 11v25H'+x+'Z','none',0,'#49857e')+txt(x+10,y+85,'#'+[0,30,90][i],11,'#fff');
@@ -310,7 +310,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   result=t(['Có lời dẫn dài','Giữ tên tệp và điều cấm','Ngắn hơn, vẫn đủ ý'],['Long introduction','Protect file and restriction','Concise and complete'])[n];
   note=t('Tên tệp và yêu cầu không đổi tên phải được giữ nguyên. Chỉ bỏ lời dẫn không làm thay đổi ý nghĩa.','Keep the filename and the restriction intact. Drop only unnecessary phrasing.');lineNo=d.lines.findIndex(l=>/Preserve EXACTLY/i.test(l))+1;
  }else if(scene==='brainstorming'){
-  lead=t('Từ “muốn học đều hơn” đến một kế hoạch rõ ràng','Turn “study more often” into a concrete plan');
+  lead=t('Phát triển ý tưởng thành kế hoạch cụ thể','Develop a rough idea into a concrete plan');
   prompt=t('Bạn có thời gian học lúc nào?','When can you study?');
   options=t(['Trên xe buýt','Giờ nghỉ trưa','Trước khi ngủ'],['On the bus','At lunch','Before bed']);
   const topics=t(['Nghe lại bài','Thẻ ghi nhớ','Tự kiểm tra'],['Audio lesson','Flashcards','Self-test']);
@@ -337,7 +337,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=options[n]+' · '+plan[selected]+(state.approved?t(' Tiếp theo, chia kế hoạch thành từng việc nhỏ.',' Next, break the plan into small tasks.'):'');
   lineNo=d.lines.findIndex(l=>state.approved?/^3\. Get .*approval/.test(l):l.includes('Lay out the approaches'))+1;
  }else if(scene==='ponytail'){
-  lead=t('Có sẵn thì dùng lại. Cần viết mới thì viết vừa đủ.','Reuse what works. Build only what’s missing.');
+  lead=t('Tận dụng mã có sẵn và chỉ viết phần còn thiếu','Reuse existing code and write only what is missing');
   prompt=t('Bạn muốn thay đổi điều gì?','What would you like to change?');
   const drawers=t(['Bỏ phần không cần','Dùng lại phần đã có','Dùng tính năng có sẵn','Dùng công cụ đã cài','Viết một dòng dễ hiểu','Viết phần cần thiết'],['Skip extra work','Reuse project parts','Built-in features','Installed tools','One readable line','Minimal new code']);
   const tasks=t(['Thêm nút Lưu','Chọn ngày sinh','Tính phí giao hàng','Bắn pháo hoa khi lưu','Xuất báo cáo PDF','Gọn tên người dùng'],['Add a Save button','Pick a birth date','Price a delivery','Add extra effects','Export a PDF','Trim spaces']);
@@ -370,7 +370,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   }
   art+=g(path('M58 '+(104+stop*43)+'h28m-7-7 7 7-7 7',mint,3),3);
  }else if(scene==='adhd'){
-  lead=t('Một câu hỏi, nhiều cách nhìn','One question, different perspectives');
+  lead=t('Tạo nhiều hướng giải quyết rồi chọn ý tưởng tốt nhất','Explore several approaches and select the strongest ideas');
   prompt=t('Chọn một vấn đề để khám phá','Choose a question');
   options=t(['Học từ mới','Giảm thời gian chờ','Bớt lãng phí đồ ăn'],['Learn words','Shorten queues','Waste less food']);
   const concepts=t([['Vẽ thẻ từ','Ghép hình và chữ','Ôn 2 phút','Đố nhanh mỗi ngày','Dán nhãn đồ vật','Đổi thẻ với bạn'],['Đặt chỗ bằng màu','Vé theo nhóm','Hẹn khung giờ','Báo khi sắp đến lượt','Chia hàng theo việc','Tách quầy nhận nhanh'],['Dán hạn dùng','Hộp ưu tiên ăn','Chia sẵn khẩu phần','Nấu theo số người','Đổi đồ với hàng xóm','Tặng phần dư']], [['Draw word cards','Pair words and images','Two-minute review','Daily quiz','Label objects','Trade flashcards'],['Color reservations','Group tickets','Time slots','Turn notifications','Split by service','Express pickup'],['Mark expiry dates','Eat-first box','Portion food','Cook to headcount','Swap with neighbors','Share leftovers']])[n];
@@ -390,7 +390,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   }
   art+=g(dot(542,197,30,mint)+check(535,198,paper)+centered(542,252,t('Đáng thử','Try first'),14,mint),11);
  }else if(scene==='seo-maps'){
-  lead=t('Khách ở đâu dễ tìm thấy cửa hàng?','Where can people find the shop?');
+  lead=t('Kiểm tra khả năng tìm thấy cửa hàng trên bản đồ','Check local search visibility on maps');
   options=t(['Gần cửa hàng','Cả khu phố','Mở rộng khu vực'],['Nearby','Neighborhood','Wider area']);prompt=t('Thay đổi vùng đo','Change the area');
   const size=[3,5,7][n],u=288/size;let count=0;
   art=box(103,12,356,356,'#d6dece',17)+path('M110 268Q251 141 455 170','#a1cddd',28)+repeat(8,i=>path('M'+(125+i*44)+' 20l-15 335','#f8f5ea',6)+path('M114 '+(31+i*45)+'l335 12','#f8f5ea',6));
@@ -404,7 +404,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   summary=t('Mỗi số là thứ hạng của cùng một cửa hàng khi khách tìm kiếm từ vị trí đó.','Each number is the same shop’s rank from that location.');
   note=t('Dữ liệu minh họa. Khi chạy thật, skill báo chi phí và chờ bạn đồng ý trước khi tra cứu từng điểm.','Illustrative data. A real scan estimates cost and asks permission first.');lineNo=nodes[1].line;
  }else if(scene==='tdd'){
-  lead=t('Kiểm tra trước khi sửa','Test before fixing');
+  lead=t('Viết phép thử trước khi sửa mã','Write a test before changing code');
   prompt=t('Thử quy tắc miễn phí giao hàng từ 500.000 đ','Test free shipping from 500,000 ₫');
   options=t(['Trước khi sửa','Sửa điều kiện','Thử dưới ngưỡng'],['Before fix','Fix the rule','Below threshold']);
   const pass=n>0,fee=n===1?'0 đ':'20.000 đ',amount=n===2?'499.999 đ':'500.000 đ';
@@ -416,7 +416,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Quy định ghi “từ 500.000 đ” nhưng cửa hàng chỉ miễn khi đơn cao hơn mức đó.','Cho phép cả đơn bằng đúng mức quy định. Phí thực tế đã khớp với kỳ vọng.','Giảm giá trị đơn một đồng để kiểm tra quy tắc còn đúng ở phía bên kia.'],['The shop only waives the fee above the threshold.','Include equality. The actual fee now matches.','Lower the order by one đồng to check the other side.'])[n];lineNo=nodes[n+1].line;
  }else if(scene==='frontend-design'||scene==='pptx'){
   const slides=scene==='pptx';
-  lead=slides?t('Chỉnh bài thuyết trình từ bản gốc','Work with a presentation'):t('Cùng một nội dung, bố cục thay đổi ra sao?','How does a layout take shape?');
+  lead=slides?t('Chỉnh bài thuyết trình từ bản gốc','Work with a presentation'):t('Thiết kế bố cục và giao diện trang web','How does a layout take shape?');
   options=slides?t(['Đọc nội dung','Sửa trang chiếu','Kiểm tra bố cục'],['Read content','Edit slide','Review layout']):t(['Phác bố cục','Thêm nhận diện','Tinh chỉnh'],['Sketch','Style','Refine']);
   prompt=slides?t('Chọn việc bạn muốn làm','Choose a task'):t('Xem quyết định thiết kế','Explore design decisions');
   const x=slides?153:57,w=slides?420:510;
@@ -442,7 +442,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Hai đường đỏ đánh dấu vị trí mẫu và vị trí hiện tại. Kéo khối nội dung về bên trái.','Mẫu dùng màu đất. Giữ màu mẫu thay vì tự chọn một màu mới.','Mở giao diện đã sửa ở cùng kích thước và đối chiếu lại với ảnh gốc.'],['Move the panel left to match the reference line.','Restore the original earth tone.','Render at the same size and compare again.'])[n];
   lineNo=d.sections.find(([,h])=>/Render, compare/i.test(h))[0];
  }else if(scene==='recommerce-buy'){
-  lead=t('Chiếc xe rẻ hơn có thật sự tiết kiệm?','Which bike actually costs less?');
+  lead=t('So sánh tổng chi phí khi mua đồ đã qua sử dụng','Compare the total cost of secondhand purchases');
   prompt=t('Tính thêm khoản nào?','Which costs count?');options=t(['Giá rao','Thêm giao hàng','Tính cả sửa xe'],['List price','Add delivery','Include repairs']);
   const prices=[[90,30,35],[125,5,0]],amount=k=>prices[k].slice(0,n+1).reduce((a,b)=>a+b,0);
   art=repeat(2,j=>{
@@ -462,7 +462,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Biểu tượng đóng thiếu tên cho người dùng trình đọc màn hình.','Nhãn tên biến mất khi bắt đầu nhập. Thêm nhãn cố định cho ô này.','“Xem thêm” chưa nói rõ sẽ mở trang nào. Đặt tên theo nội dung đích.'],['Give the close icon an accessible name.','Use a persistent label above the field.','Replace “Read more” with the link destination.'])[n];summary=t('Đọc bộ hướng dẫn, kiểm tra các tệp được chọn và ghi vị trí từng phát hiện.','Read the guidelines, inspect selected files and locate each finding.');
   lineNo=d.lines.findIndex(l=>/Output findings/i.test(l))+1;
  }else if(scene==='ux'){
-  lead=t('Một nút đặt bàn có dễ dùng không?','Is the booking button easy to use?');
+  lead=t('Kiểm tra xem giao diện có dễ sử dụng không','Check an interface for usability problems');
   prompt=t('Thử kiểm tra một chi tiết','Check a design detail');
   options=t(['Độ tương phản','Vùng bấm','Dùng bàn phím'],['Contrast','Target size','Keyboard']);
   
@@ -477,7 +477,7 @@ function exhibit(d,model,choice,v,esc,state={}){
   note=t(['Nền xanh đậm và chữ trắng giúp phân biệt nút chính. Tài liệu yêu cầu chữ thường đạt độ tương phản ít nhất 4,5 trên 1.','Nút cao hơn mốc 44 px mà tài liệu đề xuất, giúp người dùng dễ bấm trúng.','Viền xanh cho biết nút nào đang được chọn khi di chuyển bằng phím Tab.'],['The white text stands out against deep green. The guide requires at least 4.5 to 1 for normal text.','The target exceeds the guide’s 44 px minimum height.','The blue outline shows which control is selected when using Tab.'])[n];
   lineNo=d.lines.findIndex(l=>l.includes(['color-contrast','touch-target-size','focus-states'][n]))+1;
  }else if(scene==='grill-me'){
-  lead=t('Biến kế hoạch mơ hồ thành câu hỏi rõ ràng','Turn a vague plan into a clear question');
+  lead=t('Đặt câu hỏi để tìm điểm chưa rõ trong kế hoạch','Question a plan to uncover gaps');
   options=t(['Mở quán','Làm ứng dụng','Tổ chức sự kiện'],['Open a café','Build an app','Plan an event']);
   prompt=t('Bạn đang cân nhắc việc gì?','What are you planning?');
   const q=t(['Khách đầu tiên của quán là ai?','Ai sẽ dùng ứng dụng mỗi ngày?','Sự kiện dành cho nhóm nào?'],['Who are your first customers?','Who will use it daily?','Who is this event for?'])[n];
@@ -776,6 +776,7 @@ function orcaOverview(root,v,logos){
 
 window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
+ if(d&&window.interactiveAnatomy?.(root,d,v,esc,listing))return;
  if(d&&window.workflowAnatomy?.(root,d,v,esc,listing,remote))return;
  if(!remote&&listing.localScene){
   const [id,path]=listing.localScene,matched={id,name:d.name},source={...listing,path};

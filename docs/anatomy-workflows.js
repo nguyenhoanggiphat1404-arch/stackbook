@@ -47,8 +47,8 @@ window.workflowAnatomy=(root,d,t,esc,listing,remote)=>{
  function draw(){
  if(seq){
   const r=seq[s.i],op=r.op||[null,'other','Đọc hướng dẫn','Read instructions','',''],k=op[1];
-  title=t(op[2],op[3]);desc=t(op[4],op[5]);source=r;
-  if(/optionally|optional|tùy chọn/i.test(r.text))title+=t(' · tùy chọn',' · optional');
+  title=t('Khám phá và lọc dữ liệu trên Hugging Face','Explore and filter Hugging Face datasets');desc=t(op[2],op[3])+' · '+t(op[4],op[5]);source=r;
+  if(/optionally|optional|tùy chọn/i.test(r.text))desc=t('Bước tùy chọn. ','Optional step. ')+desc;
   const names=t(['Phim hay, nhạc đẹp','Cốt truyện hơi dài','Diễn xuất hay','Kết phim bất ngờ','Nhạc phim quá lớn','Một bộ phim hay','Hình ảnh đẹp','Nhịp phim chậm','Đáng xem lại','Mở đầu hay','Kịch bản rời rạc','Cảnh cuối rất đẹp'],['Great movie and music','Story too long','Great acting','Unexpected ending','Music too loud','A great film','Beautiful shots','Slow pacing','Worth rewatching','Great opening','Uneven script','Beautiful ending']);
   const start=s.mode*6,rows=names.slice(start,start+6).map((x,i)=>[i+1,x,[5,2,4,4,1,5,4,2,5,4,2,5][start+i]]);
   const bar=(n,max)=>'<i style="--w:'+n/max*100+'%"></i>';
@@ -82,12 +82,12 @@ window.workflowAnatomy=(root,d,t,esc,listing,remote)=>{
   const toggle=(key='mode')=>{change=()=>s[key]=1-s[key]};
   const lines=(items)=>'<div class="wf-lines">'+items.map(x=>'<div>'+x+'</div>').join('')+'</div>';
   if(has(/--calendar\b/)&&has(/--tomorrow/)&&has(/--today/)){
-   title=t('Lịch nào đang bận?','What’s on your calendar?');desc=t('Chọn ngày và lịch để xem các cuộc hẹn theo giờ. Lịch gốc vẫn giữ nguyên.','Choose a day and calendar to see events in time order. Events stay unchanged.');
+   title=t('Xem và lọc lịch hẹn trên Google Calendar','View and filter Google Calendar events');desc=t('Chọn ngày và lịch để xem các cuộc hẹn theo giờ. Lịch gốc vẫn giữ nguyên.','Choose a day and calendar to see events in time order. Events stay unchanged.');
    source=find(s.kind?/--calendar/:s.mode?/--tomorrow/:/--today/);
    const day=t(['Hôm nay','Ngày mai'],['Today','Tomorrow']),cal=t(['Tất cả lịch','Công việc','Cá nhân'],['All calendars','Work','Personal']);
    art='<div class="wf-tools">'+select('mode',day)+select('kind',cal)+'</div>'+lines((s.mode?['08:30','11:00','18:30']:['09:00','13:00','16:30']).map((x,i)=>[x,[1,2,1][i],t(['Họp nhóm','Ăn trưa','Duyệt thiết kế','Lên kế hoạch','Khám răng','Bàn giao'],['Team sync','Lunch','Design review','Planning','Dentist','Handoff'])[s.mode*3+i]]).filter(x=>!s.kind||s.kind===x[1]).map(([time,c,x])=>time+'　<b style="color:'+(c===1?'#2250b7':'#08785e')+'">▍ '+x+'</b>　'+cal[c]));
   }else if(has(/--labels/)&&has(/is:unread/)&&has(/--query/)){
-   title=t('Có thư nào chưa đọc?','Which messages are unread?');desc=t('Lọc theo người gửi và bật nhãn ngay trong hộp thư. Xem tóm tắt vẫn giữ thư ở trạng thái chưa đọc.','Filter by sender and show labels without marking mail as read.');
+   title=t('Tóm tắt và lọc thư chưa đọc trong Gmail','Summarize and filter unread Gmail messages');desc=t('Lọc theo người gửi và bật nhãn ngay trong hộp thư. Xem tóm tắt vẫn giữ thư ở trạng thái chưa đọc.','Filter by sender and show labels without marking mail as read.');
    source=find(s.mode?/--labels/:/--query/);
    art='<div class="wf-tools">'+input('q',t('Tên người gửi','Sender'))+button('labels',t('Nhãn thư','Labels'),s.mode)+'</div>'+lines(['Mai','An','Minh'].map((x,i)=>x.toLowerCase().includes(s.q.toLowerCase())?'●　<b>'+x+'</b>　'+t(['Hóa đơn tháng này','Hẹn gặp thứ Sáu','Bản vẽ mới'],['Monthly invoice','Friday meeting','New sketch'])[i]+'　'+(s.mode?t(['[Chi phí]','[Lịch]','[Dự án]'],['[Expenses]','[Calendar]','[Project]'])[i]:'')+'　'+(9-i)+':15':'').filter(Boolean));toggle();
   }else if(has(/planKey/)&&has(/create_new_file/)&&has(/figjam/i)){
@@ -96,24 +96,24 @@ window.workflowAnatomy=(root,d,t,esc,listing,remote)=>{
    art='<div class="wf-tools">'+select('kind',t(['Nhóm A','Nhóm B'],['Team A','Team B']))+input('q',t('Tên tệp','Filename'))+select('editor',['Design','FigJam'])+'</div><div class="wf-canvas">'+(s.mode?'↗ '+esc(s.q)+' · '+(s.editor?'FigJam':'Design')+' · …/file/'+(s.kind?'B':'A')+'01':button('create',t('＋ Tạo tệp trống','＋ Create blank file')))+'</div>';
    change=()=>{if(s.q.trim())s.mode=1};
   }else if(has(/trackio.alert/)&&has(/Poll for alerts/)&&has(/Read metrics/)){
-   title=t('Khi nào nên điều chỉnh lần chạy?','When should you adjust the run?');desc=t('Đặt cảnh báo trước khi chạy. Khi sai số tăng, xem lại số đo rồi thử thay đổi cách huấn luyện.','Set alerts before training. Inspect rising error, then adjust training and try again.');
+   title=t('Theo dõi sai số khi huấn luyện AI','Track errors during AI training');desc=t('Đặt cảnh báo trước khi chạy. Khi sai số tăng, xem lại số đo rồi thử thay đổi cách huấn luyện.','Set alerts before training. Inspect rising error, then adjust training and try again.');
    source=find(s.mode?/Iterate/:/Poll for alerts/);
    art='<b>'+t('Sai số qua từng lượt','Error across training steps')+'</b><svg viewBox="0 0 540 150" class="wf-chart"><path d="M12 80H530" stroke="#b75631" stroke-dasharray="5 6"/><path class="wf-curve" d="M12 38L80 67L150 94L225 109L300 113L380 62L450 42L520 18" stroke="#e77445"/>'+(s.mode?'<path class="wf-curve" d="M12 40L80 70L150 99L225 106L300 112L380 119L450 127L520 135" stroke="#118366"/>':'')+'</svg>'+button('run',s.mode?t('Xem lần đầu','View first run'):t('⚠ Sai số tăng · Thử lại sau khi chỉnh','⚠ Error rising · Retry after adjustment'));toggle();
   }else if(has(/paper ID/i)&&has(/arxiv.org\/abs/)&&has(/papers.*markdown/i)){
-   title=t('Từ đường dẫn đến bài nghiên cứu','From a link to a paper');desc=t('Tách mã bài khỏi đường dẫn arXiv, rồi dùng mã đó để tìm bản văn bản trên Hugging Face nếu có.','Extract the arXiv ID and look for a Markdown copy on Hugging Face when available.');
+   title=t('Tìm bài nghiên cứu từ đường dẫn arXiv','Find a paper from an arXiv link');desc=t('Tách mã bài khỏi đường dẫn arXiv, rồi dùng mã đó để tìm bản văn bản trên Hugging Face nếu có.','Extract the arXiv ID and look for a Markdown copy on Hugging Face when available.');
    source=find(/arxiv.org\/abs/);
    const id=(s.q||'https://arxiv.org/abs/2602.08025').match(/(?:^|\/)(\d{4}\.\d{4,5}(?:v\d+)?)(?:$|[?#]|\.(?:pdf|md)$)/)?.[1];
    art=input('q','https://arxiv.org/abs/2602.08025')+lines(id?['↓　<b>'+id+'</b>','▤　huggingface.co/papers/'+id+'.md']:[t('Chưa nhận ra mã bài','Paper ID not recognized')]);
   }else if(has(/File Search/)&&has(/Long context/)&&has(/vector store/)){
-   title=t('Tìm thông tin trong tài liệu bằng cách nào?','How should you retrieve documents?');desc=t('Lượng tài liệu và mức kiểm soát bạn cần sẽ quyết định cách tìm.','Collection size and control requirements determine the approach.');
+   title=t('Chọn cách tìm thông tin trong tài liệu với Gemini','Choose a document search method with Gemini');desc=t('Lượng tài liệu và mức kiểm soát bạn cần sẽ quyết định cách tìm.','Collection size and control requirements determine the approach.');
    source=find([/small, bounded/,/Managed RAG/,/Custom chunking/][s.kind]);
    art=select('kind',t(['Ít tài liệu, đủ đọc một lượt','Muốn Google quản lý việc tìm kiếm','Cần tự chia đoạn hoặc phân quyền'],['Fits in one request','Google manages retrieval','Custom chunks or permissions']))+'<div class="wf-books">'+Array.from({length:[3,18,12][s.kind]},(_,i)=>'<i style="animation-delay:'+i*45+'ms;background:'+(!s.kind||i%4===1?'#3874de':'#b6c8e6')+'"></i>').join('')+'</div><strong>'+t(['Đưa cả tài liệu vào câu hỏi','Google lập chỉ mục và tìm đoạn liên quan','Tự lưu và tìm các đoạn gần nghĩa'],['Send the full text','Google indexes and retrieves passages','Maintain your own semantic index'])[s.kind]+'</strong>';
   }else if(has(/active goal state/)&&has(/goal.*quality bar/i)){
-   title=t('Thế nào là làm xong?','What counts as done?');desc=t('Làm rõ yêu cầu, thêm tiêu chí kiểm chứng nếu phù hợp và kiểm tra mục tiêu đang có trước khi tạo.','Clarify the request, add a verifiable criterion where appropriate and check for an active goal first.');
+   title=t('Biến mục tiêu mơ hồ thành kết quả đo được','Turn vague goals into measurable outcomes');desc=t('Làm rõ yêu cầu, thêm tiêu chí kiểm chứng nếu phù hợp và kiểm tra mục tiêu đang có trước khi tạo.','Clarify the request, add a verifiable criterion where appropriate and check for an active goal first.');
    source=find(s.mode?/active goal state/:/Make it quantitative/);
    art='<p><s>'+t('Đọc thêm sách','Read more')+'</s></p><strong>'+t('Đọc ','Read ')+(s.n||10)+t(' trang mỗi ngày trong 7 ngày',' pages daily for 7 days')+'</strong><input data-var="n" aria-label="'+t('Số trang','Pages')+'" type="range" min="1" max="30" value="'+(s.n||10)+'">'+button('goal',s.mode?t('Đã có mục tiêu · Hỏi trước khi đổi','Goal exists · Ask before replacing'):t('Kiểm tra mục tiêu đang có','Check current goal'));toggle();
   }else if(has(/Sketch the command list/)&&has(/Smoke test/) && has(/doctor/)){
-   title=t('Từ tài liệu đến lệnh dùng được','From documentation to a working command');desc=t('Xác định chức năng, dựng công cụ và cài đặt. Thử lệnh ở thư mục khác để chắc rằng có thể gọi từ bên ngoài.','Identify functions, build and install the tool, then test from another folder.');
+   title=t('Tạo công cụ dòng lệnh từ tài liệu dịch vụ','Build a command-line tool from service documentation');desc=t('Xác định chức năng, dựng công cụ và cài đặt. Thử lệnh ở thư mục khác để chắc rằng có thể gọi từ bên ngoài.','Identify functions, build and install the tool, then test from another folder.');
    source=find(s.mode?/Smoke test/:/Sketch the command list/);
    art=select('kind',t(['Xem hướng dẫn','Kiểm tra cấu hình'],['Show help','Check configuration']))+'<pre>$ tool-name '+(s.kind?'--json doctor':'--help')+'\n'+(s.mode?s.kind?'{"ok": true}':'doctor　 list　 read':'…')+'</pre>'+button('test',s.mode?t('Thử lại','Reset'):t('Chạy thử ở thư mục khác','Test in another folder'));toggle();
   }else if(!remote&&steps.length>1){
