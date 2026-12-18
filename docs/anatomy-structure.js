@@ -1,0 +1,536 @@
+// A source reader. Each node keeps its original line and never runs file content.
+(function(){
+const glyphs={
+ input:'<rect x="12" y="12" width="96" height="48" rx="10"/><path d="m25 28 7 6-7 6m14 0h12M67 34h26"/><circle cx="96" cy="55" r="10" class="fill"/><path d="M96 59v-9m-4 4 4-4 4 4"/>',
+ files:'<path d="M9 21h34l8 9h55v30H9z M17 21v-9h36l8 9h38v9"/><path class="hot" d="M27 41h61M27 49h42"/>',
+ fork:'<path d="M17 36h24q8 0 8-9v-6q0-9 10-9h37M48 36h48M41 36q8 0 8 9v6q0 9 10 9h37"/><circle cx="16" cy="36" r="7" class="solid"/><rect x="86" y="5" width="26" height="14" rx="4" class="fill"/><rect x="86" y="29" width="26" height="14" rx="4" class="fill"/><rect x="86" y="53" width="26" height="14" rx="4" class="fill"/>',
+ collect:'<path d="M14 12h27q10 0 10 11v26q0 11-10 11H14M14 36h76"/><circle cx="14" cy="12" r="5"/><circle cx="14" cy="36" r="5"/><circle cx="14" cy="60" r="5"/><circle class="fill" cx="93" cy="36" r="17"/><path d="m85 36 6 6 10-13"/>',
+ check:'<path d="M12 19h40M12 35h29M12 51h35"/><circle cx="75" cy="31" r="21"/><path class="hot" d="m66 31 6 6 12-13m7 23 15 15"/>',
+ rank:'<path d="M13 14h94L73 39v17l-25 8V39z"/><path class="hot" d="M30 24h61M43 33h33"/>',
+ file:'<path d="M37 6h34l15 15v45H37zM70 6v16h16"/><path class="hot" d="M47 33h27M47 43h19M47 53h12"/><circle cx="87" cy="52" r="13" class="fill"/><path d="m81 52 4 4 8-9"/>',
+ window:'<rect x="9" y="8" width="102" height="56" rx="7"/><path d="M9 22h102M18 15h1m6 0h1m6 0h1M40 23v41"/><path class="hot" d="M49 34h49M49 43h35M49 52h41M17 34h14M17 43h9"/>',
+ grid:Array.from({length:15},(_,i)=>'<rect x="'+(16+i%5*18)+'" y="'+(11+Math.floor(i/5)*18)+'" width="14" height="14" rx="3" opacity="'+[.3,.6,.9,.55,.25,.5,.95,1,.9,.6,.25,.4,.7,.5,.3][i]+'" class="solid"/>').join(''),
+ loop:'<path d="M23 35a25 25 0 0 1 25-23h26q23 0 24 22M98 35l-9-8m9 8 7-10M98 43Q92 60 74 60H47Q26 60 23 41m0 0-7 10m7-10 10 7"/><path class="hot" d="m51 36 7 7 13-15"/>',
+ edit:'<path d="M15 16h60M15 32h42M15 48h30M15 62h85"/><path class="hot" d="m59 51 5-15 30-30 11 11-31 31zM87 13l11 11"/>',
+ gate:'<path d="M8 36h23m58 0h23M60 6l30 30-30 30-30-30z"/><path class="hot" d="m50 35 8 8 13-15"/>',
+ fail:'<circle cx="60" cy="36" r="26"/><path d="m50 26 20 20m0-20L50 46"/>'
+};
+const clean=t=>String(t||'').replace(/!?(?:\[([^\]]+)\])\([^)]*\)/g,'$1').replace(/^[\s#>*•-]+|[*`]/g,'').replace(/\s+/g,' ').trim();
+const short=(s,n=110)=>s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s;
+function build(d,v,heading,remote){
+ const nodes=[],lines=d.lines,body=d.body,desc=d.fields.description||'',manual=d.fields['disable-model-invocation']==='true';
+ let title='',parallel=false,scene='';
+ const add=(icon,label,note,line)=>{if(line>0)nodes.push({icon,label,note,line})};
+ const find=rx=>lines.findIndex(s=>rx.test(s))+1;
+ const at=rx=>d.sections.find(([,t])=>rx.test(t))?.[0];
+ const first=lines.findIndex((l,i)=>i>d.end&&l.trim())+1;
+ const entry=find(/^description:/)||first;
+ const item=(icon,vi,en,sub,eng,n)=>add(icon,v(vi,en),v(sub,eng),n);
+ if(d.name==='stackbook'&&body.includes('stackbook.json')&&body.includes('--no-open')&&body.includes('stackbook.py')){
+  scene='stackbook';
+  title=v('Từ thư mục skill đến sổ tay Personal','From skill folders to your Personal handbook');
+  item('files','Quét thư mục','Scan folders','Tìm các tệp SKILL.md đã cài trên máy.','Find installed SKILL.md files.',find(/it scans the usual/));
+  item('fork','Phân nhóm','Group by job','Xếp theo công việc và đánh dấu skill có chức năng giống nhau.','Organize by job and flag overlapping skills.',entry);
+  item('file','stackbook.json','stackbook.json','Lưu danh sách skill vào ~/.stackbook/.','Save the skill list in ~/.stackbook/.',find(/stackbook\.py .*stackbook\.json/));
+  item('window','Mở Personal','Open Personal','Trình duyệt mở sẵn sổ tay. Trên cloud, kéo tệp vào Personal.','Open the preloaded handbook or drop the file into Personal on cloud.',find(/Drop .*stackbook/));
+ }else if(d.name.toLowerCase()==='adhd'&&at(/Phase 1.*Diverge/i)&&at(/Phase 2.*Focus/i)&&at(/Output shape/i)){
+  scene='adhd';
+  title=v('Mở rộng ý tưởng rồi lọc theo từng góc nhìn','Explore different perspectives, then narrow the field');
+  item('input','Bài toán mở','Open question','Kiểm tra xem bài toán có cần nhiều hướng giải hay không.','Check whether the problem needs divergent ideas.',at(/Pre-flight/i)||entry);
+  item('fork','Tách nhiều nhánh','Diverge','Mỗi nhánh nghĩ độc lập theo một góc nhìn, chưa phê bình.','Explore independent frames without criticism.',at(/Phase 1.*Diverge/i));
+  item('rank','Chấm và lọc','Score and filter','Chấm điểm, gom ý tưởng gần nhau và đào sâu nhóm nổi bật.','Score, cluster and develop the strongest ideas.',at(/Phase 2.*Focus/i));
+  item('collect','Danh sách chọn lọc','Shortlist','Xem các nhóm ý tưởng, điểm số và phương án nổi bật.','Review clusters, scores and top picks.',at(/Output shape/i));
+ }else if(d.name==='seo-maps'&&find(/Geocode business address/)&&find(/Calculate SoLV/)){
+  scene='seo-maps';
+  title=v('Đo thứ hạng tìm kiếm quanh một địa điểm','Track local search rankings across a map');
+  item('grid','Dựng lưới','Build a grid','Đổi địa chỉ thành tọa độ và đặt các điểm đo quanh tâm.','Geocode the address and generate nearby points.',find(/Geocode business address/));
+  item('gate','Duyệt chi phí','Approve cost','Chờ xác nhận trước khi gửi truy vấn tính phí.','Wait for consent before paid queries.',find(/Display cost estimate/));
+  item('check','Đo từng điểm','Check each point','Tra thứ hạng và tính tỷ lệ điểm lọt top 3.','Look up ranks and calculate the share in the top three.',find(/Fire DataForSEO/));
+  item('grid','Bản đồ nhiệt','Heatmap','Hiển thị độ phủ và lưu lưới để so sánh về sau.','Show coverage and save the grid for comparison.',find(/Render ASCII heatmap/));
+ }else if(d.name==='ponytail'&&at(/smallest complete change/i)&&find(/Already in this codebase/)){
+  scene='ponytail';
+  title=v('Dừng ở cách đơn giản nhất đáp ứng đủ yêu cầu','Stop at the simplest complete solution');
+  item('check','Xác định phạm vi','Scope the change','Tìm những nơi liên quan đến yêu cầu.','Trace every affected part.',at(/Before you write/i));
+  item('gate','Có cần thêm?','Is it needed?','Bỏ những tính năng ngoài yêu cầu.','Drop unrequested features.',find(/Does it need to exist/));
+  item('rank','Ưu tiên dùng lại','Reuse first','Mã có sẵn → thư viện chuẩn → thư viện đã cài.','Project code → standard library → installed packages.',find(/Already in this codebase/));
+  item('edit','Sửa vừa đủ','Minimal change','Chọn cách đầu tiên giải quyết trọn vẹn công việc.','Use the first option that fully works.',find(/first option that fully works/));
+ }else if(d.name==='tdd'&&find(/Red before green/i)&&find(/Refactoring is not part/i)){
+  scene='tdd';
+  title=v('Mỗi vòng chỉ kiểm tra một hành vi','One behavior per cycle');
+  item('input','Chọn hành vi','Pick one behavior','Xác định nơi kiểm tra từ bên ngoài.','Identify the public seam to test.',at(/Seams/i));
+  item('fail','Viết test thất bại','Red','Xác nhận test thất bại trước khi sửa mã.','Verify the test fails first.',find(/Red before green/i));
+  item('collect','Cho test qua','Green','Chỉ viết đủ mã để test thành công.','Add only enough code to pass.',find(/only enough code/i));
+  item('loop','Lặp lại','Repeat','Chuyển sang hành vi kế tiếp. Tái cấu trúc ở bước review riêng.','Move on. Refactor separately during review.',find(/One slice at a time/i));
+ }else if(d.name==='pptx'&&at(/Editing Workflow/i)&&at(/Creating from Scratch/i)&&at(/Verification Loop/i)){
+  scene='pptx';
+  parallel=true;title=v('Chọn cách làm theo tài liệu bạn đang có','Choose a route based on your source material');
+  item('files','Đọc bản có sẵn','Read an existing deck','Trích nội dung hoặc xem hình thu nhỏ của từng trang.','Extract text or inspect slide thumbnails.',at(/Reading Content/i));
+  item('edit','Sửa theo mẫu','Edit a template','Phân tích bố cục mẫu, sửa nội dung rồi đóng gói lại.','Inspect the layout, edit slides and repack.',at(/Editing Workflow/i));
+  item('window','Tạo từ đầu','Create from scratch','Dựng bộ slide mới khi chưa có tài liệu mẫu.','Build a new deck when no template is available.',at(/Creating from Scratch/i));
+  item('loop','Kiểm tra sau khi sửa','Verify changes','Xem từng trang dưới dạng ảnh, sửa lỗi rồi kiểm tra lại.','Render pages as images, fix issues and inspect again.',at(/Verification Loop/i));
+ }else if(d.name==='frontend-design'&&find(/Work in two passes/)&&find(/Then review that plan/)&&at(/self-critique/i)){
+  scene='frontend-design';
+  title=v('Từ yêu cầu thiết kế đến giao diện hoàn chỉnh','From design brief to finished interface');
+  item('input','Hiểu chủ đề','Ground the design','Chọn hướng thể hiện gắn với nội dung và đối tượng sử dụng.','Anchor choices in the subject and its audience.',at(/Ground your designs/i)||entry);
+  item('edit','Phác thảo','Plan the layout','Chọn bảng màu, phông chữ và so sánh các bố cục.','Choose a palette, typefaces and compare layouts.',find(/Work in two passes/));
+  item('check','Đối chiếu yêu cầu','Review the plan','Thay những lựa chọn quá chung chung trước khi viết mã.','Replace generic choices before implementation.',find(/Then review that plan/));
+  item('window','Dựng và tinh chỉnh','Build and refine','Dựng giao diện, giữ điểm nhấn chính và bỏ chi tiết thừa.','Build the page and remove distractions around the focal point.',find(/When writing the code/));
+ }else if(/Call the Skill tool with "grilling"/i.test(body)){
+  scene='grill-me';
+  title=v('Chuyển yêu cầu sang skill phỏng vấn','Delegate to the interview skill');
+  item('input','Kế hoạch cần làm rõ','Plan to clarify','Gọi /grill-me để bắt đầu.','Invoke /grill-me to start.',entry);
+  item('fork','Gọi công cụ Skill','Call the Skill tool','Chuyển yêu cầu sang grilling.','Pass the request to grilling.',find(/Call the Skill tool/i));
+  item('loop','grilling','grilling','Các câu hỏi do skill nhận việc xử lý.','The receiving skill handles the interview.',find(/Call the Skill tool/i));
+ }else{
+  const rows=[];let fence='';
+  lines.forEach((l,i)=>{
+   if(i<=d.end)return;
+   const m=l.match(/^\s{0,3}(`{3,}|~{3,})/);
+   if(m){if(!fence)fence=m[1];else if(m[1].startsWith(fence))fence='';return}
+   if(!fence&&l.trim()&&!/^\s*(?:<|\||!\[|https?:|---)/.test(l))rows.push([i+1,l.trim()]);
+  });
+  const start=at(/^(?:when to|trigger|activation|inputs?\b|khi nào|đầu vào|usage$)/i);
+  const output=at(/^(?:expected |final )?(?:output\b|outputs\b|deliverables?\b|return format|results?\b|đầu ra|kết quả)/i);
+  const byLine=new Map(rows);
+  const details=n=>{
+   for(let i=n+1;i<=n+4;i++){
+    const text=byLine.get(i);
+    if(!text)continue;
+    if(/^#|^\d+[.)]\s/.test(text))break;
+    return clean(text);
+   }
+   return '';
+  };
+  const use=v(remote?.useVi,'')||desc.match(/(?:use (?:this skill )?(?:when|for|if|on)|trigger(?:s)? (?:on|when))\b[^.!?]+/i)?.[0]||'';
+  title=short(clean(v(remote?.whatVi,'')||desc.split(/(?<=[.!?])\s/)[0]||d.name),145);
+  if(manual||start||use)add('input',manual?v('Gọi thủ công','Manual invocation'):v('Khi sử dụng','When to use'),short(manual?'/'+d.name:details(start)||use||desc),manual?find(/^disable-model-invocation:/):start||entry);
+  const headingSteps=d.sections.filter(([,h])=>/^(?:(?:step|phase|stage|bước|giai đoạn)\s*\d+|\d+[.)]\s)/i.test(clean(h)));
+  const workflow=at(/^(?:workflow|process|procedure|instructions|steps|quy trình|các bước|hướng dẫn)\b/i);
+  const stop=d.sections.find(([n])=>n>workflow)?.[0]||Infinity;
+  const numbered=rows.filter(([n,l])=>(!workflow||n>workflow&&n<stop)&&/^\d+[.)]\s/.test(l));
+  const explicit=headingSteps.every(([,h])=>/^(step|phase|stage|bước|giai đoạn)/i.test(clean(h)));
+  let seq=headingSteps.length>=2&&(explicit||workflow)?headingSteps:numbered;
+  if(seq===numbered){
+   const runs=[];let run=[];
+   for(const r of seq){if(parseInt(r[1])!==run.length+1){run=[]}if(parseInt(r[1])===run.length+1){if(!run.length)runs.push(run);run.push(r)}}
+   seq=runs.sort((a,b)=>b.length-a.length)[0]||[];
+   if(seq.length){
+    const previous=d.sections.filter(([n])=>n<seq[0][0]).at(-1)?.[1]||'';
+    const lead=lines.slice(Math.max(d.end+1,seq[0][0]-5),seq[0][0]-1).join(' ');
+    if(/example|reference|avoid|anti-pattern|option|faq|pitfall|principles|requirements|examples|rules|criteria|or choose|traits:|ví dụ|lựa chọn/i.test(previous+' '+lead)||
+      (!workflow&&!/steps?|workflow|procedure|process|in order|follow these|quy trình|các bước/i.test(previous+' '+lead)))seq=[];
+   }
+  }
+  if(seq.length<2){
+   parallel=true;
+   seq=d.sections.filter(([n,h])=>n!==start&&n!==output&&!/^(?:appendix|license|references|examples?|installation|resources|overview|changelog|table of contents|credits)\b/i.test(h)&&!/^#\s/.test(lines[n-1]));
+   if(!seq.length)seq=rows.filter(([,l])=>!/^#/.test(l));
+  }
+  const icon=t=>/check|audit|review|inspect|test|validate|verify|kiểm tra/i.test(t)?'check':/if |confirm|approval|decision|nếu |xác nhận/i.test(t)?'gate':/branch|parallel|split|chia /i.test(t)?'fork':/repeat|loop|retry|lặp/i.test(t)?'loop':/read|load|files?|input|đọc /i.test(t)?'files':/write|create|build|edit|viết|tạo /i.test(t)?'edit':/filter|sort|rank|lọc/i.test(t)?'rank':'file';
+  for(const [n,h] of seq){
+   if(n===output||n===start)continue;
+   const txt=clean(heading(h)).replace(/^(?:(?:step|phase|stage|bước|giai đoạn)\s*)?\d+[.):-]?\s*[—–:-]?\s*/i,'');
+   if(!txt)continue;
+   const label=short(txt,46);
+   add(icon(txt),label,short(label!==txt?txt:/^\d+[.)]/.test(h)?'':details(n),100),n);
+  }
+  if(output)add('collect',v('Đầu ra','Output'),short(details(output)||heading(d.sections.find(([n])=>n===output)[1])),output);
+  if(!nodes.length&&entry)add('file',d.name||'SKILL.md',short(desc||clean(lines[entry-1])),entry);
+ }
+ if(!scene&&d.name==='ui-ux-pro-max'&&['color-contrast','touch-target-size','focus-states','4.5:1','44x44'].every(x=>d.body.includes(x)))scene='ux';
+ if(d.name==='image-to-ui'&&at(/Render, compare/i))scene=d.name;
+ if(d.name==='recommerce-buy'&&at(/Compare complete costs/i))scene=d.name;
+ if(d.name==='web-design-guidelines'&&find(/Output findings/i))scene=d.name;
+ return {title,nodes,parallel,scene};
+}
+// The figure and its explanation share a single selection. Only source text is external.
+function exhibit(d,model,choice,v,esc){
+ const {nodes,parallel,title,scene}=model;
+ const t=(a,b)=>v(a,b),n=choice;
+ const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
+ const ink='var(--ink)',muted='var(--ex-muted)',blue='var(--lab)',mint='var(--sr-teal)',amber='var(--sr-amber)',violet='var(--sr-violet)',paper='var(--surface-card)',line='var(--border-subtle)';
+ const box=(x,y,w,h,fill=paper,r=8,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const txt=(x,y,a,size=15,color=ink,weight=500,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+esc(String(a))+'</text>';
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const path=(p,color,w=1.5,fill='none',attrs='')=>'<path d="'+p+'" stroke="'+color+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round" stroke-linecap="round" '+attrs+'/>';
+ const trace=(p,c,w=2,i=0)=>path(p,c,w,'none','class="ex-trace" pathLength="1" style="--i:'+i+'"');
+ const g=(s,i=0,cls='rise')=>'<g class="ex-'+cls+'" style="--i:'+i+'">'+s+'</g>';
+ const check=(x,y,c)=>path('M'+x+' '+y+'l5 5 10-12',c,2.6);
+ const centered=(x,y,s,size,c)=>txt(x,y,s,size,c,600,'middle');
+ const screw=(x,y)=>dot(x,y,4,'#111b29')+dot(x,y,3,'#83929f')+path('M'+(x-2)+' '+(y+1)+'l4-2','#344454',1);
+ let art='',options=[],lead=title,result='',note='',lineNo=nodes[0].line,kicker=t('Ví dụ minh họa','Illustrative example'),prompt='',summary='';
+ const pick=(labels,answers,notes,idx=n)=>{
+  options=labels;result=answers[n];note=notes[n];lineNo=nodes[idx]?.line||lineNo;
+ };
+ if(scene==='ponytail'){
+  lead=t('Có sẵn thì dùng lại. Cần viết mới thì viết vừa đủ.','Reuse what works. Build only what’s missing.');
+  prompt=t('Bạn muốn thay đổi điều gì?','What would you like to change?');
+  const drawers=t(['Bỏ phần không cần','Dùng lại phần đã có','Dùng tính năng có sẵn','Dùng công cụ đã cài','Viết một dòng dễ hiểu','Viết phần cần thiết'],['Skip extra work','Reuse project parts','Built-in features','Installed tools','One readable line','Minimal new code']);
+  const tasks=t(['Thêm nút Lưu','Chọn ngày sinh','Tính phí giao hàng','Bắn pháo hoa khi lưu','Xuất báo cáo PDF','Gọn tên người dùng'],['Add a Save button','Pick a birth date','Price a delivery','Add extra effects','Export a PDF','Trim spaces']);
+  const stop=[1,2,5,0,3,4][n];
+  options=tasks;result=drawers[stop];
+  note=t(['Trang hồ sơ đã có nút Lưu. Dùng lại nút ấy để màu sắc, thao tác và thông báo giống nhau trên cả hai trang.','Dự án chưa có ô chọn ngày. Trình duyệt đã hỗ trợ lịch, nên có thể dùng ngay mà không cài thêm công cụ.','Phí phụ thuộc vào quận và cân nặng. Khi các cách có sẵn đều không đáp ứng, chỉ viết quy tắc tính phí và kiểm tra các mốc cân nặng.','Khách chỉ cần lưu biểu mẫu. Bỏ hiệu ứng pháo hoa để tránh làm họ phân tâm.','Ứng dụng đã có công cụ tạo PDF cho hóa đơn. Dùng lại công cụ đó để xuất báo cáo.','Một thao tác ngắn có thể bỏ khoảng trắng ở hai đầu tên. Không cần làm thêm công cụ xử lý văn bản.'],['The profile page already has a Save button. Reuse it so both pages look and behave alike.','The project has no date picker. The browser already has a calendar, so no installation is needed.','Rates depend on district and weight. When existing options fall short, implement just those rules and check weight boundaries.','The customer only needs to save the form. Skip the unrequested confetti.','The app already creates PDF invoices. Use the same installed tool to export reports.','A single readable operation trims both ends of the name. No new text tool is needed.'])[n];
+  lineNo=d.lines.findIndex(l=>l.startsWith((stop+1)+'. ')&&/exist|codebase|platform feature|installed dependency|one line|minimum code/i.test(l))+1||nodes[2].line;
+  summary=t('Ponytail xét từ trên xuống và dừng ở cách đầu tiên làm trọn việc.','Ponytail stops at the first option that fully solves the task.');
+  // Six independently translating drawers: body, rails, rear lip, paper, face, pulls, screws and status lamps.
+  art='<ellipse cx="323" cy="358" rx="242" ry="17" fill="#080d16" opacity=".16"/>'+
+   box(148,325,28,27,'#263341',4)+box(442,325,28,27,'#263341',4)+box(518,285,22,27,'#263341',4)+
+   path('M123 57L193 19H563L493 57Z','#8394a6',1,'#8493a6')+path('M493 57L563 19V302L493 340Z','#354458',1,'#354457')+
+   box(123,56,370,284,'#536376',6,'#8493a6')+box(132,66,352,264,'#152132',3)+
+   path('M143 49l46-24h349l-45 24z','#a3b0be',1,'#74869c')+
+   repeat(9,i=>path('M'+(376+i*13)+' 41l18-10','#43546a',3))+
+   repeat(6,i=>path('M513 '+(95+i*6)+'l29-16','#1f3042',2))+screw(515,272)+screw(547,254);
+  for(const j of [0,1,2,3,4,5].filter(j=>j!==stop).concat(stop)){
+   const y=70+j*43,active=j===stop;
+   const face=active?'#99e5cb':'#34465b',c=active?'#123b32':'#e4ebf5';
+   const tray=path('M138 '+y+'l32-15h338l-32 15z','#1c2c3d',1,'#1a2635')+
+    path('M476 '+y+'l32-15v37l-32 15z','#233343',1,'#627b8b')+
+    repeat(3,k=>path('M'+(155+k*10)+' '+(y-k*3)+'l14-8h237l-14 8z','#b0becf',1,['#abbcd0','#e8c894','#faf3df'][k]))+
+    path('M215 '+(y-8)+'h95m-85-3h45','#8191a2',1.5);
+   art+=box(137,y,341,39,'#0a1623',3)+
+   '<g style="transform:translate('+(active?'-32px,15px':'0px,0px')+')" class="ex-drawer" data-drawer="'+j+'">'+
+     (active?tray:'')+box(137,y,341,38,face,4,'#18283b')+path('M141 '+(y+2)+'h332',active?'#d1f8e6':'#64778e',1)+
+     dot(152,y+19,4,j<stop?'#a2b4c8':active?'#0c7155':'#1e3044')+
+     txt(166,y+24,'0'+(j+1),12,c,650)+txt(198,y+24,drawers[j],14,c,600)+
+     box(389,y+12,71,16,'#172537',4)+box(392,y+11,65,11,'#8998a8',3)+path('M396 '+(y+13)+'h57','#dbe3ec',1.5)+screw(399,y+17)+screw(450,y+17)+'</g>';
+  }
+  art+=g(path('M58 '+(104+stop*43)+'h28m-7-7 7 7-7 7',mint,3),3);
+ }else if(scene==='adhd'){
+  lead=t('Một câu hỏi, nhiều cách nhìn','One question, different perspectives');
+  prompt=t('Chọn một vấn đề để khám phá','Choose a question');
+  options=t(['Học từ mới','Giảm thời gian chờ','Bớt lãng phí đồ ăn'],['Learn words','Shorten queues','Waste less food']);
+  const concepts=t([['Vẽ thẻ từ','Ghép hình và chữ','Ôn 2 phút','Đố nhanh mỗi ngày','Dán nhãn đồ vật','Đổi thẻ với bạn'],['Đặt chỗ bằng màu','Vé theo nhóm','Hẹn khung giờ','Báo khi sắp đến lượt','Chia hàng theo việc','Tách quầy nhận nhanh'],['Dán hạn dùng','Hộp ưu tiên ăn','Chia sẵn khẩu phần','Nấu theo số người','Đổi đồ với hàng xóm','Tặng phần dư']], [['Draw word cards','Pair words and images','Two-minute review','Daily quiz','Label objects','Trade flashcards'],['Color reservations','Group tickets','Time slots','Turn notifications','Split by service','Express pickup'],['Mark expiry dates','Eat-first box','Portion food','Cook to headcount','Swap with neighbors','Share leftovers']])[n];
+  const frames=t(['Trẻ em','Người vội','Không tốn tiền'],['Child','In a hurry','No budget']);
+  const best=[3,2,1][n];result=concepts[best];
+  summary=t('Các nhóm nghĩ độc lập trước. Sau đó mới so sánh, gom ý giống nhau và chọn hướng đáng thử.','Generate independently first. Compare, cluster and refine later.');
+  note=t(['Một câu đố ngắn mỗi sáng giúp ôn đều. Thử cho người học tự chọn các từ hay quên.','Cho khách chọn giờ đến để tránh dồn hàng. Thử trước vào khung giờ đông nhất.','Đặt thực phẩm sắp hết hạn vào hộp dễ thấy nhất trong tủ lạnh.'],['A quick morning quiz builds a routine. Let learners choose difficult words.','Let people book a slot. Start with the busiest hour.','Move food close to expiry into the most visible box in the fridge.'])[n];
+  lineNo=nodes[2].line;
+  art=txt(29,30,t('Góc nhìn','Perspectives'),14,muted)+txt(242,30,t('Ý tưởng độc lập','Independent ideas'),14,muted)+txt(487,30,t('Chọn lọc','Shortlist'),14,muted);
+  for(let i=0;i<3;i++){
+   const y=92+i*107,c=[blue,violet,amber][i];
+   art+=g(box(25,y-20,148,40,paper,20,line)+dot(42,y,5,c)+txt(55,y+5,frames[i],14,ink,600),i);
+   for(let k=0;k<2;k++){
+    const j=i*2+k,yy=y-22+k*44;
+    art+=trace('M173 '+y+'C210 '+y+' 192 '+yy+' 228 '+yy,c,1.6,i+1)+g(box(228,yy-17,194,34,paper,7,j===best?mint:line)+txt(240,yy+5,concepts[j],14),j+2)+trace('M422 '+yy+'C476 '+yy+' 452 197 517 197',j===best?mint:line,j===best?3:1.3,j+5);
+   }
+  }
+  art+=g(dot(542,197,30,mint)+check(535,198,paper)+centered(542,252,t('Đáng thử','Try first'),14,mint),11);
+ }else if(scene==='seo-maps'){
+  lead=t('Khách ở đâu dễ tìm thấy cửa hàng?','Where can people find the shop?');
+  options=t(['Gần cửa hàng','Cả khu phố','Mở rộng khu vực'],['Nearby','Neighborhood','Wider area']);prompt=t('Thay đổi vùng đo','Change the area');
+  const size=[3,5,7][n],u=288/size;let count=0;
+  art=box(103,12,356,356,'#d6dece',17)+path('M110 268Q251 141 455 170','#a1cddd',28)+repeat(8,i=>path('M'+(125+i*44)+' 20l-15 335','#f8f5ea',6)+path('M114 '+(31+i*45)+'l335 12','#f8f5ea',6));
+  for(let i=0;i<size*size;i++){
+   const x=i%size,y=Math.floor(i/size),dist=Math.hypot(x-(size-1)/2,y-(size-1)/2),rank=1+Math.floor(dist*1.35)+(i%3);
+   if(rank<=3)count++;
+   art+=g(dot(137+u*(x+.5),46+u*(y+.5),Math.min(20,u*.41),rank<=3?'#096a55':'#8e5025')+centered(137+u*(x+.5),51+u*(y+.5),rank,14,'white'),Math.round(dist*2),'pop');
+  }
+  art+=dot(485,155,6,'#118766')+txt(500,160,t('Hạng 1–3','Top 3'),15)+dot(485,190,6,'#b36b34')+txt(500,195,t('Sau hạng 3','Below 3'),15);
+  result=count+' / '+size*size+t(' điểm trong top 3',' points in the top 3');
+  summary=t('Mỗi số là thứ hạng của cùng một cửa hàng khi khách tìm kiếm từ vị trí đó.','Each number is the same shop’s rank from that location.');
+  note=t('Dữ liệu minh họa. Khi chạy thật, skill báo chi phí và chờ bạn đồng ý trước khi tra cứu từng điểm.','Illustrative data. A real scan estimates cost and asks permission first.');lineNo=nodes[1].line;
+ }else if(scene==='tdd'){
+  lead=t('Kiểm tra trước khi sửa','Test before fixing');
+  prompt=t('Thử quy tắc miễn phí giao hàng từ 500.000 đ','Test free shipping from 500,000 ₫');
+  options=t(['Trước khi sửa','Sửa điều kiện','Thử dưới ngưỡng'],['Before fix','Fix the rule','Below threshold']);
+  const pass=n>0,fee=n===1?'0 đ':'20.000 đ',amount=n===2?'499.999 đ':'500.000 đ';
+  art=box(129,29,343,316,'#ede9dd',5,'#bbb5a7')+repeat(22,i=>dot(137+i*15.5,344,4,'var(--ex-bg)'))+centered(300,66,t('PHIẾU GIAO HÀNG','DELIVERY RECEIPT'),18,'#343631')+
+    repeat(3,i=>txt(153,115+i*46,t(['Đơn hàng','Phí đúng','Phí đang tính'],['Order','Expected fee','Actual fee'])[i],16,'#444641')+txt(445,115+i*46,[amount,n===2?fee:'0 đ',fee][i],17,'#232620',650,'end'))+
+    path('M153 229H444','#938c7d',1,'none','stroke-dasharray="4 5"')+g('<g transform="rotate(-6 302 268)">'+box(201,246,197,49,'none',4,pass?'#12634b':'#a73230')+centered(300,277,pass?t('ĐÚNG PHÍ','PASS'):t('TÍNH SAI PHÍ','FAIL'),19,pass?'#12634b':'#a73230')+'</g>',2,'pop')+repeat(68,i=>box(180+i*3.5,311,i%3?1:2,13,'#41433d',0));
+  summary=t('Đầu tiên phải thấy lỗi xuất hiện. Chỉ sửa đủ để đúng, rồi thử thêm một trường hợp.','See the failure, fix just enough, then test another case.');
+  result=t(['Đúng mức vẫn mất phí','Vừa đủ là được miễn','Dưới mức vẫn tính phí'],['Threshold still charged','Exactly enough ships free','Below threshold still pays'])[n];
+  note=t(['Quy định ghi “từ 500.000 đ” nhưng cửa hàng chỉ miễn khi đơn cao hơn mức đó.','Cho phép cả đơn bằng đúng mức quy định. Phí thực tế đã khớp với kỳ vọng.','Giảm giá trị đơn một đồng để kiểm tra quy tắc còn đúng ở phía bên kia.'],['The shop only waives the fee above the threshold.','Include equality. The actual fee now matches.','Lower the order by one đồng to check the other side.'])[n];lineNo=nodes[n+1].line;
+ }else if(scene==='stackbook'){
+  lead=t('Từ những skill rời rạc đến một sổ tay','A handbook from scattered skills');
+  prompt=t('Bạn muốn tìm công cụ để…','Find a skill for…');
+  options=t(['Làm báo cáo','Thiết kế','Xử lý dữ liệu'],['Reporting','Design','Data']);
+  const files=[['docx','pdf','pptx'],['frontend-design','brand','figma'],['csv','xlsx','charts']];
+  summary=t('StackBook đọc mô tả, nhóm skill theo công việc và đánh dấu những lựa chọn gần giống nhau.','StackBook reads descriptions, groups skills by job and flags similar tools.');
+  art=box(39,68,518,272,'#1e4267',15)+box(46,59,506,271,'#95a1ad',12)+box(52,49,494,274,'#fffff8',10)+
+  repeat(18,i=>path('M295 '+(63+i*14)+'v7','#bfbab0',3))+path('M299 50v273','#d4d2c8',2)+
+  repeat(3,i=>box(541,86+i*56,i===n?46:28,45,['#7cb4ff','#bb9be5','#51bf9c'][i],5))+
+  txt(77,89,'Personal',25,'#202323',700)+repeat(3,i=>box(71,111+i*53,196,42,i===n?'#e0ecff':'#f6f5ee',6)+txt(87,138+i*53,options[i],16,i===n?'#174b99':'#46454a',600))+
+  g(txt(324,89,options[n],20,'#232525',650)+repeat(3,i=>g(box(323,114+i*54,34,39,['#dfebff','#f9e9ce','#d8f2e8'][i],6)+path('M332 '+(126+i*54)+'h16m-16 6h12m-12 6h14','#445370')+txt(368,139+i*54,files[n][i],15,'#243039',600),i)),0,'page');
+  result=files[n].join(' · ');note=t('Trên máy, sổ tay mở ngay trong Personal. Nếu dùng bản chat trên web, bạn có thể kéo tệp stackbook.json vào Personal.','Your handbook opens in Personal locally. In web chat, drop stackbook.json into Personal.');lineNo=nodes[3].line;
+ }else if(scene==='frontend-design'||scene==='pptx'){
+  const slides=scene==='pptx';
+  lead=slides?t('Chỉnh bài thuyết trình từ bản gốc','Work with a presentation'):t('Cùng một nội dung, bố cục thay đổi ra sao?','How does a layout take shape?');
+  options=slides?t(['Đọc nội dung','Sửa trang chiếu','Kiểm tra bố cục'],['Read content','Edit slide','Review layout']):t(['Phác bố cục','Thêm nhận diện','Tinh chỉnh'],['Sketch','Style','Refine']);
+  prompt=slides?t('Chọn việc bạn muốn làm','Choose a task'):t('Xem quyết định thiết kế','Explore design decisions');
+  const x=slides?153:57,w=slides?420:510;
+  art=box(31,30,568,317,paper,12,line)+dot(50,48,4,'#de7965')+dot(64,48,4,'#eab95b')+dot(78,48,4,'#6eb486')+path('M31 65H599',line);
+  if(slides)art+=repeat(3,i=>g(box(48,84+i*83,86,57,['#dfb375','#467369','#2f445d'][i],4)+box(55,95+i*83,35,4,'#fff',1)+dot(107,114+i*83,15,'#ffdfad')+txt(56,130+i*83,'0'+(i+1),10,'white'),i));
+  const sk=n===0&&!slides;
+  art+=box(x,82,w,241,sk?'#e5e5e7':'#f6e8d0',4)+g(txt(x+23,115,slides?'01    /    03':'MỘC     •     STUDIO',12,'#364d42',700)+
+   txt(x+23,176,slides?t('Mùa thu','Autumn'):t('Sống chậm','Slow living'),slides?29:32,'#203f35',680)+
+   txt(x+23,203,slides?t('Bộ sưu tập mới','New collection'):t('Đồ gốm làm bằng tay','Handmade ceramics'),14,'#365347')+
+   (slides?path('M'+(x+23)+' 225h108','#c77553',3):box(x+23,231,124,36,sk?'#a7a7a9':'#275743',18)+centered(x+85,254,t('Xem bộ sưu tập','Explore'),13,'#fff')),1)+
+   g(dot(x+w-105,193,81,sk?'#cccdd1':'#eac594')+path('M'+(x+w-134)+' 140h58q-16 22 6 42c38 34 22 78-1 84h-68c-23-6-39-50-1-84q22-20 6-42Z','none',0,sk?'#aaaab1':'#ad5030')+path('M'+(x+w-133)+' 142h55',sk?'#888':'#6c351d',5)+repeat(5,i=>path('M'+(x+w-155)+' '+(217+i*5)+'q50 11 100 0',sk?'#ccc':'#e5a26b',1.4)),2,'pop');
+  if(n===2)art+=trace('M'+(x+14)+' 94h'+(w-28)+'v214H'+(x+14)+'z','#39765a',1.6,2)+g(dot(x+w-17,98,12,'#16674c')+check(x+w-24,99,'white'),6);
+  result=options[n];note=(slides?t(['Đọc chữ và xem các trang thu nhỏ để hiểu bố cục đang có.','Dùng trang mẫu và thay tiêu đề. Giữ màu và kiểu chữ của bộ slide.','Xuất từng trang thành ảnh, tìm chữ tràn hoặc vật thể chồng nhau rồi sửa và xem lại.'],['Read text and review thumbnails.','Edit the template while keeping its visual language.','Inspect rendered pages for overflow and overlap.']):t(['Xác định nội dung nào cần được nhìn thấy trước.','Lấy màu đất nung và dáng bình gốm làm điểm nhấn.','Kiểm tra khoảng trống quanh tiêu đề và nút chính trước khi hoàn thiện.'],['Prioritize the first thing readers see.','Use terracotta and a ceramic silhouette.','Review spacing around the heading and action.']))[n];
+  lineNo=nodes[[0,1,3][n]].line;summary=slides?t('Mỗi việc cần một cách đọc hoặc sửa tệp khác nhau.','Each task calls for a different way of working with the file.'):t('Bắt đầu bằng nội dung thật rồi chọn chữ, màu và bố cục phù hợp.','Start with content, then choose type, color and layout.');
+ }else if(scene==='image-to-ui'){
+  lead=t('Soi từng khác biệt giữa ảnh mẫu và giao diện','Spot differences between the reference and the page');
+  prompt=t('Chọn lớp cần kiểm tra','Inspect a layer');options=t(['Khoảng cách','Màu nền','Sau khi sửa'],['Spacing','Background','Corrected']);
+  const x=n===0?142:110;
+  art=box(64,38,488,300,'#f6f1e9',12,line)+box(64,38,488,49,'#253c35',10)+txt(90,69,'FORMA',18,'#fbf2da',700)+txt(437,67,'01  /  05',13,'#fff')+
+    g(box(x,119,390,169,n===1?'#d1dfec':'#dfb58c',6)+dot(x+293,200,64,'#f8dfaf')+path('M'+(x+227)+' 248l71-112 59 112z','none',0,'#683d2f')+txt(x+23,179,'Studio',31,'#302823',670)+txt(x+23,206,'Collection 01',16,'#473c35'),1)+
+    (n===0?trace('M110 105v205M142 105v205M110 307h32','#9b3131')+txt(150,315,'32 px',15,'#8c281d'):n===1?g(box(100,300,18,18,'#dfb58c',4)+txt(127,314,t('Màu gốc','Original'),14,'#483825'),1):g(dot(489,279,20,'#137556')+check(482,280,'white'),3,'pop'));
+  result=t(['Lệch 32 điểm ảnh','Sai màu khối chính','Khớp bố cục mẫu'],['32 pixels off','Wrong panel color','Layout matches'])[n];
+  note=t(['Hai đường đỏ đánh dấu vị trí mẫu và vị trí hiện tại. Kéo khối nội dung về bên trái.','Mẫu dùng màu đất. Giữ màu mẫu thay vì tự chọn một màu mới.','Mở giao diện đã sửa ở cùng kích thước và đối chiếu lại với ảnh gốc.'],['Move the panel left to match the reference line.','Restore the original earth tone.','Render at the same size and compare again.'])[n];
+  lineNo=d.sections.find(([,h])=>/Render, compare/i.test(h))[0];
+ }else if(scene==='recommerce-buy'){
+  lead=t('Chiếc xe rẻ hơn có thật sự tiết kiệm?','Which bike actually costs less?');
+  prompt=t('Tính thêm khoản nào?','Which costs count?');options=t(['Giá rao','Thêm giao hàng','Tính cả sửa xe'],['List price','Add delivery','Include repairs']);
+  const prices=[[90,30,35],[125,5,0]],amount=k=>prices[k].slice(0,n+1).reduce((a,b)=>a+b,0);
+  art=repeat(2,j=>{
+   const y=98+j*146;
+   return txt(43,y-44,t('Xe ','Bike ')+(j?'B':'A'),18,ink,650)+repeat(2,i=>path('M'+(68+i*72)+' '+y+'a26 26 0 1 0 .01 0','#77818c',3))+path('M68 '+(y+26)+'l24-40 19 40H68l24-40 35 0-16 40m29 0-16-52h13m-54 5h15',j?mint:blue,3)+
+    repeat(n+1,i=>{const w=prices[j][i]*2.1;return w?g(box(191+prices[j].slice(0,i).reduce((a,b)=>a+b,0)*2.1,y,w,34,[blue,amber,violet][i],2),i*2,'grow'):''})+txt(191,y-13,'$'+amount(j),21,ink,650);
+  })+repeat(3,i=>dot(100+i*160,347,5,[blue,amber,violet][i])+txt(113+i*160,352,options[i].replace('Thêm ','').replace('Tính cả ',''),13,muted));
+  result=t('Xe ','Bike ')+(amount(0)<amount(1)?'A':'B')+t(' rẻ hơn ',' saves ')+'$'+Math.abs(amount(0)-amount(1));
+  note=t('Hai xe đều vừa người đi. Giá cuối cùng gồm tiền mua, giao hàng và sửa xe. Skill chỉ so sánh, không liên hệ người bán.','Both bikes fit. Include delivery and repairs. The skill compares options without contacting sellers.');
+  lineNo=d.sections.find(([,h])=>/Compare complete costs/i.test(h))[0];
+ }else if(scene==='web-design-guidelines'){
+  lead=t('Từ lỗi trên trang đến đúng dòng cần xem','From a visible issue to the relevant line');
+  prompt=t('Chọn vị trí cần kiểm tra','Inspect an area');options=t(['Nút đóng','Ô nhập tên','Đường dẫn'],['Close button','Name field','Link']);
+  const y=[79,176,254][n];
+  art=box(74,36,475,297,paper,15,line)+txt(110,88,t('Đăng ký','Sign up'),24,ink,650)+path('M482 70l16 16m0-16-16 16',ink,2)+box(110,150,395,52,'var(--surface-control)',8)+txt(127,183,t('Nhập tên','Name'),16,muted)+txt(112,260,t('Xem thêm','Read more'),16,blue)+trace('M'+[468,103,102][n]+' '+(y-33)+'h'+[46,409,124][n]+'v66H'+[468,103,102][n]+'z',amber,2)+g(dot(75,y,15,amber)+centered(75,y+5,n+1,14,paper),2);
+  result=['form.html · 8','form.html · 14','form.html · 22'][n];
+  note=t(['Biểu tượng đóng thiếu tên cho người dùng trình đọc màn hình.','Nhãn tên biến mất khi bắt đầu nhập. Thêm nhãn cố định cho ô này.','“Xem thêm” chưa nói rõ sẽ mở trang nào. Đặt tên theo nội dung đích.'],['Give the close icon an accessible name.','Use a persistent label above the field.','Replace “Read more” with the link destination.'])[n];summary=t('Đọc bộ hướng dẫn, kiểm tra các tệp được chọn và ghi vị trí từng phát hiện.','Read the guidelines, inspect selected files and locate each finding.');
+  lineNo=d.lines.findIndex(l=>/Output findings/i.test(l))+1;
+ }else if(scene==='ux'){
+  lead=t('Một nút đặt bàn có dễ dùng không?','Is the booking button easy to use?');
+  prompt=t('Thử kiểm tra một chi tiết','Check a design detail');
+  options=t(['Độ tương phản','Vùng bấm','Dùng bàn phím'],['Contrast','Target size','Keyboard']);
+  
+  art=box(79,32,466,306,paper,16,line)+dot(101,51,4,'#e78372')+dot(115,51,4,'#efbe6b')+dot(129,51,4,'#78b992')+path('M79 69H545',line)+
+   txt(107,112,t('Đặt bàn tối nay','Dinner reservation'),24,ink,650)+txt(107,143,t('2 người   ·   Khu vực ngoài trời','2 guests   ·   Terrace'),16,muted)+
+   repeat(3,i=>box(107+136*i,165,124,42,i===1?'#e3f2eb':paper,9,i===1?'#297859':line)+centered(169+136*i,192,['18:00','18:30','19:00'][i],16,i===1?'#176047':ink))+
+   (n===2?g(box(101,235,408,64,'none',14,blue)+box(99,233,412,68,'none',16,blue),2,'pop'):'')+
+   g(box(107,241,396,52,'#135e46',10)+centered(305,273,t('Xác nhận đặt bàn','Book a table'),17,'#fff'),0)+
+   (n===1?trace('M511 241h14m-7 0v52m-7 0h14',amber)+txt(530,272,'52 px',13,amber):n===0?g(box(334,98,167,39,'#135e46',8)+centered(417,123,t('Chữ trắng trên xanh','White on green'),14,'white'),2):g(txt(110,322,t('Tab  →  Enter để xác nhận','Tab  →  Enter to confirm'),14,blue),3));
+  summary=t('Ví dụ kiểm tra một màn hình đặt bàn theo các tiêu chí trong tài liệu thiết kế.','A booking screen checked against the design guidelines.');
+  result=t(['Đọc được chữ trên nút','Vùng bấm cao 52 px','Nhìn thấy vị trí đang chọn'],['Readable button text','52 px tall target','Visible focus'])[n];
+  note=t(['Nền xanh đậm và chữ trắng giúp phân biệt nút chính. Tài liệu yêu cầu chữ thường đạt độ tương phản ít nhất 4,5 trên 1.','Nút cao hơn mốc 44 px mà tài liệu đề xuất, giúp người dùng dễ bấm trúng.','Viền xanh cho biết nút nào đang được chọn khi di chuyển bằng phím Tab.'],['The white text stands out against deep green. The guide requires at least 4.5 to 1 for normal text.','The target exceeds the guide’s 44 px minimum height.','The blue outline shows which control is selected when using Tab.'])[n];
+  lineNo=d.lines.findIndex(l=>l.includes(['color-contrast','touch-target-size','focus-states'][n]))+1;
+ }else if(scene==='grill-me'){
+  lead=t('Biến kế hoạch mơ hồ thành câu hỏi rõ ràng','Turn a vague plan into a clear question');
+  options=t(['Mở quán','Làm ứng dụng','Tổ chức sự kiện'],['Open a café','Build an app','Plan an event']);
+  prompt=t('Bạn đang cân nhắc việc gì?','What are you planning?');
+  const q=t(['Khách đầu tiên của quán là ai?','Ai sẽ dùng ứng dụng mỗi ngày?','Sự kiện dành cho nhóm nào?'],['Who are your first customers?','Who will use it daily?','Who is this event for?'])[n];
+  art=box(58,42,502,291,paper,19,line)+txt(85,79,'grill-me',22,ink,650)+path('M58 95H560',line)+g(box(272,117,260,55,blue,18)+centered(402,151,options[n],18,'white'),1)+trace('M403 173v18q0 12-12 12H120',violet,2,2)+g(dot(98,204,11,violet)+txt(121,226,'grilling',14,muted)+box(84,237,427,60,'var(--surface-control)',16)+txt(101,273,q,18),5);
+  result=t('Chuyển sang grilling','Handoff to grilling');note=t('grill-me chỉ chuyển lời. Câu hỏi trên minh họa cuộc phỏng vấn do grilling tiếp nhận.','grill-me delegates. The question illustrates the interview handled by grilling.');lineNo=nodes[1].line;
+ }else return null;
+ return {art,options,lead,result,note,lineNo,kicker,prompt,summary};
+}
+// Build a reading aid only from visible Markdown. Ignore code examples, metadata and external URLs.
+function sourceObjects(d){
+ const out=[],rows=[];let fence='';
+ d.lines.forEach((l,i)=>{
+  if(i<=d.end)return;
+  const f=l.match(/^\s{0,3}(`{3,}|~{3,})/);
+  if(f){if(!fence)fence=f[1];else if(f[1].startsWith(fence))fence='';return}
+  if(fence||!l.trim()||l.length>1400)return;
+  rows.push({s:l.trim(),n:i+1});
+ });
+ const nameAt=n=>d.sections.filter(([i])=>i<n).at(-1)?.[1]||d.name;
+ const add=(kind,items)=>{if(items.length>=2)out.push({kind,items:items.slice(0,24),n:items[0].n,title:nameAt(items[0].n)})};
+ const colors=[],checks=[],conditions=[],pairs=[],files=[],actions=[];let active=false;
+ const cell=l=>l.replace(/^\||\|$/g,'').split('|').map(clean);
+ const listed=new Set();
+ for(let i=0;i<rows.length;i++){
+  const {s,n}=rows[i];
+  if(s.startsWith('|')&&/^\|?\s*:?-{2,}/.test(rows[i+1]?.s||'')){
+   const head=cell(s),items=[];let j=i+2;
+   while(rows[j]?.s.startsWith('|')&&rows[j].n===rows[j-1].n+1){
+    const cells=cell(rows[j].s);
+    if(cells.length===head.length&&head.length>=2&&cells[0]&&cells[1])items.push({n:rows[j].n,cells,head});
+    j++;
+   }
+   add('matrix',items);i=j-1;continue;
+  }
+  if(/^#/.test(s))active=/^#+\s*(?:capabilities|what (?:this|it|you)|features|use cases|supported|when to use|what i do|available tools|how it works|workflow|outputs?\b|triggers?\b|key functions)/i.test(s);
+  if(active&&/^(?:[-*]|\d+[.)])\s+/.test(s)&&s.length<320)actions.push({n,label:clean(s).replace(/^\d+[.)]\s+/,'')});
+  const box=s.match(/^[-*] \[[ xX]\]\s+(.+)/);
+  if(box){checks.push({n,label:clean(box[1])});continue}
+  const cond=s.match(/^(?:[-*]\s*)?\*{0,2}(?:if|when|unless|nếu|khi)\s+(.{3,85}?)(?:, | → | => |: | — )(.{3,230})$/i);
+  if(cond)conditions.push({n,label:clean(s.slice(0,s.indexOf(cond[2]))).replace(/[, :→—]+$/g,''),value:clean(cond[2])});
+  const pair=s.match(/^[-*]\s+\*\*([^*]{2,65})\*\*\s*[:—–-]?\s*(.{6,280})$/);
+  if(pair)pairs.push({n,label:clean(pair[1]),value:clean(pair[2])});
+  for(const match of s.matchAll(/#[0-9a-f]{6}\b/gi)){
+   if(!listed.has(match[0]))colors.push({n,label:match[0],value:clean(s)});
+   listed.add(match[0]);
+  }
+  for(const match of s.matchAll(/\b(?:references|templates|scripts|assets)\/[\w./-]+/g)){
+   if(!listed.has(match[0]))files.push({n,label:match[0],value:clean(s)});
+   listed.add(match[0]);
+  }
+ }
+ add('checks',checks);add('conditions',conditions);add('colors',colors);add('files',files);add('pairs',pairs);if(!out.length)add('actions',actions);
+ const order=['colors','conditions','checks','matrix','files','pairs'];
+ return out.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)).slice(0,12);
+}
+function showObjects(root,d,model,v,esc,source,objects){
+ const names={actions:v('Tác vụ','Tasks'),colors:v('Bảng màu','Palette'),checks:v('Tự kiểm tra','Checklist'),matrix:v('So sánh','Compare'),conditions:v('Nếu… thì…','Decisions'),files:v('Tệp đi kèm','Files'),pairs:v('Tra cứu','Explore')};
+ const intro={actions:v('Chọn một tác vụ trong tài liệu','Explore the supported actions'),colors:v('Chọn màu để xem tác giả dùng ở đâu.','Choose a color to see its use.'),checks:v('Đánh dấu những việc bạn đã kiểm tra.','Mark the items you have checked.'),matrix:v('Chọn một dòng để đọc các tiêu chí liên quan.','Select an entry to see its details.'),conditions:v('Chọn tình huống để xem hướng xử lý.','Choose a situation to see the guidance.'),files:v('Chọn tệp để xem vai trò của nó.','Select a file to see its purpose.'),pairs:v('Chọn một mục để đọc giải thích của tác giả.','Choose a topic to see the author’s explanation.')};
+ const done=new Set();
+ root.innerHTML='<div class="ex-top"><small>'+v('Từ tài liệu gốc','From the source')+'</small><h2>'+esc(model.title||d.name)+'</h2></div><div class="ex-tabs"></div><div class="ex-workbench"></div>';
+ const tabs=root.querySelector('.ex-tabs'),stage=root.querySelector('.ex-workbench');
+ const distinct=[...new Set(objects.map(o=>o.kind))];
+ tabs.innerHTML=distinct.map(k=>'<button type="button">'+names[k]+'</button>').join('');
+ function switchTo(o){
+  const {kind,items,title}=o;
+  const similar=objects.filter(q=>q.kind===kind);
+  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(distinct[i]===kind)));
+  stage.innerHTML=(similar.length>1?'<select aria-label="'+v('Bảng trong tệp','Source tables')+'">'+similar.map((q,i)=>'<option '+(q===o?'selected':'')+'>'+esc(short(clean(q.title),50))+' · '+(i+1)+'</option>').join('')+'</select>':'')+'<div class="ex-work ex-read"><div><h3>'+intro[kind]+'</h3><div class="ex-select ex-'+kind+'"></div></div><div class="ex-panel" aria-live="polite"></div></div>';
+  const select=stage.querySelector('select');if(select)select.onchange=()=>switchTo(similar[select.selectedIndex]);
+  const list=stage.querySelector('.ex-select'),panel=stage.querySelector('.ex-panel');
+  list.innerHTML=items.map((a,i)=>'<button type="button" style="--i:'+Math.min(i,8)+'">'+(kind==='colors'?'<i style="background:'+a.label+'"></i>':kind==='checks'?'<i></i>':kind==='conditions'?'<i>?</i>':kind==='files'?'<i>↳</i>':'')+esc(short(a.label||a.cells[0],95))+'</button>').join('');
+  function choose(i,clicked){
+   const a=items[i];
+   if(clicked&&kind==='checks'){if(done.has(a.n))done.delete(a.n);else done.add(a.n)}
+   [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(kind==='checks'?done.has(items[j].n):j===i)));
+   let art='';
+   if(kind==='actions')art='<small>'+esc(clean(title))+'</small><h3>'+esc(a.label)+'</h3>';
+   if(kind==='matrix')art='<h3>'+esc(a.cells[0])+'</h3>'+a.cells.slice(1).map((val,k)=>'<div class="ex-value" style="--i:'+k+'"><small>'+esc(a.head[k+1])+'</small><p>'+esc(val)+'</p></div>').join('');
+   if(kind==='conditions')art='<div class="ex-branch">'+esc(a.label)+'</div><div class="ex-arrow">↓</div>';
+   if(kind==='colors')art='<div class="ex-swatch" style="background:'+a.label+'"></div><h3>'+esc(a.label)+'</h3>';
+   if(kind==='checks'){
+    const amount=done.size/items.length*100;
+    art='<div class="ex-dial" style="--done:'+amount+'%"><strong>'+done.size+' / '+items.length+'</strong></div><p>'+v('Mục bạn đã kiểm tra trong danh sách này.','Items you checked in this list.')+'</p>';
+   }
+   if(kind==='files'||kind==='pairs')art='<h3>'+esc(a.label)+'</h3>';
+   panel.innerHTML=art+(a.value?'<p>'+esc(a.value)+'</p>':'')+source(a.n);
+  }
+  [...list.children].forEach((b,i)=>b.onclick=()=>choose(i,true));choose(0,false);
+ }
+ [...tabs.children].forEach((b,i)=>b.onclick=()=>switchTo(objects.find(o=>o.kind===distinct[i])));
+ switchTo(objects[0]);
+}
+// Draw a document-specific outline. A group means a shared heading, never an inferred dependency.
+function outlineMap(excerpts,d,parallel,v,esc){
+ const groups=new Map(),pos=new Map(d.sections.map(([n],j)=>[n,j]));
+ excerpts.forEach((a,i)=>{
+  const j=pos.get(a.line);
+  let parent='';
+  if(parallel&&j!=null){
+   const level=d.lines[a.line-1].match(/^#+/)?.[0].length||0;
+   for(let k=j-1;k>=0;k--){
+    const [p,h]=d.sections[k];
+    const depth=d.lines[p-1].match(/^#+/)?.[0].length;
+    if(depth<level){if(depth>1)parent=clean(h);break}
+   }
+  }
+  if(!groups.has(parent))groups.set(parent,[]);
+  groups.get(parent).push([a,i]);
+ });
+ const branch=(a,i)=>{
+  const size=Math.max(1,a.stop-a.line+1);
+  const units=a.text.split('\n').slice(0,33).map(l=>l.trim().length);
+  const pattern=units.map((u,j)=>'<i style="--u:'+Math.min(100,Math.max(8,u))+'%;--j:'+j+'"></i>').join('');
+  return '<button type="button" data-row="'+i+'" style="--i:'+Math.min(i,7)+'"><span class="ex-strip" aria-hidden="true">'+pattern+'</span><span><b>'+esc(a.label)+'</b><small>'+v('Dòng ','Line ')+a.line+(size>1?'–'+a.stop:'')+'</small></span></button>';
+ };
+ return '<div class="ex-branches '+(parallel?'ex-sections':'ex-order')+'">'+[...groups].map(([k,items])=>'<div>'+(k?'<h4>'+esc(short(k,62))+'</h4>':'')+items.map(([a,i])=>branch(a,i)).join('')+'</div>').join('')+'</div>';
+}
+function mountReader(root,d,model,v,esc){
+ const {nodes,parallel,scene,title}=model;
+ const first=exhibit(d,model,0,v,esc);
+ const source=(n)=>{
+  const end=Math.min(d.lines.length,n+8,d.sections.find(([k])=>k>n)?.[0]-1||Infinity);
+  return '<details class="ex-origin"><summary>SKILL.md · '+v('Dòng ','Line ')+n+'</summary><pre tabindex="0">'+esc(d.lines.slice(n-1,end).join('\n'))+'</pre></details>';
+ };
+ root.classList.remove('sr-expanded');
+ if(first){
+  root.innerHTML='<div class="ex-top"><small>'+first.kicker+'</small><h2>'+esc(first.lead)+'</h2></div><div class="ex-work"><div class="ex-picture"></div><div class="ex-panel"><h3>'+esc(first.prompt)+'</h3><div class="ex-options">'+first.options.map((o,i)=>'<button type="button" data-pick="'+i+'">'+esc(o)+'</button>').join('')+'</div><div class="ex-answer" aria-live="polite"></div></div></div>';
+  const picture=root.querySelector('.ex-picture'),answer=root.querySelector('.ex-answer'),buttons=[...root.querySelectorAll('[data-pick]')];
+  function choose(i){
+   const a=exhibit(d,model,i,v,esc);
+   const old=new Map([...picture.querySelectorAll('.ex-drawer')].map(el=>[el.dataset.drawer,getComputedStyle(el).transform]));
+   picture.innerHTML='<svg role="img" viewBox="0 0 620 380" aria-label="'+esc(a.result)+'">'+a.art+'</svg>'+(a.summary?'<p>'+esc(a.summary)+'</p>':'');
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    picture.querySelectorAll('.ex-drawer').forEach((el,j)=>{
+     const prior=old.get(el.dataset.drawer)||'none',target=getComputedStyle(el).transform;
+     if(prior!==target)el.animate([{transform:prior},{transform:target}],{duration:540,delay:target.includes('-32')?170:0,easing:'cubic-bezier(.22,.8,.25,1)',fill:'backwards'});
+    });
+   }
+   answer.innerHTML='<strong>'+esc(a.result)+'</strong><p>'+esc(a.note)+'</p>'+source(a.lineNo);
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>choose(i));choose(0);return;
+ }
+ // Preserve source order only for explicit steps. Otherwise show a document map.
+ const excerpts=nodes.map((a,i)=>{
+  const stop=Math.min(d.lines.length,nodes[i+1]?.line>a.line?nodes[i+1].line-1:Infinity,d.sections.find(([k])=>k>a.line)?.[0]-1||Infinity);
+  const text=d.lines.slice(a.line-1,stop).join('\n');
+  const files=[...new Set(text.match(/(?:scripts|assets|templates|references)\/[\w./-]+|\b[\w.-]+\.(?:pdf|docx|csv|png|mp4|pptx|xlsx|json|html|md)\b/gi)||[])];
+  const rules=text.split('\n').filter(l=>/^\s*(?:[-*]\s*)?(?:if |when |unless |only if |nếu |khi )/i.test(l));
+  return {...a,stop,text,files,rules};
+ });
+ const objects=sourceObjects(d);
+ root.innerHTML='<div class="ex-top"><small>'+v('Đọc theo tài liệu gốc','From the original instructions')+'</small><h2>'+esc(title||d.name||'SKILL.md')+'</h2></div><div class="ex-work ex-read"><div><h3>'+ (parallel?v('Các phần trong tệp','Inside the file'):v('Thứ tự trong hướng dẫn','Instruction order'))+'</h3>'+outlineMap(excerpts,d,parallel,v,esc)+'</div><div class="ex-panel" aria-live="polite"></div></div>';
+ const btn=[...root.querySelectorAll('[data-row]')].sort((a,b)=>Number(a.dataset.row)-Number(b.dataset.row)),panel=root.querySelector('.ex-panel');
+ function reveal(i){
+  const a=excerpts[i];
+  const body=a.text.split('\n').slice(1).map(clean).filter(l=>l&&!l.startsWith('|')&&!l.startsWith('http')).join(' ');
+  const explanation=a.note||short(body,260);
+  btn.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+  const lines=a.text.split('\n').slice(1).filter(x=>/^(?:[-*] |\d+[.)] )/.test(x)).map(clean);
+  panel.innerHTML='<h3>'+esc(a.label)+'</h3>'+(explanation?'<p>'+esc(explanation)+'</p>':'')+
+   (a.rules.length?'<div class="ex-rules"><small>'+v('Điều kiện','Conditions')+'</small>'+a.rules.slice(0,4).map(l=>'<p>'+esc(short(clean(l),140))+'</p>').join('')+'</div>':lines.length?'<ul>'+lines.slice(0,4).map(l=>'<li>'+esc(short(l,130))+'</li>').join('')+'</ul>':'')+
+   (a.files.length?'<div class="ex-files">'+a.files.slice(0,6).map(f=>'<span>'+esc(f)+'</span>').join('')+'</div>':'')+source(a.line);
+ }
+ btn.forEach((b,i)=>b.onclick=()=>reveal(i));reveal(0);
+ if(objects.length){
+  const outline=document.createElement('details'),label=document.createElement('summary');
+  label.textContent=parallel?v('Đọc theo từng phần','Read by section'):v('Xem các bước trong hướng dẫn','Read the steps in order');
+  outline.className='ex-origin ex-outline';outline.append(label,root.querySelector('.ex-work'));
+  if(parallel)showObjects(root,d,model,v,esc,source,objects);
+  else{
+   root.append(outline);
+   const aids=document.createElement('div');
+   showObjects(aids,d,model,v,esc,source,objects);
+   aids.querySelector('.ex-top').remove();
+   root.append(aids);outline.open=true;return;
+  }
+  root.append(outline);
+ }
+}
+let curatedExamples;
+window.structureReader=function(root,d,v,heading,remote,esc,listing,data){
+ const version=root.renderVersion=(root.renderVersion||0)+1;
+ if(!d){
+  root.classList.remove('sr-expanded');root.replaceChildren();
+
+  if(!listing?.skill||listing.pending||!data)return;
+  const labels=[['file',v('Chức năng','Purpose'),data.layers[0][2]],['input',v('Khi sử dụng','When to use'),data.layers[1][2]],['files','SKILL.md',v('Mở tệp gốc để xem cách xử lý và đầu ra.','Open the source file to inspect its actions and outputs.')]];
+  root.innerHTML='<div class="sr-intro"><div><small>'+v('Tóm tắt từ danh mục','Catalog summary')+'</small><h2>'+esc(data.name)+'</h2></div></div><div class="sr-nodes sr-free" style="--cols:3">'+labels.map(([icon,label,note])=>'<div class="sr-node"><svg aria-hidden="true" viewBox="0 0 120 72">'+glyphs[icon]+'</svg><strong>'+label+'</strong><span class="sr-note">'+esc(short(clean(note),190))+'</span></div>').join('')+'</div>';
+  return;
+ }
+ const model=build(d,v,heading,remote);
+ if(!model.nodes.length){root.replaceChildren();return}
+ mountReader(root,d,model,v,esc);
+ if(model.scene||!remote?.id)return;
+ const key=remote.id+(listing.tree&&listing.path?'#'+listing.path:'');
+ curatedExamples??=fetch('anatomy-examples.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+ curatedExamples.then(index=>{
+  if(version!==root.renderVersion)return;
+  const record=index[key]||index[remote.id];if(!record?.refs)return;
+  const item=record[v('vi','en')];
+  const anchors=record.refs.map(([line,part])=>d.lines[line-1]?.trim().startsWith(part)?line:d.lines.findIndex(l=>l.trim().startsWith(part))+1);
+  if(!anchors.length||anchors.some(n=>!n))return;
+  const block=document.createElement('div');
+  block.className='ex-work ex-illustration';
+  block.innerHTML='<div class="atelier"><div class="av-art">'+item.art+'</div></div><div class="ex-panel"><small>'+v('Ví dụ minh họa','Illustrative example')+'</small><h3>'+esc(item.question)+'</h3><p>'+esc(item.answer)+'</p></div>';
+  const original=root.querySelector('.ex-top');
+  if(!original)return;
+  const detail=root.querySelector('.ex-read');
+  if(detail&&!detail.closest('details')&&!root.querySelector('.ex-workbench')){
+   const fold=document.createElement('details'),label=document.createElement('summary');
+   fold.className='ex-origin ex-outline';label.textContent=v('Xem các phần trong tài liệu','Explore source sections');
+   detail.replaceWith(fold);fold.append(label,detail);
+  }
+  original.after(block);
+ });
+};
+})();

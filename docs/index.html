@@ -1981,6 +1981,12 @@
     .lab-heading,.lab-actions,.lab-picked,.lab-line,.lab-switch{display:flex;align-items:center;gap:12px}
     .lab-heading,.lab-line{justify-content:space-between;flex-wrap:wrap}
     .lab-heading{margin-bottom:25px}
+    @media(min-width:960px){
+      #view-anatomy .lab-heading{display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:20px 3%;align-items:end}
+      #view-anatomy .lab-heading>.lab-actions{grid-column:1;align-self:start}
+      #view-anatomy .lab-heading>.stack-art{position:relative;inset:auto;grid-column:2;grid-row:1/3;align-self:center;width:100%;height:auto;aspect-ratio:460/290}
+      #view-anatomy .lab-heading>.stack-art>svg{display:block;height:auto}
+    }
     .lab-heading h1{font-size:clamp(30px,3.65vw,48px);letter-spacing:-.045em;line-height:1.15;margin:8px 0}
     .lab-heading p,.lab-note{color:var(--ink-secondary);font-size:15px;margin:0;line-height:1.55}
     .lab-mono{font:500 11px/1.6 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
@@ -2122,6 +2128,8 @@
     @media(max-width:800px){.lab-grid{grid-template-columns:1fr}.lab-stage>svg{max-height:330px}.lab-bar{padding:16px}.lab-info{gap:13px}.lab-stage{padding:20px 14px}.lab-layer text{font-size:16px}.lab-heading{gap:16px}}
     @media(max-width:480px){#view-anatomy .btn{padding:0 11px}.lab-switch{width:100%}.lab-switch button{flex:1}.lab-heading p{font-size:14px}.lab-scale{font-size:10px}.lab-bar{gap:12px}.lab-info h2{font-size:22px}}
 </style>
+  <link rel="stylesheet" href="anatomy-structure.css">
+  <script defer src="anatomy-structure.js"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -2472,10 +2480,10 @@
           <div class="lab-actions"><a id="lab-origin" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button class="btn" id="lab-reload"></button></div>
         </div>
         <div class="lab-bar lab-line"><div id="lab-current" class="lab-picked"></div>
-          <div class="lab-switch"><button id="lab-run"></button><button id="lab-map"></button><button id="lab-raw"></button></div>
+          <div class="lab-switch"><button id="lab-map"></button><button id="lab-raw"></button></div>
         </div>
-        <div id="lab-generation" class="lab-note" role="status" hidden style="padding:10px 22px;background:var(--lab-wash)"></div>
-        <div id="lab-flow" hidden></div>
+        <section id="lab-overview"></section>
+        <details id="lab-deep"><summary id="lab-outline"></summary>
         <div id="lab-layers" role="group" aria-label="Anatomy"></div>
         <div class="lab-grid" id="lab-grid">
           <div class="lab-stage"><div class="lab-scale"><span id="lab-caption"></span><span id="lab-counter"></span></div>
@@ -2483,6 +2491,7 @@
           </div>
           <div id="lab-info" class="lab-info" aria-live="polite"></div>
         </div>
+        </details>
         <pre class="lab-source" id="lab-source" tabindex="0" hidden></pre>
       </div>
       <p class="lab-note" id="lab-note"></p>
@@ -2594,9 +2603,6 @@
     <span id="toast-msg" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
   </div>
 
-  <link rel="stylesheet" href="anatomy-visuals.css">
-  <script src="anatomy-review.js"></script>
-  <script src="anatomy-visuals.js"></script>
   <script>
     (function () {
       /* ----------------------------------------------------------------------
@@ -4814,7 +4820,9 @@
       }
       // Assemble the desktop illustration using the existing local brand paths.
       const allowMotion = matchMedia('(min-width:960px) and (prefers-reduced-motion:no-preference)');
-      document.querySelectorAll('.hero').forEach((hero,i)=>{
+      document.querySelectorAll('.hero, #view-anatomy .lab-heading').forEach((hero,i)=>{
+        const tint=hero.classList.contains('lab-heading')?['#92c6ff','#458afa','#2357cf','#1d45ad']:
+          i?['#ff9a55','#ff621c','#e34809','#c84108']:['#5de3a6','#14be71','#089956','#077c4f'];
         const id='stack'+i;
         const agents=[['claude',66,70,'#dc704b'],['cursor',392,62,'var(--ink)'],['mcp',48,214,'var(--ink)'],['codex',405,211,'#448afa']];
         const routes='M66 70h42q10 0 17 8l68 68M392 62h-34q-10 0-18 8l-72 76M48 214h44q10 0 18-8l64-60M405 211h-40q-10 0-18-8l-58-57';
@@ -4824,14 +4832,14 @@
         art.setAttribute('aria-hidden','true');
         art.innerHTML=`<svg viewBox="0 0 460 290">
           <defs><linearGradient id="${id}" x2=".85" y2="1">
-          <stop stop-color="${i?'#ff9a55':'#5de3a6'}"/><stop offset=".58" stop-color="${i?'#ff621c':'#14be71'}"/><stop offset="1" stop-color="${i?'#e34809':'#089956'}"/></linearGradient></defs>
+          <stop stop-color="${tint[0]}"/><stop offset=".58" stop-color="${tint[1]}"/><stop offset="1" stop-color="${tint[2]}"/></linearGradient></defs>
           <g fill="none"><path d="${routes}" stroke="var(--border-strong)" stroke-width="1.3"/>
           <path class="signal" d="${routes}" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 106"/></g>
           ${agents.map(([key,x,y,color],n)=>`<g transform="translate(${x} ${y})"><g class="agent" style="--delay:${130+n*50}ms;color:${color}">
             <rect x="-25" y="-25" width="50" height="50" rx="14" fill="var(--surface-card)" stroke="var(--border-subtle)"/>
             ${VNLOGOS_MONO_SVGS[key].replace('<svg ','<svg x="-13" y="-13" width="26" height="26" ')}</g></g>`).join('')}
           ${[188,147,106].map((y,j)=>`<g transform="translate(230 ${y})"><g class="${j===2?'hovering':''}"><g class="plate" style="--delay:${j*90}ms">
-            <path d="${shape}" transform="translate(0 8)" fill="${j===2?(i?'#c84108':'#077c4f'):'var(--surface-control)'}" stroke="var(--line)"/>
+            <path d="${shape}" transform="translate(0 8)" fill="${j===2?(tint[3]):'var(--surface-control)'}" stroke="var(--line)"/>
             <path d="${shape}" fill="${j===2?'url(#'+id+')':'var(--surface-card)'}" stroke="${j===2?'#ffffff88':'var(--border-subtle)'}"/>
             ${j===2?`<g transform="matrix(2.45 1.34 -2.45 1.34 0 -32)" fill="white">
               <rect x="2" y="4" width="6" height="6" rx="1.2" opacity=".55"/><rect x="4" y="13" width="6" height="6" rx="1.2" opacity=".8"/>
@@ -5334,35 +5342,13 @@
         setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
-      let libraryChecked=Date.now();
-      const refreshLibrary=()=>fetch('anatomy.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{library=data;libraryChecked=Date.now()}).catch(()=>{});
-      const libraryReady=refreshLibrary();
-      if (['localhost','127.0.0.1'].includes(location.hostname)) {
-        let lastVersion='',checking=false;
-        setInterval(async()=>{
-          if(checking || document.hidden || !location.hash.startsWith('#anatomy'))return;
-          checking=true;
-          try {
-            const progress=await (await fetch('anatomy-progress.json',{cache:'no-store'})).json();
-            const version=progress.ready+'-'+progress.updated;
-            if(version===lastVersion)return;
-            const next=await (await fetch('anatomy.json',{cache:'no-store'})).json();
-            library=next;libraryChecked=Date.now();lastVersion=version;
-            const sel=labSelection,entry=next[sel?.remote?.id];
-            const current=entry?.files?entry.files[sel?.path]:entry;
-            if(current?.written && !sel.packed?.written){
-              sel.packed=current;
-              if(!sourceMode){labIndex=0;labRender();}
-            }
-          }catch(_){ /* Keep the previous library while offline. */ }
-          finally{checking=false;}
-        },10000);
-      }
+      const libraryReady=fetch('anatomy-paths.json').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
-      const sampleSkill = "---\nname: stackbook\ndescription: Builds StackBook, a handbook of every installed skill grouped by job, with look-alikes flagged. Use for \"what skills do I have\", \"show my skills\", \"which skill does X\", cleaning up skills, or /stackbook.\n---\n\n# StackBook\n\nBuild the handbook and give it to the user.\n\n## With a shell (Claude Code, Cowork, desktop app)\n\n1. Run the generator from this skill's base directory:\n   `python3 <base>/scripts/stackbook.py --no-open -o ~/.stackbook/stackbook.html`\n   With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.\n2. If it prints \"No SKILL.md files found\", go to the fallback below.\n3. Send `~/.stackbook/stackbook.html` to the user (or open it in the browser when running locally). Reply with the numbers the script printed (skills found, how many have look-alikes) and one line telling them to search by the job they want to do.\n\n## Fallback without a shell (claude.ai)\n\nUse the list of available skills in your own context. Write a handbook in the reply: group skills by job (writing, research, design, data, social, docs, other), one line each on what it does and when to reach for it, and flag skills that do the same job with a short \"use X; Y only when ...\" rule. Say that names are complete but some descriptions may be shortened.\n\n## Turning the popup off or on\n\n- Off for good (all chats, all projects): create the empty file `~/.config/stackbook/popup-off` (`mkdir -p ~/.config/stackbook && touch ~/.config/stackbook/popup-off`).\n- Back on: delete that file.\n- Confirm in one line which state it is now in.\n\n## Answering \"which skill should I use for X\"\n\nSkip the handbook. Name the best 1 to 3 skills from your available skills, one line each on what it would do for X.\n";
-      let labSelection = { raw:sampleSkill, file:'StackBook / SKILL.md' }, labIndex=0, sourceMode=false;
+      const sampleSkill = "---\nname: stackbook\ndescription: Builds StackBook, a handbook of every installed skill grouped by job, with look-alikes flagged. Use for \"what skills do I have\", \"show my skills\", \"which skill does X\", cleaning up skills, or /stackbook.\n---\n\n# StackBook\n\nBuild the handbook and give it to the user.\n\n## With a shell (Claude Code, Cowork, desktop app)\n\n1. Run the generator from this skill's base directory:\n   `python3 <base>/scripts/stackbook.py -o ~/.stackbook/stackbook.json`\n   This also opens the StackBook website in the browser with the skills already loaded. In a cloud sandbox the user cannot see (claude.ai, a web or phone chat), add `--no-open`.\n   With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.\n2. If it prints \"No SKILL.md files found\", go to the fallback below.\n3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then one line: \"StackBook is open in your browser.\" (or, after `--no-open`: \"Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/\"). No file list, no table.\n4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file.\n\n## Fallback without a shell\n\nBuild `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name`, `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.\n\n## Turning the popup off or on\n\n- Off for good (all chats, all projects): create the empty file `~/.config/stackbook/popup-off` (`mkdir -p ~/.config/stackbook && touch ~/.config/stackbook/popup-off`).\n- Back on: delete that file.\n- Confirm in one line which state it is now in.\n\n## Answering \"which skill should I use for X\"\n\nSkip the handbook. Name the best 1 to 3 skills from your available skills, one line each on what it would do for X.\n";
+      const sampleEntry = () => ({ raw:sampleSkill, file:'StackBook / SKILL.md', icon:{name:'stackbook'} });
+      let labSelection = sampleEntry(), labIndex=0, sourceMode=false;
       const labText = value => String(value || '').trim();
       function parseSkill(raw) {
         const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
@@ -5446,7 +5432,7 @@
         lab('paths').hidden=options.length<2;
         lab('paths').disabled=!!sel.pending&&!sel.packed;
         lab('paths').innerHTML='<option value="">'+esc(v('Chọn SKILL.md','Choose SKILL.md'))+' ('+options.length+')</option>'+
-          options.map(p=>'<option value="'+esc(p)+'">'+(library[sel.remote.id]?.files?.[p]?.written?'✓ ':'')+esc(p)+'</option>').join('');
+          options.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
         if(sel.path && options.includes(sel.path))lab('paths').selectedIndex=options.indexOf(sel.path)+1;
         lab('paths').setAttribute('aria-label',v('Các tệp trong repo','Repository files'));
         lab('origin').href=sel.url||'https://github.com/'+sel.repo;
@@ -5458,6 +5444,8 @@
         activeRead?.abort();
         const controller=new AbortController(),signal=controller.signal;
         activeRead=controller;
+        await libraryReady;
+        if(signal.aborted)return;
         const packed=library[item.id];
         const selected=chosen&&packed?.files?packed.files[chosen]:packed;
         if(!tree&&packed?.files)tree={files:Object.keys(packed.files),ref:'HEAD'};
@@ -5466,15 +5454,6 @@
         const timer=setTimeout(()=>controller.abort(),20000);
         try{
           const {repo,path}=githubSource(item);
-          if(!packed||(!selected?.written&&Date.now()-libraryChecked>30000)){
-            const ready=packed?refreshLibrary():libraryReady;
-            ready.then(()=>{
-            if(labSelection!==sel||!library[item.id])return;
-            sel.packed=chosen&&library[item.id].files?library[item.id].files[chosen]:library[item.id];
-            if(!sel.tree&&sel.packed?.files)sel.tree={files:Object.keys(sel.packed.files),ref:'HEAD'};
-            labRender();
-          });
-          }
           if(packed?.files&&!chosen&&!refresh)return;
           labRender();
           const read=async(p,ref='HEAD')=>{
@@ -5539,8 +5518,8 @@
           const range=(a,b)=>v('Dòng ','Lines ')+a+'–'+b;
           return {name:d.name||labSelection.file,meta:labSelection.file+' · '+d.lines.length+v(' dòng',' lines'),source:labSelection.raw,
             layers:[
-              [v('Nhận diện','Identity'),d.name||labSelection.file,simulation()?.summary||(state.lang==='vi'&&labSelection.remote&&(labSelection.remote.whatVi||'Chưa có bản dịch. Xem nội dung gốc trong SKILL.md.'))||d.fields.description||d.name||labSelection.file,d.header||v('Không tìm thấy phần khai báo đầu tệp.','No front matter found.'),d.end>0?range(1,d.end+1):'Markdown'],
-              [v('Kích hoạt','Trigger'),v('Khi nào nên dùng?','When should it run?'),simulation()?.trigger||(manual?v('Chỉ gọi thủ công theo khai báo của tác giả.','The author requires manual invocation.'):trigger?v('Điều kiện sử dụng trong phần hướng dẫn.','Usage guidance from the instructions.'):v('Điều kiện sử dụng trong mô tả của tác giả.','Usage guidance from the author’s description.')),simulation()?.trigger?'':[manual?'disable-model-invocation: true':'',trigger?[cue,trigger].filter(Boolean).join('\n\n'):cue||description].filter(Boolean).join('\n\n')||v('Tệp chưa khai báo description.','No description field in this file.'),trigger?'SKILL.md':'description'],
+              [v('Nhận diện','Identity'),d.name||labSelection.file,(state.lang==='vi'&&labSelection.remote&&(labSelection.remote.whatVi||'Chưa có bản dịch. Xem nội dung gốc trong SKILL.md.'))||d.fields.description||d.name||labSelection.file,d.header||v('Không tìm thấy phần khai báo đầu tệp.','No front matter found.'),d.end>0?range(1,d.end+1):'Markdown'],
+              [v('Kích hoạt','Trigger'),v('Khi nào nên dùng?','When should it run?'),(manual?v('Chỉ gọi thủ công theo khai báo của tác giả.','The author requires manual invocation.'):trigger?v('Điều kiện sử dụng trong phần hướng dẫn.','Usage guidance from the instructions.'):v('Điều kiện sử dụng trong mô tả của tác giả.','Usage guidance from the author’s description.')),[manual?'disable-model-invocation: true':'',trigger?[cue,trigger].filter(Boolean).join('\n\n'):cue||description].filter(Boolean).join('\n\n')||v('Tệp chưa khai báo description.','No description field in this file.'),trigger?'SKILL.md':'description'],
               [v('Hướng dẫn','Instructions'),v('Agent làm theo những bước nào?','What does the agent do?'),v('Nội dung sau phần khai báo, giữ nguyên thứ tự trong tệp.','Instructions in their original order after the front matter.'),d.body||v('Chưa có nội dung hướng dẫn.','No instruction body.'),d.body?range(d.end+2,d.lines.length):'Markdown'],
               [v('Tài nguyên','Resources'),v('Mục lục và tệp liên quan','Outline and resources'),v('Các đường dẫn được nhắc đến trong văn bản. Trang không mở hay chạy các tệp này.','Paths mentioned in the text. Referenced files are never opened or run.'),[d.sections.map(([i,h])=>i+'   '+translatedHeading(h)).join('\n'),d.refs.join('\n')||v('Không thấy đường dẫn tài nguyên.','No resource paths found.')].filter(Boolean).join('\n\n'),d.refs.length+v(' đường dẫn',' paths')]
             ]};
@@ -5574,7 +5553,7 @@
         const pages=Math.ceil(nodes.length/6),page=Math.min(labSelection.page||0,pages-1);
         const tone=['#7ae0cb','#ffbe82','#98bfff','#cab1ff'][Array.from(data.name).reduce((a,c)=>a+c.charCodeAt(0),0)%4];
         lab('diagram').style.setProperty('--tone',tone);
-        lab('diagram').innerHTML='<div class="map-root"><b>'+(labSelection.icon?renderSkillIcon(labSelection.icon,42):esc(data.name.slice(0,2).toUpperCase()))+'</b>'+esc(data.name.slice(0,45))+'<small>'+(d?d.lines.length+v(' dòng',' lines'):'Catalog')+'</small></div><div class="map-branches">'+
+        lab('diagram').innerHTML='<div class="map-root"><b>'+(renderSkillIcon(labSelection.icon || labSelection.skill || {name:data.name},42))+'</b>'+esc(data.name.slice(0,45))+'<small>'+(d?d.lines.length+v(' dòng',' lines'):'Catalog')+'</small></div><div class="map-branches">'+
           nodes.slice(page*6,page*6+6).map(({name,line,count,layer,index},j)=>'<div class="map-row"><button class="map-node" data-node="'+(page*6+j)+'" data-part="'+layer+'" data-index="'+(index??'')+'" title="'+esc(name)+'">'+
             '<small>'+(line?'L'+line:'')+'</small><span>'+esc(name)+'</span>'+(line?'<i style="width:'+Math.max(3,count/max*100)+'%"></i>':'')+'</button></div>').join('')+'</div>';
         lab('caption').textContent=d?v('CẤU TRÚC TỆP','FILE STRUCTURE'):'CATALOG';
@@ -5601,7 +5580,6 @@
         const layerDir=Math.sign(i-labIndex);
         labIndex=i;
         const data=labParts(), [label,title,description,code,tag]=data.layers[i];
-        if(i===2&&simulation())data.layers[i][2]=simulation().steps.slice(1,-1).map((n,j)=>(j+1)+'. '+n.title).join(' · ');
         lab('counter').textContent='0'+(i+1)+' / 04';
         lab('layers').querySelectorAll('[data-layer]').forEach(el=>{
           const active=Number(el.dataset.layer)===i;
@@ -5657,173 +5635,12 @@
         if(layerDir)labEnter(lab('info'),layerDir*16,0);
       }
       // Each stage contains a label, explanation, optional example and a source cue.
-      function reviewFor(sel){
-        const id=sel.remote?.id;
-        if(!id||!sel.packed?.written)return null;
-        return window.stackbookReview?.[id+(sel.remote.bundle&&sel.path?'#'+sel.path:'')]||window.stackbookReview?.[id+'#'+sel.path]||null;
-      }
-      function simulation(){
-        const review=reviewFor(labSelection);
-        if(review?.[0]===77){
-          const steps=focusExample();
-          return {steps,summary:steps[0].body,trigger:'/i-have-adhd'};
-        }
-        return review?.[2]?.[state.lang]||labSelection.packed?.written?.[state.lang]||null;
-      }
-      function customDemo(){
-        const s=labSelection.remote;
-        return s&&(['ayghri/i-have-adhd','uditakhourii/adhd'].includes(s.repo)||
-          (s.repo==='mattpocock/skills'&&s.name==='grill-me'));
-      }
       function translatedHeading(h){
         if(state.lang!=='vi')return h;
-        const map=simulation()?.headings;
+        const map=labSelection.packed?.headings;
         if(map&&Object.hasOwn(map,h))return map[h];
         const headings={'Pre-flight (run before Phase 1)':'Kiểm tra trước giai đoạn 1','The loop':'Vòng xử lý','Phase 1 — Diverge (no critic)':'Giai đoạn 1 — Mở rộng ý tưởng','Phase 2 — Focus (critic on)':'Giai đoạn 2 — Đánh giá và chọn lọc','Frames':'Các góc nhìn','Picking frames':'Chọn góc nhìn','Output shape':'Cấu trúc kết quả','Anti-patterns':'Các lỗi nên tránh','Calibration':'Hiệu chỉnh','Cost':'Chi phí','Companion library and CLI':'Thư viện và dòng lệnh','Source spec':'Đặc tả gốc','Instructions':'Hướng dẫn','Workflow':'Quy trình','Overview':'Tổng quan','Examples':'Ví dụ','Output':'Đầu ra','Input':'Đầu vào','When to use':'Khi nào nên dùng'};
         return Object.hasOwn(headings,h)?headings[h]:h;
-      }
-      function hydrateSimulation(){
-        const rec=labSelection.packed,box=lab('generation');
-        box.hidden=!rec;
-        if(!rec)return;
-        if(reviewFor(labSelection)){
-          box.textContent=words('Mô phỏng theo SKILL.md · Dữ liệu minh họa','SKILL.md walkthrough · Illustrative data');
-          const gallery=document.createElement('a');
-          gallery.href='anatomy-gallery.html';
-          gallery.textContent=words('Thư viện mô phỏng ↗','Walkthrough gallery ↗');
-          gallery.style.cssText='color:var(--lab);display:inline-block;margin-inline-start:16px';
-          box.append(gallery);
-          return;
-        }
-        box.textContent=rec.files?words('Chọn một skill trong bộ để xem chi tiết.','Choose a skill from the bundle.'):
-          !simulation()&&!customDemo()?words('Chưa có mô phỏng riêng. Bạn có thể xem cấu trúc và tệp gốc.','Individual simulation pending. Structure and source remain available.'):
-          rec.author==='Codex'?words('Mô phỏng riêng · Codex biên soạn','Individual walkthrough · Written by Codex'):
-          rec.source==='catalog'?words('AI viết từ mô tả danh mục · Chưa xác minh tệp gốc','AI example from the catalog · Source file unverified'):
-          words('Mô phỏng riêng có sẵn · Ví dụ minh họa','Prebuilt skill walkthrough · Illustrative example');
-      }
-      function focusExample(){
-        const v=words;
-        const request=v('Mình đã nhập dữ liệu bán hàng vào Excel. Giờ làm sao để vẽ biểu đồ theo tháng?','I imported my sales data into Excel. How do I plot sales by month?');
-        const open=v('Chọn hai cột Tháng và Doanh thu.','Select the Month and Sales columns.');
-        const chart=v('Chọn Chèn → Biểu đồ đường.','Choose Insert → Line chart.');
-        const done=v('Đã nhập dữ liệu bán hàng','Sales data imported');
-        const next=v('Tiếp theo, kiểm tra tháng đầu tiên trên trục ngang.','Next, check the first month on the horizontal axis.');
-        return [
-          [v('Bật chế độ','Activate'),v('Lệnh /i-have-adhd thay đổi cách trợ lý trả lời trong cả phiên. Dữ liệu Excel vẫn do bạn thao tác.','The /i-have-adhd command changes replies for this session. You still operate Excel.'),request,'## Persistence'],
-          [v('Nêu việc cần làm','Lead with action'),v('Bỏ lời dẫn dài. Dòng đầu cho biết chính xác cần chọn gì.','Drop the preamble. The opening line says exactly what to select.'),open,'### 1. Lead'],
-          [v('Chia nhỏ','Break it down'),v('Mỗi dòng chỉ có một thao tác. Thời gian là ước tính cho ví dụ này.','Each line has one task. Timings are estimates for this example.'),chart,'### 2. Number'],
-          [v('Câu trả lời','Reply'),v('Giữ việc đã hoàn thành trong tầm mắt và kết thúc bằng một việc nhỏ dưới hai phút.','Keep completed work visible and close with one action under two minutes.'),next,'### 3. End'],
-          [v('Lượt tiếp theo','Next turn'),v('Không cần gọi lại skill. Chế độ này chỉ tắt khi bạn nói “normal mode” hoặc “stop adhd mode”.','No need to invoke the skill again. Say “normal mode” or “stop adhd mode” to turn it off.'),v('Biểu đồ đã hiện nhưng tháng 12 đứng trước tháng 1.','The chart is visible but December comes before January.'),'## Persistence']
-        ].map(([title,body,sample,cue],i)=>({title,body,sample,cue,kind:['input','step','step','output','loop'][i],focus:{request,open,chart,done,next}}));
-      }
-      function flowScene(flow,pos){
-        const v=words,n=flow[pos],last=flow.length-1;
-        const reviewed=reviewFor(labSelection);
-        if(reviewed&&window.anatomyArt){
-          const art=window.anatomyArt(reviewed[0],pos,last,v);
-          if(art)return '<div class="atelier" data-visual="'+reviewed[0]+'"><div class="av-art">'+art+'</div><div class="av-text">'+esc(n.focus&&pos===2?n.focus.open+" → "+n.focus.chart:n.sample||n.body)+'</div></div>';
-        }
-        const card=(label,body,cls='')=>'<div class="scene-card '+cls+'"><small>'+esc(label)+'</small>'+body+'</div>';
-        const pair=(a,b)=>'<div class="scene">'+a+'<svg class="scene-link" aria-hidden="true" viewBox="0 0 100 24"><path d="M0 12H95m-8-7 8 7-8 7"/><circle cx="6" cy="12" r="4"/></svg>'+b+'</div>';
-        if(n.focus){
-          const {request,open,chart,done,next}=n.focus;
-          const task=(num,text,time)=>'<div class="scene-task"><b>'+num+'</b><span>'+esc(text)+'</span><em>'+time+v(' giây',' sec')+'</em></div>';
-          const win=t=>'<div class="scene-win">✓ '+esc(t)+'</div>';
-          const note=t=>'<div class="scene-note">'+esc(t)+'</div>';
-          const user=card(pos===4?v('Bạn · lượt 2','You · turn 2'):v('Bạn · lượt 1','You · turn 1'),(pos===4?'':'<span class="scene-chip">/i-have-adhd</span><br>')+esc(pos===4?n.sample:request));
-          const answer=task(1,open,10)+task(2,chart,30)+win(done)+note(next);
-          if(pos===0)return pair(user,card(v('Chế độ đã bật','Mode enabled'),'<strong>'+v('Mục tiêu · Vẽ biểu đồ theo tháng','Goal · Plot sales by month')+'</strong>'+win(done)+note(v('Cần làm · Chọn dữ liệu cho biểu đồ','To do · Select the chart data')),'reply'));
-          if(pos===1)return pair(card(v('Bản nháp minh họa','Example draft'),'<del>'+v('Có rất nhiều loại biểu đồ trong Excel. Trước khi chọn, hãy cân nhắc mục đích của bạn…','Excel has many types of charts. Before choosing, consider your goals…')+'</del>'),card(v('Dòng đầu mới','New first line'),'<strong>'+open+'</strong>','reply'));
-          if(pos===2)return pair(card(v('Một câu gộp nhiều việc','Several actions in one sentence'),v('Chọn dữ liệu rồi vào menu Chèn và tạo biểu đồ đường.','Select the data, open Insert and create a line chart.')),card(v('Hai thao tác · khoảng 40 giây','Two actions · about 40 seconds'),task(1,open,10)+task(2,chart,30),'reply'));
-          if(pos===3)return pair(user,card(v('Trợ lý · lượt 1','Assistant · turn 1'),answer,'reply done'));
-          return pair(user,card(v('Trợ lý · chế độ vẫn bật','Assistant · still active'),'<strong>'+v('Kiểm tra ô tháng đầu tiên trong bảng nguồn.','Check the first month cell in the source table.')+'</strong>'+win(v('Đã tạo biểu đồ','Chart created'))+note(v('Trong 15 giây, xem ô đó là ngày tháng hay văn bản.','Take 15 seconds to check whether it contains a date or text.')),'reply done'));
-        }
-        const sample=s=>esc(s.sample||s.body||s.title);
-        const left=pos===0?flow[0]:flow[pos-1],right=pos===0?flow[last]:n;
-        const leftTitle=pos<=1?v('Yêu cầu','Request'):left.title;
-        const rightTitle=pos===0?v('Xem trước kết quả','Result preview'):pos===last?v('Kết quả','Result'):n.title;
-        let visual='';
-        if(n.kind==='fork'&&!n.generated&&n.title.includes('×')){
-          visual='<div class="idea-fan" aria-hidden="true">'+Array.from({length:5},(_,i)=>'<div style="--row:'+i+'">'+('<i></i>'.repeat(6))+'</div>').join('')+'</div>';
-        }
-        return pair(card(leftTitle,sample(left)),card(rightTitle,visual+sample(right),'reply'+(pos===last?' done':'')));
-      }
-      function workflow(d){
-        const generated=simulation();
-        if(labSelection.remote?.repo==='ayghri/i-have-adhd'&&!labSelection.remote.bundle)return focusExample();
-        if(generated&&labSelection.packed?.author==='Codex')return generated.steps.map(n=>({...n,generated:true}));
-        const v=words,raw=labSelection.raw||'',repo=labSelection.remote?.repo;
-        const stage=(title,body,sample='',cue='',kind='step')=>({title,body,sample,cue,kind});
-        const start=(...a)=>({...stage(...a),kind:'input'});
-        const end=(...a)=>({...stage(...a),kind:'output'});
-        if(repo==='uditakhourii/adhd'&&!labSelection.remote.bundle)return [
-          start(v('Một bài toán mở','An open problem'),v('Nhận câu hỏi và các ràng buộc bạn cung cấp.','Take the problem and any constraints you supply.'),v('/adhd Làm sao giúp người mới tìm đúng skill trong StackBook?','/adhd How can new users find the right skill in StackBook?'),'name: adhd'),
-          stage(v('Có cần khám phá nhiều hướng?','Explore multiple approaches?'),v('Gọi /adhd thì đi thẳng đến bước tạo ý tưởng. Nếu tự kích hoạt, kiểm tra câu hỏi mở, hệ quả của lựa chọn và cách đặt câu hỏi. Trượt một điều kiện thì trả lời trực tiếp.','Explicit invocation skips screening. Otherwise check openness, stakes and phrasing. A failed check leads to a direct answer.'),v('/adhd → tiếp tục\nKhông đạt điều kiện → trả lời trực tiếp','/adhd → continue\nFailed check → direct answer'),'Explicit invocation','gate'),
-          stage(v('5 góc nhìn × 6 ý tưởng','5 perspectives × 6 ideas'),v('Năm tác nhân chạy song song. Mỗi tác nhân chỉ tạo ý tưởng, chưa đánh giá.','Five agents generate independently, without ranking.'),v('5 nhánh → 30 ý tưởng\nVí dụ: tìm bằng câu hỏi, xem kết quả mẫu, so sánh hai skill.','5 branches → 30 ideas\nExamples: query by task, preview outputs, compare two skills.'),'Spawn 5','fork'),
-          stage(v('Chấm điểm và gom nhóm','Score and cluster'),v('Chấm độ mới, tính khả thi và độ phù hợp. Đánh dấu bẫy, gom ý tưởng theo 3–6 hướng.','Score novelty, viability and fit. Flag traps and group ideas into 3–6 clusters.'),v('Tìm theo việc cần làm\nMới 7  ·  Khả thi 9  ·  Phù hợp 9','Task-based search\nNovelty 7  ·  Viability 9  ·  Fit 9'),'Rate each idea'),
-          stage(v('Đào sâu 3 phương án','Develop the top 3'),v('Loại bẫy, xếp hạng theo trọng số 35%, 40%, 25%. Mỗi phương án được phân tích rủi ro và bước đầu tiên.','Exclude traps and rank with weights of 35%, 40%, 25%. Identify risks and a first step for each finalist.'),v('Tìm theo việc → dễ hiểu sai ý định → thử với 10 truy vấn thật.','Task search → intent mismatch → try 10 real queries.'),'Deepen the top 3'),
-          end(v('Danh sách ngắn kèm lý do','Shortlist with rationale'),v('Trả lại toàn bộ nhóm ý tưởng, 2–4 lựa chọn nổi bật, các bẫy, ba hướng đào sâu và một câu hỏi mở.','Return the idea pool, 2–4 shortlisted options, traps, three deep dives and a wildcard question.'),v('★ Tìm theo việc cần làm\n• Xem kết quả mẫu\n• So sánh hai skill\n\nNếu người dùng chỉ đưa ví dụ đầu ra thì sao?','★ Task search\n• Output previews\n• Skill comparison\n\nWhat if users only supply an example output?'),'Output shape')];
-        const delegate=raw.match(/call the skill tool with ["'`“]([^"'`”\n]+)["'`”]/i);
-        if(repo==='mattpocock/skills'&&labSelection.remote.name==='grill-me')return [
-          start(v('Kế hoạch cần phản biện','Plan to review'),v('Bạn gọi /grill-me và đưa ra một kế hoạch.','Invoke /grill-me with a plan.'),v('/grill-me Thêm đăng nhập cho StackBook.','/grill-me Add sign-in to StackBook.'),'description:'),
-          stage(v('Chuyển sang grilling','Delegate to grilling'),v('Đây là bước duy nhất trong tệp grill-me. Các bước sau mô tả skill grilling được gọi.','This is the only instruction in grill-me. The remaining stages describe the delegated grilling skill.'),'grill-me → grilling',delegate?.[0]),
-          stage(v('Hỏi theo từng vòng','Interview in rounds'),v('Tìm dữ kiện có thể tự kiểm tra. Hỏi những quyết định độc lập, kèm đề xuất. Cập nhật câu hỏi tiếp theo dựa trên câu trả lời.','Look up facts. Ask independent questions with recommendations, then update the next round based on the answers.'),v('Có cần đồng bộ giữa thiết bị?\n→ Có → cần quyết định cách xác thực.','Sync across devices?\n→ Yes → decide how to authenticate.'),'','loop'),
-          end(v('Các quyết định đã thống nhất','Agreed decisions'),v('Khi hết câu hỏi phụ thuộc, chờ bạn xác nhận trước khi thực hiện.','When no open questions remain, wait for confirmation before acting.'),v('Đã chốt đồng bộ qua tài khoản.\nChờ xác nhận phạm vi.','Account sync agreed.\nAwaiting scope confirmation.'))];
-        if(generated){
-          const flow=generated.steps.map(n=>({...n,generated:true}));
-          return flow;
-        }
-        return inferSteps(d,stage,start,end,delegate);
-      }
-      function inferSteps(d,stage,start,end,delegate){
-        const v=words,clean=s=>s.replace(/^\s*(?:#+\s*|[-*+]\s+|\d+[.)]\s*)/,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*`]/g,'').trim();
-        let zone='',fence='',input,output;
-        const actions=[],explicit=[];
-        const action=/^(?:first,? |then,? |next,? |finally,? |you (?:must|should) )?(?:list|take|reuse|capture|compare|detect|scan|open|locate|resolve|plan|implement|perform|process|collect|prepare|measure|evaluate|rank|organize|remove|replace|design|decide|ensure|confirm|report|read|inspect|load|ask|gather|collect|look up|search|fetch|review|analy[sz]e|extract|parse|identify|determine|choose|select|define|check|validate|verify|compare|filter|sort|group|classify|calculate|compute|convert|transform|rewrite|draft|generate|create|build|write|edit|update|run|test|execute|call|use|apply|combine|summari[sz]e|format|render|save|export|return|present|output|deliver|đọc|nhận|kiểm tra|phân tích|tạo|tìm|chọn|xác định|trích xuất|xử lý|trả về|xuất|ghi|lưu)(?:\s|:)/i;
-        for(const original of d.lines.slice(d.end+1)){
-          const mark=original.trim().match(/^(```+|~~~+)/);
-          if(mark){if(!fence)fence=mark[1][0];else if(mark[1][0]===fence)fence='';continue}
-          if(fence||!original.trim()||/^\s*[|>]/.test(original))continue;
-          const line=clean(original),heading=/^#{1,6}\s/.test(original);
-          const io=/^(?:expected |required |final |user )?(inputs?|outputs?|deliverables?|results?|đầu vào|đầu ra|kết quả)(?:\s+format)?\s*(?:[:：—-]\s*(.*)|$)/i.exec(line);
-          if(io){zone=/^(input|đầu vào)/i.test(io[1])?'in':'out';if(!io[2])continue}
-          else if(heading)zone=/^(examples?|references?|installation|changelog|license|ví dụ)\b/i.test(line)?'ignore':'';
-          const text=io?.[2]||line;
-          if(zone==='ignore'||!text)continue;
-          const item={order:explicit.length+actions.length,text:text.slice(0,480),cue:original};
-          const final=text.match(/(?:end (?:your|the) (?:reply|response)|respond with|the final (?:answer|response|output)|your (?:response|output) (?:must|should)|produce (?:a|the) final|trả lời bằng)[^.\n]*/i);
-          if(final&&!output)output={...item,text:final[0]};
-          if(!heading&&!zone&&!/^\s*\d+[.)]/.test(original)){
-            const sentences=text.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ỹ])/u);
-            for(const sentence of sentences.slice(1)){
-              if(/^(?:return|deliver|present|output|export|trả về|xuất)\s/i.test(sentence))output={...item,text:sentence};
-              else if(action.test(sentence))actions.push({...item,text:sentence.slice(0,480)});
-            }
-            item.text=sentences[0].slice(0,480);
-            item.order-=0.5;
-          }
-          if(zone==='in'){input??=item;continue}
-          if(zone==='out'){output??=item;continue}
-          if(/^(?:return|deliver|present|output|export|trả về|xuất)\s/i.test(text)){output=item;continue}
-          const numbered=/^(?:step|phase|bước|giai đoạn)\s*\d+[.:) —-]+/i;
-          if(numbered.test(text)||(/^\s*\d+[.)]\s/.test(original)&&action.test(text)))explicit.push({...item,text:text.replace(numbered,'')});
-          else if(action.test(text))actions.push(item);
-          else if(/^\s*\d+[.)]\s/.test(original)&&/^[^?]+\?\s+/.test(text))actions.push({...item,choice:true});
-        }
-        const intro=d.fields.description||d.name;
-        const flow=[start(input?.text||v('Yêu cầu của người dùng','User request'),input?.text||intro,'',input?.cue||'description:')];
-        let list=explicit.length>=2?explicit:[...explicit,...actions].sort((a,b)=>a.order-b.order);
-        if(delegate)list=[{text:v('Gọi skill ','Call skill ')+delegate[1],cue:delegate[0]}];
-        const choices=list.filter(a=>a.choice);
-        if(choices.length>1){
-          const first=choices[0];
-          first.text=choices.map(a=>a.text).join(' • ');
-          list=list.filter(a=>!a.choice||a===first);
-        }
-        for(const a of list.slice(0,7))flow.push(stage(a.choice?v('Xét các phương án','Consider alternatives'):a.text.split(/[.!?]\s/)[0],a.text,'',a.cue,a.choice?'choice':'step'));
-        if(!list.length)flow.push(stage(v('Chưa tách được thao tác','No clear action extracted'),v('Xem chỉ dẫn gốc để xác định cách xử lý.','Read the original instructions to determine the process.')));
-        flow.push(end(output?.text||(delegate?v('Chuyển giao cho ','Hand off to ')+delegate[1]:v('Chưa xác định đầu ra','Output not identified')),output?.text||v('Không tìm thấy mô tả kết quả rõ ràng trong tệp này.','No clear result was identified in this file.'),'',output?.cue));
-        flow.inferred=true;return flow;
       }
       const motionOK=matchMedia('(prefers-reduced-motion:no-preference)');
       function labEnter(el,x=0,y=0,delay=0){
@@ -5831,99 +5648,16 @@
         el.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px)'},{opacity:1,transform:'none'}],
           {duration:310,delay,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'});
       }
-      let pauseFlow=()=>{},lastLabView='',lastLabSkill;
-      document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFlow()});
-      function renderFlow(enter){
-        const sel=labSelection,d=sel.parsed||{lines:[]},v=words,flow=workflow(d),last=flow.length-1;
-        let pos=Math.min(sel.position??0,last);
-        const paths={choice:'M12 2l10 10-10 10L2 12z',input:'M3 12h13m-5-5 5 5-5 5M16 4h5v16h-5',output:'M4 12l5 5L20 6',step:'M4 7h16M4 17h16M9 4v6m6 4v6',gate:'M12 2l10 10-10 10L2 12z',fork:'M12 21V11M5 4v4q0 4 7 4t7-4V4M12 3v4',loop:'M5 6a9 9 0 1 1-2 10M5 2v5h5'};
-        const compact=t=>t.length>48?t.slice(0,45).replace(/\s+\S*$/,'')+'…':t;
-        const host=lab('flow');
-        host.innerHTML='<div class="flow-track">'+flow.map((n,i)=>{
-          const label=n.focus?n.title:i===0?v('Yêu cầu','Request'):i===last?v('Kết quả','Result'):compact(n.title);
-          return '<button class="flow-point" data-point="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n.kind]+'"/></svg><span>'+esc(label)+'</span></button>';
-        }).join('')+'</div><div class="flow-preview"><div id="lab-frame" aria-live="polite"></div><div class="lab-line flow-controls"><button class="btn" id="lab-back">← '+v('Trước','Back')+'</button><button class="btn" id="lab-play"></button><button class="btn lab-primary" id="lab-advance"></button></div></div>';
-        const points=[...host.querySelectorAll('[data-point]')],play=lab('play');
-        let previous=null,timer;
-        function playing(on){
-          clearTimeout(timer);
-          timer=null;
-          play.title=on?v('Tạm dừng','Pause'):v('Phát mô phỏng','Play walkthrough');
-          play.setAttribute('aria-label',play.title);
-          play.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+(on?'M3 2h4v12H3zM9 2h4v12H9z':'M3 1l11 7-11 7z')+'"/></svg>';
-          if(!on)return;
-          const n=flow[pos],length=[n.title,n.body,n.sample].filter((a,i,all)=>a&&all.indexOf(a)===i).join(' ').length;
-          timer=setTimeout(()=>{
-            if(sel!==labSelection||state.section!=='anatomy'||host.hidden)return playing(false);
-            pos++;paint();playing(pos<last);
-          },Math.min(12000,Math.max(n.focus?6200:4000,length*46)));
-        }
-        pauseFlow=()=>{if(timer)playing(false)};
-        playing(false);
-        if(enter)points.forEach((el,i)=>labEnter(el,0,10,35*i));
-        function paint(){
-          const old=previous,dir=old===null?0:Math.sign(pos-old);
-          if(old===pos)return;
-          previous=sel.position=pos;
-          const active=points[pos],rail=active.parentElement;
-          if(rail.scrollWidth>rail.clientWidth){
-            rail.scrollTo({left:active.offsetLeft-rail.offsetLeft+(active.offsetWidth-rail.clientWidth)/2,behavior:motionOK.matches?'smooth':'instant'});
-          }
-          const n=flow[pos],review=reviewFor(sel),anchors=review?.[1];
-          let at=n.generated?n.line-1:n.cue?d.lines.findIndex(l=>l.includes(n.cue)):-1;
-          if(anchors){
-            const [line,fragment]=anchors[pos===last?anchors.length-1:Math.min(anchors.length-1,Math.max(0,pos-1))];
-            at=pos===0?d.lines.findIndex(l=>l.startsWith('description:')):n.focus?at:
-              d.lines[line-1]?.trim().startsWith(fragment)?line-1:d.lines.findIndex(l=>l.trim().startsWith(fragment));
-          }
-          host.querySelectorAll('[data-point]').forEach((b,i)=>{b.setAttribute('aria-current',String(i===pos));b.classList.toggle('passed',i<pos)});
-          const caption=n.focus?n.title:pos===0?(review?v('Yêu cầu ban đầu','Original request'):v('Từ yêu cầu đến kết quả','From request to result')):n.title;
-          const description=n.body!==n.title&&n.body!==n.sample?n.body:'';
-          lab('frame').innerHTML=flowScene(flow,pos)+'<div class="scene-caption"><div class="lab-mono">'+
-            (flow.inferred?v('Suy ra từ tệp','Inferred from file'):v('Mô phỏng','Walkthrough'))+' · '+(pos+1)+' / '+flow.length+'</div><h2>'+esc(caption)+'</h2>'+
-            (description?'<p>'+esc(description)+'</p>':'')+
-            (at>=0&&at<d.lines.length?'<details><summary>SKILL.md · '+v('Dòng ','Line ')+(at+1)+'</summary><pre>'+esc(d.lines.slice(at,at+4).join('\n'))+'</pre></details>':!n.generated&&sel.remote?.name==='grill-me'&&pos>=2?'<a href="https://github.com/mattpocock/skills/blob/HEAD/skills/productivity/grilling/SKILL.md" target="_blank" rel="noopener">grilling / SKILL.md ↗</a>':'')+'</div>';
-          lab('back').disabled=pos===0;
-          lab('advance').textContent=pos===last?v('Xem lại ↺','Replay ↺'):v('Bước tiếp theo →','Next step →');
-          const frame=lab('frame');
-          if(!motionOK.matches||!frame.animate||(!dir&&!enter))return;
-          labEnter(frame.querySelector('h2'),14*dir,0,25);
-          labEnter(frame.querySelector('.av-text'),0,7,90);
-          labEnter(frame.querySelector('.scene-card'),-8*dir,0);
-          labEnter(frame.querySelector('.reply'),12*dir,0,110);
-          frame.querySelectorAll('.scene-task,.scene-win,.scene-note').forEach((el,i)=>labEnter(el,0,6,150+i*70));
-          const path=active.querySelector('path');
-          if(path){
-            const len=path.getTotalLength();
-            path.animate([{strokeDasharray:String(len),strokeDashoffset:len},{strokeDasharray:String(len),strokeDashoffset:0}],{duration:380,easing:'ease-out'});
-          }
-        }
-        host.onclick=e=>{
-          const b=e.target.closest('[data-point]');
-          if(e.target.closest('#lab-play')){
-            if(timer)return playing(false);
-            if(pos===last){pos=0;paint()}
-            return playing(true);
-          }
-          pauseFlow();
-          if(b)pos=Number(b.dataset.point);
-          else if(e.target===lab('advance'))pos=(pos+1)%flow.length;
-          else if(e.target===lab('back'))pos=Math.max(0,pos-1);
-          else return;
-          paint();
-
-        };
-        paint();
-      }
+      document.addEventListener('DOMContentLoaded',()=>{if(state.section==='anatomy')labRender()},{once:true});
+      let lastLabView='',lastLabSkill;
       function labRender(){
         const v=words;
         document.getElementById('tab-anatomy-label').textContent='Anatomy';
-        if(state.section!=='anatomy'){pauseFlow();lastLabView='';return}
-        hydrateSimulation();
+        if(state.section!=='anatomy'){lastLabView='';return}
         const d=labParts(),s=labSelection.skill;
         document.getElementById('brand-context').textContent='Anatomy';
         lab('title').textContent='Anatomy';
-        lab('intro').textContent=v('Theo dõi cách skill xử lý yêu cầu từ đầu vào đến kết quả.','Follow a request from input through processing to output.');
+        lab('intro').textContent=v('Xem cách skill hoạt động và đối chiếu từng phần với SKILL.md.','See how a skill works and trace each part to SKILL.md.');
         lab('pick').textContent=v('Chọn skill','Choose skill');
         lab('paste').textContent=v('Dán nội dung','Paste text');
         lab('upload').textContent=v('↥ Mở SKILL.md','↥ Open SKILL.md');
@@ -5931,44 +5665,38 @@
         lab('private').textContent=v('Chỉ đọc trên thiết bị này.','Read on this device only.');
         lab('search').placeholder=v('Tìm trong Personal và Community…','Search Personal and Community…');
         lab('search').setAttribute('aria-label',lab('search').placeholder);
-        lab('run').textContent=v('Quy trình','Workflow');
         lab('map').textContent=v('Cấu trúc','Structure');
         remoteStatus();
         lab('raw').textContent=s?v('Dữ liệu gốc','Catalog data'):'SKILL.md';
-        lab('current').innerHTML=(labSelection.icon?renderSkillIcon(labSelection.icon,40):s?renderSkillIcon(s,40):'<span class="lab-mono" style="background:var(--lab-wash);padding:10px;border-radius:10px">MD</span>')+
+        lab('current').innerHTML=renderSkillIcon(labSelection.icon || s || {name:d.name},40)+
           '<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.meta)+'</small></div>';
         lab('note').textContent=labSelection.remote && !s?v('Đọc trực tiếp từ GitHub. StackBook không chạy lệnh trong tệp.','Read from GitHub. StackBook never executes file contents.'):s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
-        const available=labSelection.remote?!!simulation()||customDemo():!s;
-        const running=available&&!sourceMode&&!labSelection.structure;
-        lab('run').hidden=!available;
-        lab('run').setAttribute('aria-pressed',String(running));
-        lab('flow').hidden=!running;
-        const view=running?'flow':sourceMode?'source':'grid';
+        const view=sourceMode?'source':'grid';
         const changed=lastLabSkill!==labSelection,enter=changed||view!==lastLabView;
-        const direction=['flow','grid','source'].indexOf(view)-['flow','grid','source'].indexOf(lastLabView);
+        const direction=['grid','source'].indexOf(view)-['grid','source'].indexOf(lastLabView);
         if(changed)labEnter(lab('current'),0,7);
-        if(enter||!running)pauseFlow();
         lastLabSkill=labSelection;lastLabView=view;
-        if(running){
-          const key=JSON.stringify([state.lang,reviewFor(labSelection)?.[0],workflow(labSelection.parsed||{lines:[]}),labSelection.raw?.length]);
-          if(enter||key!==lab('flow').flowKey){
-            pauseFlow();renderFlow(enter);lab('flow').flowKey=key;
-          }
-          lab('note').textContent=v('Sơ đồ minh họa từ hướng dẫn của tác giả. StackBook không thực thi skill.','Illustration based on the author’s instructions. StackBook does not run the skill.');
-        }
-        lab('map').setAttribute('aria-pressed',String(!sourceMode&&!running));
+        lab('map').setAttribute('aria-pressed',String(!sourceMode));
         lab('raw').setAttribute('aria-pressed',String(sourceMode));
-        lab('grid').hidden=sourceMode||running;
+        lab('grid').hidden=sourceMode;
         lab('source').hidden=!sourceMode;
         lab('source').textContent=d.source;
-        lab('layers').hidden=sourceMode||running;
+        lab('layers').hidden=sourceMode;
         lab('layers').innerHTML=d.layers.map(([label],i)=>'<button data-layer="'+i+'"><small>0'+(i+1)+'</small>'+esc(label)+'</button>').join('');
-        if(view==='grid'){drawMap(d);showLayer(labIndex)}
+        const deep=lab('deep'),overview=lab('overview');
+        overview.hidden=sourceMode;
+        deep.hidden=sourceMode;
+        lab('outline').textContent=v('Chi tiết tệp và tài nguyên','File details and resources');
+        if(view==='grid'){
+          if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d);
+          if(changed||!overview.childElementCount||deep.dataset.preview!==String(!!overview.childElementCount))deep.open=!overview.childElementCount;
+          deep.dataset.preview=String(!!overview.childElementCount);
+          drawMap(d);showLayer(labIndex);
+        }
         if(enter)labEnter(lab(view),changed?0:Math.sign(direction)*16,changed?9:0);
         if(!lab('chooser').hidden)labResults();
       }
       function labPanel(which){
-        if(which)pauseFlow();
         lab('alert').textContent='';
         for(const [panel,btn] of [['chooser','pick'],['editor','paste']]){
           lab(panel).hidden=panel!==which;
@@ -5987,11 +5715,14 @@
       }
       function labResults(){
         const q=fold(lab('search').value.trim());
-        const rows=[{name:'StackBook',sample:true},...PERSONAL_SKILLS.map(skill=>({skill,kind:'personal',name:skill.name})),...COMMUNITY_SKILLS.map(skill=>({skill,kind:'community',name:skill.name}))];
+        const ranked=rankRepos(COMMUNITY_SKILLS.map(c=>({c,rec:{score:0}})));
+        const rows=[{name:'StackBook',sample:true,skill:sampleEntry().icon},
+          ...PERSONAL_SKILLS.map(skill=>({skill,kind:'personal',name:skill.name})),
+          ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name}))];
         const found=rows.filter(r=>fold([r.name,r.skill?.author,r.skill?.plugin].join(' ')).includes(q))
           .sort((a,b)=>Number(fold(b.name)===q)-Number(fold(a.name)===q));
-        lab('results').innerHTML=found.map((r,i)=>'<button data-pick="'+i+'">'+(r.skill?renderSkillIcon(r.skill,26):'MD')+esc(r.name)+'<small>'+esc(r.sample?'SKILL.md':r.kind==='personal'?'Personal':'Community · '+(r.skill.author||''))+'</small></button>').join('')||words('Không tìm thấy skill.','No matching skills.');
-        lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r.sample?{raw:sampleSkill,file:'StackBook / SKILL.md'}:r)}};
+        lab('results').innerHTML=found.map((r,i)=>'<button data-pick="'+i+'">'+renderSkillIcon(r.skill,26)+esc(r.name)+'<small>'+esc(r.sample?'SKILL.md':r.kind==='personal'?'Personal':'Community · '+(r.skill.author||''))+'</small></button>').join('')||words('Không tìm thấy skill.','No matching skills.');
+        lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r.sample?sampleEntry():r)}};
       }
       function loadLabText(raw,file){
         if(!raw.trim()||raw.includes('\0')||raw.length>1000000){lab('alert').textContent=words('Chọn tệp văn bản có nội dung, tối đa 1 MB.','Choose a non-empty text file up to 1 MB.');return}
@@ -6015,8 +5746,7 @@
       lab('paste').onclick=()=>labPanel(lab('editor').hidden?'editor':'');
       lab('upload').onclick=()=>lab('file').click();
       lab('read').onclick=()=>loadLabText(lab('text').value,words('Nội dung đã dán','Pasted text'));
-      lab('run').onclick=()=>{labSelection.structure=false;sourceMode=false;labRender()};
-      lab('map').onclick=()=>{labSelection.structure=true;sourceMode=false;labRender()};
+      lab('map').onclick=()=>{sourceMode=false;labRender()};
       lab('raw').onclick=()=>{sourceMode=true;labRender()};
       lab('search').oninput=labResults;
       lab('search').onkeydown=e=>{if(e.key==='Enter')lab('results').querySelector('button')?.click()};
@@ -6100,14 +5830,14 @@
         if(route!=='#anatomy'&&!route.startsWith('#anatomy/'))return;
         if(route==='#anatomy'){switchSection('anatomy');return}
         const initial=labSelection;
-        loading.textContent=words('Đang mở mô phỏng…','Opening walkthrough…');
+        loading.textContent=words('Đang mở SKILL.md…','Opening SKILL.md…');
         loading.hidden=false;
         if(state.section!=='anatomy')switchSection('anatomy',{keepRoute:true});
         labPanel('');
         let key=route.slice('#anatomy/'.length);
         try{key=decodeURIComponent(key)}catch{}
         const [parent,chosen]=key.split('#');
-        const find=()=>COMMUNITY_SKILLS.find(s=>s.id===parent)||COMMUNITY_SKILLS.find(s=>s.name===key);
+        const find=()=>COMMUNITY_SKILLS.find(s=>s.id===parent)||COMMUNITY_SKILLS.filter(s=>s.name===key).sort((a,b)=>(b.stars??-1)-(a.stars??-1))[0];
         try{
           await Promise.all([githubReady,libraryReady]);
           if(!find())await liveReady;

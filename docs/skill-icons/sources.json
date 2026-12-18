@@ -149,6 +149,11 @@
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/56956555?s=120&v=4"
   },
+  "davila7/claude-code-templates": {
+    "file": "av-davila7.jpg",
+    "kind": "author",
+    "source": "https://github.com/davila7.png?size=120"
+  },
   "designed-by-ai/skills": {
     "file": "av-designed-by-ai.png",
     "kind": "organization",
@@ -238,6 +243,16 @@
     "file": "av-google-labs-code.png",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/161364575?s=120&v=4"
+  },
+  "google/skills": {
+    "file": "av-google.png",
+    "kind": "organization",
+    "source": "https://github.com/google.png?size=120"
+  },
+  "googlechrome/modern-web-guidance": {
+    "file": "av-googlechrome.png",
+    "kind": "organization",
+    "source": "https://github.com/googlechrome.png?size=120"
   },
   "googleworkspace/cli": {
     "file": "av-googleworkspace.png",
