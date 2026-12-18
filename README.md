@@ -36,7 +36,7 @@ A small hook does the quick filter on every prompt (keywords, English and Vietna
 
 ![The handbook: every installed skill grouped by job](docs/readme/handbook-v2.png)
 
-Type `/stackbook` (or just "show my skills"). You get `stackbook.html`, a file listing every installed skill. Drop it on the [web page](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) and your skills show up grouped by the job they do. The file is read in your browser and never uploaded. Search by what you want to do, not by a name you've forgotten. Skills that do the same thing are flagged, so you can pick one and stop wondering.
+Type `/stackbook` (or just "show my skills"). You get `stackbook.json`, a list of every installed skill, plus a short summary in chat. Drop the file on the [web page](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) and your skills show up grouped by the job they do. The file is read in your browser and never uploaded. Search by what you want to do, not by a name you've forgotten. Skills that do the same thing are flagged, so you can pick one and stop wondering.
 
 ![Look-alikes only: skills that do the same job, linked to each other](docs/readme/lookalikes-v2.png)
 

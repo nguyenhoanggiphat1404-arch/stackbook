@@ -10,6 +10,19 @@ def skill(root, folder, name, desc):
         f.write(f"---\nname: {name}\ndescription: {desc}\n---\nbody\n")
 
 
+class JsonHandbookTest(unittest.TestCase):
+    def test_writes_json_for_the_web(self):
+        import json
+        with tempfile.TemporaryDirectory() as root:
+            skill(root, "a", "brainstorm", "Capture rough ideas. Use when starting a project.")
+            skill(root, "b", "product-brainstorming", "Brainstorm product ideas with a partner.")
+            out = os.path.join(root, "out", "stackbook.json")
+            stackbook.write_page(stackbook.collect([root]), out)
+            data = {d["name"]: d for d in json.load(open(out, encoding="utf-8"))}
+            self.assertEqual(set(data), {"brainstorm", "product-brainstorming"})
+            self.assertTrue(data["brainstorm"]["overlaps"])
+
+
 class PluginNameTest(unittest.TestCase):
     def test_stops_at_windows_drive_root(self):
         import ntpath

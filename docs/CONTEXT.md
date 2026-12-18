@@ -65,7 +65,7 @@ Two ways to build it:
 Python 3, standard library only. Run:
 
 ```
-python3 stackbook.py ~/.claude/skills ~/.claude/plugins [/more/roots] -o stackbook.html
+python3 stackbook.py ~/.claude/skills ~/.claude/plugins [/more/roots] -o stackbook.json
 ```
 
 How it works:
@@ -107,5 +107,5 @@ On a test machine with about 290 skills: 9 jobs, about half flagged with look-al
 ## 9. Files
 
 - `stackbook.py`: the generator.
-- `stackbook.html`: the generated website.
+- `stackbook.json`: the skill list the website imports (`-o x.html` still builds the old single-file page).
 - `logo/d.svg`: the chosen logo.

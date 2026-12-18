@@ -12,7 +12,7 @@ from vi_terms import VI_ASCII, has_task_verb, is_vietnamese, starts_with_task_ve
 
 CACHE = os.path.expanduser("~/.cache/stackbook/skills.json")
 OFF_FILE = os.path.expanduser("~/.config/stackbook/popup-off")
-HANDBOOK = os.path.expanduser("~/.stackbook/stackbook.html")
+HANDBOOK = os.path.expanduser("~/.stackbook/stackbook.json")
 MIN_WORDS, MIN_SCORE, HINTS = 4, 5.0, 8
 
 

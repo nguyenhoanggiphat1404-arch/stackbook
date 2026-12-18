@@ -220,10 +220,14 @@ def popup_demo(skills):
 
 
 def write_page(skills, out):
-    """Write the handbook page for these skills to `out` (creating its folder)."""
+    """Write the skill list to `out` (creating its folder): JSON for the StackBook website, or the HTML page if `out` ends in .html."""
     out = os.path.expanduser(out)
     if os.path.dirname(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
+    if not out.lower().endswith((".html", ".htm")):
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(skills, f, ensure_ascii=False)
+        return
     data = json.dumps(skills).replace("</", "<\\/")
     with open(out, "w", encoding="utf-8") as f:
         tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
@@ -245,9 +249,9 @@ DEFAULT_ROOTS = [  # personal + project skill folders of the common agents (Agen
 ]
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Build StackBook, a local website of every AI skill you have installed.")
+    ap = argparse.ArgumentParser(description="Build StackBook, a handbook of every AI skill you have installed.")
     ap.add_argument("roots", nargs="*", help="folders to scan (default: the usual Claude Code / Codex skill folders)")
-    ap.add_argument("-o", "--out", default="stackbook.html")
+    ap.add_argument("-o", "--out", default="stackbook.json", help="stackbook.json (default, for the StackBook website) or a .html page")
     ap.add_argument("--no-open", action="store_true", help="don't open the page in the browser")
     a = ap.parse_args()
     roots = a.roots or [r for r in DEFAULT_ROOTS if os.path.isdir(os.path.expanduser(r))]
@@ -257,6 +261,10 @@ if __name__ == "__main__":
         raise SystemExit("No SKILL.md files found. Pass the folder that holds your skills, e.g. python3 stackbook.py ~/my-skills")
     assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
     write_page(skills, a.out)
-    print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes -> {a.out}")
-    if not a.no_open:
+    jobs = {}
+    for s in skills:
+        jobs[s["job"]] = jobs.get(s["job"], 0) + 1
+    top = ", ".join(f"{j} {n}" for j, n in sorted(jobs.items(), key=lambda x: -x[1])[:3])
+    print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes. Biggest jobs: {top} -> {a.out}")
+    if not a.no_open and a.out.lower().endswith((".html", ".htm")):
         webbrowser.open("file://" + os.path.abspath(os.path.expanduser(a.out)))

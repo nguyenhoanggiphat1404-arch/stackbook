@@ -10,10 +10,10 @@ Build the handbook and give it to the user.
 ## With a shell (Claude Code, Cowork, desktop app)
 
 1. Run the generator from this skill's base directory:
-   `python3 <base>/scripts/stackbook.py --no-open -o ~/.stackbook/stackbook.html`
+   `python3 <base>/scripts/stackbook.py --no-open -o ~/.stackbook/stackbook.json`
    With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.
 2. If it prints "No SKILL.md files found", go to the fallback below.
-3. Send `~/.stackbook/stackbook.html` to the user (or open it in the browser when running locally). Reply with the numbers the script printed (skills found, how many have look-alikes) and one line telling them to search by the job they want to do.
+3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then "Drop `~/.stackbook/stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/". No file list, no table.
 
 ## Fallback without a shell (claude.ai)
 
