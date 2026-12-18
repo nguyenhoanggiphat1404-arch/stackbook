@@ -693,8 +693,54 @@ function mountReader(root,d,model,v,esc){
  }
 }
 let curatedExamples;
-window.structureReader=function(root,d,v,heading,remote,esc,listing,data){
+// The repository overview and its orchestration skill share this example.
+function orcaOverview(root,v,logos){
+ const slack='<svg aria-hidden="true" viewBox="0 0 24 24">'+['#36c5f0','#2eb67d','#ecb22e','#e01e5a'].map((color,i)=>'<g fill="'+color+'" transform="rotate('+i*90+' 12 12)"><rect x="1" y="7" width="10" height="4.5" rx="2.25"/><path d="M11 6H8.75A2.25 2.25 0 1 1 11 3.75Z"/></g>').join('')+'</svg>';
+ const linear='<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#9399ff"/><path d="M0 5L19 24M0 10L14 24M0 15L9 24" stroke="#121820" stroke-width="1.6"/></svg>';
+ const sources=[['Slack',slack],['Linear',linear],['GitHub',logos.github]];
+ const examples=[
+  v(['Sửa nút thanh toán trên điện thoại','Làm nút dễ bấm hơn','Thử đặt hàng','Thanh toán','Giỏ hàng','Thanh toán','Nút mới và kết quả đặt thử đã sẵn sàng.'],
+    ['Fix mobile checkout','Make the button easier to tap','Place a test order','Pay now','Cart','Payment','The updated button and test order are ready.']),
+  v(['Thêm ô nhập mã giảm giá','Tạo ô nhập mã','Kiểm tra cách tính giá','Áp dụng','Giảm 10%','100.000đ → 90.000đ','Bạn có thể xem ô nhập mã và giá sau khi giảm.'],
+    ['Add a discount field','Build the coupon field','Verify the discount','Apply','10% off','$100 → $90','Review the coupon field and the discounted price.']),
+  v(['Sửa ô tìm kiếm tiếng Việt','Cho phép gõ không dấu','Thử cả hai cách viết','Tìm','“cà phê”','“ca phe”','Cả hai cách gõ đều tìm thấy cà phê.'],
+    ['Fix Vietnamese search','Support unaccented text','Test both spellings','Search','“cà phê”','“ca phe”','Both spellings now find the same coffee.'])
+ ];
+ const wire=(d,delay)=>'<path d="'+d+'"/><path class="oc-ray" pathLength="100" style="--wait:'+delay+'s" d="'+d+'"/>';
+ const lines=paths=>'<svg class="oc-wires" viewBox="0 0 600 42" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>';
+ root.classList.remove('sr-expanded');
+ root.innerHTML='<section class="oc-stage"><div class="oc-cap">'+v('Ví dụ tương tác','Interactive example')+' · Orca</div><h2>'+v('Một yêu cầu, hai AI cùng làm','One request, two AI agents working together')+'</h2><div class="oc-sources" role="group" aria-label="'+v('Chọn nơi gửi yêu cầu','Choose a request source')+'">'+sources.map(([name,logo],i)=>'<button type="button" data-oc="'+i+'">'+logo+name+'</button>').join('')+'</div><div class="oc-demo" aria-live="polite"></div><div class="oc-foot"><a href="https://orca.dev/" target="_blank" rel="noopener">orca.dev ↗</a><button type="button">↻ '+v('Xem lại','Replay')+'</button></div></section>';
+ const buttons=[...root.querySelectorAll('[data-oc]')];
+ let active=0;
+ function show(i){
+  active=i;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  const [request,design,test,action,a,b,report]=examples[i];
+  const top=[100,300,500].map((x,j)=>{
+   const d='M'+x+' 0C'+x+' 26 300 16 300 42';
+   return i===j?wire(d,0):'<path d="'+d+'"/>';
+  }).join('');
+  const workers=[['claude','Claude Code',design],['codex','Codex',test]].map(([key,label,task],j)=>
+   '<div class="oc-agent"><div class="oc-who">'+logos[key]+label+'</div><strong>'+task+'</strong>'+
+   (j?'<div class="oc-tests"><span>'+a+'</span><span>'+b+'</span></div>':
+    '<div class="oc-preview">'+(i?'<span>'+(i===1?'SAVE10':'ca phe')+'</span>':'<s>'+action+'</s><em>→</em>')+'<b>'+action+'</b></div>')+'</div>').join('');
+  root.querySelector('.oc-demo').innerHTML=lines(top)+
+   '<div class="oc-hub"><img width="50" height="50" src="skill-icons/art-stablyai__orca.png" alt=""><div><b>Orca</b><span>'+request+'</span></div></div>'+
+   lines(wire('M300 0C300 22 150 13 150 42',.65)+wire('M300 0C300 22 450 13 450 42',.65))+
+   '<div class="oc-team">'+workers+'</div>'+
+   lines(wire('M150 0C150 26 300 16 300 42',2.5)+wire('M450 0C450 26 300 16 300 42',2.5))+
+   '<div class="oc-result"><b>'+v('Chờ bạn duyệt','Ready for review')+'</b><span>'+report+'</span></div>';
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));
+ root.querySelector('.oc-foot button').onclick=()=>show(active);
+ show(0);
+}
+window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
+ if(remote?.id==='community:gh:stablyai/orca'&&logos&&(!listing.path||listing.path==='skills/orchestration/SKILL.md')){
+  orcaOverview(root,v,logos);
+  return;
+ }
  if(!d){
   root.classList.remove('sr-expanded');root.replaceChildren();
 

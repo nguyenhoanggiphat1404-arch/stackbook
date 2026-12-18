@@ -295,3 +295,59 @@
  .ex-lamp{animation:ex-light .35s .37s both}
  @keyframes ex-light{from{opacity:0}45%{opacity:1}65%{opacity:.8}to{opacity:1}}
 }
+
+/* Orca: one incoming request, two independent workspaces, one review. */
+#lab-overview:has(>.oc-stage){padding:0}
+.oc-stage{background:radial-gradient(ellipse 50% 65% at 50% 44%,#112432,transparent),#090c10;color:#f3f7fc;text-align:center;padding:25px 18px 12px;isolation:isolate}
+.oc-cap{color:#8bc8e8;font:12px/1.4 var(--font-mono);letter-spacing:.065em;text-transform:uppercase}
+.oc-sources,.oc-wires,.oc-team{width:min(100%,720px);margin:auto;display:grid}
+.oc-sources{grid-template-columns:repeat(3,1fr);justify-items:center;margin-top:22px}
+.oc-stage button,.oc-stage a{color:#b5bfcb;font:inherit;font-size:14px;background:none;border:0;cursor:pointer}
+.oc-sources button,.oc-hub,.oc-result,.oc-agent{background:linear-gradient(160deg,#1a2029,#101419);border:1px solid #323945;border-radius:14px;box-shadow:inset 0 1px #ffffff08,0 5px 15px #0002}
+.oc-sources button,.oc-who,.oc-hub,.oc-preview,.oc-tests,.oc-result,.oc-foot{display:flex;align-items:center;justify-content:center;gap:10px}
+.oc-sources button{padding:11px 18px;border-radius:12px;font-weight:550;transition:.22s}
+.oc-sources button[aria-pressed=true],.oc-sources button:hover{color:white;border-color:#649cba;box-shadow:0 0 26px #65caff26;background:#162431}
+.oc-sources svg,.oc-who svg{width:22px;height:22px;flex:none}
+.oc-wires{display:block;height:42px;overflow:visible;fill:none;stroke:#384652;stroke-width:1.3}
+.oc-wires path{vector-effect:non-scaling-stroke}
+.oc-wires .oc-ray{stroke:#81dcff;stroke-width:2;filter:drop-shadow(0 0 4px #5acfff);stroke-dasharray:18 105;stroke-dashoffset:123}
+.oc-hub{width:fit-content;max-width:100%;margin:auto;padding:9px 24px 9px 13px;text-align:left;border-color:#51788d;box-shadow:0 0 34px #61c8ff1a}
+.oc-hub b,.oc-hub span{display:block}
+.oc-hub b{font-size:18px;line-height:1.3}
+.oc-hub span,.oc-result span{font-size:14px;color:#cedae7}
+.oc-team{grid-template-columns:1fr 1fr;gap:4%}
+.oc-agent{padding:16px 6px;background:linear-gradient(130deg,#241e1c,#13161b 65%);border-color:#503930}
+.oc-agent+.oc-agent{background:linear-gradient(230deg,#13283b,#13161b 65%);border-color:#29465e}
+.oc-who{font-weight:600;font-size:17px;letter-spacing:-.02em}
+.oc-who svg{color:#f08b61;width:26px;height:26px}
+.oc-agent+.oc-agent svg{color:#6bb1ff}
+.oc-agent strong{display:block;font-size:14px;margin:6px 0 13px;font-weight:450;color:#c3cbd4}
+.oc-preview,.oc-tests{min-height:40px;font-size:13px;flex-wrap:wrap;gap:9px}
+.oc-preview s,.oc-preview span{border:1px solid #454a50;border-radius:6px;padding:4px 8px;color:#b8bec9}
+.oc-preview s{font-size:11px}
+.oc-preview em{font-style:normal;color:#909da9}
+.oc-preview b{background:#ffdfc8;color:#422416;padding:9px 16px;border-radius:8px;font-weight:600}
+.oc-tests span{color:#c5f4e5;padding:6px 8px;background:#152a2b;border-radius:7px}
+.oc-tests span:before{content:'✓';color:#6be3b4;margin-right:5px}
+.oc-result{width:fit-content;margin:auto;padding:12px 18px;flex-wrap:wrap;border-color:#33584f;background:#10201e;font-size:14px;gap:5px 12px}
+.oc-result b{color:#8de2c3}
+.oc-foot{justify-content:space-between;margin:8px auto 0;max-width:860px}
+.oc-foot :is(button,a){font-size:13px;padding:6px 9px}
+.oc-foot :is(button,a):hover{color:white}
+@media(prefers-reduced-motion:no-preference){
+ .oc-ray{animation:oc-send .77s var(--wait) ease-in-out both}
+ .oc-hub,.oc-agent,.oc-preview b,.oc-tests span,.oc-result{animation:oc-arrive .45s .54s cubic-bezier(.2,.85,.28,1) backwards}
+ .oc-agent{animation-delay:1.08s}
+ .oc-preview b,.oc-tests span{animation-delay:1.62s}
+ .oc-tests span+span{animation-delay:2.04s}
+ .oc-result{animation-delay:3s}
+ @keyframes oc-send{from{stroke-dashoffset:18}to{stroke-dashoffset:-101}}
+ @keyframes oc-arrive{from{opacity:.22;transform:translateY(-5px) scale(.97)}}
+}
+@container(max-width:540px){
+ .oc-sources button{padding:8px;flex-direction:column;gap:4px}
+ .oc-who{font-size:14px;gap:5px}
+ .oc-wires{height:32px}
+ .oc-preview,.oc-tests{flex-direction:column}
+ .oc-preview em{display:none}
+}

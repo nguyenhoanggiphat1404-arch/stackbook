@@ -5714,7 +5714,7 @@
         deep.hidden=sourceMode;
         lab('outline').textContent=v('Chi tiết tệp và tài nguyên','File details and resources');
         if(view==='grid'){
-          if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d);
+          if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d,VNLOGOS_MONO_SVGS);
           if(changed||!overview.childElementCount||deep.dataset.preview!==String(!!overview.childElementCount))deep.open=!overview.childElementCount;
           deep.dataset.preview=String(!!overview.childElementCount);
           drawMap(d);showLayer(labIndex);
