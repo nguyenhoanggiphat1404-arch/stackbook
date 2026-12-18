@@ -6099,6 +6099,20 @@
       }
       window.addEventListener('hashchange',openLabRoute);
       openLabRoute();
+      // /stackbook opens the site with the handbook in the URL fragment (#sb=<gzip + base64url JSON>).
+      // The fragment never reaches the server: it is read here, imported like a dropped file, then cleared.
+      async function openHandbookFromLink() {
+        if (!location.hash.startsWith('#sb=')) return;
+        const b64 = location.hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+        history.replaceState(null, '', location.pathname + location.search);
+        try {
+          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+          switchSection('personal');
+          parseImportedHandbook(new File([text], 'stackbook.json', { type: 'application/json' }));
+        } catch (_) { showToast(SETUP_TEXT[state.lang].error); }
+      }
+      openHandbookFromLink();
     })();
   </script>
 <script data-goatcounter="https://phathropic.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

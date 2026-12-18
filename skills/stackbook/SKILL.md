@@ -10,14 +10,16 @@ Build the handbook and give it to the user.
 ## With a shell (Claude Code, Cowork, desktop app)
 
 1. Run the generator from this skill's base directory:
-   `python3 <base>/scripts/stackbook.py --no-open -o ~/.stackbook/stackbook.json`
+   `python3 <base>/scripts/stackbook.py -o ~/.stackbook/stackbook.json`
+   This also opens the StackBook website in the browser with the skills already loaded. In a cloud sandbox the user cannot see (claude.ai, a web or phone chat), add `--no-open`.
    With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.
 2. If it prints "No SKILL.md files found", go to the fallback below.
-3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then "Drop `~/.stackbook/stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/". No file list, no table.
+3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then one line: "StackBook is open in your browser." (or, after `--no-open`: "Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/"). No file list, no table.
+4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file.
 
-## Fallback without a shell (claude.ai)
+## Fallback without a shell
 
-Use the list of available skills in your own context. Write a handbook in the reply: group skills by job (writing, research, design, data, social, docs, other), one line each on what it does and when to reach for it, and flag skills that do the same job with a short "use X; Y only when ..." rule. Say that names are complete but some descriptions may be shortened.
+Build `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name`, `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.
 
 ## Turning the popup off or on
 

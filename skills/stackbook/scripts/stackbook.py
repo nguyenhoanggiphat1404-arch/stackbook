@@ -238,6 +238,25 @@ def write_page(skills, out):
             f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
 
 
+WEB = "https://nguyenhoanggiphat1404-arch.github.io/stackbook/"
+
+
+def open_in_web(json_path):
+    """Open the StackBook site with this skill list already loaded.
+
+    The list rides in the URL fragment (gzip + base64url), which browsers never send to the server.
+    A tiny local page does the redirect, so the long URL never goes through the command line."""
+    import base64, gzip
+    with open(json_path, "rb") as f:
+        url = WEB + "#sb=" + base64.urlsafe_b64encode(gzip.compress(f.read(), 9)).decode()
+    page = os.path.join(os.path.dirname(os.path.abspath(json_path)), "open.html")
+    with open(page, "w", encoding="utf-8") as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><title>StackBook</title><script>location.replace('
+                + json.dumps(url) + ")</script>")
+    webbrowser.open("file://" + page)
+    return url
+
+
 DEFAULT_ROOTS = [  # personal + project skill folders of the common agents (Agent Skills / SKILL.md standard)
     "~/.claude/skills", "~/.claude/plugins", "~/.codex/skills", "~/.codex/plugins", "~/.agents/skills",
     "~/.config/agents/skills", "~/.gemini/skills", "~/.gemini/extensions", "~/.copilot/skills",
@@ -266,5 +285,9 @@ if __name__ == "__main__":
         jobs[s["job"]] = jobs.get(s["job"], 0) + 1
     top = ", ".join(f"{j} {n}" for j, n in sorted(jobs.items(), key=lambda x: -x[1])[:3])
     print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes. Biggest jobs: {top} -> {a.out}")
-    if not a.no_open and a.out.lower().endswith((".html", ".htm")):
-        webbrowser.open("file://" + os.path.abspath(os.path.expanduser(a.out)))
+    if not a.no_open:
+        out = os.path.abspath(os.path.expanduser(a.out))
+        if out.lower().endswith((".html", ".htm")):
+            webbrowser.open("file://" + out)
+        else:
+            open_in_web(out)

@@ -23,6 +23,23 @@ class JsonHandbookTest(unittest.TestCase):
             self.assertTrue(data["brainstorm"]["overlaps"])
 
 
+class OpenInWebTest(unittest.TestCase):
+    def test_link_carries_the_skill_list_in_the_fragment(self):
+        import base64, gzip, json
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "stackbook.json")
+            with open(path, "w") as f:
+                json.dump([{"name": "pdf"}], f)
+            with mock.patch.object(stackbook.webbrowser, "open") as opened:
+                url = stackbook.open_in_web(path)
+            opened.assert_called_once()
+            base, frag = url.split("#sb=")
+            self.assertEqual(base, stackbook.WEB)
+            self.assertEqual(json.loads(gzip.decompress(base64.urlsafe_b64decode(frag))), [{"name": "pdf"}])
+            self.assertIn("location.replace", open(os.path.join(root, "open.html")).read())
+
+
 class PluginNameTest(unittest.TestCase):
     def test_stops_at_windows_drive_root(self):
         import ntpath
