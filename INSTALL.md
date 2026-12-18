@@ -72,8 +72,10 @@ You need Python 3.8+, nothing else:
 ```bash
 git clone https://github.com/nguyenhoanggiphat1404-arch/stackbook.git
 cd stackbook
-python3 skills/stackbook/scripts/stackbook.py
+python3 skills/stackbook/scripts/stackbook.py -o ~/.stackbook/stackbook.json
 ```
+
+Personal opens in your browser with your skills loaded. If you are running this remotely, add `--no-open` and transfer `stackbook.json` to your device to open it in Personal.
 
 ## Updating
 

@@ -65,7 +65,7 @@ Two ways to build it:
 Python 3, standard library only. Run:
 
 ```
-python3 stackbook.py ~/.claude/skills ~/.claude/plugins [/more/roots] -o stackbook.json
+python3 skills/stackbook/scripts/stackbook.py -o ~/.stackbook/stackbook.json
 ```
 
 How it works:
@@ -76,12 +76,8 @@ How it works:
    - Word-overlap (Jaccard) of their descriptions is at least 0.22.
    - Their names share a stem of 5+ letters that is not on a generic-word list (e.g. "brainstorm" and "brainstorming").
    - Each skill shows at most 3 look-alikes. Two skills from the same plugin only count when they are in the same job.
-5. **Output:** one self-contained HTML file, with data embedded as JSON. Page sections:
-   - Nav: logo + StackBook on the left; Popup / Plugins / Skills links in the middle; a skill-count pill and a "Browse" button on the right.
-   - Hero: a two-line headline ("Every skill you have, in one place. / Search by the job, not the name."), a pill search box, and "Find a skill" and "See the popup" buttons.
-   - Popup demo: a floating window on a stone stage, showing the prompt "write a PRD for a gym booking app" and 3 real matching skills plus "No skill".
-   - Plugins: a tile grid with the skill count per plugin. Clicking a tile filters the list.
-   - All skills: a sticky left sidebar of jobs with counts, and masonry (staggered) cards. Each card has a coloured initial tile, the name, the plugin, "What it does", a "Reach for it when..." box, an orange "Look-alike" badge, and look-alike links.
+5. **Personal:** The script saves the skill array in `~/.stackbook/stackbook.json`. A local `open.html` redirect opens the site with gzip-compressed, base64url-encoded data in the URL fragment. The browser imports the list, switches to Personal and clears the fragment.
+6. **Manual import:** Use `--no-open` in a cloud sandbox and send the JSON file to the user. Without a shell, the agent can supply an array of objects containing `name`, `description` and `job`.
 
 On a test machine with about 290 skills: 9 jobs, about half flagged with look-alikes.
 

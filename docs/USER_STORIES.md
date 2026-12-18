@@ -1,6 +1,6 @@
 # StackBook web — user stories
 
-Last updated: 15 Dec 2026. Source of truth for the next UI pass on `docs/index.html`.
+Last updated: 18 Dec 2026. Source of truth for the next UI pass on `docs/index.html`.
 
 The web is one HTML file on GitHub Pages, zero budget, no build step. Logic already works (live catalog, saved import, setup gate). What's missing is a UI that a non-technical person can use without feeling locked out. Stories marked **UI** can be done by a designer or a design agent without touching data logic. Stories marked **Logic** need JavaScript or backend work.
 
@@ -66,7 +66,7 @@ As Huy, I want the dense grid, filters and copy-command flow to stay, so the red
 ## Epic 2 — Personal setup (built, needs polish)
 
 ### US-2.1 Personal is empty until I set it up · P0 · Done
-- Personal shows no sample data. Until a handbook is imported, a 3-step setup screen replaces the whole tab: (1) pick your AI and copy the plugin install command, (2) copy `/stackbook`, (3) click or drop `stackbook.html`.
+- Personal starts empty. After installation, run `/stackbook` on desktop to open Personal with the installed skills already loaded. Web and mobile users can choose or drop the downloaded `stackbook.json` file.
 - After import the setup disappears and stays gone after reload.
 - Community says "No Personal skills yet — set up the Personal tab…" instead of comparing against zero.
 
@@ -75,7 +75,7 @@ As Linh, I want the setup to show progress and what success looks like, so I don
 
 - Each step shows a done state (tick) once completed: step 1 and 2 when their Copy button was pressed, step 3 when the file loads.
 - A small screenshot or illustration per step of what she'll see in Claude.
-- Clear error when the dropped file isn't a StackBook handbook ("This file doesn't look like stackbook.html. Type /stackbook in your AI to create it.").
+- If the import fails, ask the user to choose a valid `stackbook.json`.
 
 ### US-2.3 Refresh after installing new skills · P0 · Done (polish P1)
 - The banner shows "updated 5 min ago · Refresh". Chrome and Edge re-read the remembered file; Safari reopens the picker.

@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://nguyenhoanggiphat1404-arch.github.io/stackbook/"><b>Open StackBook on the web</b></a>: browse 1,200+ community skills, or load your own handbook.</p>
 
-![StackBook on the web: your handbook with 284 skills, search by job, look-alikes flagged](docs/readme/hero-v2.png)
+![Personal handbook grouped by job](docs/readme/handbook-v2.png)
 
 **97 of 100 prompts, the right call.** Pop up when two or more skills fit, stay quiet on questions, small talk and follow-ups. Tested across 100 prompts in English and Vietnamese, plus 60 fresh ones it never saw while being tuned (59 right).
 
@@ -34,9 +34,9 @@ A small hook does the quick filter on every prompt (keywords, English and Vietna
 
 ## The handbook
 
-![The handbook: every installed skill grouped by job](docs/readme/handbook-v2.png)
+Type `/stackbook` or say “show my skills”. On desktop, StackBook saves `~/.stackbook/stackbook.json` and opens the [Personal tab](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) with your skills grouped by job. Search by task and compare skills that do similar work.
 
-Type `/stackbook` (or just "show my skills"). You get `stackbook.json`, a list of every installed skill, plus a short summary in chat. Drop the file on the [web page](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) and your skills show up grouped by the job they do. The file is read in your browser and never uploaded. Search by what you want to do, not by a name you've forgotten. Skills that do the same thing are flagged, so you can pick one and stop wondering.
+In a web or mobile chat, download `stackbook.json` and drop it into Personal. Your browser reads the file locally.
 
 ![Look-alikes only: skills that do the same job, linked to each other](docs/readme/lookalikes-v2.png)
 
@@ -44,7 +44,7 @@ It reads skills from Claude Code, Claude plugins, Codex, Gemini CLI, Antigravity
 
 ## Community
 
-![Community tab: skills worth adding, ranked by GitHub stars, next to the ones you already have](docs/readme/community-v2.png)
+[Browse Community](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) to compare popular skills with your handbook.
 
 The Community tab lists 1,200+ skills from aitmpl.com and the most-installed GitHub skill repos, sorted by GitHub stars. Filter by role, job or platform, and hide the ones you already have. Each skill has a button that copies its install command.
 
