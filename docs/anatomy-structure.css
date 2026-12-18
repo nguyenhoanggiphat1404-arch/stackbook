@@ -286,3 +286,7 @@
 .ex-order button:before{border:0;top:-4px;left:31px;width:1px;height:15px;background:var(--border-strong)}
 .ex-order button:first-child:before{display:none}
 @media(prefers-reduced-motion:no-preference){[aria-pressed=true]>.ex-strip i{animation:ex-bar .35s calc(var(--j)*30ms) ease-out backwards}}
+@media(min-width:960px) and (prefers-reduced-motion:no-preference){
+ @keyframes anatomy-stack-in{from{transform:translateY(-9px)}to{transform:translateY(0)}}
+ #view-anatomy .stack-art :is(.plate,.agent){animation-name:anatomy-stack-in;animation-fill-mode:none}
+}
