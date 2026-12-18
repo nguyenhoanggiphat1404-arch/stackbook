@@ -776,6 +776,12 @@ function orcaOverview(root,v,logos){
 
 window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
+ if(d&&window.workflowAnatomy?.(root,d,v,esc,listing,remote))return;
+ if(!remote&&listing.localScene){
+  const [id,path]=listing.localScene,matched={id,name:d.name},source={...listing,path};
+  if(window.studioExample?.(root,matched,source,v)||window.eccExample?.(root,matched,source,v))return;
+  if(id==='community:gh:stablyai/orca'&&logos){orcaOverview(root,v,logos);return}
+ }
  if(window.studioExample?.(root,remote,listing,v)){
   // Keep the source lookup alongside the live example, even when the source arrives later.
   if(remote.id==='community:gh:google/skills/gemini-api'&&d&&!root.querySelector('.gemini-reference')){
@@ -814,7 +820,9 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  if(translate&&listing.viRequested&&!('viPack' in listing)){
   const status=document.createElement('p');status.textContent='Đang tải bản tiếng Việt…';root.replaceChildren(status);return;
  }
- const model=build(d,v,translate?x=>x:heading,remote);
+ const local=!remote&&listing.raw;
+ const model=build(d,v,local||translate?x=>x:heading,remote);
+ if(local&&!model.scene&&window.instantAnatomy?.(root,d,v,esc,listing))return;
  if(translate&&!model.scene){
   const name=d.name||remote.name;
   const key=remote.id+(listing.tree&&listing.path?'#'+listing.path:'');

@@ -1,0 +1,29 @@
+.ix-top small{font:12px var(--font-mono,monospace);letter-spacing:.12em;color:var(--lab);text-transform:uppercase}
+.ix-top h2{margin:8px 0 20px;overflow-wrap:anywhere;font-size:clamp(24px,3vw,36px);letter-spacing:-.035em}
+.ix-body{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(20px,4vw,52px)}
+.ix-stage{color:#bcd3f2;display:grid;place-items:center;width:100%;padding:10px 8px 21px;background:radial-gradient(ellipse at 50% 45%,#1c3454,#0d192b 75%);border:1px solid #344961;border-radius:22px;font:inherit;font-size:14px;cursor:pointer}
+.ix-stage:hover{border-color:#84b9ff}.ix-stage svg{width:100%;max-height:380px;overflow:visible}
+.ix-side{min-width:0}.ix-list{position:relative;max-height:245px;overflow:auto;scrollbar-width:thin;padding:4px}
+.ix-list button{position:relative;display:flex;align-items:center;gap:17px;width:100%;padding:11px 5px;text-align:left;background:none;color:var(--ink-secondary);font:inherit;line-height:1.45;border:0;cursor:pointer;overflow-wrap:anywhere}
+.ix-list button span{font:13px monospace;color:inherit;flex:none}
+.ix-list button:is(:hover,[aria-pressed=true]){color:var(--lab)}
+.ix-list button[aria-pressed=true]{font-weight:600}
+.ix-info{border-top:1px solid var(--border-subtle);margin-top:16px;padding-top:20px;overflow-wrap:anywhere}
+.ix-info strong{font-size:21px;color:var(--sr-teal)}
+.ix-info p{margin:8px 0 0;line-height:1.6;color:var(--ink-secondary)}
+.ix-info summary{margin-top:16px;color:var(--lab);font:13px monospace;cursor:pointer}
+.ix-info pre{white-space:pre-wrap;max-height:150px;overflow:auto;font-size:13px}
+@container(max-width:740px){.ix-body{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+.ix-beam{stroke-dasharray:42 330;animation:ixFlow 2.8s linear infinite}.ix-back{animation-direction:reverse}
+.ix-float{animation:ixFloat 4s ease-in-out infinite}.ix-rise{animation:ixRise 3s ease-in-out infinite}
+.ix-out{animation:ixOut 3s ease-in-out infinite}.ix-write{animation:ixWrite 3s ease-in-out infinite}
+.ix-check{stroke-dasharray:75;animation:ixCheck 3s ease-in-out infinite}.ix-scan{animation:ixScan 3s ease-in-out infinite}
+@keyframes ixFlow{to{stroke-dashoffset:-372}}
+@keyframes ixFloat{50%{transform:translateY(-6px)}}
+@keyframes ixRise{0%,100%{transform:scaleY(.76)}45%,70%{transform:scaleY(1)}}
+@keyframes ixOut{45%,75%{transform:scaleY(.02);opacity:.2}}
+@keyframes ixWrite{0%,100%{transform:scaleX(.54)}50%{transform:scaleX(1)}}
+@keyframes ixCheck{0%,100%{stroke-dashoffset:75}35%,80%{stroke-dashoffset:0}}
+@keyframes ixScan{0%,100%{transform:translateY(-47px)}50%{transform:translateY(60px)}}
+}

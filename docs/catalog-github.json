@@ -1,7 +1,7 @@
 {
 "generatedAt": "2026-12-16T08:10:10Z",
 "source": "skills.sh all-time leaderboard + GitHub",
-"count": 563,
+"count": 572,
 "skills": [
 {
 "path": "vercel-labs/skills/find-skills",
@@ -6578,6 +6578,123 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-authoring",
 "url": "https://github.com/cel-expr/skills"
+},
+{
+"path": "openai/skills/define-goal",
+"name": "define-goal",
+"repo": "openai/skills",
+"description": "Help the user define a concrete, measurable goal before starting work, especially when they ask to use the goal tool, create a goal, set an objective, clarify success criteria, or turn a fuzzy intention into a quantitative outcome. Use this skill for goal creation and goal refinement only; it does not manage durable snapshots, decision logs, or long-running execution artifacts.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/openai/skills --skill define-goal",
+"url": "https://github.com/openai/skills",
+"whatVi": "Biến ý định thành mục tiêu có thể kiểm chứng.",
+"useVi": "Khi cần xác định thế nào là hoàn thành công việc."
+},
+{
+"path": "openai/skills/figma-create-new-file",
+"name": "figma-create-new-file",
+"repo": "openai/skills",
+"description": "Create a new blank Figma file. Use when the user wants to create a new Figma design or FigJam file, or when you need a new file before calling use_figma. Handles plan resolution via whoami if needed. Usage — /figma-create-new-file [editorType] [fileName] (e.g. /figma-create-new-file figjam My Whiteboard)",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/openai/skills --skill figma-create-new-file",
+"url": "https://github.com/openai/skills",
+"whatVi": "Tạo tệp thiết kế Figma hoặc bảng FigJam trống trong nhóm bạn chọn.",
+"useVi": "Khi bắt đầu một bản thiết kế mới."
+},
+{
+"path": "openai/skills/cli-creator",
+"name": "cli-creator",
+"repo": "openai/skills",
+"description": "Build a composable CLI for Codex from API docs, an OpenAPI spec, existing curl examples, an SDK, a web app, an admin tool, or a local script. Use when the user wants Codex to create a command-line tool that can run from any repo, expose composable read/write commands, return stable JSON, manage auth, and pair with a companion skill.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/openai/skills --skill cli-creator",
+"url": "https://github.com/openai/skills",
+"whatVi": "Biến tài liệu của một dịch vụ thành công cụ dòng lệnh có hướng dẫn và kiểm thử.",
+"useVi": "Khi cần dùng lại thao tác mà không mở trang web."
+},
+{
+"path": "huggingface/skills/huggingface-datasets",
+"name": "huggingface-datasets",
+"repo": "huggingface/skills",
+"description": "Use this skill for Hugging Face Dataset Viewer API workflows that fetch subset/split metadata, paginate rows, search text, apply filters, download parquet URLs, and read size or statistics.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/huggingface/skills --skill huggingface-datasets",
+"url": "https://github.com/huggingface/skills",
+"whatVi": "Khám phá bộ dữ liệu trên Hugging Face, xem từng trang, tìm và lọc các dòng.",
+"useVi": "Khi cần xem mẫu, thống kê và lấy liên kết tệp Parquet."
+},
+{
+"path": "huggingface/skills/huggingface-papers",
+"name": "huggingface-papers",
+"repo": "huggingface/skills",
+"description": "Look up and read Hugging Face paper pages in markdown, and use the papers API for structured metadata such as authors, linked models/datasets/spaces, Github repo and project page. Use when the user shares a Hugging Face paper page URL, an arXiv URL or ID, or asks to summarize, explain, or analyze an AI research paper.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/huggingface/skills --skill huggingface-papers",
+"url": "https://github.com/huggingface/skills",
+"whatVi": "Tìm bài nghiên cứu theo mã arXiv và đọc nội dung trên Hugging Face.",
+"useVi": "Khi cần lấy văn bản hoặc thông tin tác giả."
+},
+{
+"path": "huggingface/skills/huggingface-trackio",
+"name": "huggingface-trackio",
+"repo": "huggingface/skills",
+"description": "Track and visualize ML training experiments with Trackio. Use when logging metrics during training (Python API), firing alerts for training diagnostics, or retrieving/analyzing logged metrics (CLI). Supports real-time dashboard visualization, alerts with webhooks, HF Space syncing, and JSON output for automation.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/huggingface/skills --skill huggingface-trackio",
+"url": "https://github.com/huggingface/skills",
+"whatVi": "Theo dõi quá trình huấn luyện mô hình qua biểu đồ và cảnh báo.",
+"useVi": "Khi cần so sánh nhiều lần chạy và phát hiện sai số tăng."
+},
+{
+"path": "googleworkspace/cli/gws-calendar-agenda",
+"name": "gws-calendar-agenda",
+"repo": "googleworkspace/cli",
+"description": "Google Calendar: Show upcoming events across all calendars.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/googleworkspace/cli --skill gws-calendar-agenda",
+"url": "https://github.com/googleworkspace/cli",
+"whatVi": "Xem các cuộc hẹn sắp tới trên Google Calendar.",
+"useVi": "Khi muốn lọc lịch theo ngày hoặc nhóm."
+},
+{
+"path": "googleworkspace/cli/gws-gmail-triage",
+"name": "gws-gmail-triage",
+"repo": "googleworkspace/cli",
+"description": "Gmail: Show unread inbox summary (sender, subject, date).",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/googleworkspace/cli --skill gws-gmail-triage",
+"url": "https://github.com/googleworkspace/cli",
+"whatVi": "Tóm tắt thư chưa đọc trong Gmail theo người gửi, tiêu đề và ngày.",
+"useVi": "Khi cần rà nhanh hộp thư mà vẫn giữ trạng thái chưa đọc."
+},
+{
+"path": "google-gemini/gemini-skills/gemini-embeddings-rag",
+"name": "gemini-embeddings-rag",
+"repo": "google-gemini/gemini-skills",
+"description": "Use this skill when building retrieval-augmented generation (RAG) with the Gemini API: generating and searching embeddings, choosing a vector database, or using the managed File Search tool. Covers gemini-embedding-2, gemini-embedding-001, chunking, similarity search, File Search stores, metadata filters, and citations in Python and TypeScript.",
+"installs": 0,
+"official": true,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/google-gemini/gemini-skills --skill gemini-embeddings-rag",
+"url": "https://github.com/google-gemini/gemini-skills",
+"whatVi": "Chọn cách tìm những đoạn tài liệu liên quan đến câu hỏi bằng Gemini.",
+"useVi": "Khi cần tra cứu theo nghĩa trong nhiều tài liệu."
 }
 ]
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta property="og:title" content="StackBook — The right skill, right on time" />
-  <meta property="og:description" content="A handbook for every AI skill you install. Find the right skill, spot look-alikes, add what you are missing." />
+  <meta property="og:description" content="See what's inside your AI stack. Find the right skill, spot look-alikes, add what you are missing." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://nguyenhoanggiphat1404-arch.github.io/stackbook/" />
   <link rel="canonical" href="https://nguyenhoanggiphat1404-arch.github.io/stackbook/" />
@@ -1996,6 +1996,9 @@
     #community-cards .skill-foot{flex-wrap:wrap}
     .lab-bar{padding:18px 24px;border-bottom:1px solid var(--border-subtle);gap:14px}
     .lab-picked{min-width:0;flex:1 1 220px}
+    #lab-repo:not([hidden]){display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--border-subtle);border-radius:11px;color:var(--ink);transition:color .18s,background .18s}
+    #lab-repo svg{width:21px;height:21px}
+    #lab-repo:is(:hover,:focus-visible){color:var(--lab);background:var(--lab-wash)}
     .lab-picked>div{min-width:0;overflow-wrap:anywhere}
     .lab-picked strong{font-size:19px;letter-spacing:-.025em}
     .lab-picked small{display:block;color:var(--ink-secondary);font-size:13px;margin-top:3px}
@@ -2144,7 +2147,11 @@
   <script defer src="anatomy-studio.js?v=vi12"></script>
   <script defer src="anatomy-ecc.js?v=vi12"></script>
   <script defer src="anatomy-language.js?v=vi13"></script>
-  <script defer src="anatomy-structure.js?v=nosample1"></script>
+  <link rel="stylesheet" href="anatomy-instant.css?v=1">
+  <link rel="stylesheet" href="anatomy-workflows.css?v=1">
+  <script defer src="anatomy-workflows.js?v=1"></script>
+  <script defer src="anatomy-instant.js?v=repo4"></script>
+  <script defer src="anatomy-structure.js?v=workflow1"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -2511,6 +2518,7 @@
         </div>
         <div class="lab-bar lab-line"><div id="lab-current" class="lab-picked"></div>
           <div class="lab-switch"><button id="lab-map"></button><button id="lab-raw"></button></div>
+          <a id="lab-repo" hidden target="_blank" rel="noopener noreferrer"></a>
         </div>
         <section id="lab-overview"></section>
         <details id="lab-deep"><summary id="lab-outline"></summary>
@@ -3423,6 +3431,7 @@
 
       let repoIcons = {};
       const ORG_LOGOS = {"101-skills": "https://avatars.githubusercontent.com/u/301088244?s=80&v=4", "wordpress": "https://avatars.githubusercontent.com/u/276006?s=80&v=4", "leadmagic": "https://avatars.githubusercontent.com/u/131629789?s=80&v=4", "anthropics": "https://avatars.githubusercontent.com/u/76263028?s=80&v=4", "browser-act": "https://avatars.githubusercontent.com/u/255086931?s=80&v=4", "better-auth": "https://avatars.githubusercontent.com/u/163827765?s=80&v=4", "amplitude": "https://avatars.githubusercontent.com/u/2291562?s=80&v=4", "browser-use": "https://avatars.githubusercontent.com/u/192012301?s=80&v=4", "cloudflare": "https://avatars.githubusercontent.com/u/314135?s=80&v=4", "composiohq": "https://avatars.githubusercontent.com/u/128464815?s=80&v=4", "callstackincubator": "https://avatars.githubusercontent.com/u/40356278?s=80&v=4", "convex": "https://avatars.githubusercontent.com/u/81530787?s=80&v=4", "firebase": "https://avatars.githubusercontent.com/u/1335026?s=80&v=4", "fal-ai-community": "https://avatars.githubusercontent.com/u/165324665?s=80&v=4", "designed-by-ai": "https://avatars.githubusercontent.com/u/324864681?s=80&v=4", "heygen-com": "https://avatars.githubusercontent.com/u/65394575?s=80&v=4", "googleworkspace": "https://avatars.githubusercontent.com/u/3708359?s=80&v=4", "firecrawl": "https://avatars.githubusercontent.com/u/135057108?s=80&v=4", "flowkit-labs": "https://avatars.githubusercontent.com/u/316082748?s=80&v=4", "larksuite": "https://avatars.githubusercontent.com/u/54944174?s=80&v=4", "higgsfield-ai": "https://avatars.githubusercontent.com/u/146205480?s=80&v=4", "nextlevelbuilder": "https://avatars.githubusercontent.com/u/246974152?s=80&v=4", "nexu-io": "https://avatars.githubusercontent.com/u/263625318?s=80&v=4", "nexscope-ai": "https://avatars.githubusercontent.com/u/265748764?s=80&v=4", "obsidianmd": "https://avatars.githubusercontent.com/u/65011256?s=80&v=4", "remotion-dev": "https://avatars.githubusercontent.com/u/85344006?s=80&v=4", "prisma": "https://avatars.githubusercontent.com/u/17219288?s=80&v=4", "prime-skills": "https://avatars.githubusercontent.com/u/304254504?s=80&v=4", "serpapi": "https://avatars.githubusercontent.com/u/34724717?s=80&v=4", "runwayml": "https://avatars.githubusercontent.com/u/37351293?s=80&v=4", "stablyai": "https://avatars.githubusercontent.com/u/127256420?s=80&v=4", "vercel-labs": "https://avatars.githubusercontent.com/u/108547162?s=80&v=4", "stripe": "https://avatars.githubusercontent.com/u/856813?s=80&v=4", "uizze": "https://avatars.githubusercontent.com/u/307993953?s=80&v=4", "veniceai": "https://avatars.githubusercontent.com/u/161416315?s=80&v=4", "squirrelscan": "https://avatars.githubusercontent.com/u/252655516?s=80&v=4", "typefully": "https://avatars.githubusercontent.com/u/74496113?s=80&v=4"};
+      Object.assign(ORG_LOGOS, {"openai": "https://avatars.githubusercontent.com/u/14957082?v=4", "huggingface": "https://avatars.githubusercontent.com/u/25720743?v=4", "google-gemini": "https://avatars.githubusercontent.com/u/161781182?v=4"});
       const BRAND_ORGS = {"supabase": "supabase", "stripe": "stripe", "notion": "makenotion", "slack": "slackapi", "figma": "figma", "github": "github", "docker": "docker", "kubernetes": "kubernetes", "k8s": "kubernetes", "aws": "aws", "azure": "Azure", "gcp": "GoogleCloudPlatform", "firebase": "firebase", "vercel": "vercel", "nextjs": "vercel", "shopify": "Shopify", "wordpress": "WordPress", "n8n": "n8n-io", "cloudflare": "cloudflare", "sentry": "getsentry", "postgres": "postgres", "postgresql": "postgres", "prisma": "prisma", "openai": "openai", "anthropic": "anthropics", "playwright": "microsoft", "terraform": "hashicorp", "mongodb": "mongodb", "redis": "redis", "grafana": "grafana", "datadog": "DataDog", "linear": "linear", "jira": "atlassian", "confluence": "atlassian", "hubspot": "HubSpot", "salesforce": "salesforce", "twilio": "twilio", "remotion": "remotion-dev", "heygen": "heygen-com", "elevenlabs": "elevenlabs", "airtable": "Airtable", "zapier": "zapier", "tailwind": "tailwindlabs", "tailwindcss": "tailwindlabs", "react": "facebook", "langchain": "langchain-ai", "huggingface": "huggingface", "pytorch": "pytorch", "pandas": "pandas-dev", "dbt": "dbt-labs", "snowflake": "snowflakedb", "databricks": "databricks", "obsidian": "obsidianmd", "canva": "canva", "firecrawl": "firecrawl", "convex": "convex", "gemini": "google-gemini", "flutter": "flutter", "unity": "Unity-Technologies", "godot": "godotengine", "expo": "expo", "svelte": "sveltejs", "vue": "vuejs", "angular": "angular", "django": "django", "fastapi": "fastapi", "rails": "rails", "laravel": "laravel", "kafka": "apache", "airflow": "apache", "spark": "apache"};
       function skillLogo(skill) {
         if (!skill) return '';
@@ -5377,7 +5386,7 @@
         setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
-      const libraryReady=fetch('anatomy-paths.json').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
+      const libraryReady=fetch('anatomy-paths.json?v=9').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
@@ -5446,6 +5455,19 @@
         return result;
       }
       function remoteStatus(){
+        const link=lab('repo');
+        const id=labSelection.localScene?.[0];
+        const item=labSelection.remote || (id && COMMUNITY_SKILLS.find(c=>c.id===id));
+        const repo=item ? item.repo || 'davila7/claude-code-templates' :
+          id?.match(/^community:gh:([\w.-]+\/[\w.-]+)/)?.[1];
+        link.hidden=!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !safePath(repo);
+        if(link.hidden)link.removeAttribute('href');
+        else{
+          link.href='https://github.com/'+repo;
+          link.title=words('Mở trên GitHub','Open on GitHub')+' · '+repo;
+          link.setAttribute('aria-label',link.title);
+          link.innerHTML=VNLOGOS_MONO_SVGS.github;
+        }
         const sel=labSelection, v=words;
         lab('remote').hidden=!sel.remote;
         if(!sel.remote)return;
@@ -5562,7 +5584,7 @@
           const range=(a,b)=>v('Dòng ','Lines ')+a+'–'+b;
           return {name:d.name||labSelection.file,meta:labSelection.file+' · '+d.lines.length+v(' dòng',' lines'),source:labSelection.raw,
             layers:[
-              [v('Nhận diện','Identity'),d.name||labSelection.file,(state.lang==='vi'&&labSelection.remote&&(labSelection.viPack?.['@'+labSelection.remote.id+(labSelection.tree&&labSelection.path?'#'+labSelection.path:'')]||labSelection.remote.whatVi||'Chưa có bản dịch. Xem nội dung gốc trong SKILL.md.'))||d.fields.description||d.name||labSelection.file,d.header||v('Không tìm thấy phần khai báo đầu tệp.','No front matter found.'),d.end>0?range(1,d.end+1):'Markdown'],
+              [v('Nhận diện','Identity'),d.name||labSelection.file,(state.lang==='vi'&&labSelection.remote&&(labSelection.viPack?.['@'+labSelection.remote.id+(labSelection.tree&&labSelection.path?'#'+labSelection.path:'')]||labSelection.remote.whatVi||'Chưa có bản dịch. Xem nội dung gốc trong SKILL.md.'))||(state.lang==='vi'&&!labSelection.remote?'Nội dung được đọc trực tiếp từ tệp bạn cung cấp.':d.fields.description)||d.name||labSelection.file,d.header||v('Không tìm thấy phần khai báo đầu tệp.','No front matter found.'),d.end>0?range(1,d.end+1):'Markdown'],
               [v('Kích hoạt','Trigger'),v('Khi nào nên dùng?','When should it run?'),(manual?v('Chỉ gọi thủ công theo khai báo của tác giả.','The author requires manual invocation.'):trigger?v('Điều kiện sử dụng trong phần hướng dẫn.','Usage guidance from the instructions.'):v('Điều kiện sử dụng trong mô tả của tác giả.','Usage guidance from the author’s description.')),[manual?'disable-model-invocation: true':'',trigger?[cue,trigger].filter(Boolean).join('\n\n'):cue||description].filter(Boolean).join('\n\n')||v('Tệp chưa khai báo description.','No description field in this file.'),trigger?'SKILL.md':'description'],
               [v('Hướng dẫn','Instructions'),v('Trợ lý thực hiện những bước nào?','What does the agent do?'),v('Nội dung sau phần khai báo, giữ nguyên thứ tự trong tệp.','Instructions in their original order after the front matter.'),d.body||v('Chưa có nội dung hướng dẫn.','No instruction body.'),d.body?range(d.end+2,d.lines.length):'Markdown'],
               [v('Tài nguyên','Resources'),v('Mục lục và tệp liên quan','Outline and resources'),v('Các đường dẫn được nhắc đến trong văn bản. Trang không mở hay chạy các tệp này.','Paths mentioned in the text. Referenced files are never opened or run.'),[d.sections.map(([i,h])=>i+'   '+translatedHeading(h)).join('\n'),d.refs.join('\n')||v('Không thấy đường dẫn tài nguyên.','No resource paths found.')].filter(Boolean).join('\n\n'),d.refs.length+v(' đường dẫn',' paths')]
@@ -5642,7 +5664,7 @@
           '<div class="lab-actions">'+(code?'<button id="lab-copy" class="btn">'+words('Sao chép','Copy')+'</button>':'')+
           '<button id="lab-next" class="btn">'+(i===3?words('Về đầu','Start'):words('Tiếp','Next'))+' →</button></div></div>';
         const parsed=labSelection.parsed;
-        if((i===1||i===2||i===0&&labSelection.remote)&&parsed&&state.lang==='vi'){
+        if(i<=2&&parsed&&state.lang==='vi'){
           const entry=lab('info').querySelector('.lab-entry');
           const details=document.createElement('details');
           details.innerHTML='<summary style="cursor:pointer">'+(i===0?'Xem khai báo gốc trong SKILL.md':i===1?'Xem điều kiện kích hoạt gốc':'Xem hướng dẫn gốc')+'</summary>';
@@ -5685,7 +5707,7 @@
         if(state.lang!=='vi')return h;
         const map=labSelection.packed?.headings;
         if(map&&Object.hasOwn(map,h)&&/[ạ-ỹđĐơưă]/i.test(map[h]))return map[h];
-        if(labSelection.remote&&window.anatomyText){
+        if(window.anatomyText){
           const ix=labSelection.parsed?.sections.findIndex(([,label])=>label===h);
           return window.anatomyText(labSelection,h,ix>=0?'Đề mục '+(ix+1):'Nội dung trong tệp');
         }
@@ -5796,7 +5818,14 @@
       }
       function loadLabText(raw,file){
         if(!raw.trim()||raw.includes('\0')||raw.length>1000000){lab('alert').textContent=words('Chọn tệp văn bản có nội dung, tối đa 1 MB.','Choose a non-empty text file up to 1 MB.');return}
-        inspectSkill({raw,file});
+        const entry={raw,file};
+        inspectSkill(entry);
+        // Improve an already visible local preview only on an exact content match.
+        window.localSceneMatch?.(raw).then(match=>{
+          if(!match||labSelection!==entry)return;
+          entry.localScene=match;
+          if(state.section==='anatomy')labRender();
+        }).catch(()=>{});
       }
       lab('file').onchange=async e=>{
         const f=e.target.files[0];if(!f)return;e.target.value='';

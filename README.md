@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme-banner.svg" width="100%" alt="StackBook: a handbook for every AI skill you install. Run /stackbook.">
+  <img src="docs/readme-banner.svg" width="100%" alt="StackBook: see what's inside your AI stack. Run /stackbook.">
 </p>
 
 <p align="center"><em>You installed 300 skills. You remember six. StackBook remembers the rest.</em></p>

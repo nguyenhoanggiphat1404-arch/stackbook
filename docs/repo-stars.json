@@ -52,7 +52,7 @@
     "google/agents-cli": 6597,
     "google/skills": 26189,
     "googlechrome/modern-web-guidance": 30978,
-    "googleworkspace/cli": 32793,
+    "googleworkspace/cli": 32821,
     "greensock/gsap-skills": 20015,
     "heygen-com/hyperframes": 107548,
     "heygen-com/liveavatar-agent-skills": 17,
@@ -131,7 +131,10 @@
     "wshobson/agents": 43776,
     "wyattblue/auto-editor": 6454,
     "xtieume/testcase": 6,
-    "zc277584121/marketing-skills": 0
+    "zc277584121/marketing-skills": 0,
+    "openai/skills": 30458,
+    "huggingface/skills": 11528,
+    "google-gemini/gemini-skills": 6476
   },
   "unavailable": [],
   "updatedAt": "2026-12-16T16:00:49.612597+07:00"
