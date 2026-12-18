@@ -1,42 +1,6 @@
 // Local files are data only. No document text, URLs or fingerprints leave the page.
 (() => {
 const known={
- "1004dc3af51363f1b5e3179028f1526c21339eabc7d7d38611847e728d3fa1fa": [
-  "community:gh:openai/skills/define-goal",
-  "skills/.curated/define-goal/SKILL.md"
- ],
- "7447065449b30ec6cd5311ba0e3fa370599a4bcdeeacc805d0c92b2d091081f6": [
-  "community:gh:openai/skills/figma-create-new-file",
-  "skills/.curated/figma-create-new-file/SKILL.md"
- ],
- "4e446627ccafe1f526c08cf9d2ac7c89247e550564639f2d4d54c734e1901dea": [
-  "community:gh:openai/skills/cli-creator",
-  "skills/.curated/cli-creator/SKILL.md"
- ],
- "615f5c83e98147f67815da6e9397a4b4c603d139f12c3b88c60e2856810e134b": [
-  "community:gh:huggingface/skills/huggingface-datasets",
-  "skills/huggingface-datasets/SKILL.md"
- ],
- "985c2d5c7261aba2b157811cde0c2b30134663694a4ab701280de28f941eb3b2": [
-  "community:gh:huggingface/skills/huggingface-papers",
-  "skills/huggingface-papers/SKILL.md"
- ],
- "a0d2aebc2f3909074aeee4af8b6c1b764410b717327f727ab6fb65cd32f818bb": [
-  "community:gh:huggingface/skills/huggingface-trackio",
-  "skills/huggingface-trackio/SKILL.md"
- ],
- "8dbc8100164d358aebd974089e725f16b1c8bac31b2025f98b54e46bb4373195": [
-  "community:gh:googleworkspace/cli/gws-calendar-agenda",
-  "skills/gws-calendar-agenda/SKILL.md"
- ],
- "cd0255d9b3123ffc561dd2cc4fd63e5bbd4207ae6c7de403d1cbe70e433476e4": [
-  "community:gh:googleworkspace/cli/gws-gmail-triage",
-  "skills/gws-gmail-triage/SKILL.md"
- ],
- "4f3785054e3cbf30bc5a9414b21fd96991f0debb76a8466e84ca054daeef084d": [
-  "community:gh:google-gemini/gemini-skills/gemini-embeddings-rag",
-  "skills/gemini-embeddings-rag/SKILL.md"
- ],
  "f643c69437bc3a79883c3b99384eee330f898819215c9a05bb600e03f3726157": [
   "community:gh:affaan-m/everything-claude-code",
   "skills/seo/SKILL.md"

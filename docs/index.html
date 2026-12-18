@@ -357,6 +357,7 @@
     }
     .btn-ghost:hover { background: var(--surface-control); color: var(--ink); border-color: transparent; }
     .btn-icon { width: 32px; padding: 0; }
+    #nav-repo svg { width: 19px; height: 19px; }
     .btn-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn-personal { background: var(--personal); color: var(--personal-ink); border-color: var(--personal); }
@@ -1996,9 +1997,6 @@
     #community-cards .skill-foot{flex-wrap:wrap}
     .lab-bar{padding:18px 24px;border-bottom:1px solid var(--border-subtle);gap:14px}
     .lab-picked{min-width:0;flex:1 1 220px}
-    #lab-repo:not([hidden]){display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--border-subtle);border-radius:11px;color:var(--ink);transition:color .18s,background .18s}
-    #lab-repo svg{width:21px;height:21px}
-    #lab-repo:is(:hover,:focus-visible){color:var(--lab);background:var(--lab-wash)}
     .lab-picked>div{min-width:0;overflow-wrap:anywhere}
     .lab-picked strong{font-size:19px;letter-spacing:-.025em}
     .lab-picked small{display:block;color:var(--ink-secondary);font-size:13px;margin-top:3px}
@@ -2150,7 +2148,7 @@
   <link rel="stylesheet" href="anatomy-instant.css?v=1">
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=1"></script>
-  <script defer src="anatomy-instant.js?v=repo4"></script>
+  <script defer src="anatomy-instant.js?v=3"></script>
   <script defer src="anatomy-structure.js?v=workflow1"></script>
 </head>
 <body>
@@ -2201,6 +2199,7 @@
           <span id="theme-label" class="sr-only">Dark</span>
         </button>
         <button id="nav-cta" class="btn btn-sm" type="button"></button>
+        <a id="nav-repo" class="btn btn-ghost btn-icon" target="_blank" rel="noopener noreferrer" aria-label="StackBook GitHub"></a>
       </div>
     </div>
   </header>
@@ -2518,7 +2517,6 @@
         </div>
         <div class="lab-bar lab-line"><div id="lab-current" class="lab-picked"></div>
           <div class="lab-switch"><button id="lab-map"></button><button id="lab-raw"></button></div>
-          <a id="lab-repo" hidden target="_blank" rel="noopener noreferrer"></a>
         </div>
         <section id="lab-overview"></section>
         <details id="lab-deep"><summary id="lab-outline"></summary>
@@ -5291,6 +5289,11 @@
         const el = document.getElementById('footer-catalog');
         if (!el) return;
         document.getElementById('footer-repo').textContent = t('footerRepo');
+        const repoLink = document.getElementById('nav-repo');
+        repoLink.href = document.getElementById('footer-repo').href;
+        repoLink.title = 'StackBook · ' + t('footerRepo');
+        repoLink.setAttribute('aria-label', repoLink.title);
+        repoLink.innerHTML = VNLOGOS_MONO_SVGS.github;
         document.getElementById('footer-issue').textContent = t('footerIssue');
         const fmt = (d) => new Date(d).toLocaleDateString(state.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         const live = catalogInfo.mode === 'live' ? t('catLive')
@@ -5455,19 +5458,6 @@
         return result;
       }
       function remoteStatus(){
-        const link=lab('repo');
-        const id=labSelection.localScene?.[0];
-        const item=labSelection.remote || (id && COMMUNITY_SKILLS.find(c=>c.id===id));
-        const repo=item ? item.repo || 'davila7/claude-code-templates' :
-          id?.match(/^community:gh:([\w.-]+\/[\w.-]+)/)?.[1];
-        link.hidden=!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !safePath(repo);
-        if(link.hidden)link.removeAttribute('href');
-        else{
-          link.href='https://github.com/'+repo;
-          link.title=words('Mở trên GitHub','Open on GitHub')+' · '+repo;
-          link.setAttribute('aria-label',link.title);
-          link.innerHTML=VNLOGOS_MONO_SVGS.github;
-        }
         const sel=labSelection, v=words;
         lab('remote').hidden=!sel.remote;
         if(!sel.remote)return;
@@ -5824,7 +5814,7 @@
         window.localSceneMatch?.(raw).then(match=>{
           if(!match||labSelection!==entry)return;
           entry.localScene=match;
-          if(state.section==='anatomy')labRender();
+          if(state.section==='anatomy'&&!sourceMode)labRender();
         }).catch(()=>{});
       }
       lab('file').onchange=async e=>{
