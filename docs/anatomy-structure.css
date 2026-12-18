@@ -290,3 +290,12 @@
  @keyframes anatomy-stack-in{from{transform:translateY(-9px)}to{transform:translateY(0)}}
  #view-anatomy .stack-art :is(.plate,.agent){animation-name:anatomy-stack-in;animation-fill-mode:none}
 }
+@media(prefers-reduced-motion:no-preference){
+ .ex-scan{animation:ex-scan 1s ease-in-out both}
+ @keyframes ex-scan{0%{transform:translateY(-65px);opacity:0}25%,75%{opacity:1}100%{transform:translateY(65px);opacity:0}}
+}
+.ex-panel .ex-method-heading{margin-top:18px}
+@media (prefers-reduced-motion:no-preference){
+ .ex-lamp{animation:ex-light .35s .37s both}
+ @keyframes ex-light{from{opacity:0}45%{opacity:1}65%{opacity:.8}to{opacity:1}}
+}
