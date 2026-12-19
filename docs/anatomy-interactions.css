@@ -145,3 +145,44 @@
 .lyr-lines button{flex:1;align-self:stretch;border:none;border-top:2px solid #49637d;border-radius:0;padding:12px 3px;background:none;font-weight:500}
 .lyr-lines [aria-pressed=true]{border-color:#ffe491;color:#ffe491;background:#ffe4910c}
 @media(max-width:600px){.lyr-controls button,.lyr-lines button{font-size:12px;padding:8px 4px}.lyr-words{font-size:5vw}.lyr-time{font-size:11px}}
+
+.gs-alert,.gs-browser,.gs-search,.gs-results,.gs-letter,.gs-message{max-width:760px;margin:auto;font-size:clamp(15px,1.2vw,18px)}
+.gs-alert{display:grid;grid-template-columns:1fr 26%;align-items:center;position:relative}
+.gs-alert strong{position:absolute;width:27%;text-align:center;color:#ffc496;line-height:1.3}
+.gs-alert strong svg{max-width:100px;margin:auto;animation:gs-beat 2s ease-in-out infinite}
+.gs-alert>svg{height:300px}
+.gs-pulse{stroke-dasharray:12 88;stroke-width:3;animation:gs-route 2.2s linear infinite}
+.gs-alert>div{display:grid;grid-auto-rows:100px;align-items:center}
+.gs-alert button{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.gs-alert button svg{width:28px}.gs-alert button[aria-pressed=true]{background:#124346;border-color:#7de2ce;color:#a1f7df}
+.gs-alert+output{display:block;text-align:center;margin-top:15px;color:#a7e9df}
+.gs-browser{display:grid;grid-template-columns:36% 1fr;background:#101c2c;border-radius:16px;overflow:hidden;border:1px solid #48637b}
+.gs-browser header,.gs-letter>div,.gs-search{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gs-browser header{grid-column:1/-1;padding:12px 20px;background:#2c435d}
+.gs-browser nav{display:grid;padding:12px;gap:4px;background:#1b2e43}
+.gs-browser nav button{font-size:.88em;text-align:left;border:0;background:none;overflow-wrap:anywhere}
+.gs-browser button[aria-pressed=true]{background:#33577c}
+.gs-browser article{padding:24px 16px;min-width:0}
+.gs-browser p{padding:7px;margin:6px 0;border-radius:6px;animation:gs-pop .45s both}
+.gs-browser time{margin-right:12px;color:#a9bfd8;font:14px monospace}
+.gs-browser .gs-hit{background:#583b29;color:#ffcc95;animation:gs-find .65s both}
+.gs-archive{display:grid;text-align:center;gap:10px;margin-top:20px;color:#c4d4ea}
+.gs-letter{background:#fff9ed;border-radius:8px;color:#25334a;padding:20px 26px;box-shadow:0 6px #d1cbbf,0 11px #aaa89f}
+.gs-letter>div{border-bottom:1px dashed #b3b6be;padding-bottom:14px}
+.gs-letter select,.gs-search select{color:#193c73;background:#d6e8ff;font-weight:600;padding:6px 12px}
+.gs-letter p,.gs-message p{font-size:1.15em;margin:18px 0 6px}
+.gs-letter p label{font-size:0}.gs-letter p select{font-size:18px}
+.gs-message{background:#21564f;padding:18px 24px;border-radius:23px 23px 3px 23px;width:80%;margin:40px auto 0;animation:gs-pop .45s both}
+.gs-message small,.gs-message b,.gs-search small{color:#99f1d4}
+.gs-search{margin-bottom:18px}.gs-search select{border-radius:30px;padding:10px 20px}
+.gs-results{overflow:hidden;border-radius:16px;background:#111e30}
+.gs-results div{padding:14px;animation:gs-rank .65s cubic-bezier(.2,.8,.28,1) both;border-bottom:1px solid #ffffff14;color:#bdcbde}
+.gs-results div:nth-child(-n+2){background:#184747;color:#c3ffec}
+.gs-results span{display:inline-block;text-align:center;border-radius:50%;width:1.7em;background:#ffffff16;margin-right:12px}
+@keyframes gs-route{to{stroke-dashoffset:-100}}
+@keyframes gs-beat{50%{filter:drop-shadow(0 0 10px #ff935490);transform:scale(1.055)}}
+@keyframes gs-pop{from{opacity:0;transform:translateY(12px)}}
+@keyframes gs-find{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes gs-rank{from{transform:translateY(var(--from));opacity:.45}}
+@media(max-width:650px){.gs-alert{grid-template-columns:1fr 40%}.gs-alert button{padding:8px;gap:4px}.gs-alert button svg{width:20px}.gs-alert strong{font-size:13px}.gs-browser{display:block}.gs-browser nav{gap:0}.gs-letter{padding:14px}.gs-message{width:95%}}
+@media(prefers-reduced-motion:reduce){.ai-stage :is(.gs-pulse,.gs-alert strong svg,.gs-browser p,.gs-message,.gs-results div){animation:none}}

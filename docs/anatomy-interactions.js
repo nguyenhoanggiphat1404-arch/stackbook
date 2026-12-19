@@ -348,6 +348,36 @@ add('remotion-elements',/Element adapted and previewed/,({s,t})=>{
  '<div class="ex-element">'+button('advance',landscape+(m?'<strong>'+t('Ngày mới','New day')+'</strong>':'')+'<span>'+actions[m]+' →</span>','ex-copy phase'+m)+'<div class="ex-lane"><small>00:00</small>'+(m>=3?'<b>Aa　'+t('Tiêu đề','Title')+'</b>':'')+'</div></div>',
  [/Install an Element library/,/Get the Element page URL/,/Repeat until the dry run/,/inserts the Element at frame 0/,/Adapt the text/][m],()=>s.mode=(m+1)%5];
 });
+// Google Skills. All examples use local data.
+add('cloud-monitoring-notification-channels-configuration',/Adding a Channel to an Existing Alert Policy/,({s,t})=>{
+ const destinations=['Email','SMS','Slack'],active=s.route??[true,false,true];
+ const routes=destinations.map((name,i)=>{
+  const y=50+i*100,d='M112 150 C260 150 260 '+y+' 420 '+y;
+  return '<path d="'+d+'" stroke="'+(active[i]?'#5bbcb9':'#425268')+'"/>'+(active[i]?'<path class="gs-pulse" pathLength="100" d="'+d+'" stroke="#b2fff2" style="animation-delay:-'+i*.46+'s"/>':'');
+ }).join('');
+ return [t('Chọn nơi nhận cảnh báo khi trang web gặp sự cố','Choose where website alerts go'),t('Bấm vào điện thoại, hộp thư hoặc Slack để thêm hoặc bỏ nơi nhận. Đường sáng cho biết cảnh báo sẽ đi đâu.','Tap the phone, inbox or Slack to connect or disconnect it. Follow the light to see who would get the alert.'),
+ '<div class="gs-alert"><strong><svg viewBox="0 0 100 78" aria-hidden="true"><path d="M4 54h24l11-32 15 47 10-25h32" fill="none" stroke="#ffb172" stroke-width="4" stroke-linejoin="round"/></svg>'+t('Trang web ngừng phản hồi','Website unresponsive')+'</strong><svg viewBox="0 0 420 300" preserveAspectRatio="none" fill="none" stroke-width="2" aria-hidden="true">'+routes+'</svg><div>'+destinations.map((n,i)=>'<button aria-pressed="'+active[i]+'" data-act="'+i+'"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+['<rect x="2" y="6" width="28" height="20" rx="4"/><path d="M3 8l13 10L29 8"/>','<rect x="8" y="2" width="16" height="28" rx="3"/><path d="M14 26h4"/>','<path stroke-width="5" stroke-linecap="round" d="M11 4v12m10 0v12M4 21h9m6-10h9"/>'][i]+'</svg>'+n+'<i>'+(active[i]?'✓':'+')+'</i></button>').join('')+'</div></div><output>'+ (active.some(Boolean)?t('Nơi nhận trong bản cấu hình mẫu','Destinations in this preview')+' · '+destinations.filter((_,i)=>active[i]).join(' + '):t('Chưa có ai nhận cảnh báo. Chọn một nơi nhận.','No recipients yet. Choose a destination.'))+'</output>',/Adding a Channel to an Existing Alert Policy/,k=>{active[k]=!active[k];s.route=active}];
+});
+add('google-cloud-filestore-nfs-browser',/Filestore NFS File Browser/,({s,t})=>{
+ const files=['/shop/orders.log','/shop/delivery.log','/backup/store.tar.gz'],i=s.mode;
+ const lines=[[t('Nhận đơn','Order received'),t('Đã thanh toán','Paid'),t('Đã đóng gói','Packed')],[t('Đang lấy hàng','Collecting parcel'),t('Không tìm thấy địa chỉ','Address not found'),t('Chờ xác nhận','Awaiting confirmation')]];
+ const preview=i===2?'<div class="gs-archive">▤<b>store.tar.gz · 84 MB</b>'+t('Tệp nén. Chỉ xem thông tin tệp.','Compressed file. Metadata only.')+'</div>':lines[i].map((l,j)=>'<p class="'+(s.find&&i===1&&j===1?'gs-hit':'')+'"><time>09:0'+(j+3*i)+'</time>'+l+'</p>').join('');
+ return [t('Tìm lỗi trong kho tệp mà không sửa bản gốc','Find an error without editing shared files'),t('Mở từng tệp hoặc bấm kính lúp để tìm lý do đơn hàng bị chậm. Bạn chỉ xem một đoạn ngắn của tệp.','Open a file or use the magnifier to find out why delivery stalled. Only a short excerpt is shown.'),
+ '<div class="gs-browser"><header>☁　Filestore　 /　'+t('Chỉ đọc','Read only')+button('find','⌕　'+t('Tìm lỗi giao hàng','Find delivery error'))+'</header><nav>'+files.map((f,j)=>'<button aria-pressed="'+(i===j)+'" data-act="'+j+'">'+f+'</button>').join('')+'</nav><article><b>'+files[i].split('/').pop()+'</b>'+preview+'</article></div>',i===2?/Binary Protection/:s.find?/File Pattern & Content Grep/:/Chunked File Reading/,k=>{s.find=k==='find';s.mode=s.find?1:+k}];
+});
+add('agent-platform-prompt-management',/Managing Prompts via Agent Platform SDK/,({s,t})=>{
+ const who=['An','Linh','Minh'][s.mode],before=t('Xin chào ','Hello '),after=s.short?'!':t('! Hôm nay mình có thể giúp gì cho bạn?','! How can I help today?');
+ return [t('Dùng lại một mẫu lời chào cho nhiều khách hàng','Reuse a greeting for different customers'),t('Chọn phiên bản đã lưu rồi bấm vào tên khách trong mẫu. Xem câu hoàn chỉnh mà AI sẽ nhận.','Choose a saved version and change the customer name in the template. See the assembled text sent to the AI.'),
+ '<div class="gs-letter"><div>▧　'+t('Lời chào đã lưu','Saved greeting')+select(t('Phiên bản','Version'),'version',[t('1 · Ngắn','1 · Short'),t('2 · Có câu hỏi','2 · With question')],s.short?0:1)+'</div><p>'+before+select(t('Tên khách','Customer'),'mode',['An','Linh','Minh'],s.mode)+after+'</p></div><div class="gs-message"><small>'+t('Sau khi điền tên','With name filled in')+'</small><p>'+before+'<b>'+who+'</b>'+after+'</p></div>',s.short?/Versions are supported/:/Populate template variables/,k=>{if(k==='version')s.short=!s.version}];
+});
+add('bigquery-search',/AI\.SEARCH/,({s,t})=>{
+ const topics=[t('Giao trễ','Late delivery'),t('Chi phí cao','High costs'),t('Hàng dễ vỡ','Fragile items')];
+ const reviews=[t('Hẹn thứ Hai mà thứ Sáu mới tới.','Due Monday, arrived Friday.'),t('Tiền vận chuyển bằng nửa giá món hàng.','Postage cost half as much as the item.'),t('Mở hộp ra thì quai cốc đã gãy.','The mug handle snapped in transit.'),t('Đợi mãi vẫn chưa thấy bưu kiện.','Still waiting for my parcel.'),t('Phụ thu làm tổng tiền tăng gấp đôi.','Extra fees doubled the total.'),t('Chiếc đĩa đến nơi đã nứt đôi.','My plate arrived cracked in two.')];
+ const m=s.mode,order=x=>[x,x+3,(x+1)%3,(x+2)%3,(x+1)%3+3,(x+2)%3+3];
+ const old=s.previousOrder??[0,1,2,3,4,5];
+ return [t('Tìm phản hồi cùng ý dù khách dùng từ khác','Find feedback by meaning, even with different wording'),t('Đổi chủ đề trong ô tìm kiếm. BigQuery đưa những câu gần ý nhất lên đầu sau khi kiểm tra dữ liệu đã sẵn sàng.','Change the search topic. BigQuery checks that the data is ready, then puts the closest matches first.'),
+ '<div class="gs-search">'+select(t('Tìm theo ý','Search by meaning'),'mode',topics,m)+'<small>✓ '+t('Đã lập chỉ mục 100%','100% indexed')+'</small></div><div class="gs-results">'+order(m).map((n,j)=>'<div style="--from:'+(old.indexOf(n)-j)*100+'%"><span>'+(j+1)+'</span>“'+reviews[n]+'”</div>').join('')+'</div>',/smaller is closer/,()=>{s.previousOrder=order(m)}];
+});
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=scenes.get(d.name);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
