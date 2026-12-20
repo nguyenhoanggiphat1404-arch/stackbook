@@ -186,3 +186,95 @@
 @keyframes gs-rank{from{transform:translateY(var(--from));opacity:.45}}
 @media(max-width:650px){.gs-alert{grid-template-columns:1fr 40%}.gs-alert button{padding:8px;gap:4px}.gs-alert button svg{width:20px}.gs-alert strong{font-size:13px}.gs-browser{display:block}.gs-browser nav{gap:0}.gs-letter{padding:14px}.gs-message{width:95%}}
 @media(prefers-reduced-motion:reduce){.ai-stage :is(.gs-pulse,.gs-alert strong svg,.gs-browser p,.gs-message,.gs-results div){animation:none}}
+
+.ox-top{display:flex;gap:5px;align-items:center;padding:11px 15px;font:500 14px system-ui;color:inherit;background:#808c9b24}
+.ox-top i{border-radius:50%;background:#ff897e;width:9px;height:9px}.ox-top i+i{background:#ffc667}.ox-top i:last-of-type{background:#55cf9f;margin-right:8px}
+.ox-orbit,.ox-desk,.ox-fork,.ox-theme,.ox-board,.ox-sites,.ox-tree,.ox-bill,.ox-storage{max-width:740px;margin:auto;position:relative;font:16px/1.5 system-ui}
+.ox-orbit{display:grid;place-items:center;min-height:354px}
+.ox-ios,.ox-droid{position:relative;width:192px;height:350px;border:7px solid #090f18;box-shadow:0 0 0 2px #8494a7,0 20px 34px #0005;border-radius:32px;overflow:hidden;background:#113533}
+.ox-ios{animation:ox-turn .5s both;--angle:-12deg}.ox-ios.ox-wide{width:min(360px,100%);height:192px;--angle:23deg}
+.ox-notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#111;border-radius:12px;width:56px;height:13px;z-index:1}
+.ox-wide .ox-notch{left:12px;top:34%;height:56px;width:12px}
+.ox-ios button.ox-photo{width:100%;height:100%;position:relative;border:0;padding:0}
+.ox-photo svg,.ox-lens svg{height:100%;object-fit:cover}.ox-sunset svg{filter:hue-rotate(205deg) saturate(1.35)}
+.ox-photo span{position:absolute;left:15px;bottom:65px;font-size:21px;font-weight:700;text-shadow:0 2px 8px #000}
+.ox-wide .ox-photo span{left:28px;bottom:14px}.ox-ios button.ox-rotate{position:absolute;bottom:12px;right:12px;background:#0c1e32de;padding:6px 12px}
+.ox-droid{width:215px;margin:auto;border-radius:23px;background:linear-gradient(140deg,#94d6ce,#385a85 53%,#183344);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:15px}
+.ox-droid>div:first-child{position:absolute;inset:6px 13px auto;display:flex;justify-content:space-between;font-size:12px;color:#102832}
+.ox-droid:after{content:"";position:absolute;bottom:6px;width:65px;height:3px;background:white;border-radius:4px}
+.ox-droid button.ox-camera{border:0;background:none}.ox-camera i{display:block;background:radial-gradient(circle,#5693ad 10%,#172234 12% 29%,#677684 30% 34%,white 36%);width:64px;height:58px;border-radius:20px;margin:0 auto 8px;animation:ox-float 3s infinite}
+.ox-droid article{background:#13222b;padding:17px 10px;border-radius:21px;width:91%;animation:ox-rise .34s both}
+.ox-droid article button{display:block;width:100%;margin-top:10px;padding:8px;background:#284e51;border-radius:25px}
+.ox-lens{height:200px;position:relative;animation:ox-rise .42s both;margin-bottom:10px}.ox-lens b{position:absolute;inset:20%;font-size:26px}
+.ox-desk{height:330px}.ox-rear,.ox-paper,.ox-theme,.ox-fork>div,.ox-fork button.ox-alt{overflow:hidden;box-shadow:0 16px 30px #0004;border-radius:14px}
+.ox-rear{width:60%;height:82%;margin-left:auto;background:#30516e;text-align:right}
+.ox-rear button.ox-star{margin:18px;color:#ffe1a1}.ox-rear small{display:block;margin-right:22px}
+.ox-pointer{position:absolute;right:50px;top:92px;animation:ox-point 2.6s ease-in-out infinite;pointer-events:none;font-size:25px}
+.ox-paper{position:absolute;left:2%;bottom:6px;width:64%;min-height:187px;background:#fff9ea;color:#22344c}
+.ox-paper h3,.ox-paper p{margin:18px 24px}.ox-paper p i{display:inline-block;height:1.15em;vertical-align:middle;border-right:2px solid #285ec0;animation:ox-blink 1s steps(1) infinite}
+.ox-theme{background:color-mix(in srgb,var(--ox) 13%,#0d1721);color:var(--ox);animation:ox-rise .4s both}
+.ox-theme>div+div,.ox-fork,.ox-bill{display:flex;align-items:center;justify-content:space-evenly;gap:12px}
+.ox-theme aside,.ox-theme article{padding:22px;text-align:center}.ox-theme article strong{display:block;font-size:72px;letter-spacing:-5px}
+.ox-theme article button{width:40px;height:40px;padding:0;color:#132235;margin:10px 4px;border-radius:50%}
+.ox-fork{min-height:255px;gap:0}.ox-fork>div,.ox-fork>button{width:42%;flex-shrink:0;text-align:center;background:#172937}
+.ox-fork>svg{width:16%}.ox-fork path{animation:ox-flow 1.2s linear infinite}
+.ox-fork b{display:block;padding:12px}.ox-fork button.ox-alt{padding:0;background:#533047;animation:ox-rise .5s both}.ox-alt svg{filter:hue-rotate(165deg)}
+.ox-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ox-board section{background:#0a162875;min-height:230px;padding:14px;border-radius:14px}
+.ox-board button.ox-ticket{margin-top:14px;width:100%;background:#e8f1ff;color:#142e51;text-align:left;animation:ox-arrive .45s both}
+.ox-ticket small,.ox-ticket strong{display:block;color:#2359a5;font-size:14px;padding:9px 0}
+.ox-sites,.ox-tree,.ox-storage{max-width:540px}.ox-sites article{margin-top:20px;background:#18273d;border-left:4px solid #77b2ff;padding:20px;animation:ox-arrive .4s both}
+.ox-sites h3,.ox-storage h3{margin:12px 0 20px;font-size:21px}
+.ai-stage button.ox-switch,.ox-tree button,.ox-receipt button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;text-align:left;margin-top:8px}
+.ox-switch i{flex:none;width:42px;border-radius:19px;background:#738095;padding:4px}
+.ox-switch i:after{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%}
+.ox-switch[aria-pressed=true] i{background:#168878}.ox-switch[aria-pressed=true] i:after{transform:translateX(18px);animation:ox-slide .26s both}
+.ox-tree button:first-child{background:#344c7d}.ox-tree span{font-size:23px}
+.ox-tree button+button{width:90%;margin-left:10%;justify-content:flex-start;position:relative;animation:ox-rise .32s both}
+.ox-tree button+button:before{content:"";position:absolute;left:-6%;width:6%;height:125%;bottom:50%;border:solid #87a4d9;border-width:0 0 2px 2px;border-radius:0 0 0 12px}
+.ox-tree .ox-checked{color:#83e9bf;text-decoration:line-through}.ox-tree output{display:block;text-align:right;margin-top:18px}
+.ox-bill{flex-wrap:wrap}.ox-receipt{width:min(100%,300px);background:#fff8e9;color:#233147;padding:23px;transform:rotate(-2deg);box-shadow:0 14px 30px #0004}
+.ox-receipt h3{font:700 38px monospace;border-bottom:1px dashed #9d9184;margin:8px 0;padding-bottom:10px}
+.ox-receipt button{border:0;background:linear-gradient(to right,#dedbd4 var(--bill),transparent var(--bill));border-radius:4px}
+.ox-receipt button[aria-pressed=true]{background:linear-gradient(to right,#9fe3c8 var(--bill),transparent var(--bill));outline:2px solid #248068}
+.ox-bill>div+div{text-align:center;max-width:250px}.ox-meter{border:2px solid #7a9ab3;border-radius:50%;margin:12px auto;width:154px;height:154px;display:grid;place-items:center;background:conic-gradient(#67deba var(--used),#35485e 0);animation:ox-turn .5s both;--angle:-35deg}
+.ox-meter b{display:grid;place-items:center;width:115px;height:115px;border-radius:50%;background:#122339;font-size:29px}
+.ox-route{display:flex;align-items:center;justify-content:center;font:42px system-ui;color:#91d4ff}
+.ox-route i{width:25%;height:2px;background:#5e8198;position:relative}.ox-route i:after{content:"";position:absolute;top:-6px;width:11px;height:14px;background:#a3ffe0;animation:ox-send 2.6s infinite both}
+.ox-route i:last-of-type:after{animation-delay:1.3s}.ox-route b{font-size:30px;margin:18px;animation:ox-rise .4s both}.ox-storage h3{text-align:center}
+@keyframes ox-turn{from{transform:rotate(var(--angle)) scale(.86)}}
+@keyframes ox-flow{to{stroke-dashoffset:-24}}
+@keyframes ox-rise{from{opacity:.25;transform:translateY(18px)}}
+@keyframes ox-arrive{from{opacity:.4;transform:translateX(-24px) rotate(-3deg)}}
+@keyframes ox-blink{50%{opacity:0}}
+@keyframes ox-slide{from{transform:translateX(0)}}
+@keyframes ox-send{0%{left:0;opacity:0}10%,40%{opacity:1}50%,100%{left:96%;opacity:0}}
+@keyframes ox-point{0%,100%{transform:translate(12px,38px) rotate(-130deg)}40%,70%{transform:translate(-18px,-13px) rotate(-130deg)}}
+@keyframes ox-float{50%{transform:translateY(-5px)}}
+@media(max-width:600px){.ox-board{grid-template-columns:1fr}.ox-board section{min-height:0}.ox-rear{width:90%}.ox-paper{width:80%;min-height:142px}.ox-theme>div+div{flex-wrap:wrap}.ox-fork .ox-top i{display:none}}
+@media(prefers-reduced-motion:reduce){.ai-stage [class^="ox-"],.ai-stage [class^="ox-"] *,.ai-stage [class^="ox-"] :after{animation:none!important}}
+.ox-route b{width:78px;flex-shrink:0}.ox-droid .ox-lens{width:100%}.ox-ios .ox-photo svg{width:100%}.ox-desk .ox-paper{pointer-events:none}
+
+.ox-address,.ox-calendar,.ox-cap,.ox-stream{max-width:720px;margin:auto;font:16px/1.45 system-ui}
+.ox-address>div,.ox-calendar>div,.ox-cap>div{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:12px;margin:20px 0}
+.ox-address button{background:#223e53;border-bottom:6px solid #0a1422;animation:ox-rise .4s both}
+.ox-address small{display:block;text-align:left;color:#aae5fa}.ox-address i{display:block;height:20px;margin:10px 0;background:repeating-linear-gradient(90deg,#78dec2 0 4px,transparent 4px 9px)}
+.ox-calendar{background:#fff9ee;color:#263449;border-radius:16px;padding-bottom:18px;overflow:hidden;--cols:5}
+.ox-calendar header{background:#973f37;color:white;display:flex;justify-content:space-between;padding:18px}
+.ox-calendar>div{padding:0 14px}.ox-calendar button{border:1px solid #d4c9b7;padding:12px 3px}
+.ox-calendar b,.ox-calendar i{display:block;font-size:22px;font-style:normal}
+.ox-calendar button.ox-today{background:#deefe6;color:#135946;border-color:#469f82}.ox-today i{animation:ox-rise .38s both}
+.ox-calendar output,.ox-cap output{padding:0 16px;display:inline-block}
+.ox-cap article{border:2px dashed #647587;border-radius:12px;text-align:center;padding:14px;color:#aab8cb}
+.ox-cap article.ox-on{background:#244857;border:2px solid #77adbd;color:white;animation:ox-rise .4s both}
+.ox-cap span{display:block;margin:10px 0 0;padding:8px;background:#0a1d2b88;border-radius:7px}
+.ox-cap .ox-switch{margin-top:24px}
+.ox-stream{display:flex;align-items:center;text-align:center;justify-content:center;padding:20px 0 38px}
+.ox-pixel{width:108px;height:206px;margin:0 auto 12px;border:5px solid #0a1017;border-radius:17px;overflow:hidden;background:#283344;box-shadow:0 0 0 2px #97b1c9;color:#0c1626}
+.ox-stream>i{width:20%;border-top:2px dotted #718ca7}.ox-stream>i.ox-linked{height:4px;border:0;background:repeating-linear-gradient(90deg,#8effd9 0 17px,#426686 17px 34px);animation:ox-link 1s linear infinite}
+@keyframes ox-link{to{background-position:34px}}
+.ox-monitor{width:49%;min-height:225px;background:#101923;position:relative;display:grid;place-content:center;justify-items:center;gap:8px;border:7px solid #647889;border-radius:12px;padding:12px}
+.ox-monitor:after{content:"";position:absolute;top:100%;left:35%;width:30%;height:26px;background:#647889;clip-path:polygon(34% 0,66% 0,66% 80%,100% 80%,100% 100%,0 100%,0 80%,34% 80%)}
+.ox-monitor svg{width:54px;height:94px;border-radius:6px;animation:ox-rise .4s both}.ox-pixel svg{height:100%}
+@media(max-width:600px){.ox-address>div{grid-template-columns:repeat(2,1fr)}.ox-calendar>div,.ox-cap>div{gap:4px}.ox-stream>i{width:5%}.ox-cap article{padding:4px}}
+.ox-stream button.ox-handset{padding:0;background:transparent;border:0}

@@ -378,6 +378,83 @@ add('bigquery-search',/AI\.SEARCH/,({s,t})=>{
  return [t('Tìm phản hồi cùng ý dù khách dùng từ khác','Find feedback by meaning, even with different wording'),t('Đổi chủ đề trong ô tìm kiếm. BigQuery đưa những câu gần ý nhất lên đầu sau khi kiểm tra dữ liệu đã sẵn sàng.','Change the search topic. BigQuery checks that the data is ready, then puts the closest matches first.'),
  '<div class="gs-search">'+select(t('Tìm theo ý','Search by meaning'),'mode',topics,m)+'<small>✓ '+t('Đã lập chỉ mục 100%','100% indexed')+'</small></div><div class="gs-results">'+order(m).map((n,j)=>'<div style="--from:'+(old.indexOf(n)-j)*100+'%"><span>'+(j+1)+'</span>“'+reviews[n]+'”</div>').join('')+'</div>',/smaller is closer/,()=>{s.previousOrder=order(m)}];
 });
+// Local previews. These controls never access devices, tickets or cloud accounts.
+const oxTop=label=>'<div class="ox-top"><i></i><i></i><i></i>'+label+'</div>';
+const oxSwitch=(key,text,on)=>'<button data-act="'+key+'" aria-pressed="'+!!on+'" class="ox-switch">'+text+'<i></i></button>';
+add('orca-emulator',/booted Apple Simulator/,({s,t})=>{
+ const beach=s.beach;
+ return [t('Thử ứng dụng iPhone khi xoay màn hình','Test an iPhone app in both orientations'),t('Bấm ảnh để đổi cảnh, rồi bấm mũi tên xoay trên điện thoại. Xem ảnh và tiêu đề tự sắp lại cho vừa màn hình.','Tap the photo to change the view. Rotate the phone to see the image and title fit the new screen.'),
+ '<div class="ox-orbit"><div class="ox-ios '+(s.turn?'ox-wide':'')+'"><div class="ox-notch"></div>'+button('beach',landscape+'<span>'+ (beach?t('Chiều trên đồi','Evening hills'):t('Đồi xanh','Green hills'))+'</span>','ox-photo '+(beach?'ox-sunset':''))+button('turn','⟳ '+t('Xoay máy','Rotate'),'ox-rotate')+'</div></div>',/hardware buttons, rotation/];
+});
+add('orca-emulator-android',/Android device and emulator control/,({s,t})=>{
+ const launched=s.mode>0,allowed=s.mode===2;
+ return [t('Thử xem ứng dụng Android làm gì khi bạn từ chối quyền','Test how an Android app handles denied permissions'),t('Chạm vào máy ảnh và chọn có cho dùng camera hay không. Đây là điện thoại minh họa, máy ảnh thật luôn tắt.','Tap the camera and decide whether to allow access. This illustrated phone never uses your camera.'),
+ '<div class="ox-droid"><div>09:41　<span>▴ ▴ ▴　▰</span></div>'+
+ (!launched?button('open','<i></i>'+t('Máy ảnh','Camera'),'ox-camera'):s.mode===1?'<article>'+t('Cho phép ứng dụng chụp ảnh?','Allow this app to take photos?')+button('allow',t('Khi dùng ứng dụng','While using the app'))+button('deny',t('Từ chối','Deny'))+'</article>':allowed?'<div class="ox-lens">'+landscape+'<b>⌜　　 ⌝<br>⌞　　 ⌟</b></div>'+button('reset',t('Đã mở máy ảnh · Thử lại','Camera open · Retry')):'<article>⊘<br>'+t('Chưa có quyền chụp ảnh.','Camera permission denied.')+button('open',t('Xin quyền lại','Ask again'))+'</article>')+'</div>',/runtime permissions/,k=>s.mode=({open:1,allow:2,deny:3,reset:0})[k]];
+});
+add('orca-computer-use',/orca computer/,({s,t})=>{
+ const done=s.done;
+ return [t('Để Orca thao tác ở cửa sổ khác trong lúc bạn viết','Let Orca work in a background window while you write'),t('Bấm vào dấu sao trong cửa sổ phía sau. Orca đánh dấu tệp trong khi con trỏ soạn thảo vẫn ở trang trước.','Click the star in the rear window. Orca marks the file while your writing cursor stays in front.'),
+ '<div class="ox-desk"><div class="ox-rear">'+oxTop(t('Tệp gần đây','Recent files'))+button('done',(done?'★ ':'☆ ')+t('Kế hoạch.pdf','Plan.pdf'),'ox-star')+'<span class="ox-pointer">➤</span><small>'+(done?t('Đã đánh dấu','Starred'):t('Chưa đánh dấu','Not starred'))+'</small></div><div class="ox-paper">'+oxTop(t('Bạn đang viết','You are writing'))+'<h3>'+t('Ghi chú cuộc họp','Meeting notes')+'</h3><p>'+t('Tuần này nhóm mình','This week our team')+'<i></i></p></div></div>',/keyboard and pointer/];
+});
+add('orca-plugin-authoring',/app, terminal, and icon themes/,({s,t})=>{
+ const themes=['#89d9ff','#ffa679','#a9e2b5'],labels=[t('Biển','Ocean'),t('Nắng','Sunset'),t('Rừng','Forest')];
+ return [t('Tạo giao diện mới cho Orca và xem thử ngay','Build and preview an Orca theme'),t('Chọn màu trên bảng pha màu. Xem cả cửa sổ Orca đổi theo, rồi bấm vào biểu tượng thanh bên để thử bảng công cụ mới.','Select a swatch to recolor Orca, then tap the sidebar icon to test a custom panel.'),
+ '<div class="ox-theme" style="--ox:'+themes[s.mode]+'">'+oxTop('Orca　/　'+labels[s.mode])+'<div><aside>'+button('panel','◫ '+t('Công cụ','Tools'))+(s.panel?'<p>☑ '+t('Việc hôm nay','Today')+'<br>◷ '+t('Lịch hẹn','Schedule')+'</p>':'')+'</aside><article><strong>Aa</strong><b>'+t('Bảng màu','Palette')+'</b><div>'+themes.map((c,i)=>'<button aria-label="'+labels[i]+'" aria-pressed="'+(s.mode===i)+'" data-act="'+i+'" style="background:'+c+'">'+(s.mode===i?'✓':'')+'</button>').join('')+'</div></article></div></div>',s.panel?/sidebar panels/:/app, terminal, and icon themes/,k=>k==='panel'?s.panel=!s.panel:s.mode=+k];
+});
+add('orca-cli',/Orca-managed worktrees/,({s,t})=>{
+ const m=s.mode;
+ return [t('Giao một bản sao cho AI thử sửa, giữ nguyên bản chính','Give AI a separate copy to work on'),t('Bấm vào nhánh tách ra để giao bản thử cho Codex. Bấm tiếp vào bản xem trước để so sánh hai trang.','Tap the branch to hand a separate copy to Codex. Open the preview to compare both pages.'),
+ '<div class="ox-fork"><div>'+oxTop(t('Bản chính','Original'))+landscape+'<b>'+t('Khám phá','Explore')+'</b></div><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M0 26 Q60 26 60 65 T120 104" fill="none" stroke="#79e1da" stroke-width="3" stroke-dasharray="6 6"/></svg>'+button('next',m===0?'⑂　'+t('Tách bản thử cho Codex','Branch for Codex'):m===1?'◉　'+t('Codex đã sửa · Xem thử','Codex edited · Preview'):oxTop(t('Bản thử · Đặt lại','Preview · Reset'))+landscape+'<b>'+t('Khám phá','Explore')+'</b>',m===2?'ox-alt':'ox-branch')+'</div>',m===2?/how a local/:/child worktree/,()=>s.mode=(m+1)%3];
+});
+add('orca-jira',/Jira issue work/,({s,t})=>{
+ const m=s.mode,lanes=[t('Cần làm','To do'),t('Đang làm','In progress'),t('Đã xong','Done')];
+ return [t('Cập nhật tiến độ công việc trên bảng Jira','Move work across a Jira board'),t('Bấm trực tiếp vào thẻ để bắt đầu, rồi đính kèm bản sửa và lời nhắn khi hoàn tất.','Tap the ticket to start it, then attach the proposed fix and a note when done.'),
+ '<div class="ox-board">'+lanes.map((l,i)=>'<section><b>'+l+'</b>'+(m===i?button('move','<small>◆　WEB-42</small>'+t('Sửa nút đặt hàng','Fix checkout button')+'<strong>'+[t('Bắt đầu →','Start →'),t('Gắn bản sửa và hoàn tất →','Attach fix and finish →'),t('↗ #18 · Đã sửa nút<br>↺ Thử lại','↗ #18 · Button fixed<br>↺ Retry')][i]+'</strong>','ox-ticket'):'')+'</section>').join('')+'</div>',m===2?/completion comment/:/workflow transitions/,()=>s.mode=(m+1)%3];
+});
+add('jira-tickets',/saved Jira connections/,({s,t})=>{
+ const titles=[t('Sửa ảnh sản phẩm','Fix the product photo'),t('Đổi lịch giao hàng','Move the delivery date')],m=s.mode;
+ return [t('Chọn đúng nhóm trước khi cập nhật phiếu Jira','Choose the correct Jira site before updating a ticket'),t('Hai nhóm có cùng mã việc. Chọn một nhóm rồi đánh dấu đã xem. Chuyển sang nhóm kia để kiểm tra phiếu nào thay đổi.','Two teams use the same ticket number. Pick a team and mark its ticket reviewed, then check the other team.'),
+ '<div class="ox-sites">'+select(t('Kết nối Jira','Jira site'),'mode',[t('Cửa hàng','Store'),t('Vận chuyển','Delivery')],m)+'<article><small>◆　OPS-14</small><h3>'+titles[m]+'</h3>'+oxSwitch('read',t('Đã xem','Reviewed'),s['site'+m])+'</article></div>',/explicit site ID/,k=>{if(k==='read')s['site'+m]=!s['site'+m]}];
+});
+for(const key of ['orca-linear','linear-tickets']){
+ add(key,/parented/,({s,t})=>{
+ const children=[t('Viết lời chào','Write a welcome message'),t('Chọn ảnh bìa','Choose a cover photo'),t('Kiểm tra trên điện thoại','Test on a phone')];
+ return [t('Tách một việc lớn thành các việc con trong Linear','Break a Linear ticket into smaller tasks'),t('Bấm dấu cộng trên việc chính. Đánh dấu từng việc con để xem phần còn lại.','Tap the plus on the parent ticket. Check off its children to see what remains.'),
+ '<div class="ox-tree">'+button('add','<small>◉　WEB-08</small><b>'+t('Làm trang chào mừng','Build the welcome page')+'</b><span>'+(s.mode<3?'＋':'↺')+'</span>')+children.slice(0,s.mode).map((name,i)=>button(i,(s['child'+i]?'☑　':'◯　')+name,s['child'+i]?'ox-checked':'')).join('')+'<output>'+ (s.mode?t('Đã xong ','Completed ')+children.slice(0,s.mode).filter((_,i)=>s['child'+i]).length+' / '+s.mode:t('Chưa có việc con','No subtasks yet'))+'</output></div>',/parented/,k=>{if(k==='add'){s.mode=(s.mode+1)%4;if(!s.mode)for(let i=0;i<3;i++)s['child'+i]=false}else s['child'+k]=!s['child'+k]}];
+ });
+}
+add('gke-cost-analysis',/GKE Cost Analysis/,({s,t})=>{
+ const jobs=[t('Cửa hàng','Store'),t('Báo cáo','Reports'),t('Kho ảnh','Photos')],used=[25,80,50],cost=[120,60,20],m=s.mode;
+ return [t('Tìm phần nào của ứng dụng đang tốn tiền máy chủ','Find which part of your app costs the most to run'),t('Bấm từng phần của hóa đơn mẫu. Với chế độ Autopilot này, bạn trả theo lượng đã đặt trước dù ứng dụng dùng ít hơn.','Tap a section of this sample bill. This Autopilot example charges for requested capacity even if actual use is lower.'),
+ '<div class="ox-bill"><div class="ox-receipt"><small>Google Cloud　·　Autopilot</small><h3>$200</h3>'+jobs.map((j,i)=>'<button data-act="'+i+'" aria-pressed="'+(m===i)+'" style="--bill:'+cost[i]/1.2+'%">'+j+'<b>$'+cost[i]+'</b></button>').join('')+'</div><div><strong>'+jobs[m]+'</strong><div class="ox-meter" style="--used:'+used[m]+'%"><b>'+used[m]+'%</b></div>'+t('Đang dùng ','Using ')+used[m]+t('% lượng xử lý đã đặt trước.','% of requested processing power.')+'</div></div>',/Autopilot Pricing/,k=>s.mode=+k];
+});
+add('google-cloud-storage-fuse',/Fit Gate/,({s,t})=>{
+ const m=s.share?2:s.native?1:0;
+ const answer=[t('Mở kho ảnh như một thư mục với FUSE','Mount the photos as a folder with FUSE'),t('Đọc trực tiếp từ đám mây','Read directly from the cloud'),t('Dùng Filestore để tránh ghi đè khi sửa chung','Use Filestore for shared edits with file locking')][m];
+ return [t('Chọn cách mở tệp đám mây phù hợp với ứng dụng','Choose how your app accesses cloud files'),t('Thử đổi cách ứng dụng dùng ảnh. Đường đi của tệp sẽ đổi theo nhu cầu đọc và sửa chung.','Change how the app uses photos. Watch the file route change for direct reads or shared editing.'),
+ '<div class="ox-storage"><div class="ox-route"><span>☁</span><i></i><b>'+['<svg viewBox="0 0 80 64"><path fill="#d39343" d="M4 9h26l9 9h36v37H4z"/><path fill="#ffe6ab" d="M12 20h56v30H12z"/><path fill="#ffc66d" d="M4 27h72l-5 30H9z"/></svg>','<svg viewBox="0 0 80 64"><path d="M6 32h62M48 12l20 20-20 20" fill="none" stroke="#86e4cb" stroke-width="7"/></svg>','<svg viewBox="0 0 80 64"><path d="M25 32V21a15 15 0 0 1 30 0v11" stroke="#b7cfe3" stroke-width="6" fill="none"/><rect x="15" y="27" width="50" height="33" rx="7" fill="#efbd78"/><circle cx="40" cy="43" r="5" fill="#173c53"/></svg>'][m]+'</b><i></i><span>▣</span></div><h3>'+answer+'</h3>'+oxSwitch('native',t('Ứng dụng đọc được đường dẫn đám mây','App accepts cloud paths'),s.native)+oxSwitch('share',t('Nhiều người cần khóa tệp khi sửa chung','Shared edits require a file lock'),s.share)+'</div>',[/continue to Step 2/,/Native reads, no mount/,/Shared .*mutable/][m]];
+});
+add('gke-networking',/Pod CIDR sizing rule/,({s,t})=>{
+ const n=s.large?4:8;
+ return [t('Ước tính số máy chủ vừa với dải địa chỉ mạng','See how many servers fit in one address range'),t('Bấm vào một máy để đổi sức chứa của mỗi máy. Với cùng 1.024 địa chỉ, mỗi máy càng cần nhiều địa chỉ thì càng ít máy kết nối được.','Tap a server to change the capacity per machine. With 1,024 addresses available, larger allocations leave room for fewer servers.'),
+ '<div class="ox-address"><b>GKE Standard　·　1 024 IP</b><div style="--cols:'+(n/2)+'">'+Array.from({length:n},(_,i)=>button('large','<small>0'+(i+1)+'</small><i></i><strong>'+(1024/n)+' IP</strong>')).join('')+'</div><output>'+n+t(' máy × tối đa ',' servers × up to ')+(s.large?110:48)+t(' nhóm ứng dụng mỗi máy',' pods per server')+'</output></div>',s.large?/maxPodsPerNode=110/:/maxPodsPerNode=48/];
+});
+add('managed-airflow-dag-authoring',/General Airflow Best Practices/,({s,t})=>{
+ const runs=s.runs??[0,1,0,0,0],day=s.day??1;
+ return [t('Chạy lại báo cáo ngày mà không đếm trùng đơn hàng','Rerun a daily report without double-counting orders'),t('Bấm một ngày trên lịch để chạy báo cáo. Bấm lại ngày đó và so số lần chạy với số đơn đã ghi.','Click a date to run its report. Repeat that date and compare runs with recorded orders.'),
+ '<div class="ox-calendar"><header>'+t('Đơn hàng tháng 5','May orders')+'<b>'+runs.reduce((a,n,i)=>a+(n?[12,27,15,19,23][i]:0),0)+t(' đơn',' orders')+'</b></header><div>'+runs.map((r,i)=>button(i,'<b>'+(12+i)+'</b>'+(r?'<i>✓</i>':'<i>＋</i>')+'<small>'+(r?[12,27,15,19,23][i]+t(' đơn',' orders'):'—')+'</small>',i===day?'ox-today':'')).join('')+'</div><output>'+t('Ngày ','May ')+(day+12)+' · '+t('Đã chạy ','Runs ')+runs[day]+' · '+(runs[day]>1?t('Cập nhật cùng một báo cáo, tổng đơn giữ nguyên.','Updated the same report. Total unchanged.'):t('Đã ghi báo cáo.','Report saved.'))+'</output></div>',/Idempotency/,k=>{s.day=+k;runs[k]++;s.runs=runs}];
+});
+add('gke-cluster-autoscaler',/Scale-up blockers/,({s,t})=>{
+ const count=s.jobs??4,limit=s.more?3:2,n=Math.min(Math.ceil(count/2),limit),waiting=Math.max(0,count-2*n);
+ return [t('Xem khi nào hệ thống tự thêm máy chủ','See when the system adds a server'),t('Bấm thêm việc vào hàng chờ. Mỗi máy mẫu nhận hai việc. Khi hết chỗ, thử tăng giới hạn để máy mới nhận phần còn lại.','Queue another job. Each sample server holds two jobs. When full, raise the limit to let a new server take the waiting work.'),
+ '<div class="ox-cap"><div>'+Array.from({length:3},(_,i)=>'<article class="'+(i<n?'ox-on':'')+'"><b>'+ (i>=limit?t('Đã chạm giới hạn','Limit reached'):t('Máy ','Server ')+(i+1))+'</b>'+[0,1].map(j=>'<span>'+(i<n&&i*2+j<count?t('Việc ','Job ')+(i*2+j+1):'—')+'</span>').join('')+'</article>').join('')+'</div>'+button('queue',count===6?t('↺ Làm lại','↺ Reset'):t('＋ Thêm việc','＋ Queue job'))+'<output>'+waiting+t(' việc đang chờ',' waiting')+'</output>'+oxSwitch('more',t('Cho phép tối đa 3 máy','Allow up to 3 servers'),s.more)+'</div>',/max-nodes/,k=>{if(k==='more')s.more=!s.more;else if(count===6){s.jobs=1;s.more=false}else s.jobs=count+1}];
+});
+add('developer-device-platform-device-streaming',/Device Streaming/,({s,t})=>{
+ const m=s.mode;
+ return [t('Mượn điện thoại Android từ xa để xem trên máy tính','View a remote Android phone on your computer'),t('Chọn chiếc Pixel còn trống, xác nhận rồi mở màn hình từ xa. Phiên thật có tính phí. Hình minh họa này không đặt máy.','Choose the available Pixel, confirm and open the remote screen. Real sessions cost money. This preview never books a device.'),
+ '<div class="ox-stream"><div>'+(m?'<div class="ox-pixel">'+(m>=2?landscape:'<span>●</span>')+'</div>Pixel 8 · Android 14':button('go','<div class="ox-pixel"><span>●</span></div>Pixel 8 · Android 14','ox-handset'))+'</div><i class="'+(m===3?'ox-linked':'')+'"></i><div class="ox-monitor">'+(m===3?landscape:'')+'<small>'+[t('Máy còn trống','Available'),t('Phiên thật sẽ tính phí. Tiếp tục minh họa?','Real sessions are billed. Continue preview?'),t('Máy đã sẵn sàng','Device active'),t('Đang xem từ xa','Viewing remotely')][m]+'</small>'+button('advance',[t('Chọn Pixel 8','Choose Pixel 8'),t('Xác nhận minh họa','Confirm preview'),t('Kết nối','Connect'),t('Trả máy','Release device')][m])+(m===1?button('cancel',t('Hủy','Cancel')):'')+'</div></div>',[/Check Device Availability/,/Explicit User Confirmation Required/,/state.*ACTIVE/,/Viewing the Device Screen/][m],k=>s.mode=k==='cancel'?0:(m+1)%4];
+});
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=scenes.get(d.name);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
