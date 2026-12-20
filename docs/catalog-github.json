@@ -1,7 +1,7 @@
 {
-"generatedAt": "2026-12-16T08:10:10Z",
+"generatedAt": "2026-12-20T16:32:04Z",
 "source": "skills.sh all-time leaderboard + GitHub",
-"count": 572,
+"count": 577,
 "skills": [
 {
 "path": "vercel-labs/skills/find-skills",
@@ -6695,6 +6695,81 @@
 "url": "https://github.com/google-gemini/gemini-skills",
 "whatVi": "Chọn cách tìm những đoạn tài liệu liên quan đến câu hỏi bằng Gemini.",
 "useVi": "Khi cần tra cứu theo nghĩa trong nhiều tài liệu."
+},
+{
+"path": "mankidev/antialgorithm/antialgorithm",
+"name": "antialgorithm",
+"repo": "mankidev/antialgorithm",
+"description": "Stops the safe, average, comfortable pick that AI reaches for first. Use when a creative choice is left open to the agent: ideas, names, story, game mechanics, visual style, color, poster or page layout, app or web interface design, composition, slogans, titles, taglines, creative copy. Not for code identifiers, bug fixes, choices the user already made, or texts whose form the user''s standing rul",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/mankidev/antialgorithm --skill antialgorithm",
+"url": "https://github.com/mankidev/antialgorithm",
+"whatVi": "Chặn lựa chọn an toàn, trung bình mà AI hay đưa ra đầu tiên khi làm việc sáng tạo: ý tưởng, tên, câu chuyện, poster, UI.",
+"useVi": "Đặt tên thương hiệu, lên ý tưởng chiến dịch hay thiết kế mà không bị na ná mọi người.",
+"note": "TikTok @nocode.joshua (12/2026)",
+"pick": true
+},
+{
+"path": "scrolltide/ai-studio-skill/scrolltide-ai-studio",
+"name": "scrolltide-ai-studio",
+"repo": "scrolltide/ai-studio-skill",
+"description": "Build scroll-driven websites (pinned scroll films, layered parallax scenes, paths that draw themselves, sideways reels) starting from the complete source of real Scrolltide builds, styled by Scrolltide's measured house style, and checked with screenshots at scroll checkpoints on desktop and phone. Also writes full-source prompts for Lovable, Bolt, v0 and Cursor. Use whenever the user asks for a we",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/scrolltide/ai-studio-skill --skill scrolltide-ai-studio",
+"url": "https://github.com/scrolltide/ai-studio-skill",
+"whatVi": "Dựng website có hiệu ứng theo cuộn trang (scroll film, parallax nhiều lớp, đường tự vẽ) từ mã nguồn thật của Scrolltide.",
+"useVi": "Làm landing page giới thiệu sản phẩm có chuyển động khi cuộn, miễn phí.",
+"note": "TikTok @nocode.joshua (12/2026)",
+"pick": true
+},
+{
+"path": "Aaryan1524/Visualize/visualize",
+"name": "visualize",
+"repo": "Aaryan1524/Visualize",
+"description": "Use Visualize when someone wants to see how something works, explore a what-if, compare changing inputs, or follow a process visually. Create an interactive offline model or a guided visual lesson for mechanisms, spatial relationships, algorithms, data flow and math. Examples include cutaways, simulations and step-by-step explanations. Respect requests for plain text, Mermaid, raw SVG or another s",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/Aaryan1524/Visualize --skill visualize",
+"url": "https://github.com/Aaryan1524/Visualize",
+"whatVi": "Biến một câu yêu cầu thành phần giải thích trực quan từng bước, có mô hình tương tác và giọng đọc thuyết minh.",
+"useVi": "Học hoặc giải thích một khái niệm khó (cơ chế, quy trình, mô hình 3D) cho người mới.",
+"note": "TikTok @nocode.joshua (12/2026)",
+"pick": true
+},
+{
+"path": "fahniazz/claude-shorts-skills/cartoon-3d-short",
+"name": "cartoon-3d-short",
+"repo": "fahniazz/claude-shorts-skills",
+"description": "Make a ~55-70 s vertical cartoon story short (\"2D characters in a 3D world\", rendered with three.js in Remotion). Looks - painted (rail, bridge, palace), PBR (court), diorama (our house style), Minecraft voxel. Use for any story short with cartoon characters in 3D, formula-B (mocked then proven right) or formula-C (how you invented X) stories, or \"use the cartoon short skill\".",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/fahniazz/claude-shorts-skills --skill cartoon-3d-short",
+"url": "https://github.com/fahniazz/claude-shorts-skills",
+"whatVi": "Làm video hoạt hình dọc 55-70 giây (nhân vật 2D trong thế giới 3D) bằng three.js và Remotion, không dùng AI tạo video.",
+"useVi": "Làm Shorts/TikTok kể chuyện dạng hoạt hình cho kênh cá nhân hoặc thương hiệu.",
+"note": "TikTok @nocode.joshua (12/2026)",
+"pick": true
+},
+{
+"path": "danielwh2/ply2d/sprite-stacking",
+"name": "sprite-stacking",
+"repo": "danielwh2/ply2d",
+"description": "Makes fake-3D rotatable pixel art with sprite stacking. Turns four orthographic views (top, side, front, back) into a visual-hull carved slice strip, checks it, and renders a crisp turntable for web Canvas, Godot, Unity or Phaser. Use when someone asks to \"make a rotatable pixel art car\", \"sprite stacking\", \"fake 3D pixel art\", \"pixel art turntable\", \"stacked slices\", \"voxel-style 2D sprite\", or w",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/danielwh2/ply2d --skill sprite-stacking",
+"url": "https://github.com/danielwh2/ply2d",
+"whatVi": "Biến 4 góc nhìn pixel art thành sprite giả 3D xoay được (sprite stacking).",
+"useVi": "Làm nhân vật, xe, vật thể pixel art xoay 3D cho game hoặc web.",
+"note": "TikTok @nocode.joshua (12/2026)",
+"pick": true
 }
 ]
 }

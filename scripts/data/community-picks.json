@@ -707,5 +707,40 @@
   "useVi": "Rà soát và làm đẹp website, landing page.",
   "note": "Bài FB Phan Đông Giang: Top 100 AI Skill (33 like, 14 chia sẻ)",
   "fb": true
+ },
+ {
+  "repo": "mankidev/antialgorithm",
+  "skill": "antialgorithm",
+  "whatVi": "Chặn lựa chọn an toàn, trung bình mà AI hay đưa ra đầu tiên khi làm việc sáng tạo: ý tưởng, tên, câu chuyện, poster, UI.",
+  "useVi": "Đặt tên thương hiệu, lên ý tưởng chiến dịch hay thiết kế mà không bị na ná mọi người.",
+  "note": "TikTok @nocode.joshua (12/2026)"
+ },
+ {
+  "repo": "scrolltide/ai-studio-skill",
+  "skill": "scrolltide-ai-studio",
+  "whatVi": "Dựng website có hiệu ứng theo cuộn trang (scroll film, parallax nhiều lớp, đường tự vẽ) từ mã nguồn thật của Scrolltide.",
+  "useVi": "Làm landing page giới thiệu sản phẩm có chuyển động khi cuộn, miễn phí.",
+  "note": "TikTok @nocode.joshua (12/2026)"
+ },
+ {
+  "repo": "Aaryan1524/Visualize",
+  "skill": "visualize",
+  "whatVi": "Biến một câu yêu cầu thành phần giải thích trực quan từng bước, có mô hình tương tác và giọng đọc thuyết minh.",
+  "useVi": "Học hoặc giải thích một khái niệm khó (cơ chế, quy trình, mô hình 3D) cho người mới.",
+  "note": "TikTok @nocode.joshua (12/2026)"
+ },
+ {
+  "repo": "fahniazz/claude-shorts-skills",
+  "skill": "cartoon-3d-short",
+  "whatVi": "Làm video hoạt hình dọc 55-70 giây (nhân vật 2D trong thế giới 3D) bằng three.js và Remotion, không dùng AI tạo video.",
+  "useVi": "Làm Shorts/TikTok kể chuyện dạng hoạt hình cho kênh cá nhân hoặc thương hiệu.",
+  "note": "TikTok @nocode.joshua (12/2026)"
+ },
+ {
+  "repo": "danielwh2/ply2d",
+  "skill": "sprite-stacking",
+  "whatVi": "Biến 4 góc nhìn pixel art thành sprite giả 3D xoay được (sprite stacking).",
+  "useVi": "Làm nhân vật, xe, vật thể pixel art xoay 3D cho game hoặc web.",
+  "note": "TikTok @nocode.joshua (12/2026)"
  }
 ]
