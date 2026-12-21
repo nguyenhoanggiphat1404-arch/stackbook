@@ -1457,4 +1457,21 @@
 
 .bounce43{animation:bounce43 2s infinite}.coarse43{animation-timing-function:steps(3,end)}.fine43{animation-timing-function:linear}@keyframes bounce43{0%,100%{transform:translateY(0)}12.5%,87.5%{transform:translateY(-61px)}25%,75%{transform:translateY(-105px)}37.5%,62.5%{transform:translateY(-131px)}50%{transform:translateY(-140px)}}
 
+
+.paper44{transform-origin:117px 117px;transform:rotate(var(--turn));animation:turn44 .55s ease-out}@keyframes turn44{from{transform:rotate(calc(var(--turn) - 90deg))}}
+.gear44{animation:gear44 14s linear infinite}@keyframes gear44{to{transform:rotate(360deg)}}
+.align44{animation:align44 .5s ease-out}@keyframes align44{from{transform:translateX(24px)}}
+
+
+.lift44{animation:lift44 .45s ease-out}@keyframes lift44{from{transform:translateY(56px)}}
+
+
+
+
+
+
+
+.size44,.spin44{transform-origin:105px 105px;animation:size44 2.5s ease-in-out infinite}.spin44{animation-name:spin44}.spin44.sync44{animation-name:sync44}@keyframes size44{0%,100%{transform:scale(1)}20%,80%{transform:scale(1.5)}}@keyframes spin44{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(360deg)}}@keyframes sync44{0%{transform:rotate(0)}40%,100%{transform:rotate(360deg)}}
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
