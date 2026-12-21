@@ -1496,4 +1496,27 @@
 
 
 
+
+.speech55{animation:speech55 var(--duration) linear infinite}@keyframes speech55{to{transform:translateX(var(--length))}}
+
+
+
+.bind55{animation:bind55 .55s ease-out}@keyframes bind55{from{transform:translateX(var(--from))}to{transform:translateX(0)}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
