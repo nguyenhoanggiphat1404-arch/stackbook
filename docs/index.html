@@ -2149,8 +2149,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=orca5g6">
-  <script defer src="anatomy-interactions.js?v=orca5g6"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=b019ec7d71">
+  <script defer src="anatomy-interactions.js?v=786feef8f8"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -4477,7 +4477,7 @@
 
         document.querySelectorAll('[data-analyze]').forEach(el=>el.onclick=()=>{
           const skill=COMMUNITY_SKILLS.find(x=>x.id===el.dataset.analyze);
-          if(skill&&(!chosen||Object.hasOwn(library[skill.id]?.files||{},chosen)))inspectSkill({skill,kind:'community',chosen});
+          if(skill)inspectSkill({skill,kind:'community'});
         });
         document.querySelectorAll('[data-open-comm]').forEach((el) => {
           el.addEventListener('click', () => openDrawer('community', el.dataset.openComm));

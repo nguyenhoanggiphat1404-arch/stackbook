@@ -3,10 +3,466 @@
 const scenes=new Map();
 const add=(key,anchor,render)=>scenes.set(key,{anchor,render});
 const button=(key,label,cls='')=>'<button type="button" class="'+cls+'" data-act="'+key+'">'+label+'</button>';
+const namedAction7=(key,label,body,cls='')=>button(key,body,cls).replace('<button ','<button aria-label="'+label+'" ');
 const select=(label,key,choices,value)=>'<label>'+label+' <select data-field="'+key+'">'+choices.map((x,i)=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
 const platform=(t,s)=>select(t('Nền tảng','Platform'),'os',['Android','iOS','Unity'],s.os);
 const landscape='<svg aria-hidden="true" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid slice"><rect width="600" height="240" fill="#9fdedb"/><circle cx="425" cy="85" r="46" fill="#fff2bf"/><path fill="#62aea5" d="M0 135Q70 38 184 115T420 123T600 75V240H0Z"/><path fill="#226d71" d="M0 100Q120 94 220 159T445 162T600 128V240H0Z"/><path fill="#154752" d="M0 175Q120 230 260 181T600 190V240H0Z"/><path class="ai-birds" d="M188 63q7-3 11 5q5-8 12-5m15-10q5-3 9 3q4-6 10-3" stroke="#214b54" stroke-width="3" fill="none"/></svg>';
-add('orca-chat-visuals',/ORCA_CHAT_SCRATCH_DIR/,({s,t})=>{
+add('developing-genkit-dart',/Genkit Dart/i,({s,t})=>{
+const mode=s.gdMode||'flow', format=s.gdFormat||'text', n=s.gdStep||0, agent=mode==='agent';
+const btn=(key,label,disabled=false,selected=null)=>`<button type="button" data-act="${key}" ${disabled?'disabled':' '} ${selected===null?'':'aria-pressed="'+selected+'"'}>${label}</button>`;
+const prompt=n>=4&&agent?t('Thêm lựa chọn chay','Make it vegetarian'):t('Lên kế hoạch picnic cho hai người','Plan a picnic for two');
+const answer=n<3?t('Chưa chạy ví dụ','Example not run yet'):n>=4&&agent?(format==='structured'?t('Món: chay Nước: 2 phần Chỗ ngồi: thảm','Food: vegetarian Drinks: 2 Seating: blanket'):t('Đổi thực đơn sang đồ chay, giữ kế hoạch cho hai người.','Switch to vegetarian food, keeping the plan for two.')):(format==='structured'?t('Món: đồ ăn Nước: 2 phần Chỗ ngồi: thảm','Food: picnic meal Drinks: 2 Seating: blanket'):t('Mang đồ ăn, nước và một tấm thảm cho hai người.','Bring food, drinks and a blanket for two.'));
+const status=n===0?t('Chọn cách làm và dạng kết quả, rồi lắp ví dụ.','Choose a path and output shape, then assemble the example.'):n===1?t('Ví dụ đã ghép plugin mô hình; schema được dùng nếu chọn kết quả có cấu trúc.','The example has a model plugin; a schema is used for structured output.'):n===2?t('Ví dụ mô phỏng dart analyze thành công. Giờ thử chạy.','A simulated dart analyze passed. Now try a run.'):n===3?(agent?t('Lượt đầu đã chạy. Phiên ví dụ giữ lại ngữ cảnh; thử lượt tiếp theo.','First turn ran. The example session retains context; try a second turn.'):t('Một lượt đã chạy. Flow ví dụ không mang lịch sử sang lượt khác.','One request ran. This example flow carries no history to another request.')):n===4?t('Lượt hai dùng lại ngữ cảnh của phiên ví dụ.','The second turn used session context in the example.'):t('Trace mô phỏng cho thấy yêu cầu, lần gọi mô hình và kết quả. Kiểm tra trace thật bằng Genkit CLI.','A simulated trace shows the request, model call and result. Inspect real traces with the Genkit CLI.');
+const html=`<style>
+.gd33{padding:18px;color:#eefaff;background:linear-gradient(135deg,#123640,#263052);border:1px solid #658c9b;border-radius:16px;line-height:1.45}
+.gd33 button{font:inherit;color:inherit;background:#254658;border:1px solid #82a3b2;border-radius:8px;padding:7px 10px;cursor:pointer}.gd33 button[aria-pressed=true]{background:#176e6c;border-color:#8aead6}.gd33 button:disabled{opacity:.4;cursor:not-allowed}
+.gd33 .gd-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 10px}.gd33 .gd-row span{min-width:100px;color:#bcdde5}
+.gd33 .gd-lab{display:grid;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr);gap:10px;align-items:stretch;margin:16px 0}
+.gd33 .gd-app,.gd33 .gd-engine{background:#0d2936;border:1px solid #587e90;border-radius:13px;padding:13px;min-width:0}.gd33 small{display:block;color:#94c8d3;text-transform:uppercase;letter-spacing:.08em}.gd33 b{display:block;margin:5px 0}.gd33 p{margin:7px 0;font-size:13px;color:#d1e8ed}
+.gd33 .gd-bubble{border-radius:9px;padding:9px 11px;margin-top:8px;background:#33556a}.gd33 .gd-answer{background:#20635f}.gd33 .gd-chip{display:inline-block;border:1px solid #6aa9a6;border-radius:20px;padding:3px 8px;font-size:11px;color:#bde9e2}
+.gd33 .gd-link{align-self:center;position:relative;height:3px;background:#6aaabb}.gd33 .gd-link:after{content:'→';position:absolute;right:-3px;top:-15px;color:#a6ece5;font-size:22px}.gd33 .gd-link.live:before{content:'';position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#b3fff1;box-shadow:0 0 10px #b3fff1;animation:gdTravel 1.7s linear infinite}
+.gd33 .gd-trace{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.gd33 .gd-trace span{padding:5px 8px;border-radius:7px;background:#334456;color:#809ba5}.gd33 .gd-trace span.on{background:#326f70;color:#e7fffa}
+.gd33 .gd-note{padding:10px 12px;background:#294e5c;border-left:3px solid #81dfca}.gd33 .gd-foot{font-size:11px;color:#b7d3dc;margin-top:10px}
+@keyframes gdTravel{to{left:90%}}@media(max-width:650px){.gd33 .gd-lab{grid-template-columns:1fr}.gd33 .gd-link{width:3px;height:30px;margin:auto}.gd33 .gd-link:after{content:'↓';top:auto;bottom:-8px;right:-10px}.gd33 .gd-link.live:before{animation:none;top:10px;left:-4px}}@media(prefers-reduced-motion:reduce){.gd33 .gd-link.live:before{animation:none}}
+</style><div class="gd33">
+<div class="gd-row"><span>${t('Cách làm','Path')}</span>${btn('flow',t('Một lượt flow','One request flow'),false,!agent)}${btn('agent',t('Nhiều lượt agent','Multi-turn agent'),false,agent)}</div>
+<div class="gd-row"><span>${t('Kết quả','Output')}</span>${btn('text',t('Văn bản','Text'),false,format==='text')}${btn('structured',t('Có cấu trúc','Structured'),false,format==='structured')}</div>
+<div class="gd-lab"><div class="gd-app"><small>Dart app</small><b>${t('Yêu cầu ví dụ','Example request')}</b><div class="gd-bubble">${agent&&n>=4?t('Lượt 1: picnic cho hai người','Turn 1: picnic for two'):prompt}</div>${agent&&n>=4?`<div class="gd-bubble">${t('Lượt 2: ','Turn 2: ')}${prompt}</div>`:''}<div class="gd-bubble gd-answer">${answer}</div></div>
+<div class="gd-link ${n>=3?'live':'idle'}"></div>
+<div class="gd-engine"><small>Genkit Dart</small><b>${agent?t('Agent + phiên','Agent + session'):t('Flow một lượt','One-request flow')}</b><p>${n>=1?t('Plugin mô hình được ghép trong ví dụ','Model plugin attached in the example'):t('Chưa ghép plugin','Plugin not yet attached')}</p><div class="gd-chip">${format==='structured'?t('Schema kết quả','Output schema'):t('Văn bản tự do','Free text')}</div><p>${agent?(n>=3?(n>=4?t('Phiên ví dụ: 2 lượt','Example session: 2 turns'):t('Phiên ví dụ: 1 lượt','Example session: 1 turn')):t('Phiên ví dụ giữ ngữ cảnh giữa các lượt','The example session keeps context across turns')):t('Không tự mang lịch sử giữa các lượt','No history carried between requests here')}</p></div></div>
+<div class="gd-trace"><span class="${n>=1?'on':'off'}">${t('Ghép','Assemble')}</span><span class="${n>=2?'on':'off'}">dart analyze</span><span class="${n>=3?'on':'off'}">${t('Chạy thử','Test run')}</span><span class="${n>=5?'on':'off'}">Trace</span></div>
+${n>=5?`<div class="gd-bubble">${t('Trace ví dụ: yêu cầu → plugin mô hình → kết quả','Example trace: request → model plugin → result')}</div>`:''}
+<div class="gd-row">${btn('assemble',t('Ghép ví dụ','Assemble example'),n!==0)}${btn('analyze',t('Kiểm tra','Analyze'),n!==1)}${btn('run',t('Chạy thử','Run example'),n!==2)}${agent?btn('next',t('Lượt tiếp','Next turn'),n!==3):''}${btn('trace',t('Xem trace','Inspect trace'),agent?n!==4:n!==3)}${btn('reset',t('Làm lại','Reset'))}</div>
+<div class="gd-note" role="status">${status}</div><div class="gd-foot">${t('Chỉ minh họa; không gọi mô hình. API agent/phiên là thử nghiệm.','Illustration only; no model is called. Agent/session APIs are experimental.')}</div></div>`;
+return [t('Một lượt hay nhiều lượt?','One request or a conversation?'),t('Ghép plugin, kiểm tra và thử luồng; agent có thể dùng phiên cho nhiều lượt.','Attach a plugin, analyze and run; an agent can use a session across turns.'),html,/Genkit Dart/i,key=>{if(['flow','agent'].includes(key)){s.gdMode=key;s.gdStep=0;}else if(['text','structured'].includes(key)){s.gdFormat=key;s.gdStep=0;}else if(key==='assemble')s.gdStep=1;else if(key==='analyze')s.gdStep=2;else if(key==='run')s.gdStep=3;else if(key==='next')s.gdStep=4;else if(key==='trace')s.gdStep=5;else if(key==='reset'){s.gdMode='flow';s.gdFormat='text';s.gdStep=0;}}];
+});
+
+add('secops-detection-engineering',/Detection Engineering/i,({s,t})=>{
+const mode=s.deMode||'direct', result=s.deResult||'gap', n=s.deStep||0, direct=mode==='direct';
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':' '} aria-pressed="${selected}">${label}</button>`;
+const msg=n===0?t('Chọn điểm bắt đầu. Mỗi nhánh có các bước kiểm tra riêng.','Choose a starting point. Each path has its own checks.'):direct?(n===1?t('Bản nháp sẵn sàng. Kiểm tra trước khi thử.','Draft ready. Validate before testing.'):n===2?t('Đã kiểm tra cú pháp mô phỏng. Thử trên lịch sử ví dụ.','Simulated validation passed. Test against example history.'):n===3?t('Đã thử. Xem kết quả và duyệt mô phỏng trước khi tạo.','Tested. Review the result and simulate approval before creation.'):n===4?t('Đã duyệt mô phỏng. Có thể tạo trong ví dụ.','Simulated approval given. The example can now create.'):n===5?t('Đã tạo mô phỏng. Kiểm tra trạng thái quy tắc.','Simulated creation complete. Verify the rule status.'):t('Đã kiểm tra trạng thái trong ví dụ.','Status verified in the example.')):(n===1?t('Đã chuẩn bị thông tin. Thử sự kiện giả lập với các quy tắc hiện có.','Information prepared. Compare synthetic events with existing rules.'):n===2?(result==='covered'?t('Đã có quy tắc khớp: xem lại quy tắc đó, không tạo bản trùng.','A rule matched: review it; do not create a duplicate.'):t('Không có quy tắc khớp trong ví dụ. Soạn bản nháp cho khoảng trống.','No rule matched in the example. Draft for the gap.')):n===3?t('Đã soạn bản nháp cho khoảng trống. Kiểm tra trước khi duyệt.','Gap draft ready. Validate before approval.'):n===4?t('Đã kiểm tra mô phỏng. Xem và duyệt bản nháp.','Simulated validation passed. Review and approve the draft.'):n===5?t('Đã duyệt mô phỏng. Có thể tạo trong ví dụ.','Simulated approval given. The example can now create.'):n===6?t('Đã tạo mô phỏng. Kiểm tra trạng thái.','Simulated creation complete. Verify status.'):t('Đã kiểm tra trạng thái trong ví dụ.','Status verified in the example.'));
+const checked=direct?n>=2:n>=2, drafted=direct?n>=3:n>=2, created=direct?n>=5:n>=6, verified=direct?n>=6:n>=7;
+const html=`<style>
+.de32{padding:18px;color:#f2f8ff;background:linear-gradient(135deg,#28263d,#173e49);border:1px solid #698592;border-radius:16px;line-height:1.45}
+.de32 button{font:inherit;color:inherit;background:#304453;border:1px solid #809ba7;border-radius:8px;padding:7px 10px;cursor:pointer}.de32 button[aria-pressed=true]{background:#316f65;border-color:#92ebd4}.de32 button:disabled{opacity:.4;cursor:not-allowed}
+.de32 .de-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}.de32 .de-row span{min-width:96px;color:#c1d7df}
+.de32 .de-track{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.de32 .de-card{padding:11px;background:#142f3b;border:1px solid #587885;border-radius:11px;min-width:0}.de32 .de-card.on{border-color:#85dfbf;box-shadow:inset 0 0 0 1px #85dfbf}.de32 small{display:block;color:#afd1d8;text-transform:uppercase;letter-spacing:.06em}.de32 b{display:block;margin:6px 0}.de32 .de-card p{font-size:12px;color:#ccdfe5;margin:0}
+.de32 .de-flow{height:6px;background:#4b6d78;border-radius:5px;margin:10px 0}.de32 .de-flow.live{background:radial-gradient(circle,#a9ffe4 0 3px,transparent 4px),#4b6d78;background-size:48px 6px;animation:deMove 1.2s linear infinite}
+.de32 .de-note{padding:10px 12px;background:#274750;border-left:3px solid #8de3c7}.de32 .de-foot{font-size:11px;color:#bcd0d7;margin-top:10px}
+@keyframes deMove{to{background-position:48px 0}}@media(max-width:620px){.de32 .de-track{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){.de32 .de-flow.live{animation:none}}
+</style><div class="de32"><div class="de-row"><span>${t('Điểm bắt đầu','Starting point')}</span>${btn('direct',t('Logic cụ thể','Known logic'),false,direct)}${btn('coverage',t('Thông tin rộng','Broad intelligence'),false,!direct)}</div>
+${!direct?`<div class="de-row"><span>${t('Ví dụ kiểm tra','Example check')}</span>${btn('covered',t('Đã có quy tắc','Rule matched'),false,result==='covered')}${btn('gap',t('Còn khoảng trống','Gap'),false,result==='gap')}</div>`:''}
+<div class="de-track"><div class="de-card ${n>=1?'on':'off'}"><small>01 ${t('Chuẩn bị','Prepare')}</small><b>${direct?t('Bản nháp','Draft'):t('Thông tin','Intelligence')}</b><p>${direct?t('Từ logic cụ thể','From known logic'):t('Làm sạch nội dung bên ngoài','Sanitize external content')}</p></div>
+<div class="de-card ${checked?'on':'off'}"><small>02 ${t('Kiểm tra','Check')}</small><b>${direct?t('Kiểm tra và thử','Validate and test'):t('So sánh độ phủ','Compare coverage')}</b><p>${direct?t('Thử trên lịch sử ví dụ','Test on example history'):t('Dùng sự kiện giả lập','Use synthetic events')}</p></div>
+<div class="de-card ${drafted?'on':'off'}"><small>03 ${t('Quyết định','Decide')}</small><b>${direct?t('Xem bản nháp','Review draft'):n<2?'--':result==='covered'?t('Đã phủ','Covered'):t('Khoảng trống','Gap')}</b><p>${direct?t('Duyệt trước khi tạo','Approve before creation'):t('Chỉ soạn nếu chưa có quy tắc khớp','Draft only when no rule matches')}</p></div>
+<div class="de-card ${verified?'on':'off'}"><small>04 ${t('Trạng thái','Status')}</small><b>${verified?t('Đã kiểm tra','Verified'):created?t('Đã tạo ví dụ','Created in example'):'--'}</b><p>${t('Tạo và xác minh là các bước riêng','Creation and verification are separate')}</p></div></div>
+<div class="de-flow ${n>0?'live':'idle'}"></div>
+<div class="de-row">${btn('prepare',direct?t('Soạn','Draft'):t('Chuẩn bị','Prepare'),n!==0)}${btn('test',direct?t('Thử lịch sử','Test history'):t('Thử độ phủ','Test coverage'),direct?n!==2:n!==1)}${btn('draft',t('Soạn khoảng trống','Draft gap'),direct||n!==2||result!=='gap')}${btn('validate',t('Kiểm tra','Validate'),direct?n!==1:n!==3)}${btn('approve',t('Duyệt mô phỏng','Simulate approval'),direct?n!==3:n!==4)}${btn('create',t('Tạo ví dụ','Create example'),direct?n!==4:n!==5)}${btn('verify',t('Xác minh','Verify'),direct?n!==5:n!==6)}${btn('reset',t('Làm lại','Reset'))}</div>
+<div class="de-note" role="status">${msg}</div><div class="de-foot">${t('Chỉ minh họa: không thử dữ liệu thật, tạo quy tắc hay bật cảnh báo.','Illustration only: no real data tested, rule created or alert enabled.')}</div></div>`;
+return [t('Hai đường đến phát hiện','Two paths to detection'),t('Từ logic cụ thể hoặc kiểm tra khoảng trống, qua thử nghiệm và duyệt trước khi tạo.','Start with known logic or a coverage gap, then test and review before creation.'),html,/Detection Engineering/i,key=>{if(['direct','coverage'].includes(key)){s.deMode=key;s.deStep=0;}else if(['covered','gap'].includes(key)){s.deResult=key;s.deStep=0;}else if(key==='prepare')s.deStep=1;else if(key==='validate')s.deStep=direct?2:4;else if(key==='test')s.deStep=direct?3:2;else if(key==='draft')s.deStep=3;else if(key==='approve')s.deStep=direct?4:5;else if(key==='create')s.deStep=direct?5:6;else if(key==='verify')s.deStep=direct?6:7;else if(key==='reset'){s.deMode='direct';s.deResult='gap';s.deStep=0;}}];
+});
+
+add('google-cloud-scc-query',/Security Command Center Query/i,({s,t})=>{
+const mode=s.qMode||'list', scope=s.qScope||'missing', loc=s.qLoc||'global', outcome=s.qOutcome||'ok', stage=s.qStage||0, selected=s.qSelected||'';
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':' '} aria-pressed="${selected}">${label}</button>`;
+const msg=stage===4?t('Chọn phạm vi cha rõ ràng trước khi truy vấn.','Choose an explicit parent scope before querying.'):stage===2?t('Không có quyền: dừng và báo lỗi, không thử dò tiếp.','Permission denied: stop and report the error, do not probe further.'):stage===0?t('Chọn phạm vi, vị trí và kiểu xem rồi chạy ví dụ.','Choose scope, location and view, then run the example.'):outcome==='empty'?t('Không có phát hiện đang hoạt động trong kết quả ví dụ.','No active findings in the example result.'):stage===3?t('Đã mở một phát hiện cụ thể. Chuyển thông tin cho bước xử lý riêng; không sửa tại đây.','One specific finding opened. Hand off the information for separate remediation; no changes here.'):mode==='group'?t('Đếm theo loại; đây là tổng quan, không phải chi tiết từng phát hiện.','Counts by category: an overview, not individual details.'):selected?t('Đã chọn một phát hiện. Mở chi tiết để xem sâu hơn.','One finding selected. Open details to inspect it.'):t('Chọn một phát hiện cụ thể trước khi mở chi tiết.','Select one specific finding before opening details.');
+const list=stage===1&&outcome==='ok'&&mode==='list';
+const group=stage===1&&outcome==='ok'&&mode==='group';
+const html=`<style>
+.q31{padding:18px;border:1px solid #6c8192;border-radius:16px;background:linear-gradient(135deg,#142a40,#263849);color:#ebf7ff;line-height:1.45}
+.q31 button{font:inherit;color:inherit;background:#254053;border:1px solid #708fa2;border-radius:8px;padding:7px 10px;cursor:pointer}.q31 button[aria-pressed=true]{background:#775b27;border-color:#ffd27c}.q31 button:disabled{opacity:.4;cursor:not-allowed}
+.q31 .q-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px}.q31 .q-row span{min-width:100px;color:#bfd6e4}
+.q31 .q-desk{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin:14px 0}.q31 .q-lens,.q31 .q-result{background:#122a3a;border:1px solid #527487;border-radius:12px;padding:13px}.q31 small{display:block;color:#a8c4d2;text-transform:uppercase;letter-spacing:.08em}.q31 .q-lens b{display:block;margin:7px 0;color:#ffe2a6}
+.q31 .q-scan{height:5px;background:#3b6274;border-radius:6px;margin:10px 0}.q31 .q-scan.live{background:radial-gradient(circle,#ffe7a3 0 3px,transparent 4px),#3b6274;background-size:40px 5px;animation:qMove 1.3s linear infinite}
+.q31 .q-item{display:block;width:100%;text-align:left;margin:7px 0}.q31 .q-count{margin:7px 0;padding:7px 9px;border-left:4px solid #ffc976;background:#294455}.q31 .q-note{padding:10px 12px;background:#294654;border-left:3px solid #ffc976}.q31 .q-foot{font-size:11px;color:#bcd0da;margin-top:10px}
+@keyframes qMove{to{background-position:40px 0}}@media(max-width:620px){.q31 .q-desk{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.q31 .q-scan.live{animation:none}}
+</style><div class="q31">
+<div class="q-row"><span>${t('Phạm vi cha','Parent scope')}</span>${btn('missing',t('Chưa rõ','Missing'),false,scope==='missing')}${btn('project',t('Dự án ví dụ','Example project'),false,scope==='project')}</div>
+<div class="q-row"><span>${t('Vị trí','Location')}</span>${btn('global','global',false,loc==='global')}${btn('eu','eu',false,loc==='eu')}</div>
+<div class="q-row"><span>${t('Cách xem','View')}</span>${btn('list',t('Danh sách','List'),false,mode==='list')}${btn('group',t('Tổng quan','Overview'),false,mode==='group')}</div>
+<div class="q-row"><span>${t('Kết quả giả lập','Example result')}</span>${btn('ok',t('Có kết quả','Findings'),false,outcome==='ok')}${btn('empty',t('Trống','Empty'),false,outcome==='empty')}${btn('denied',t('Từ chối quyền','Denied'),false,outcome==='denied')}</div>
+<div class="q-desk"><div class="q-lens"><small>${t('Ống kính chỉ đọc','Read-only lens')}</small><b>${scope==='missing'?t('Cần phạm vi','Scope required'):t('Dự án ví dụ','Example project')} / ${loc}</b><div class="q-scan ${stage===1||stage===3?'live':'idle'}"></div><div>${mode==='group'?t('Nhóm theo loại','Group by category'):t('Danh sách active, lọc gọn','Filtered active list')}</div></div>
+<div class="q-result"><small>${t('Kết quả ví dụ','Example results')}</small>
+${group?`<div class="q-count">${t('Lỗ hổng','Vulnerability')}: 1</div>${loc==='global'?`<div class="q-count">${t('Cấu hình sai','Misconfiguration')}: 1</div>`:''}`:''}
+${list?`${btn('findingA',t('A: Lỗ hổng - CAO','A: Vulnerability - HIGH'),false,selected==='A')}${loc==='global'?btn('findingB',t('B: Cấu hình sai - TRUNG BÌNH','B: Misconfiguration - MEDIUM'),false,selected==='B'):''}`:''}
+${stage===3?`<div class="q-count">${selected}: ${selected==='A'?t('Lỗ hổng, mức cao','Vulnerability, high severity'):t('Cấu hình sai, mức trung bình','Misconfiguration, medium severity')}</div><div>${t('Xem loại và mức độ; đối chiếu chi tiết trước khi bàn giao.','Review category and severity; inspect details before handoff.')}</div>`:''}
+${stage===0||stage===2||stage===4||outcome==='empty'?`<div class="q-count">${stage===2?t('Dừng','Stopped'):outcome==='empty'&&stage===1?t('0 phát hiện','0 findings'):t('Chưa có dữ liệu','No data yet')}</div>`:''}</div></div>
+<div class="q-row">${btn('run',t('Chạy ví dụ','Run example'))}${btn('detail',t('Mở chi tiết','Open details'),!list||!selected)}${btn('reset',t('Làm lại','Reset'))}</div><div class="q-note" role="status">${msg}</div><div class="q-foot">${t('Chỉ minh họa: không truy vấn Google Cloud hay sửa tài nguyên. Vị trí khác nhau không trả về dữ liệu của nhau.','Illustration only: no Google Cloud query or resource change. Locations do not return each other findings.')}</div></div>`;
+return [t('Tìm và đọc phát hiện bảo mật','Find and read security findings'),t('Giới hạn phạm vi và vị trí, xem tổng quan hoặc chọn một phát hiện để đọc sâu.','Scope by parent and location; view an overview or choose one finding for details.'),html,/Security Command Center Query/i,key=>{if(['missing','project'].includes(key)){s.qScope=key;s.qStage=0;}else if(['global','eu'].includes(key)){s.qLoc=key;s.qStage=0;}else if(['list','group'].includes(key)){s.qMode=key;s.qStage=0;s.qSelected='';}else if(['ok','empty','denied'].includes(key)){s.qOutcome=key;s.qStage=0;}else if(key==='run'){s.qStage=scope==='missing'?4:outcome==='denied'?2:1;s.qSelected='';}else if(key==='findingA')s.qSelected='A';else if(key==='findingB')s.qSelected='B';else if(key==='detail')s.qStage=3;else if(key==='reset'){s.qStage=0;s.qScope='missing';s.qLoc='global';s.qMode='list';s.qOutcome='ok';s.qSelected='';}}];
+});
+
+add('assuredworkloads-frameworks-author',/Custom Resource Author/i,({s,t})=>{
+const scenario=s.auScenario||'gap', region=s.auRegion||'unset', step=s.auStep||0, route=s.auRoute||'console';
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const status=step===0?t('Bắt đầu bằng khoảng trống đã được kiểm tra.','Start with a checked gap.'):scenario==='fit'?t('Khung có sẵn đã đáp ứng: dừng, không tạo mới.','The built-in framework fits: stop; do not create a new one.'):region==='unset'?t('Cần vị trí cụ thể trước khi soạn.','A specific location is needed before drafting.'):step===1?t('Khoảng trống và vị trí đã rõ. Soạn bản thiết kế.','Gap and location are clear. Draft the blueprint.'):step===2?t('Bản nháp gồm control Detective và khung tùy chỉnh. Chọn cách tiếp tục.','The draft contains a Detective control and a customized framework. Choose a route.'):route==='console'?t('Dùng bản nháp trong Console; tự tạo control trước rồi gom vào khung.','Use the draft in Console; create the control first, then bundle it into the framework.'):step===3?t('Xem tổ chức, vị trí, tên và quy tắc trước khi phê duyệt mô phỏng.','Review organization, location, name and rule before simulated approval.'):step===4?t('Đã duyệt mô phỏng. Tạo control trước.','Simulated approval given. Create the control first.'):step===5?t('Control đã tạo trong mô phỏng. Giờ mới tạo khung.','Control created in the simulation. Now create the framework.'):t('Hoàn tất mô phỏng: ghi lại ID; việc triển khai là bước riêng.','Simulation complete: record IDs; deployment is a separate step.');
+const html=`<style>
+.au28{padding:18px;color:#edf9ff;line-height:1.45;background:linear-gradient(135deg,#17283e,#23394a);border:1px solid #617e90;border-radius:16px}
+.au28 button{font:inherit;color:inherit;background:#263f51;border:1px solid #7b9ca9;border-radius:8px;padding:7px 10px;cursor:pointer}.au28 button[aria-pressed=true]{background:#13736f;border-color:#8ce5ce}.au28 button:disabled{opacity:.4;cursor:not-allowed}
+.au28 .au-pick,.au28 .au-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px}.au28 .au-pick span{min-width:110px;color:#c3d8e1}.au28 .au-actions{margin:14px 0 10px}
+.au28 .au-workshop{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:stretch;gap:6px;margin-top:14px}.au28 .au-card{padding:12px;border:1px solid #58798c;border-radius:12px;background:#142d3e;min-width:0}.au28 .au-card.active{border-color:#78dfbf;box-shadow:0 0 0 1px #78dfbf inset}.au28 .au-card small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#a8cad7}.au28 .au-card b{display:block;margin:5px 0}.au28 .au-card p{margin:0;color:#d5e8ed;font-size:13px}
+.au28 .au-link{align-self:center;height:5px;background:#4d7280;position:relative}
+.au28 .au-link:after{content:">";position:absolute;right:-4px;top:-12px;color:#98d9ce;font-size:22px}
+.au28 .au-link.live{background:radial-gradient(circle,#b7fff0 0 3px,transparent 4px),#4d7280;background-size:32px 5px;animation:auMove 1s linear infinite}
+
+.au28 .au-note{padding:10px 12px;border-left:3px solid #78dfbf;background:#203f49;border-radius:4px}.au28 .au-foot{font-size:11px;color:#bad0d8;margin-top:10px}@keyframes auMove{to{background-position:32px 0}}@media(max-width:620px){.au28 .au-workshop{grid-template-columns:1fr}.au28 .au-link{height:16px;width:5px;justify-self:center}.au28 .au-link:after{content:'⌄';top:2px;right:-5px}}@media(prefers-reduced-motion:reduce){.au28 .au-link.live{animation:none}}
+</style><div class="au28"><div class="au-pick"><span>${t('Kiểm tra ban đầu','Initial check')}</span>${btn('gap',t('Còn thiếu','Gap found'),false,scenario==='gap')}${btn('fit',t('Có sẵn đáp ứng','Built-in fits'),false,scenario==='fit')}</div><div class="au-pick"><span>${t('Vị trí','Location')}</span>${btn('unset',t('Chưa chọn','Not chosen'),false,region==='unset')}${btn('us-central1','us-central1',false,region==='us-central1')}</div>
+<div class="au-workshop">
+<div class="au-card ${step>=1?"active":"inactive"}"><small>01 ${t("Nhu cầu","Need")}</small>
+<b>${scenario==="fit"?t("Đã được đáp ứng","Already covered"):t("Thiếu một kiểm soát","One control missing")}</b>
+<p>${t("Kiểm tra khung có sẵn trước khi tự tạo.","Check built-in frameworks before authoring.")}</p></div>
+<div class="au-link ${step>=2?"live":"inactive"}"></div>
+<div class="au-card ${step>=2?"active":"inactive"}"><small>02 ${t("Bản thiết kế","Blueprint")}</small>
+<b>${step>=2?"Cloud control Detective":"--"}</b>
+<p>${step>=2?t("Ví dụ: kiểm tra nhãn chủ sở hữu. Quy tắc tùy chỉnh chỉ dùng Detective.","Example: check an owner label. Custom rules use Detective only."):t("Tên, mô tả, loại tài nguyên và quy tắc.","Name, description, resource type and rule.")}</p></div>
+<div class="au-link ${step>=5?"live":"inactive"}"></div>
+<div class="au-card ${step>=6?"active":"inactive"}"><small>03 ${t("Gói","Bundle")}</small>
+<b>${step>=6?t("Khung tùy chỉnh","Customized framework"):"--"}</b>
+<p>${t("Gom control đã tạo vào khung; triển khai sau.","Bundle the created control into a framework; deploy later.")}</p></div></div>
+
+<div class="au-actions">${btn('check',t('Kiểm tra nhu cầu','Check need'),step>0)}${btn('draft',t('Soạn bản nháp','Draft blueprint'),step!==1||scenario==='fit'||region==='unset')}${btn('console',t('Bản nháp Console','Console draft'),step<2||step>3,route==='console'&&step>=2)}${btn('inplace',t('Tạo tại chỗ mô phỏng','In-place simulate'),step<2||step>3,route==='inplace'&&step>=3)}${btn('approve',t('Duyệt mô phỏng','Simulate approval'),route!=='inplace'||step!==3)}${btn('control',t('Tạo control','Create control'),route!=='inplace'||step!==4)}${btn('bundle',t('Tạo khung','Create framework'),route!=='inplace'||step!==5)}${btn('reset',t('Làm lại','Reset'))}</div><div class="au-note" role="status">${status}</div><div class="au-foot">${t('Chỉ minh họa: không kiểm tra Google Cloud, tạo tài nguyên hay triển khai thật.','Illustration only: no Google Cloud check, resource creation or deployment is performed.')}</div></div>`;
+return [t('Xưởng tạo khung tùy chỉnh','Customized framework workshop'),t('Chỉ tạo khi khung có sẵn chưa đủ; soạn control rồi mới gom thành khung.','Create only when built-ins fall short; draft a control before bundling a framework.'),html,/Custom Resource Author/i,key=>{if(['gap','fit'].includes(key)){s.auScenario=key;s.auStep=0;}else if(['unset','us-central1'].includes(key)){s.auRegion=key;s.auStep=0;}else if(key==='check')s.auStep=1;else if(key==='draft')s.auStep=2;else if(key==='console'){s.auRoute='console';s.auStep=3;}else if(key==='inplace'){s.auRoute='inplace';s.auStep=3;}else if(key==='approve')s.auStep=4;else if(key==='control')s.auStep=5;else if(key==='bundle')s.auStep=6;else if(key==='reset'){s.auStep=0;s.auScenario='gap';s.auRegion='unset';s.auRoute='console';}}];
+});
+
+add('assuredworkloads-frameworks-navigator',/Data Boundary Framework Navigator/i,({s,t})=>{
+const scenario=s.navScenario||'fit', target=s.navTarget||'existing', step=s.navStep||0;
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const data=scenario==='fit'?{a:100,b:67,total:100}:scenario==='extra'?{a:67,b:33,total:100}:{a:33,b:0,total:33};
+const heads=[t('Chọn ví dụ','Choose an example'),t('Kiểm tra phạm vi','Check scope'),t('So khớp danh mục','Compare the catalog'),t('Đề xuất, không triển khai','Recommend, not deploy')];
+const compare=scenario==='fit'?t('A đáp ứng các nhu cầu ví dụ; ưu tiên giải pháp có sẵn.','A covers the sample needs; prefer the built-in option.'):scenario==='extra'?t('A đáp ứng nhu cầu chính; B chứa kiểm soát bổ sung. Dùng khung có sẵn trước.','A covers the core needs; B contains the additional control. Use built-in frameworks first.'):t('Nhu cầu chính còn thiếu và tổng độ phủ ví dụ dưới 80%. Có thể cân nhắc tùy chỉnh sau khi xem các khung có sẵn.','A core need remains unmet and example combined coverage is below 80%. Consider customization after reviewing built-ins.');
+const guidance=target==='existing'?t('Với thư mục hoặc dự án hiện có: bắt đầu Detective để đánh giá và xử lý vi phạm, rồi chuyển Preventive.','For an existing folder or project: start in Detective to assess and remediate violations, then move to Preventive.'):t('Với thư mục hoặc dự án mới: có thể bắt đầu ở Preventive.','For a new folder or project: start in Preventive.');
+const details=[t('Các con số và khung A/B chỉ là ví dụ, không phải kết quả thực.','Frameworks A/B and the numbers are illustrative, not real results.'),t('Xác định tổ chức, nhu cầu và phạm vi. Nếu thiếu quyền hoặc thông tin, dừng và làm rõ trước.','Identify the organization, needs and scope. If access or information is missing, stop and clarify first.'),compare,compare+' '+guidance];
+const bar=(name,value)=>`<div class="nv-row"><div class="nv-label"><strong>${name}</strong><b>${step>=2?value+'%':'--'}</b></div><div class="nv-track"><div class="nv-fill" style="width:${step>=2?value:0}%"></div></div></div>`;
+const html=`<style>
+.nv26{padding:18px;color:#edf9ff;line-height:1.45;background:linear-gradient(135deg,#203448,#14362f);border:1px solid #619b90;border-radius:16px}
+.nv26 button{font:inherit;color:inherit;background:#24434c;border:1px solid #6f9d9e;border-radius:8px;padding:7px 10px;cursor:pointer}.nv26 button[aria-pressed=true]{background:#286c61;border-color:#a0f1cf}.nv26 button:disabled{opacity:.4;cursor:not-allowed}
+.nv26 .nv-pick,.nv26 .nv-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}.nv26 .nv-pick span{min-width:100px;color:#bfddd5}.nv26 .nv-actions{margin:12px 0 0}
+.nv26 .nv-board{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:14px}.nv26 .nv-panel{background:#16303a;border:1px solid #467568;border-radius:12px;padding:13px}.nv26 .nv-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#a5d6c7}.nv26 .nv-chip{display:flex;justify-content:space-between;gap:6px;margin-top:7px;padding:6px 9px;border-radius:7px;background:#284b50}
+.nv26 .nv-row{margin-top:10px}.nv26 .nv-label{display:flex;justify-content:space-between;gap:8px}.nv26 .nv-track{height:9px;border-radius:9px;background:#36515a;margin-top:5px;overflow:hidden}.nv26 .nv-fill{height:100%;background:#7be0b8;border-radius:9px;transition:width .6s ease}
+.nv26 .nv-total{margin-top:12px;color:#c5ede0}.nv26 .nv-flow{height:6px;margin:12px 0;background:#45665f;border-radius:6px}.nv26 .nv-flow.live{background:radial-gradient(circle,#b5ffe7 0 3px,transparent 4px),#45665f;background-size:55px 6px;animation:nvPulse 1.3s linear infinite}
+.nv26 .nv-note{padding:10px;background:#263d45;border-left:3px solid #93e4c8}.nv26 .nv-foot{font-size:11px;color:#b6d3cd;margin-top:10px}@keyframes nvPulse{to{background-position:55px 0}}@media(max-width:610px){.nv26 .nv-board{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.nv26 .nv-flow.live{animation:none}.nv26 .nv-fill{transition:none}}
+</style><div class="nv26"><div class="nv-pick"><span>${t('Tình huống','Scenario')}</span>${btn('fit',t('Có sẵn đủ','Built-in fit'),step>0,scenario==='fit')}${btn('extra',t('Cần thêm','Extra control'),step>0,scenario==='extra')}${btn('gap',t('Thiếu nhu cầu chính','Core gap'),step>0,scenario==='gap')}</div>
+<div class="nv-pick"><span>${t('Nơi áp dụng','Target')}</span>${btn('existing',t('Đã có','Existing'),false,target==='existing')}${btn('new',t('Tạo mới','New'),false,target==='new')}</div>
+<div class="nv-board"><div class="nv-panel"><div class="nv-eyebrow">${t('Nhu cầu ví dụ','Sample needs')}</div><span class="nv-chip">${t('Nhu cầu chính 1','Core need 1')} <b>${step>=2?'A':''}</b></span><span class="nv-chip">${t('Nhu cầu chính 2','Core need 2')} <b>${step>=2?(scenario==='gap'?t('Chưa đạt','Unmet'):'A'):''}</b></span><span class="nv-chip">${t('Kiểm soát bổ sung','Additional control')} <b>${step>=2?(scenario==='gap'?t('Chưa đạt','Unmet'):scenario==='extra'?'B':'A'):''}</b></span></div>
+<div class="nv-panel"><div class="nv-eyebrow">${t('Khung có sẵn - phù hợp nhất trước','Built-in frameworks - best match first')}</div>${bar(t('Khung A','Framework A'),data.a)}${bar(t('Khung B','Framework B'),data.b)}<div class="nv-total">${t('Độ phủ kết hợp (ví dụ)','Combined coverage (example)')}: <strong>${step>=2?data.total+'%':'--'}</strong></div></div></div>
+<div class="nv-flow ${step>=2?'live':''}"></div><div class="nv-note" role="status"><strong>${heads[step]}</strong><br>${details[step]}</div>
+<div class="nv-actions">${btn('scope',t('Kiểm tra phạm vi','Check scope'),step!==0)}${btn('compare',t('So khớp','Compare'),step!==1)}${btn('recommend',t('Xem đề xuất','View recommendation'),step!==2)}${btn('reset',t('Làm lại','Reset'))}</div><div class="nv-foot">${t('Chỉ minh họa: không truy cập danh mục, thay đổi cấu hình hay triển khai.','Illustration only: no catalog is queried, configuration changed or deployment performed.')}</div></div>`;
+return [t('Tìm khung phù hợp với nhu cầu','Find a framework for your needs'),t('Ưu tiên khung có sẵn, so sánh độ phủ và nêu bước tiếp theo.','Prefer built-ins, compare coverage and explain the next step.'),html,/Data Boundary Framework Navigator/i,key=>{if(['fit','extra','gap'].includes(key))s.navScenario=key;else if(['existing','new'].includes(key))s.navTarget=key;else if(key==='scope')s.navStep=1;else if(key==='compare')s.navStep=2;else if(key==='recommend')s.navStep=3;else if(key==='reset'){s.navStep=0;s.navScenario='fit';s.navTarget='existing';}}];
+});
+
+add('mldiagnostics-infra-setup',/Run the Read-Only Prerequisite Audit First/i,({s,t})=>{
+const platform=s.infraPlatform||'gke', scenario=s.infraScenario||'missing', optional=!!s.infraOptional, step=s.infraStep||0;
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const audit=step===0?t('Chưa kiểm tra','Not checked'):scenario==='ready'?t('Sẵn sàng','Ready'):scenario==='missing'?t('Có mục thiếu','Missing items'):t('Chưa xác minh','Unverified');
+const heading=[t('Chọn một tình huống giả lập','Choose a simulated scenario'),t('Kết quả kiểm tra chỉ đọc','Read-only audit result'),t('Xem kế hoạch trước khi thay đổi','Review the plan before changes'),t('Duyệt minh họa','Illustrative approval'),t('Daemon minh họa','Illustrative daemon'),t('Kiểm tra lại','Validate again')];
+const result=scenario==='unknown'?t('Chưa xác minh không có nghĩa là thiếu. Kiểm tra quyền và chạy lại trước khi lập kế hoạch.','Unverified does not mean missing. Check access and rerun before planning.'):scenario==='missing'?t('Chỉ đề xuất các điều kiện còn thiếu; xem quyền, chi phí và tác động.','Propose only missing prerequisites; review access, cost and impact.'):t('Các điều kiện kiểm tra đều đạt; daemon vẫn có thể cần triển khai.','Audited prerequisites are ready; a daemon may still need deployment.');
+const detail=[t('Chọn môi trường và kết quả kiểm tra ví dụ.','Choose an environment and a sample audit result.'),result,t('Duyệt rõ các thay đổi, chi phí và cách tháo bỏ trước khi thực hiện thật.','Approve the exact changes, costs and teardown before real execution.'),t('Chỉ là duyệt trong ví dụ; không có thay đổi nào được áp dụng.','Demo approval only; no changes were applied.'),optional?t('Ví dụ có thêm tuyến collector theo yêu cầu.','The example includes requested collector routing.'):t('Chỉ triển khai nhánh phù hợp với môi trường đã chọn.','Use only the branch matching the chosen environment.'),t('Kiểm tra lại điều kiện, đăng ký và nhịp tim lặp lại. Nếu lỗi, điều tra rồi kiểm tra lại.','Recheck prerequisites, registration and recurring heartbeats. Investigate failures, then recheck.')];
+const html=`<style>
+.if25{padding:18px;border:1px solid #7d6e4f;border-radius:16px;background:linear-gradient(145deg,#302c2c,#1b3040);color:#fff6e7;line-height:1.45}
+.if25 button{font:inherit;color:inherit;background:#424455;border:1px solid #9b9b9d;border-radius:8px;padding:7px 10px;cursor:pointer}
+.if25 button[aria-pressed=true]{background:#816947;border-color:#ffdc96}.if25 button:disabled{opacity:.4;cursor:not-allowed}
+.if25 .if-row,.if25 .if-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px}.if25 .if-row span{min-width:95px;color:#d9cfb9}
+.if25 .if-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.if25 .if-card{background:#263c4a;border:1px solid #597780;border-radius:10px;padding:10px;min-height:88px}
+.if25 .if-card strong,.if25 .if-card small{display:block}.if25 .if-card small{margin-top:5px;color:#b7cbd0}.if25 .if-tag{font-size:11px;text-transform:uppercase;color:#96bdc3}
+.if25 .if-led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#81939a;margin-right:5px}.if25 .if-led.good{background:#76dcb7;box-shadow:0 0 8px #76dcb7}.if25 .if-led.warn{background:#ffd37f}.if25 .if-led.unknown{background:#e39b9b}
+.if25 .if-flow{height:5px;border-radius:4px;background:#455e64;margin:10px 0}.if25 .if-flow.live{background:radial-gradient(circle,#b0ffe3 0 3px,transparent 4px),#455e64;background-size:45px 5px;animation:ifFlow 1.5s linear infinite}
+.if25 .if-note{padding:10px;background:#343e49;border-left:3px solid #eac28b}.if25 .if-actions{margin-top:12px;margin-bottom:0}.if25 .if-foot{font-size:11px;color:#c1c5bf;margin-top:10px}
+@keyframes ifFlow{to{background-position:45px 0}}@media(max-width:610px){.if25 .if-board{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){.if25 .if-flow.live{animation:none}}
+</style><div class="if25">
+<div class="if-row"><span>${t('Môi trường','Environment')}</span>${btn('gke','GKE',step>0,platform==='gke')}${btn('slurm','Slurm',step>0,platform==='slurm')}${btn('vm',t('VM tùy chỉnh','Custom VM'),step>0,platform==='vm')}</div>
+<div class="if-row"><span>${t('Kết quả mẫu','Sample result')}</span>${btn('ready',t('Đủ','Ready'),step>0,scenario==='ready')}${btn('missing',t('Thiếu','Missing'),step>0,scenario==='missing')}${btn('unknown',t('Chưa rõ','Unknown'),step>0,scenario==='unknown')}</div>
+<div class="if-row"><span>${t('Collector phụ','Extra collector')}</span>${btn('optional',optional?t('Có yêu cầu','Requested'):t('Không yêu cầu','Not requested'),step>0,optional)}</div>
+<div class="if-board">
+<div class="if-card"><span class="if-tag">01 ${t('Ban đầu','Initial audit')}</span><strong><i class="if-led ${step===0?'':scenario==='ready'?'good':scenario==='missing'?'warn':'unknown'}"></i>${audit}</strong><small>${t('Dự án & điều kiện','Project & prerequisites')}</small></div>
+<div class="if-card"><span class="if-tag">02 ${t('Duyệt','Review')}</span><strong><i class="if-led ${step>=3?'good':''}"></i>${step>=3?t('Mô phỏng','Simulated'):t('Chờ duyệt','Await approval')}</strong><small>${t('Quyền, phí, tác động','Access, cost, impact')}</small></div>
+<div class="if-card"><span class="if-tag">03 ${t('Runtime','Runtime')}</span><strong><i class="if-led ${step>=4?'good':''}"></i>${platform==='gke'?'GKE':platform==='slurm'?'Slurm':'VM'}</strong><small>${step>=4?t('Daemon ví dụ','Example daemon'):t('Chưa triển khai','Not deployed')}</small></div>
+<div class="if-card"><span class="if-tag">04 ${t('Xác nhận','Validate')}</span><strong><i class="if-led ${step>=5?'good':''}"></i>${step>=5?t('Nhịp tim ví dụ','Sample heartbeat'):t('Chưa xác nhận','Not verified')}</strong><small>${t('Kiểm tra lại & theo dõi','Recheck & monitor')}</small></div></div>
+<div class="if-flow ${step>=4?'live':''}"></div><div class="if-note" role="status"><strong>${heading[step]}</strong><br>${detail[step]}</div>
+<div class="if-actions">${btn('audit',t('Kiểm tra chỉ đọc','Read-only audit'),step!==0)}${btn('plan',t('Xem kế hoạch','Review plan'),step!==1||scenario==='unknown')}${btn('approve',t('Duyệt (mô phỏng)','Approve (demo)'),step!==2)}${btn('deploy',t('Triển khai (mô phỏng)','Deploy (demo)'),step!==3)}${btn('validate',t('Kiểm tra lại','Validate'),step!==4)}${btn('reset',t('Làm lại','Reset'))}</div>
+<div class="if-foot">${t('Chỉ minh họa. Không đổi quyền, bật dịch vụ hay triển khai thật.','Illustration only. No permissions, services or deployments are changed.')}</div></div>`;
+return [t('Chuẩn bị nền cho ML Diagnostics','Prepare ML Diagnostics infrastructure'),t('Kiểm tra, xin duyệt, triển khai đúng nhánh rồi xác nhận nhịp tim.','Audit, seek approval, deploy the matching branch, then verify heartbeats.'),html,/Run the Read-Only Prerequisite Audit First/i,key=>{if(['gke','slurm','vm'].includes(key))s.infraPlatform=key;else if(['ready','missing','unknown'].includes(key))s.infraScenario=key;else if(key==='optional')s.infraOptional=!optional;else if(key==='audit')s.infraStep=1;else if(key==='plan')s.infraStep=2;else if(key==='approve')s.infraStep=3;else if(key==='deploy')s.infraStep=4;else if(key==='validate')s.infraStep=5;else if(key==='reset'){s.infraStep=0;s.infraPlatform='gke';s.infraScenario='missing';s.infraOptional=false;}}];
+});
+
+add('graph-flow-gnn',/Choosing the entry point/i,({s,t})=>{
+const mode=s.graphMode||'node', step=s.graphStep||0;
+const btn=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const title=[t('Chọn câu hỏi','Choose a question'),t('Đồ thị ví dụ','Example graph'),t('Học từ láng giềng','Learn from neighbors'),t('Dự đoán minh họa','Illustrative prediction'),t('Kiểm tra riêng','Evaluate separately')];
+const detail=[t('Dự đoán thuộc tính của một nút hoặc một liên kết có thể có.','Predict a node property or a possible link.'),t('Nút là bài viết; đường nối là mối quan hệ. Cần xác định loại nút, liên kết và dữ liệu của chúng.','Nodes are papers; lines are relationships. Define node, link and feature types.'),t('Mô phỏng: thông tin đi qua các liên kết để mô hình học từ ví dụ đã biết.','Simulation: information passes along links so a model can learn from known examples.'),mode==='node'?t('Ví dụ: dự đoán chủ đề của bài C. Đây không phải kết quả thật.','Example: predict the topic of paper C. This is not a real result.'):t('Ví dụ: chấm khả năng có liên kết giữa A và D. Đây không phải kết quả thật.','Example: score a possible link from A to D. This is not a real result.'),t('Đánh giá trên dữ liệu để riêng; loại thông tin rò rỉ và dữ liệu tương lai khỏi đầu vào.','Evaluate on held-out data; keep leaking and future information out of inputs.')];
+const html=`<style>
+.gn22{padding:18px;border:1px solid #46787b;border-radius:16px;background:linear-gradient(145deg,#1d3040,#14283b);color:#effcff;line-height:1.45}
+.gn22 button{font:inherit;color:inherit;background:#29465b;border:1px solid #6d9cac;border-radius:8px;padding:7px 10px;cursor:pointer}
+.gn22 button[aria-pressed=true]{background:#4d7385;border-color:#a0e2dc}.gn22 button:disabled{opacity:.4;cursor:not-allowed}
+.gn22 .gn-controls,.gn22 .gn-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.gn22 .gn-actions{margin-top:12px}
+.gn22 .gn-canvas{background:#172e3d;border:1px solid #42687a;border-radius:12px;margin-top:12px;overflow:hidden}
+.gn22 svg{display:block;width:100%;height:auto}.gn22 svg text{font:14px sans-serif;fill:#e7f9f9;text-anchor:middle;dominant-baseline:middle}
+.gn22 .gn-edge{stroke:#7199a6;stroke-width:3}.gn22 .gn-n{fill:#31586b;stroke:#95c4c9;stroke-width:2}.gn22 .gn-n.target{fill:#755d8e;stroke:#c4afe9}
+.gn22 .gn-guess{fill:none;stroke:#91e4ca;stroke-width:3;stroke-dasharray:7 6}.gn22 .gn-dot{fill:#a7f7e0;animation:gnTravel 2s linear infinite}
+.gn22 .gn-note{background:#284453;padding:10px 12px;border-left:3px solid #76d2c6;margin-top:10px}.gn22 .gn-foot{font-size:11px;color:#afc8d0;margin-top:10px}
+@keyframes gnTravel{from{transform:translateX(0)}to{transform:translateX(120px)}}
+@media(prefers-reduced-motion:reduce){.gn22 .gn-dot{animation:none}}
+</style><div class="gn22">
+<div class="gn-controls"><span>${t('Cần dự đoán:','Predict:')}</span>${btn('node',t('Nút','Node'),step>0,mode==='node')}${btn('link',t('Liên kết','Link'),step>0,mode==='link')}</div>
+<div class="gn-canvas"><svg viewBox="0 0 500 155" role="img" aria-label="${t('Đồ thị minh họa gồm bốn bài viết được kết nối','Illustrative graph of four connected papers')}">
+<line class="gn-edge" x1="70" y1="93" x2="190" y2="93"/><line class="gn-edge" x1="190" y1="93" x2="310" y2="93"/><line class="gn-edge" x1="310" y1="93" x2="430" y2="93"/>
+${step>=3&&mode==='link'?'<path class="gn-guess" d="M70 72 Q250 15 430 72"/>':''}
+${step>=2?'<circle class="gn-dot" cx="70" cy="93" r="5"/><circle class="gn-dot" cx="190" cy="93" r="5"/>':''}
+<circle class="gn-n" cx="70" cy="93" r="24"/><circle class="gn-n" cx="190" cy="93" r="24"/><circle class="gn-n ${mode==='node'?'target':''}" cx="310" cy="93" r="24"/><circle class="gn-n" cx="430" cy="93" r="24"/>
+<text x="70" y="93">A</text><text x="190" y="93">B</text><text x="310" y="93">C</text><text x="430" y="93">D</text>
+${step>=3?`<text x="250" y="16">${mode==='node'?t('Ví dụ: C thuộc khoa học','Example guess: C = science'):t('Ví dụ: A có thể nối D','Example: A may link to D')}</text>`:''}
+</svg></div>
+<div class="gn-note" role="status"><strong>${title[step]}</strong><br>${detail[step]}</div>
+<div class="gn-actions">${btn('build',t('Tạo ví dụ','Build example'),step!==0)}${btn('train',t('Học (mô phỏng)','Train (demo)'),step!==1)}${btn('predict',t('Xem dự đoán','Show prediction'),step!==2)}${btn('evaluate',t('Xem cách kiểm tra','Review evaluation'),step!==3)}${btn('reset',t('Làm lại','Reset'))}</div>
+<div class="gn-foot">${t('Chỉ minh họa; không huấn luyện hay dự đoán trên dữ liệu thật.','Illustration only; no real data, training or prediction.')}</div></div>`;
+return [t('Từ các mối nối đến dự đoán','From connections to predictions'),t('So sánh dự đoán thuộc tính nút và khả năng có liên kết.','Compare a node property with a possible link.'),html,/Choosing the entry point/i,key=>{if(key==='node'||key==='link')s.graphMode=key;else if(key==='build')s.graphStep=1;else if(key==='train')s.graphStep=2;else if(key==='predict')s.graphStep=3;else if(key==='evaluate')s.graphStep=4;else if(key==='reset'){s.graphStep=0;s.graphMode='node';}}];
+});
+
+add('agent-platform-autorater-customization',/2\. Propose criteria/i,({s,t})=>{
+const step=s.autorStep||0, version=s.autorVersion||1, feedback=s.autorFeedback||'';
+const btn=(key,label)=>`<button type="button" data-act="${key}">${label}</button>`;
+const headings=[t('Chọn bằng chứng','Start with evidence'),t('Đề xuất tiêu chí','Propose a criterion'),t('Quyền dữ liệu & chi phí','Data & spend review'),t('Đối chiếu cách chấm','Compare the grade'),t('Xem lại metric','Review the metric'),t('Đã đăng ký minh họa','Illustratively registered')];
+const details=[t('Một câu trả lời có vẻ đúng nhưng thiếu bằng chứng.','An answer looks plausible but lacks supporting evidence.'),t('Tiêu chí: câu trả lời phải dựa trên bằng chứng có trong lượt chạy.','Criterion: the answer should be grounded in evidence in the run.'),t('Trước lần chấm thật: đồng ý nơi gửi dữ liệu, dự án tính phí và nơi lưu kết quả.','Before real grading: agree on data destination, billing project and output storage.'),t('Ví dụ giả lập: so sánh kết quả chấm với nhận xét của người dùng.','Simulated example: compare the grade with the user judgment.'),t('Xem tiêu chí, phiên bản, kết quả và câu hỏi còn mở trước khi đăng ký.','Review the criterion, version, results and open questions before registration.'),t('Chỉ là mô phỏng; chưa tạo metric hay gửi dữ liệu.','Simulation only; no metric was created and no data was sent.')];
+const html=`<style>
+.au21{padding:18px;border:1px solid #605d92;border-radius:16px;background:linear-gradient(145deg,#20243d,#122c38);color:#f1f3ff;font:14px/1.45 inherit}
+.au21 button{font:inherit;color:inherit;background:#303e5d;border:1px solid #8394b8;border-radius:8px;padding:7px 10px;cursor:pointer}
+.au21 button:hover{background:#4a547b}.au21 .au-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.au21 .au-track{display:flex;align-items:center;gap:5px;margin:0 0 12px}.au21 .au-node{flex:1;text-align:center;padding:6px;border-radius:8px;background:#273a51;color:#9aabc9}
+.au21 .au-node.on{background:#655d9b;color:white}.au21 .au-line{width:24px;height:4px;background:#4c7381;border-radius:4px}
+.au21 .au-line.live{background:radial-gradient(circle,#a3f3d9 0 3px,transparent 4px),#4c7381;background-size:12px 4px;animation:auFlow 1s linear infinite}
+.au21 .au-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.au21 .au-card{background:#243a50;border:1px solid #57738a;border-radius:10px;padding:12px;min-height:92px}
+.au21 .au-card strong,.au21 .au-card small{display:block}.au21 small{color:#b8c9df;margin-top:5px}.au21 .au-label{color:#95b8d0;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.au21 .au-verdict{display:inline-block;padding:4px 10px;border-radius:20px;background:#876c43;color:#fff4d8;margin-top:8px}.au21 .au-verdict.fail{background:#814d5c}
+.au21 .au-note{background:#273d56;border-left:3px solid #a398e8;padding:10px;margin-top:10px}.au21 .au-hold{margin-top:10px;padding:8px;border:1px dashed #7890a6;border-radius:8px;color:#cedaeb}
+.au21 .au-foot{font-size:11px;color:#aabbd0;margin-top:10px}@keyframes auFlow{to{background-position:12px 0}}
+@media(max-width:620px){.au21 .au-grid{grid-template-columns:1fr}.au21 .au-line{width:10px}}
+@media(prefers-reduced-motion:reduce){.au21 .au-line.live{animation:none}}
+</style><div class="au21">
+<div class="au-track"><span class="au-node ${step>=1?'on':''}">${t('1 Bằng chứng','1 Evidence')}</span><span class="au-line ${step>=1?'live':''}"></span><span class="au-node ${step>=2?'on':''}">${t('2 Đồng ý','2 Consent')}</span><span class="au-line ${step>=3?'live':''}"></span><span class="au-node ${step>=3?'on':''}">${t('3 Chấm & so','3 Grade & compare')}</span><span class="au-line ${step>=4?'live':''}"></span><span class="au-node ${step>=4?'on':''}">${t('4 Xem lại','4 Review')}</span></div>
+<div class="au-grid"><div class="au-card"><span class="au-label">${t('Lượt chạy ví dụ','Example run')}</span><strong>${t('Câu trả lời thiếu nguồn','Answer missing its source')}</strong><small>${t('Người dùng muốn kiểm tra điều gì đã hỗ trợ câu trả lời.','The user wants to see what supported the answer.')}</small></div>
+<div class="au-card"><span class="au-label">${t('Metric minh họa','Illustrative metric')} v${version}</span><strong>${step>=1?t('Có bằng chứng hỗ trợ?','Supported by evidence?'):t('Chưa đề xuất','Not proposed yet')}</strong>
+${step>=3?`<span class="au-verdict ${version>1?'fail':''}">${version>1?t('KHG ĐẠT','FAIL'):t('ĐẠT','PASS')}</span><small>${feedback==='agree'?t('Người dùng đồng ý với ví dụ này.','User agrees on this example.'):feedback==='disagree'?t('Người dùng không đồng ý: xem lại rubric.','User disagrees: revisit the rubric.'):t('Kết quả giả lập, không phải đánh giá thật.','A simulated verdict, not a real evaluation.')}</small>`:`<small>${t('Tiêu chí phải dựa trên các lượt chạy và ghi chú.','Criteria should come from runs and notes.')}</small>`}</div></div>
+<div class="au-note" role="status"><strong>${headings[step]}</strong><br>${details[step]}</div>
+<div class="au-hold">${t('Trường hợp để riêng','Held-out case')}: ${t('giữ ngoài lúc chỉnh; kiểm tra riêng sau đó, không chỉnh trên chính nó.','keep out of tuning; check separately afterward, without tuning on it.')}</div>
+<div class="au-actions">
+${step===0?btn('propose',t('Đề xuất tiêu chí','Propose criterion')):''}
+${step===1?btn('approveCriterion',t('Duyệt tiêu chí (mô phỏng)','Approve criterion (demo)')):''}
+${step===2?btn('grade',t('Đồng ý và chấm (mô phỏng)','Agree and grade (demo)')):''}
+${step===3&&!feedback?btn('agree',t('Đồng ý với điểm','Agree with grade'))+btn('disagree',t('Không đồng ý','Disagree')):''}
+${step===3&&feedback==='disagree'?btn('revise',t('Sửa rubric & chấm lại (mô phỏng)','Revise rubric & regrade (demo)')):''}
+${step===3&&feedback==='agree'?btn('review',t('Xem bản tổng kết','Review summary')):''}
+${step===4?btn('register',t('Duyệt đăng ký (mô phỏng)','Approve registration (demo)')):''}
+${btn('reset',t('Làm lại','Reset'))}</div>
+<div class="au-foot">${t('Minh họa giả lập. Chấm thật cần đồng ý về dữ liệu và chi phí; đăng ký thật cần duyệt riêng.','Illustrative simulation. Real grading requires data and spend consent; real registration needs separate approval.')}</div></div>`;
+return [t('Dạy thước đo cách chấm','Teach a metric how to grade'),t('Từ lượt chạy đến tiêu chí, rồi so điểm với nhận xét của người dùng.','From a run to a criterion, then compare grades with user judgment.'),html,/2\. Propose criteria/i,key=>{if(key==='propose')s.autorStep=1;else if(key==='approveCriterion')s.autorStep=2;else if(key==='grade')s.autorStep=3;else if(key==='agree'||key==='disagree')s.autorFeedback=key;else if(key==='revise'){s.autorVersion=2;s.autorFeedback='';}else if(key==='review')s.autorStep=4;else if(key==='register')s.autorStep=5;else if(key==='reset'){s.autorStep=0;s.autorVersion=1;s.autorFeedback='';}}];
+});
+
+add('agent-platform-architecture',/3-Phase Architect Workflow/i,({s,t})=>{
+const mode=s.archMode||'private', step=s.archStep||0;
+const b=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const names=[t('Chọn phạm vi','Choose scope'),t('Đã xác định phạm vi','Scope selected'),t('Bản thiết kế minh họa','Illustrative design'),t('Danh sách kiểm tra','Verification checklist')];
+const notes=[t('Chọn luồng đi ra, rồi xác định phạm vi.','Choose an egress mode, then scope the design.'),t('Xác định dự án, vùng, đích đến và chính sách trước khi vẽ.','Identify project, region, destinations and policy before drawing.'),t('Bản thiết kế nối nơi chạy agent với tuyến đi ra và công cụ.','The design connects agent runtime, egress path and tools.'),t('Sau triển khai thật, xác minh tuyến, quyền và nhật ký kiểm toán.','After a real deployment, verify routing, access and audit logs.')];
+const html=`<style>
+.ar20{border:1px solid #5b6687;border-radius:16px;padding:18px;background:linear-gradient(140deg,#28283e,#142c3b);color:#f1f5ff;font-size:14px;line-height:1.45}
+.ar20 button{font:inherit;color:inherit;background:#36415b;border:1px solid #8190ac;border-radius:8px;padding:7px 10px;cursor:pointer}
+.ar20 button[aria-pressed=true]{background:#695d99;border-color:#cbbcff}.ar20 button:disabled{opacity:.34;cursor:not-allowed}
+.ar20 .ar-mode,.ar20 .ar-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.ar20 .ar-mode{margin:12px 0}.ar20 .ar-map{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:8px}
+.ar20 .ar-card{background:#23374b;border:1px solid #687e99;border-radius:12px;padding:12px;min-height:120px}
+.ar20 .ar-card.route{background:#39415d;border-color:#9788bb}.ar20 .ar-card strong,.ar20 .ar-card small{display:block}
+.ar20 .ar-card small{color:#c6d6e6;margin-top:5px}.ar20 .ar-tag{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#b8c9f7}
+.ar20 .ar-arrow{align-self:center;color:#a6bed9;font-size:20px}.ar20 .ar-arrow.live{color:#8ff0cb;animation:arPulse 1.2s ease-in-out infinite}
+.ar20 .ar-steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.ar20 .ar-steps span{border-radius:20px;padding:5px 9px;background:#27364b;color:#aabcd1}
+.ar20 .ar-steps .on{background:#5a5188;color:#fff}.ar20 .ar-live{background:#25394e;border-left:3px solid #a39bed;padding:10px;margin:12px 0}
+.ar20 .ar-check{background:#20473f;border:1px solid #6ba795;border-radius:9px;padding:10px;margin-bottom:12px}
+.ar20 .ar-foot{font-size:11px;color:#bbcbdb;margin:12px 0 0}@keyframes arPulse{50%{opacity:.35;transform:translateX(5px)}}
+@media(max-width:620px){.ar20 .ar-map{grid-template-columns:1fr}.ar20 .ar-arrow{transform:rotate(90deg);text-align:center}.ar20 .ar-arrow.live{animation:none}}
+@media(prefers-reduced-motion:reduce){.ar20 .ar-arrow.live{animation:none}}
+</style><div class="ar20">
+<div class="ar-steps"><span class="${step>=1?'on':''}">01 ${t('Phạm vi','Scope')}</span>
+<span class="${step>=2?'on':''}">02 ${t('Thiết kế','Design')}</span><span class="${step>=3?'on':''}">03 ${t('Kiểm tra','Verify')}</span></div>
+<div class="ar-mode"><span>${t('Lưu lượng đi ra:','Outgoing traffic:')}</span>
+${b('private',t('Dải riêng','Private ranges'),step>0,mode==='private')}
+${b('all',t('Tất cả','All traffic'),step>0,mode==='all')}</div>
+<div class="ar-map"><div class="ar-card"><span class="ar-tag">${t('Nơi chạy','Runtime')}</span>
+<strong>${t('Agent trong dự án','Agent in a project')}</strong>
+<small>${t('Vùng và danh tính cần được xác định.','Region and identity need to be identified.')}</small></div>
+<span class="ar-arrow ${step>=2?'live':''}" aria-hidden="true">&rarr;</span>
+<div class="ar-card route"><span class="ar-tag">${t('Tuyến đi ra','Egress')}</span><strong>${mode==='private'?t('Dải riêng','Private ranges'):t('Tất cả lưu lượng','All traffic')}</strong>
+<small>${mode==='private'?t('Tuyến ví dụ áp dụng cho đích thuộc dải riêng.','The example path applies to private-range destinations.'):t('Tuyến ví dụ áp dụng cho mọi kết nối đi ra.','The example path applies to all outbound traffic.')}</small></div>
+<span class="ar-arrow ${step>=2?'live':''}" aria-hidden="true">&rarr;</span>
+<div class="ar-card"><span class="ar-tag">${t('Đích đến','Destinations')}</span>
+<strong>${t('Dịch vụ và công cụ','Services and tools')}</strong><small>${t('Xác định đích và chính sách phù hợp.','Identify destinations and appropriate policy.')}</small></div></div>
+<div class="ar-live" role="status"><strong>${names[step]}</strong><br>${notes[step]}</div>
+<div class="ar-check" ${step===3?'':'hidden'}>${t('Kiểm tra minh họa: tuyến quyền nhật ký','Example checks: routing access logs')}</div>
+<div class="ar-actions">${b('scope',t('Xác định phạm vi','Scope'),step!==0)}
+${b('design',t('Lập bản thiết kế','Draft design'),step!==1)}${b('verify',t('Xem kiểm tra','Review checks'),step!==2)}${b('reset',t('Làm lại','Reset'))}</div>
+<p class="ar-foot">${t('Chỉ minh họa, không tạo tài nguyên hay thay đổi mạng. Thay đổi thật cần được xem lại và chấp thuận.','Illustration only; no resources or networks are changed. Real changes require review and approval.')}</p></div>`;
+return [t('Thiết kế đường đi của agent','Design the agent path'),t('Từ phạm vi, đến sơ đồ, rồi kiểm tra sau triển khai.','From scope to design, then post-deployment checks.'),html,/3-Phase Architect Workflow/i,key=>{
+if(key==='private'||key==='all')s.archMode=key;else if(key==='scope')s.archStep=1;else if(key==='design')s.archStep=2;else if(key==='verify')s.archStep=3;else if(key==='reset'){s.archMode='private';s.archStep=0}}];
+});
+
+add('iam-helper-for-privileged-access-management',/Privileged Access Manager/i,({s,t})=>{
+const dur=s.pamDur||'1', approval=s.pamApproval!==false, phase=s.pamPhase||0;
+const b=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const stages=[t('Chưa gửi','Not sent'),t('Bản xem lại','Review'),t('Đang chờ duyệt','Awaiting approval'),t('Đang có quyền','Access active'),t('Bị từ chối','Denied'),t('Hết hạn','Expired')];
+const notes=[t('Chọn thời lượng và quy tắc duyệt cho ví dụ.','Choose a duration and approval rule for the example.'),t('Xem phạm vi và thời lượng trước khi gửi yêu cầu mô phỏng.','Review scope and duration before the simulated request.'),t('Với quy tắc này, người duyệt phải quyết định trước khi quyền được kích hoạt.','With this rule, an approver decides before access is activated.'),t('Quyền chỉ có hiệu lực trong khoảng thời gian đã chọn.','Access lasts only for the selected duration.'),t('Yêu cầu bị từ chối; không có quyền tạm thời.','The request was denied; no temporary access was granted.'),t('Thời gian đã hết và quyền tạm thời được gỡ.','Time is up and temporary access is removed.')];
+const html=`<style>
+.pam17{background:linear-gradient(140deg,#25253c,#142939);border:1px solid #526278;border-radius:16px;padding:18px;color:#eff7ff;font-size:14px;line-height:1.45}
+.pam17 button{font:inherit;color:inherit;background:#343c56;border:1px solid #7784a0;border-radius:8px;padding:7px 10px;cursor:pointer}
+.pam17 button[aria-pressed=true]{background:#5b548b;border-color:#b9adff}.pam17 button:disabled{opacity:.36;cursor:not-allowed}
+.pam17 .pam-rule{background:#303851;border:1px solid #797ca0;border-radius:12px;padding:13px}
+.pam17 .pam-tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#c7bcff}
+.pam17 .pam-rule strong,.pam17 .pam-person strong,.pam17 .pam-result strong{display:block}
+.pam17 .pam-rule small,.pam17 .pam-result small{display:block;color:#c5d2e3;margin-top:4px}
+.pam17 .pam-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:14px 0}
+.pam17 .pam-person,.pam17 .pam-result{border:1px solid #6a7d96;border-radius:12px;padding:13px;min-height:85px;background:#202e42}
+.pam17 .pam-result.active{background:#204941;border-color:#6ab8a2}.pam17 .pam-result.wait{background:#4c3d36;border-color:#d5a878}
+.pam17 .pam-path{width:50px;height:2px;background:#7b8daa;position:relative}
+'.pam17 .pam-path:after{content:"';position:absolute;right:-2px;top:-14px;font-size:24px}
+.pam17 .pam-path.go:before{content:"";position:absolute;left:0;top:-4px;width:10px;height:10px;border-radius:50%;background:#b8f8e4;animation:pamtravel 1.2s ease-in-out infinite}
+.pam17 .pam-config,.pam17 .pam-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.pam17 .pam-config{margin-top:12px}
+.pam17 .pam-label{color:#c5d2e3;margin-right:3px}.pam17 .pam-live{margin:12px 0;padding:9px 10px;border-left:3px solid #9badf7;background:#25354e}
+.pam17 .pam-meter{height:7px;background:#253a42;border-radius:10px;overflow:hidden;margin-top:9px}
+.pam17 .pam-meter span{display:block;height:100%;width:70%;background:#83e1bc;animation:pampulse 2s ease-in-out infinite}
+.pam17 .pam-foot{color:#b9c9da;font-size:11px;margin:12px 0 0}
+@keyframes pamtravel{to{left:40px}}@keyframes pampulse{50%{opacity:.5}}
+@media(max-width:620px){.pam17 .pam-grid{grid-template-columns:1fr}.pam17 .pam-path{height:26px;width:2px;margin:auto}.pam17 .pam-path:after{right:-8px;top:8px;transform:rotate(90deg)}.pam17 .pam-path.go:before{animation:none}}
+@media(prefers-reduced-motion:reduce){.pam17 .pam-path:before,.pam17 .pam-meter span{animation:none}}
+.pam17 .pam-path{height:12px;background:linear-gradient(#7b8daa,#7b8daa) center/100% 2px no-repeat}.pam17 .pam-arrow{position:absolute;right:-4px;top:-10px;color:#bad0ec;font-size:20px}.pam17 .pam-path.go{background:radial-gradient(circle,#b8f8e4 0 4px,transparent 5px) 0 center/10px 10px no-repeat,linear-gradient(#7b8daa,#7b8daa) center/100% 2px no-repeat;animation:pamflow 1.2s ease-in-out infinite}@keyframes pamflow{to{background-position:40px center,center}}@media(max-width:620px){.pam17 .pam-arrow{transform:rotate(90deg)}.pam17 .pam-path.go{animation:none}}@media(prefers-reduced-motion:reduce){.pam17 .pam-path.go{animation:none}}</style>
+<div class="pam17">
+<div class="pam-rule"><span class="pam-tag">${t('Quy tắc cấp quyền','Entitlement')}</span>
+<strong>${t('Quyền giới hạn cho một dự án','A limited role for one project')}</strong>
+<small>${t('Quy tắc xác định ai được yêu cầu, phạm vi quyền và thời gian tối đa.','The rule defines who may request, the access scope and maximum duration.')}</small></div>
+<div class="pam-config"><span class="pam-label">${t('Thời lượng ví dụ:','Example duration:')}</span>
+${b('1h','1h',phase!==0,dur==='1')}${b('4h','4h',phase!==0,dur==='4')}
+<span class="pam-label">${t('Duyệt:','Approval:')}</span>
+${b('required',t('Cần','Required'),phase!==0,approval)}${b('optional',t('Không cần','Not required'),phase!==0,!approval)}</div>
+<div class="pam-grid"><div class="pam-person"><span class="pam-tag">${t('Người yêu cầu','Requester')}</span>
+<strong>${t('Yêu cầu quyền tạm thời','Request temporary access')}</strong>
+<small>${dur}h ${approval?t('cần người duyệt','approval required'):t('không cần duyệt','no approval required')}</small></div>
+<div class="pam-path ${phase===2||phase===3?'go':''}" aria-hidden="true"><span class="pam-arrow">&rarr;</span></div>
+<div class="pam-result ${phase===3?'active':phase===2?'wait':''}"><span class="pam-tag">${t('Trạng thái','Status')}</span>
+<strong>${stages[phase]}</strong><small>${phase===3?t('Chỉ trong phạm vi quy tắc','Only within the rule scope'):phase===5?t('Quyền không còn hiệu lực','Access no longer active'):t('Ví dụ minh họa','Illustrative example')}</small>
+${phase===3?'<div class="pam-meter" aria-hidden="true"><span></span></div>':''}</div></div>
+<div class="pam-live" role="status">${notes[phase]}</div>
+<div class="pam-actions">${b('review',t('Xem lại','Review'),phase!==0)}${b('request',t('Gửi mô phỏng','Simulate request'),phase!==1)}
+${b('approve',t('Giả sử duyệt','Simulate approval'),phase!==2)}${b('deny',t('Giả sử từ chối','Simulate denial'),phase!==2)}
+${b('expire',t('Cho hết hạn','Expire'),phase!==3)}${b('reset',t('Làm lại','Reset'))}</div>
+<p class="pam-foot">${t('Chỉ minh họa: không tạo yêu cầu hay thay đổi quyền thật. Thiết lập và quyết định thật cần được kiểm tra, chấp thuận.','Illustration only: no request or permission is changed. Real setup and decisions require review and approval.')}</p></div>`;
+return [t('Quyền đặc quyền có thời hạn','Time-bound privileged access'),t('Từ quy tắc đến yêu cầu, duyệt và tự hết hạn.','From a rule to request, approval and expiry.'),html,/Privileged Access Manager/i,key=>{
+if(key==='1h'||key==='4h')s.pamDur=key[0];else if(key==='required'||key==='optional')s.pamApproval=key==='required';else if(key==='review')s.pamPhase=1;else if(key==='request')s.pamPhase=approval?2:3;
+else if(key==='approve')s.pamPhase=3;else if(key==='deny')s.pamPhase=4;else if(key==='expire')s.pamPhase=5;else if(key==='reset'){s.pamDur='1';s.pamApproval=true;s.pamPhase=0}}];
+});
+
+add('agent-platform-agent-registry',/Google Cloud Agent Registry/i,({s,t})=>{
+const kind=s.rgKind||'agent', phase=s.rgPhase||0, group=!!s.rgGroup;
+const labels={agent:t('Agent','Agent'),mcp:t('Máy chủ MCP','MCP server'),endpoint:t('Điểm kết nối','Endpoint')};
+const details={agent:t('Một trợ lý có thể được tìm thấy theo tên hoặc khả năng.','An assistant discoverable by name or capability.'),mcp:t('Nơi cung cấp công cụ cho agent.','A server that supplies tools to agents.'),endpoint:t('Địa chỉ kết nối tới một dịch vụ.','A connection address for a service.')};
+const spec={agent:t('Thẻ agent hoặc cấu hình','Agent card or configuration'),mcp:t('Đặc tả công cụ MCP','MCP tool specification'),endpoint:t('Địa chỉ và giao thức','Address and protocol')};
+const b=(key,label,disabled=false,selected=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${selected}">${label}</button>`;
+const note=phase===0?t('Chọn loại tài nguyên, rồi duyệt danh mục ví dụ.','Choose a resource type, then browse the example catalog.'):phase===1?t('Duyệt và xem chi tiết là thao tác chỉ đọc. Đăng ký mới là thay đổi.','Browsing and describing are read-only. New registration is a change.'):phase===2?t('Xem lại dự án, vùng, loại và cấu hình. Thao tác thật cần được chấp thuận.','Review the project, location, type and configuration. A real change needs approval.'):t('Ví dụ: Service có thể ghi tạo ra mục danh mục chỉ đọc tương ứng.','Example: a writable Service produces the corresponding read-only catalog entry.');
+const html=`<style>
+.rg15{background:linear-gradient(135deg,#25233c,#172f40);border:1px solid #53516f;border-radius:16px;padding:18px;color:#edf1ff;font-size:14px;line-height:1.45}.rg15 button{font:inherit;color:#f1efff;background:#363653;border:1px solid #737090;border-radius:8px;padding:7px 10px;cursor:pointer}.rg15 button[aria-pressed=true]{background:#5b508b;border-color:#b9a3f0}.rg15 button:disabled{opacity:.36;cursor:not-allowed}.rg15 .rg-tabs,.rg15 .rg-actions{display:flex;flex-wrap:wrap;gap:7px}.rg15 .rg-shelf{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:12px;margin:15px 0}.rg15 .rg-card{background:#303253;border:1px solid #777497;border-radius:12px;padding:14px;min-height:120px}.rg15 .rg-card strong,.rg15 .rg-card small{display:block}.rg15 .rg-card small{color:#d1d4e5;margin-top:7px}.rg15 .rg-badge{display:inline-block;background:#52497d;color:#eee7ff;border-radius:6px;padding:3px 7px;font-size:11px;margin-bottom:8px}.rg15 .rg-arrow{align-self:center;color:#bcb0f5;font-size:26px}.rg15 .rg-entry{background:#244859;border-color:#6fa9b6}.rg15 .rg-entry.new{animation:rgarrive .5s ease-out}.rg15 .rg-live{padding:10px 12px;background:#273f50;border-left:3px solid #9b8ee5;margin-bottom:10px}.rg15 .rg-review{padding:10px;border:1px solid #d8b77c;background:#4c3e36;border-radius:8px;margin-bottom:10px;color:#ffedce}.rg15 .rg-review strong,.rg15 .rg-review small{display:block}.rg15 .rg-review small{margin-top:4px}.rg15 .rg-group strong{margin-right:6px}.rg15 .rg-group{margin:10px 0;padding:10px;border:1px dashed #a99bdd;border-radius:8px;color:#e5dbff}.rg15 .rg-foot{font-size:11px;color:#c5cedb;margin-top:12px}@keyframes rgarrive{from{opacity:.3;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}@media(max-width:620px){.rg15 .rg-shelf{grid-template-columns:1fr}.rg15 .rg-arrow{transform:rotate(90deg);text-align:center}.rg15 .rg-card{min-height:auto}}@media(prefers-reduced-motion:reduce){.rg15 .rg-entry.new{animation:none}}
+</style><div class="rg15"><div class="rg-tabs">${b('agent',labels.agent,false,kind==='agent')}${b('mcp',labels.mcp,false,kind==='mcp')}${b('endpoint',labels.endpoint,false,kind==='endpoint')}</div><div class="rg-shelf"><div class="rg-card"><span class="rg-badge">${t('Có thể ghi','Writable')}</span><strong>Service</strong><small>${t('Dự án + vùng thông tin đăng ký','Project + location registration details')}</small><small>${spec[kind]}</small></div><div class="rg-arrow" aria-hidden="true">→</div><div class="rg-card rg-entry ${phase===3?'new':''}"><span class="rg-badge">${t('Danh mục chỉ đọc','Read-only catalog')}</span><strong>${phase===0?t('Chưa duyệt','Not browsed'):labels[kind]}</strong><small>${phase===0?t('Chọn Duyệt để xem ví dụ','Choose Browse to see an example'):details[kind]}</small><small>${phase===3?t('Mục mới đã được mô phỏng','New entry simulated'):phase===1||phase===2?t('Mục ví dụ có sẵn','Sample existing entry'):''}</small></div></div><div class="rg-live" role="status">${note}</div>${phase===2?`<div class="rg-review"><strong>${t('Bản xem lại','Review')}: ${labels[kind]}</strong><small>${t('Kiểm tra loại, vùng và thông tin nguồn trước khi đăng ký thật.','Check the type, location and source details before real registration.')}</small></div>`:''}${group?`<div class="rg-group"><strong>AI application</strong> ${t('Có thể nhóm agent, máy chủ MCP và endpoint để quản lý cùng nhau.','Can group agents, MCP servers and endpoints for management.')}</div>`:''}<div class="rg-actions">${b('browse',t('Duyệt danh mục','Browse catalog'),phase!==0)}${b('review',t('Xem lại đăng ký','Review registration'),phase!==1)}${b('approve',t('Giả sử đã duyệt','Simulate approval'),phase!==2)}${b('group',t('Xem nhóm ứng dụng','Show application group'),false,group)}${b('reset',t('Làm lại','Reset'))}</div><p class="rg-foot">${t('Chỉ minh họa: không tạo tài nguyên hay thay đổi quyền. Quyền IAM và triển khai là các bước riêng.','Illustration only: no resources or permissions are changed. IAM and deployment are separate steps.')}</p></div>`;
+return [t('Danh mục cho agent và công cụ','A catalog for agents and tools'),t('Tìm hiểu cách một Service tạo mục có thể tìm thấy.','See how a Service produces a discoverable entry.'),html,/Google Cloud Agent Registry/i,key=>{if(['agent','mcp','endpoint'].includes(key)){s.rgKind=key;s.rgPhase=0;s.rgGroup=false}else if(key==='browse')s.rgPhase=1;else if(key==='review')s.rgPhase=2;else if(key==='approve')s.rgPhase=3;else if(key==='group')s.rgGroup=!group;else if(key==='reset'){s.rgKind='agent';s.rgPhase=0;s.rgGroup=false}}];
+});
+
+add('mldiagnostics-profile-capture',/Capture Live Google Cloud ML Diagnostics Profiles/i,({s,t})=>{
+const sweep=s.pcSweep||'off', session=s.pcSession||'none', checked=!!s.pcChecked, pending=s.pcPending||'';
+const b=(key,label,disabled=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''}>${label}</button>`;
+const review={on:t('Chụp theo yêu cầu 2 máy thời lượng ví dụ','On-demand capture 2 hosts example duration'),start:t('Bắt đầu quét liên tục 2 máy','Start continuous sweep 2 hosts'),snap:t('Chụp nhanh từ lượt quét 2 máy','Snapshot from sweep 2 hosts'),stop:t('Dừng toàn bộ lượt quét','Stop the entire sweep')};
+const sweepLabel=sweep==='off'?t('Chưa quét','Not sweeping'):sweep==='starting'?t('Đang khởi động','Starting'):t('Đang quét sẵn sàng','Sweeping ready');
+const sessionLabel=session==='none'?t('Chưa có ảnh chụp','No capture yet'):session==='capturing'?t('Đang thu thập','Collecting'):t('Hồ sơ đã sẵn sàng','Profile ready');
+const note=pending?t('Xem lại hành động, máy đích và tác động. Ví dụ chỉ mô phỏng; thao tác thật cần chấp thuận rõ ràng.','Review the action, targets and impact. This example only simulates; a real action needs explicit approval.'):session==='capturing'?t('Lệnh trả về khi vẫn đang thu thập. Chờ kết quả trước khi mở hồ sơ.','The request returns while collection continues. Wait for the result before opening the profile.'):sweep==='starting'?t('Lượt quét đang khởi động: chờ và kiểm tra lại trước khi chụp nhanh.','The sweep is starting: wait and recheck before taking a snapshot.'):sweep==='ready'?t('Lượt quét tiếp tục sau ảnh chụp; chỉ dừng khi có yêu cầu riêng.','The sweep continues after a snapshot; stop it only on a separate request.'):checked?t('Kiểm tra chỉ đọc xong trong ví dụ. Chọn một hành động để xem lại.','Read-only checks passed in this example. Choose an action to review.'):t('Trước hết kiểm tra run đang hoạt động, XProf, đích và nơi lưu.','First check the active run, XProf, targets and storage.');
+const html=`<style>
+.pc14{background:linear-gradient(130deg,#152238,#1b2635);border:1px solid #3d5265;border-radius:16px;padding:18px;color:#e7f2f8;font-size:14px;line-height:1.45}.pc14 button{font:inherit;color:#eaf6ff;background:#273c50;border:1px solid #59758c;border-radius:8px;padding:7px 10px;cursor:pointer}.pc14 button:disabled{opacity:.35;cursor:not-allowed}.pc14 .pc-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.pc14 .pc-stage{display:grid;grid-template-columns:1fr auto 1.1fr;gap:14px;align-items:center;margin:14px 0}.pc14 .pc-machine,.pc14 .pc-camera{border:1px solid #53758a;border-radius:13px;background:#19354a;padding:14px;min-height:134px}.pc14 strong,.pc14 small{display:block}.pc14 small{color:#c3d6e1;margin-top:7px}.pc14 .pc-dots{display:flex;gap:7px;margin-top:13px}.pc14 .pc-dots i{width:11px;height:11px;border-radius:50%;background:#75d6c4;animation:pcpulse 1.6s infinite alternate}.pc14 .pc-dots i:nth-child(2){animation-delay:.35s}.pc14 .pc-dots i:nth-child(3){animation-delay:.7s}.pc14 .pc-arrow{color:#91cfdb;font-size:26px}.pc14 .pc-lens{width:46px;height:46px;border:7px solid #619aab;border-radius:50%;background:#122d41;box-shadow:inset 0 0 0 5px #245670;margin:10px auto}.pc14 .pc-lens.busy{animation:pcpulse .7s infinite alternate}.pc14 .pc-live{padding:10px 12px;border-left:3px solid #72d3bd;background:#223e4d}.pc14 .pc-review{margin-top:10px;padding:10px;border:1px solid #e0b76b;border-radius:8px;background:#4a3d2c;color:#ffedca}.pc14 .pc-foot{font-size:11px;color:#bacbd4;margin-top:12px}@keyframes pcpulse{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:scale(1)}}@media(max-width:620px){.pc14 .pc-stage{grid-template-columns:1fr}.pc14 .pc-arrow{transform:rotate(90deg);text-align:center}.pc14 .pc-machine,.pc14 .pc-camera{min-height:auto}}@media(prefers-reduced-motion:reduce){.pc14 .pc-dots i,.pc14 .pc-lens{animation:none}}
+</style><div class="pc14"><div class="pc-stage"><div class="pc-machine"><strong>${t('Run đang hoạt động','Active run')}</strong><small>${t('Ví dụ: 2 máy đích XProf nơi lưu','Example: 2 target hosts XProf storage')}</small><div class="pc-dots" aria-hidden="true"><i></i><i></i><i></i></div><small>${checked?t('Đã kiểm tra chỉ đọc','Read-only checks passed'):t('Chưa kiểm tra','Not checked')}</small></div><div class="pc-arrow" aria-hidden="true">→</div><div class="pc-camera"><strong>${t('Ống kính hồ sơ','Profile lens')}</strong><div class="pc-lens ${session==='capturing'?'busy':''}" aria-hidden="true"></div><small>${sweepLabel} ${sessionLabel}</small></div></div>
+<div class="pc-live" role="status">${note}</div>${pending?`<div class="pc-review"><strong>${t('Xem lại','Review')}: ${review[pending]}</strong><small>${t('Xác nhận mục tiêu, cài đặt và tác động trước khi thực hiện thật.','Confirm targets, settings and impact before any real action.')}</small></div>`:''}
+<div class="pc-actions">${b('check',t('Kiểm tra chỉ đọc','Read-only preflight'),checked)}${b('on',t('Chụp theo yêu cầu','On-demand'),!checked||sweep!=='off'||session==='capturing'||!!pending)}${b('start',t('Bắt đầu quét','Start sweep'),!checked||sweep!=='off'||session==='capturing'||!!pending)}${b('snap',t('Chụp nhanh','Snapshot'),!checked||sweep!=='ready'||session==='capturing'||!!pending)}${b('stop',t('Dừng quét','Stop sweep'),!checked||sweep==='off'||!!pending)}${b('approve',t('Giả sử đã duyệt','Simulate approval'),!pending)}${b('ready',t('Kiểm tra lại: xong','Recheck: ready'),sweep!=='starting'&&session!=='capturing')}${b('reset',t('Làm lại','Reset'))}</div><p class="pc-foot">${t('Chỉ minh họa: không thu thập dữ liệu hay thay đổi tài nguyên. Lượt quét liên tục là Preview; run và đích cần hợp lệ.','Illustration only: no data is captured or resources changed. Continuous profiling is Preview; the run and targets must be valid.')}</p></div>`;
+return [t('Chụp hồ sơ khi máy đang chạy','Capture a live profile'),t('Kiểm tra, xem lại rồi mô phỏng chụp hoặc quét liên tục.','Check, review and simulate a capture or continuous sweep.'),html,/Capture Live Google Cloud ML Diagnostics Profiles/i,key=>{if(key==='check')s.pcChecked=true;else if(['on','start','snap','stop'].includes(key))s.pcPending=key;else if(key==='approve'){if(pending==='on'||pending==='snap')s.pcSession='capturing';else if(pending==='start'){s.pcSweep='starting';s.pcSession='none'}else if(pending==='stop')s.pcSweep='off';s.pcPending=''}else if(key==='ready'){if(sweep==='starting')s.pcSweep='ready';else if(session==='capturing')s.pcSession='ready'}else if(key==='reset'){s.pcChecked=false;s.pcSweep='off';s.pcSession='none';s.pcPending=''}}];
+});
+
+add('assured-workloads-basics',/Google Cloud Assured Workloads Basics/i,({s,t})=>{
+const mode=s.awMode||'regional',phase=s.awPhase||0;
+const b=(key,label,disabled=false,pressed=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${pressed}">${label}</button>`;
+const notes=[t('Chọn loại kiểm soát; xác minh vị trí, tổ chức và tài khoản thanh toán.','Choose controls; verify location, organization and billing account.'),t('Kiểm tra tham số và cảnh báo. Tạo thật chỉ sau khi người dùng đồng ý.','Validate parameters and warnings. Real creation requires explicit approval.'),t('Ví dụ: đang thiết lập thư mục. Chờ quá trình hoàn tất.','Example: the folder is provisioning. Wait for setup to finish.'),t('Ví dụ: thư mục đã sẵn sàng. Kiểm tra các dịch vụ phù hợp trước khi cho phép.','Example: folder ready. Check compliant services before allowing them.'),t('Ví dụ: áp dụng danh sách dịch vụ phù hợp sau xác nhận; không bỏ qua chính sách.','Example: apply the compliant-service restriction after confirmation; do not bypass policy.')];
+const html=`<style>
+.aw13{background:linear-gradient(140deg,#152c36,#1a2337);border:1px solid #3f6473;border-radius:16px;padding:18px;color:#eef8f7;font-size:14px;line-height:1.45}.aw13 button{font:inherit;color:#e8f9f5;background:#25434d;border:1px solid #5c8791;border-radius:8px;padding:7px 10px;cursor:pointer}.aw13 button[aria-pressed="true"]{background:#14665e;border-color:#65d8b5}.aw13 button:disabled{opacity:.4;cursor:not-allowed}.aw13-tabs,.aw13-actions{display:flex;flex-wrap:wrap;gap:7px}.aw13-stage{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px;align-items:center;margin:16px 0}.aw13-input,.aw13-services{border:1px solid #4b6f7c;border-radius:12px;padding:12px;background:#1d3845;min-height:140px}.aw13 small,.aw13 strong{display:block}.aw13 small{color:#bbd5d8;margin-top:6px}.aw13-folder{border:2px solid #65c9ad;border-radius:12px;padding:16px;background:#173e3d;min-height:150px;position:relative}.aw13-folder:before{content:' ';display:block;width:45%;height:9px;border:2px solid #65c9ad;border-bottom:0;border-radius:7px 7px 0 0;position:absolute;top:-11px;left:12px;background:#173e3d}.aw13-badge{display:inline-block;color:#bdf5df;font-weight:bold;margin-bottom:8px}.aw13-track{height:6px;border-radius:5px;background:#345c60;margin-top:14px;overflow:hidden}.aw13-track i{display:block;height:100%;background:#79e0b7;transition:width .4s}.aw13-live{background:#243f4a;border-left:3px solid #6bd4b0;padding:9px 11px;margin-bottom:12px}.aw13-foot{font-size:11px;color:#b7d1d5;margin:12px 0 0}@media(max-width:620px){.aw13-stage{grid-template-columns:1fr}.aw13-input,.aw13-services,.aw13-folder{min-height:auto}}@media(prefers-reduced-motion:reduce){.aw13-track i{transition:none}}
+</style><div class="aw13"><div class="aw13-tabs">${b('regional',t('Ranh giới vùng','Regional boundary'),false,mode==='regional')}${b('partner',t('Kiểm soát đối tác','Partner controls'),false,mode==='partner')}</div><div class="aw13-stage"><div class="aw13-input"><strong>${t('Đầu vào','Inputs')}</strong><small>${t('Tổ chức · thanh toán · vị trí hợp lệ','Organization · billing · valid location')}</small><small>${mode==='partner'?t('Cần đối tác và vùng được hỗ trợ','Partner and supported region required'):t('Chọn đúng chế độ & vùng','Choose matching regime & region')}</small></div><div class="aw13-folder"><span class="aw13-badge">◈ ${t('Thư mục Assured Workloads','Assured Workloads folder')}</span><strong>${phase===0?t('Chưa kiểm tra','Not checked'):phase===1?t('Chờ duyệt','Awaiting approval'):phase===2?t('Đang thiết lập','Provisioning'):t('Sẵn sàng trong ví dụ','Ready in this example')}</strong><small>${mode==='partner'?t('Kiểm soát do đối tác quản lý','Partner-managed controls'):t('Ranh giới dữ liệu theo vùng','Regional data boundary')}</small><div class="aw13-track"><i style="width:${phase*25}%"></i></div></div><div class="aw13-services"><strong>${t('Dịch vụ','Services')}</strong><small>${phase<3?t('Chờ thiết lập hoàn tất','Wait until setup finishes'):phase===3?t('Kiểm tra danh sách phù hợp','Review compliant-service list'):t('Danh sách được mô phỏng','Allowlist simulated')}</small></div></div>
+<div class="aw13-live" role="status">${notes[phase]}</div><div class="aw13-actions">${b('check',t('Kiểm tra','Validate'))}${b('approve',t('Giả sử đã duyệt','Simulate approval'),phase<1)}${b('ready',t('Thiết lập xong','Setup finished'),phase<2)}${b('allow',t('Thử danh sách','Simulate allowlist'),phase<3)}${b('reset',t('Làm lại','Reset'))}</div><p class="aw13-foot">${t('Chỉ minh họa: không tạo hay thay đổi tài nguyên. Kiểm tra, cập nhật hoặc xóa workload là các thao tác riêng.','Illustration only: no resources are created or changed. Inspecting, updating or deleting workloads are separate operations.')}</p></div>`;
+return [t('Thiết lập một vùng làm việc có kiểm soát','Set up a controlled workspace'),t('Từ yêu cầu đến thư mục và dịch vụ: thử các bước an toàn.','From requirements to folder and services: try the safe steps.'),html,/Google Cloud Assured Workloads Basics/i,key=>{if(key==='regional'||key==='partner'){s.awMode=key;s.awPhase=0}else if(key==='check'){s.awPhase=1}else if(key==='approve'){s.awPhase=2}else if(key==='ready'){s.awPhase=3}else if(key==='allow'){s.awPhase=4}else if(key==='reset'){s.awMode='regional';s.awPhase=0}}];
+});
+
+add('google-cloud-scc-remediation',/Google Cloud Security Command Center Remediation/i,({s,t})=>{
+const mode=s.sccMode||'config',intent=s.sccIntent||'',managed=!!s.sccManaged,phase=s.sccPhase||0;
+const b=(key,label,disabled=false,pressed=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''} aria-pressed="${pressed}">${label}</button>`;
+const decision=mode==='runtime'?t('Điều tra thủ công','Investigate manually'):intent==='yes'?t('Ghi lại chủ ý','Document intent'):intent==='no'?t('Chọn playbook theo loại','Match category to playbook'):t('Có chủ ý không?','Was it intentional?');
+const outcome=mode==='runtime'?t('Không tự động sửa','No automated fix'):intent==='yes'?t('Không đề xuất sửa; việc tắt cảnh báo cần đồng ý','No fix proposed; muting needs approval'):intent==='no'?(phase===0?t('Sẵn sàng lập kế hoạch','Ready to plan'):phase===1?t('DỪNG · chờ người dùng duyệt','STOP · await user approval'):t('Kiểm tra lại · chờ lần quét sau','Verify · await next scan')):t('Chờ thêm bối cảnh','Awaiting context');
+const note=mode==='runtime'?t('Tín hiệu đang xảy ra: dùng tài liệu để điều tra và xử lý thủ công.','A runtime signal needs manual investigation using the relevant documentation.'):intent==='yes'?t('Nếu cấu hình là chủ ý, không tự sửa. Ghi lý do; tắt finding cũng cần chấp thuận.','If intentional, do not repair. Document why; muting a finding also needs approval.'):intent==='no'?(phase===0?t('Xác nhận dự án và tài nguyên, rồi chọn phương án hẹp nhất.','Confirm project and resource, then choose the narrowest change.'):phase===1?t('Kế hoạch gồm thay đổi, kiểm tra, hoàn tác và tác động. Dừng để xin duyệt.','The plan includes change, verification, rollback and impact. Stop for approval.'):t('Sau duyệt: kiểm tra tài nguyên; trạng thái finding cập nhật ở lần quét tiếp theo.','After approval: verify the resource; the finding updates on the next scan.')):t('Trước khi sửa, hỏi xem cấu hình này có chủ ý hay không.','Before proposing a fix, ask whether this configuration was intentional.');
+const html=`<style>
+.sc12{background:linear-gradient(135deg,#1a202e,#172c34);border:1px solid #41576a;border-radius:16px;padding:17px;color:#edf6fa;font-size:14px;line-height:1.45}.sc12 button{font:inherit;background:#253c4e;color:#f3f7fa;border:1px solid #597181;border-radius:8px;padding:7px 10px;cursor:pointer}.sc12 button[aria-pressed="true"]{background:#79552d;border-color:#e9b56c}.sc12 button:disabled{opacity:.45;cursor:not-allowed}
+.sc12-tabs,.sc12-actions{display:flex;flex-wrap:wrap;gap:7px}.sc12-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.sc12-card{position:relative;min-height:125px;background:#182a3b;border:1px solid #486173;border-radius:12px;padding:13px}.sc12-card:not(:last-child):after{content:'→';position:absolute;right:-12px;top:42%;color:#ebbd77;font-weight:bold;z-index:2}.sc12-card b,.sc12-card small{display:block}.sc12-card small{margin-top:7px;color:#bcd1dc}.sc12-icon{font-size:22px;color:#f4bc6b}.sc12-gate{border-color:#d59c5a;background:#3e3029}.sc12-live{border-left:3px solid #e6b368;padding:9px 11px;background:#263b47;margin-bottom:12px}.sc12-plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.sc12-plan span{background:#243e4a;padding:8px;border-radius:7px;font-size:12px}.sc12-foot{font-size:11px;color:#b7cbd5;margin:12px 0 0}.sc12-pulse{animation:sc12pulse 1.4s ease-in-out infinite}@keyframes sc12pulse{50%{opacity:.5;transform:translateY(-3px)}}@media(max-width:620px){.sc12-flow{grid-template-columns:1fr;gap:8px}.sc12-card{min-height:auto}.sc12-card:not(:last-child):after{content:'↓';right:50%;top:auto;bottom:-13px}.sc12-plan{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.sc12-pulse{animation:none}}
+</style><div class="sc12"><div class="sc12-tabs">${b('mode-config',t('Cấu hình','Configuration'),false,mode==='config')}${b('mode-runtime',t('Tín hiệu đang xảy ra','Runtime threat'),false,mode==='runtime')}</div>
+<div class="sc12-flow"><div class="sc12-card"><div class="sc12-icon sc12-pulse">◆</div><b>${t('Finding từ SCC','SCC finding')}</b><small>${t('Xem loại, tài nguyên và dự án','Inspect category, resource and project')}</small></div><div class="sc12-card"><div class="sc12-icon">◇</div><b>${decision}</b><small>${mode==='runtime'?t('Không có playbook sửa tự động','No automated remediation playbook'):t('Hỏi trước, rồi chọn đúng hướng','Ask first, then route')}</small></div><div class="sc12-card ${phase===1&&intent==='no'?'sc12-gate':''}"><div class="sc12-icon">${phase===1&&intent==='no'?'⏸':'✓'}</div><b>${outcome}</b><small>${t('Chỉ là mô phỏng','Illustration only')}</small></div></div>
+<div class="sc12-live" role="status">${note}</div>${mode==='config'&&intent==='no'&&phase>0?`<div class="sc12-plan"><span>${t('Dự án + tài nguyên','Project + resource')}</span><span>${managed?t('Sửa cấu hình IaC','Change IaC configuration'):t('Thay đổi hẹp nhất','Narrowest change')}</span><span>${t('Kiểm tra + hoàn tác','Verify + rollback')}</span><span>${t('Tác động có thể xảy ra','Possible impact')}</span></div>`:''}
+<div class="sc12-actions">${mode==='config'?b('yes',t('Có chủ ý','Intentional'),false,intent==='yes')+b('no',t('Ngoài ý muốn','Unexpected'),false,intent==='no'):''}${mode==='config'&&intent==='no'?b('iac',managed?t('IaC: Có','IaC: Yes'):t('IaC: Không','IaC: No'),false,managed)+b('draft',t('Lập kế hoạch','Draft plan'))+b('review',t('Giả sử đã duyệt','Simulate approval'),phase<1):''}${b('reset',t('Làm lại','Reset'))}</div><p class="sc12-foot">${t('Minh họa: không đọc hay thay đổi hệ thống. Duyệt trong ví dụ không phải duyệt thật.','Illustration: no system is read or changed. Example approval is not real consent.')}</p></div>`;
+return [t('Từ finding đến kế hoạch an toàn','From finding to a safe plan'),t('Chọn một tình huống và xem điểm dừng trước khi thay đổi.','Choose a scenario and see the stop before any change.'),html,/Google Cloud Security Command Center Remediation/i,key=>{if(key==='mode-config'||key==='mode-runtime'){s.sccMode=key.slice(5);s.sccIntent='';s.sccPhase=0}else if(key==='yes'||key==='no'){s.sccIntent=key;s.sccPhase=0}else if(key==='iac'){s.sccManaged=!managed;s.sccPhase=0}else if(key==='draft'){s.sccPhase=1}else if(key==='review'){s.sccPhase=2}else if(key==='reset'){s.sccMode='config';s.sccIntent='';s.sccManaged=false;s.sccPhase=0}}];
+});
+
+add('agent-platform-alert-configuration',/Agent Platform Alert Configuration/i,({s,t})=>{
+const category=s.alertCategory||'reliability', phase=s.alertPhase||0, otel=!!s.alertOtel, quality=category==='quality', ready=quality||otel;
+const choices=[['reliability',t('Độ tin cậy','Reliability')],['quality',t('Chất lượng','Quality')],['cost',t('Chi phí','Cost')],['safety',t('An toàn','Safety')],['security',t('Bảo mật','Security')]];
+const details={reliability:[5,t('Độ trễ, lỗi và các cuộc gọi','Latency, errors and calls')],quality:[3,t('Câu trả lời, dùng công cụ, ảo giác','Response, tool use, hallucination')],cost:[1,t('Token tăng bất thường','Unusual token burn')],safety:[1,t('Chính sách an toàn bị kích hoạt','Safety policy triggers')],security:[1,t('Quyền bị từ chối','Permission denials')]};
+const button=(key,label,disabled=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''}>${label}</button>`;
+const tabs=choices.map(([key,label])=>`<button type="button" data-act="cat-${key}" aria-pressed="${category===key}">${label}</button>`).join('');
+const status=phase===0?t('Chọn nhóm và kiểm tra nguồn tín hiệu.','Choose a group and check its signal source.'):!ready?t('Không có tín hiệu: agent cần phát OpenTelemetry trước.','No signal: the agent needs OpenTelemetry first.'):phase===1?t('Kiểm tra phạm vi và cảnh báo đã có để tránh trùng.','Check scope and existing policies to avoid duplicates.'):phase===2?t('Bản thiết kế Terraform đã sẵn sàng để kiểm tra; chưa triển khai.','The Terraform design is ready to validate; nothing is deployed.'):t('Tín hiệu mẫu vượt ngưỡng và chuông sáng.','A sample signal crosses the threshold and the bell lights up.');
+const html=`<style>
+.al10{background:linear-gradient(135deg,#111b32,#132c35);border:1px solid #365467;border-radius:14px;padding:16px;color:#eef8fa;font-size:14px;line-height:1.4}
+.al10-tabs,.al10-actions{display:flex;flex-wrap:wrap;gap:7px}.al10 button{background:#1b3444;color:#eef8fa;border:1px solid #527986;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}.al10 button[aria-pressed="true"]{background:#17665e;border-color:#75ddc7}.al10 button:disabled{opacity:.4;cursor:not-allowed}
+.al10-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}.al10-card{position:relative;border:1px solid #426375;border-radius:10px;background:#142437;padding:12px;min-height:112px}.al10-card.active{border-color:#65d9c2;background:#183b41}.al10-card small{display:block;color:#b8d0d8;margin-top:6px;overflow-wrap:anywhere}.al10-icon{font-size:25px;display:block;color:#75dfce}.al10-card:not(:last-child):after{content:'→';position:absolute;right:-10px;top:42%;z-index:2;background:#152b37;color:#a9e8da;border-radius:50%;padding:0 2px}.al10-card.active .al10-icon{animation:al10-pulse .7s ease both}.al10-note{background:#1b3442;border-left:3px solid #70d7c2;padding:10px;margin:12px 0;border-radius:4px}.al10-foot{color:#b8d0d8;font-size:12px;margin:10px 0 0}
+@keyframes al10-pulse{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1)}}@media(max-width:620px){.al10-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.al10-card:nth-child(2):after{content:''}}@media(prefers-reduced-motion:reduce){.al10-card.active .al10-icon{animation:none}}
+</style><div class="al10"><div class="al10-tabs">${tabs}</div>
+<div class="al10-flow"><div class="al10-card ${ready?'active':''}"><span class="al10-icon">◉</span><b>${t('Agent phát tín hiệu','Agent emits signals')}</b><small>${quality?t('Vertex AI Online Monitor','Vertex AI Online Monitor'):(otel?'OpenTelemetry ✓':t('OpenTelemetry tắt','OpenTelemetry off'))}</small></div>
+<div class="al10-card ${phase>=1&&ready?'active':''}"><span class="al10-icon">⌕</span><b>${t('Kiểm tra trước','Preflight check')}</b><small>${t('Phạm vi & cảnh báo đã có','Scope & existing policies')}</small></div>
+<div class="al10-card ${phase>=2?'active':''}"><span class="al10-icon">▤</span><b>${details[category][0]} ${t('chính sách','policies')}</b><small>${details[category][1]}<br>Terraform .tf</small></div>
+<div class='al10-card ${phase>=3?"active":""}'><span class='al10-icon'>${phase>=3?"&#128276;":"&#9831;"}</span><b>${t("Cảnh báo","Alert")}</b><small>${phase>=3?t("Đã vượt ngưỡng","Threshold reached"):t("Chờ tín hiệu","Waiting for signal")}</small></div></div>
+<div class="al10-note" role="status">${status}</div><div class="al10-actions">${button('otel',otel?t('Tắt OpenTelemetry','Turn OpenTelemetry off'):t('Bật OpenTelemetry','Turn OpenTelemetry on'))}${button('check',t('Kiểm tra nguồn','Check source'))}${button('build',t('Soạn .tf','Draft .tf'),phase<1||!ready)}${button('test',t('Thử tín hiệu','Test signal'),phase<2)}${button('reset',t('Làm lại','Reset'))}</div>
+<p class="al10-foot">${t('Minh họa, không đọc hệ thống hay tạo tài nguyên. Quality dùng Vertex AI Online Monitor; triển khai thực tế và telemetry có thể phát sinh chi phí.','Illustration only: no system is read and no resource is created. Quality uses a Vertex AI Online Monitor; real deployment and telemetry may incur costs.')}</p></div>`;
+return [t('Thiết kế chuông cảnh báo cho agent','Design an agent alert'),t('Từ tín hiệu đến chính sách: chọn một nhóm rồi thử từng bước.','From signal to policy: pick a group and try each step.'),html,/Agent Platform Alert Configuration/i,key=>{if(key.startsWith('cat-')){s.alertCategory=key.slice(4);s.alertPhase=0}else if(key==='otel'){s.alertOtel=!otel;s.alertPhase=0}else if(key==='check'){s.alertPhase=1}else if(key==='build'&&phase>=1&&ready){s.alertPhase=2}else if(key==='test'&&phase>=2){s.alertPhase=3}else if(key==='reset'){s.alertCategory='reliability';s.alertOtel=false;s.alertPhase=0}}];
+});
+
+add('mldiagnostics-byo-profile',/Register existing standalone/,({s,t})=>{
+  const local=s.byoSource==='local', phase=s.byoPhase||0;
+  const control=(key,label,disabled=false)=>`<button type="button" data-act="${key}" ${disabled?'disabled':''}>${label}</button>`;
+  const choose=(key,label,on)=>`<button type="button" data-act="${key}" aria-pressed="${on}">${label}</button>`;
+  const lit=n=>phase>=n?' lit':'';
+  const info=[local?t('Tệp ở máy cần đưa vào Cloud Storage; xem trước bằng dry-run.','Local traces need a Cloud Storage staging folder; preview with a dry run.'):t('Dùng thư mục Cloud Storage có thể truy cập, với tiền tố hẹp; không cần sao chép.','Use an accessible, narrow Cloud Storage prefix; no copy is needed.'),local?t('Dry-run chỉ xem trước đường dẫn và tệp tìm thấy, chưa sao chép.','Dry run previews paths and found files without copying.'):t('Kiểm tra tệp .xplane.pb và quyền đọc trên thư mục đã chọn.','Check for .xplane.pb files and read access on the chosen folder.'),local?t('Sau khi kiểm tra, tệp được staging rồi đăng ký thành run chỉ đọc.','After review, traces are staged and registered as a read-only run.'):t('Run chỉ đọc trỏ tới thư mục gốc; không sao chép tệp.','The read-only run points to the original folder; files are not copied.'),t('Danh sách phiên KIND_SCANNED dẫn đến XProf khi dashboard đã sẵn sàng.','KIND_SCANNED sessions lead to XProf once the dashboard is ready.')][phase];
+  const html=`<style>
+    .byo{background:linear-gradient(135deg,#12273c,#101b30);border:1px solid #35556f;border-radius:14px;padding:16px;color:#e7f4ff}
+    .byo-options,.byo-actions{display:flex;gap:7px;flex-wrap:wrap}.byo button{border:1px solid #52728a;background:#1a344b;color:#e7f4ff;padding:7px 10px;border-radius:8px;cursor:pointer}.byo button[aria-pressed="true"]{background:#176d72;border-color:#62e0cf}.byo button:disabled{opacity:.38;cursor:not-allowed}
+    .byo-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:15px 0}.byo-card{position:relative;min-height:110px;padding:10px;border:1px solid #415d73;border-radius:10px;background:#172f42;opacity:.48}.byo-card.lit{opacity:1;border-color:#4dd6c7}.byo-card b,.byo-card small{display:block;overflow-wrap:anywhere}.byo-card small{color:#b5cdd9;margin-top:5px}.byo-icon{font-size:24px;line-height:1.2;color:#67e8d8}.byo-card.lit .byo-icon{animation:byo-pop .5s ease both}.byo-note{border-left:3px solid #53d4c4;background:#1b4151;padding:10px 12px;margin:0 0 12px;border-radius:4px}
+        .byo{font-size:14px;line-height:1.4}.byo button{font-size:13px}.byo-card b{font-size:13px}.byo-card small{font-size:11px}.byo-card:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:40%;z-index:2;color:#79eadb;background:#12283e;border-radius:50%;padding:0 2px}@media(max-width:600px){.byo-card:nth-child(2)::after{content:""}}
+    @keyframes byo-pop{from{opacity:.2;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){.byo-map{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.byo-card.lit .byo-icon{animation:none}}
+  </style><div class="byo">
+    <div class="byo-options">${choose('gcs',t('Cloud Storage','Cloud Storage'),!local)}${choose('local',t('Tệp trên máy','Local file'),local)}</div>
+    <div class="byo-map">
+      <div class="byo-card${lit(0)}"><span class="byo-icon" aria-hidden="true">▤</span><b>.xplane.pb</b><small>${local?t('Tệp trên máy','Local trace'):t('Thư mục nguồn','Source folder')}</small></div>
+      <div class="byo-card${lit(1)}"><span class="byo-icon" aria-hidden="true">▱</span><b>${local?t('Staging','Staging'):t('Không sao chép','Zero copy')}</b><small>${local?t('Dry-run trước','Dry run first'):t('Tiền tố GCS hẹp','Narrow GCS prefix')}</small></div>
+      <div class="byo-card${lit(2)}"><span class="byo-icon" aria-hidden="true">▣</span><b>${t('Run chỉ đọc','Read-only run')}</b><small>MachineLearningRun</small></div>
+      <div class="byo-card${lit(3)}"><span class="byo-icon" aria-hidden="true">◉</span><b>${t('Phiên XProf','XProf session')}</b><small>KIND_SCANNED</small></div>
+    </div><p class="byo-note" role="status">${info}</p>
+    <div class="byo-actions">${control('preview',local?t('Xem dry-run','Preview dry run'):t('Kiểm tra nguồn','Check source'))}${control('register',t('Đăng ký run','Register run'),phase<1)}${control('scan',t('Quét phiên','Scan sessions'),phase<2)}${control('reset',t('Làm lại','Reset'))}</div>
+  </div>`;
+  return [t('Đưa trace có sẵn vào XProf','Bring existing traces into XProf'),t('Chọn nguồn và xem đường đi minh họa; không đọc, sao chép hay đăng ký tệp thật.','Choose a source to explore an illustration; no real file is read, copied or registered.'),html,/Register existing standalone/,key=>{if(key==='gcs'||key==='local'){s.byoSource=key;s.byoPhase=0;}else if(key==='preview'){s.byoPhase=1;}else if(key==='register'&&phase>=1){s.byoPhase=2;}else if(key==='scan'&&phase>=2){s.byoPhase=3;}else if(key==='reset'){s.byoPhase=0;}}];
+});
+add('litert-google-tensor',/Google Tensor AOT-compiled/,({s,t})=>{
+
+    const step=s.litert||0, active=step===4?2:step, ready=step>0&&step<4;
+    const labels=[t('Mô hình gốc','Plain model'),t('Bản cho TPU','Compiled for TPU'),t('Kiểm thử trên Pixel','Tested on Pixel'),t('Kế hoạch tích hợp Android','Android integration plan'),t('Đo LLM đã biên dịch','Benchmark compiled LLM')];
+    const details=[t('Biên dịch mô hình .tflite để chuẩn bị cho Google Tensor TPU.','Compile a .tflite model for Google Tensor TPU.'),t('Bản đã biên dịch có thể được kiểm thử hoặc đưa vào kế hoạch ứng dụng.','The compiled model can be benchmarked or planned for an app.'),t('Benchmark đo thời gian TPU; có thể so sánh CPU. Đây không phải kết quả đo thật.','Benchmark measures TPU timing; CPU comparison is optional. This is not a real measurement.'),t('Gói gồm model, NPU runtime và Kotlin loader; sau đó xác minh trên Pixel.','The package plan combines the model, NPU runtime and Kotlin loader, then verifies on Pixel.'),t('Nhánh riêng cho LLM đã biên dịch: đo token/giây, thời gian tới token đầu và bộ nhớ.','For a precompiled LLM, measure tokens per second, time to first token and memory.')];
+    const nodes=[t('Model','Model'),t('Biên dịch','Compile'),t('Pixel','Pixel'),t('Ứng dụng','App')].map((v,i)=>'<div class="lt-node'+(i===active?' lt-on':'')+'"><b>'+(i+1)+'</b><span>'+v+'</span></div>').join('<span aria-hidden="true">→</span>');
+    const action=(key,label,disabled)=>'<button type="button" data-act="'+key+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+    return [t('Từ model tới Pixel','From model to Pixel'),t('Bấm các bước để xem quy trình minh họa; không chạy hay đo mô hình thật.','Choose steps to explore the illustrated workflow; no real model is run or measured.'),'<style>.lt-track{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.lt-node{display:flex;align-items:center;gap:.4rem;border:1px solid #789;border-radius:12px;padding:.65rem;opacity:.55}.lt-node b{display:grid;place-items:center;border-radius:50%;width:1.7rem;height:1.7rem;background:#35566a;color:white}.lt-node.lt-on{opacity:1;border-color:#32a8a0;box-shadow:0 0 0 2px #32a8a066}.lt-token{margin:1rem 0;padding:1rem;border-radius:14px;background:#123d4a;color:#fff;animation:lt-arrive .45s ease both}.lt-token strong{display:block;font-size:1.1em}.lt-controls{display:flex;flex-wrap:wrap;gap:.5rem}.lt-controls button{padding:.55rem .8rem;border-radius:8px;cursor:pointer}.lt-controls button:disabled{opacity:.45;cursor:not-allowed}@keyframes lt-arrive{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.lt-token{animation:none}}</style><div class="lt-track">'+nodes+'</div><div class="lt-token" role="status" aria-live="polite"><strong>'+labels[step]+'</strong><span>'+details[step]+'</span></div><div class="lt-controls">'+action('compile',t('Biên dịch','Compile'),false)+action('bench',t('Benchmark Pixel','Benchmark Pixel'),!ready)+action('package',t('Gói Android','Android package'),!ready)+action('llm',t('Đo LLM','Benchmark LLM'),false)+action('reset',t('Làm lại','Reset'),false)+'</div>',/Google Tensor AOT-compiled/,key=>{if(key==='compile')s.litert=1;else if(key==='bench'&&ready)s.litert=2;else if(key==='package'&&ready)s.litert=3;else if(key==='llm')s.litert=4;else if(key==='reset')s.litert=0;}];
+    });
+    add('orca-chat-visuals',/ORCA_CHAT_SCRATCH_DIR/,({s,t})=>{
  const locked=s.lock,open=s.open&&!locked;
  const bars=[26,52,39,84,63,96].map((n,i)=>'<i style="height:'+n+'%;animation-delay:'+i*60+'ms"></i>').join('');
  return [t('Chèn biểu đồ tương tác vào câu trả lời của Orca','Embed interactive charts in Orca replies'),
@@ -455,6 +911,1530 @@ add('developer-device-platform-device-streaming',/Device Streaming/,({s,t})=>{
  return [t('Mượn điện thoại Android từ xa để xem trên máy tính','View a remote Android phone on your computer'),t('Chọn chiếc Pixel còn trống, xác nhận rồi mở màn hình từ xa. Phiên thật có tính phí. Hình minh họa này không đặt máy.','Choose the available Pixel, confirm and open the remote screen. Real sessions cost money. This preview never books a device.'),
  '<div class="ox-stream"><div>'+(m?'<div class="ox-pixel">'+(m>=2?landscape:'<span>●</span>')+'</div>Pixel 8 · Android 14':button('go','<div class="ox-pixel"><span>●</span></div>Pixel 8 · Android 14','ox-handset'))+'</div><i class="'+(m===3?'ox-linked':'')+'"></i><div class="ox-monitor">'+(m===3?landscape:'')+'<small>'+[t('Máy còn trống','Available'),t('Phiên thật sẽ tính phí. Tiếp tục minh họa?','Real sessions are billed. Continue preview?'),t('Máy đã sẵn sàng','Device active'),t('Đang xem từ xa','Viewing remotely')][m]+'</small>'+button('advance',[t('Chọn Pixel 8','Choose Pixel 8'),t('Xác nhận minh họa','Confirm preview'),t('Kết nối','Connect'),t('Trả máy','Release device')][m])+(m===1?button('cancel',t('Hủy','Cancel')):'')+'</div></div>',[/Check Device Availability/,/Explicit User Confirmation Required/,/state.*ACTIVE/,/Viewing the Device Screen/][m],k=>s.mode=k==='cancel'?0:(m+1)%4];
 });
+{
+// Illustrations use fictional, in-memory records. No network requests or credentials.
+add('google-analytics-admin-api-basics',/Manage property data retention/,({s,t})=>{
+ const items=[t('Trang bán hàng','Shop site'),t('Ứng dụng','App')],m=s.mode,weeks=s['keep'+m]?14:2;
+ return [t('Chọn thời gian giữ dữ liệu cho từng trang và ứng dụng','Set a retention period for each site and app'),t('Chọn một nguồn trong Google Analytics rồi bấm dải lịch. Các tháng sáng màu là dữ liệu sự kiện được giữ trong ví dụ.','Choose a Google Analytics property, then tap the calendar strip. Lit months represent retained event data.'),
+ '<div class="ad7-history">'+select(t('Nguồn dữ liệu','Property'),'mode',items,m)+button('keep',Array.from({length:14},(_,i)=>'<i style="--h:'+(26+(i*39)%72)+'%;--d:'+i*24+'ms" class="'+(14-i<=weeks?'lit':'')+'"></i>').join('')+'<strong>'+weeks+t(' tháng',' months')+' ↔</strong>')+'<small>'+t('14 tháng trước','14 months ago')+'</small><small>'+t('Hiện tại','Now')+'</small></div>',/Manage property data retention/,k=>{if(k==='keep')s['keep'+m]=!s['keep'+m]}];
+});
+add('google-publisher-tag-migrate-to-setconfig',/collapseDiv/,({s,t})=>{
+ const empty=s.empty;
+ return [t('Đổi cách cài quảng cáo mà vẫn giữ đúng bố cục trang','Migrate ads without changing the page layout'),t('Bấm vào quảng cáo để thử lúc không có nội dung. Đổi sang cấu hình mới và kiểm tra khoảng trống có thu lại như cũ không.','Tap the ad to simulate no fill. Switch to the new configuration and check that the gap still closes.'),
+ '<div class="ad7-news">'+button('new',s.new?t('✓ Cấu hình mới · Đổi lại','✓ New settings · Switch back'):t('Cấu hình cũ · Chuyển sang mới','Old settings · Migrate'))+'<h3>'+t('Nhật báo ven biển','Coastal Daily')+'</h3><hr><b>'+t('Đường ven biển mở lại vào sáng nay','Coastal road reopens this morning')+'</b>'+button('empty',empty?t('＋ Hiện quảng cáo','＋ Restore ad'):t('QUẢNG CÁO　×','ADVERTISEMENT　×'),empty?'ad7-folded':'ad7-space')+'<div></div><output>'+ (empty?t('Đã thu khoảng trống','Empty space collapsed'):t('Có quảng cáo','Ad filled'))+' · '+(s.new?'ON_NO_FILL':'collapseEmptyDivs()')+'</output></div>',/Collapse empty divs \(on no fill\)/];
+});
+add('google-mobile-ads-android-migrate-to-next-gen',/Next-Gen SDK/,({s,t})=>{
+ const m=s.mode;
+ return [t('Thay bộ quảng cáo cũ trong ứng dụng Android','Replace the ad library in an Android app'),t('Bấm linh kiện trong điện thoại để thay bộ cũ, nối lại phần hiển thị rồi kiểm tra ứng dụng có lắp ráp được không.','Tap the part inside the phone to replace the old library, reconnect the display and check the build.'),
+ '<div class="ad7-chip"><div class="ad7-glass">'+(m===3?t('✓ Ứng dụng đã tạo được','✓ App builds successfully'):t('Màn hình quảng cáo','Ad display'))+'</div><i class="'+(m>=2?'lit':'')+'"></i>'+button('next','<small>'+(m?'Next-Gen':'Google Mobile Ads')+'</small>'+[t('Thay bộ cũ','Replace library'),t('Nối lại màn hình','Reconnect display'),t('Kiểm tra bản dựng','Check build'),t('↺ Làm lại','↺ Reset')][m])+'</div>',[/Replace .*play-services-ads/,/Refactor the codebase/,/Verify and Build/,/successful clean build/][m],()=>s.mode=(m+1)%4];
+});
+add('data-manager-api-event-ingestion',/IngestEventsRequest/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kiểm tra đơn hàng trước khi ghi nhận vào quảng cáo','Check a purchase before recording an ad conversion'),t('Bấm vào hóa đơn để kiểm tra, gửi mẫu rồi tra kết quả. Mã biên nhận chỉ cho biết Google đã nhận yêu cầu.','Tap the receipt to validate, simulate sending and check the outcome. A receipt ID only confirms that Google received the request.'),
+ '<div class="ad7-slip">'+button('next','<small> #028　·　'+t('ĐƠN HÀNG MẪU','SAMPLE ORDER')+'</small><h3>'+t('Túi vải','Canvas bag')+'　× 1</h3><b>180.000 ₫</b><hr><strong>'+[t('Kiểm tra đơn','Check order'),t('Hợp lệ · Gửi thử','Valid · Simulate upload'),t('Đã nhận #A8 · Tra sau 30 phút','Received #A8 · Check after 30 min'),t('✓ Đã ghi nhận · Làm lại','✓ Processed · Reset')][m]+'</strong>')+'</div>',[/Support Validation/,/without actually uploading/,/at least 30 minutes/,/Retrieve Request Status/][m],()=>s.mode=(m+1)%4];
+});
+add('data-manager-api-setup',/Data Manager API Setup/,({s,t})=>{
+ const m=s.mode;
+ return [t('Chuẩn bị máy để kết nối Google Data Manager','Prepare a computer for Google Data Manager'),t('Bấm từng đầu cắm đang sáng. Cần bật dịch vụ, xác minh tài khoản và cài công cụ trước khi kết nối. Ví dụ không dùng thông tin đăng nhập.','Tap the lit plug to enable the service, authenticate and install the tools. No credentials are used.'),
+ '<div class="ad7-patch"><strong>Google Data Manager</strong><div>'+[t('Dịch vụ','Service'),t('Tài khoản','Account'),t('Công cụ','Tools')].map((l,i)=>'<button data-act="plug'+i+'" '+(i===m?'':'disabled')+' class="'+(i<m?'live':'')+'"><i></i>'+l+'</button>').join('')+'</div>'+(m===3?button('reset',t('✓ Đã sẵn sàng · Rút dây','✓ Ready · Unplug')):t('Đã nối ','Connected ')+m+'/3')+'</div>',[/Enable the API/,/Generate Application Default/,/Install Client/,/Install Client/][m],k=>s.mode=k==='reset'?0:m+1];
+});
+add('google-ads-api-quickstart',/retrieve campaigns/,({s,t})=>{
+ const m=s.mode;
+ return [t('Lấy danh sách chiến dịch đầu tiên từ Google Ads','Read your first Google Ads campaign list'),t('Mở khóa tài khoản mẫu, chọn cách kết nối rồi lấy danh sách. Không có chiến dịch thật nào bị thay đổi.','Unlock the sample account, choose a connection and read its campaigns. Live campaigns stay untouched.'),
+ '<div class="ad7-ads"><header>Google Ads　/　'+t('Cửa hàng Mây','May Store')+'</header>'+(m===0?button('go','▣　'+t('Xác minh tài khoản mẫu','Verify sample account')):m===1?select(t('Kết nối bằng','Connect with'),'lang',['Python','Java','REST'],s.lang||0)+button('go',t('Lấy chiến dịch ↓','Fetch campaigns ↓')):'<p>●　'+t('Tìm kiếm mùa hè','Summer search')+'</p><p>●　'+t('Ra mắt túi vải','Bag launch')+'</p>'+button('go','↺ '+['Python','Java','REST'][s.lang||0]))+'</div>',[/Obtain Google Ads API Credentials/,/Choose Your Integration Strategy/,/retrieve campaigns/][m],k=>{if(k==='go')s.mode=(m+1)%3}];
+});
+add('google-ads-api-mcp-setup',/Google Ads MCP Server/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kết nối trợ lý AI với Google Ads để hỏi về tài khoản','Connect an AI assistant to Google Ads'),t('Bấm đầu nối trong khung trò chuyện rồi hỏi thử. Lần tra đầu trả về mã tài khoản. Muốn biết tên, trợ lý phải tra tiếp.','Tap the connector and ask the assistant. The first lookup returns IDs. A second query gets the account name.'),
+ '<div class="ad7-chat"><small>✦　'+t('Trợ lý của bạn','Your assistant')+'</small>'+(m?'<p>✓ Google Ads</p>':'')+(m>=2?'<p>'+t('Bạn có quyền xem tài khoản 123 456 7890.','You can access account 123 456 7890.')+'</p>':'')+(m===3?'<p>'+t('Tên tài khoản là Tiệm Mây.','The account is May Store.')+'</p>':'')+button('next',[t('⊕ Kết nối Google Ads mẫu','⊕ Connect demo Google Ads'),t('Tôi xem được tài khoản nào?','Which accounts can I access?'),t('Tài khoản đó tên gì?','What is its name?'),t('Ngắt kết nối','Disconnect')][m])+'</div>',[/Install and Verify/,/list_accessible_customers/,/customer IDs only/,/search_search/][m],()=>s.mode=(m+1)%4];
+});
+add('ios-app-growth-developer',/iOS Universal Links/,({s,t})=>{
+ const m=s.mode;
+ return [t('Mở đúng sản phẩm trong ứng dụng khi khách bấm liên kết','Open a product directly in the iPhone app'),t('Chạm vào liên kết trong tin nhắn, rồi đặt hàng thử để xem ứng dụng ghi nhận lượt mua.','Tap the link in the message, then try a purchase to see the app record it.'),
+ '<div class="ad7-iphone"><small>09:41　　　　▮▮▮</small>'+(m?'<h3>'+t('Tiệm Mây','May Store')+'</h3><div class="ad7-tote">M</div><b>'+t('Túi vải xanh','Blue tote')+'</b>':'<p>'+t('Mẫu túi bạn thích đã có hàng rồi!','Your favorite bag is back!')+'</p>')+button('next',['may.example/tui-xanh ↗',t('Mua thử','Try purchase'),t('✓ Đã ghi nhận 1 lượt mua · ↺','✓ 1 purchase recorded · ↺')][m])+'</div>',m===2?/Conversion Tracking/:/Deep Linking/,()=>s.mode=(m+1)%3];
+});
+add('google-ads-api-account-diagnostics',/lost opportunities due to ad rank/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm lý do quảng cáo bỏ lỡ lượt hiển thị','See why ads miss chances to appear'),t('Mỗi ô là một cơ hội hiển thị. Bấm vào phần màu cam hoặc tím để tìm lý do quảng cáo không xuất hiện.','Each square is a chance to appear. Tap the orange or purple group to investigate missed impressions.'),
+ '<div class="ad7-share"><div>'+[55,30,15].map((n,i)=>button(i,'<span>'+Array.from({length:n},(_,k)=>'<i style="--d:'+k*8+'ms"></i>').join('')+'</span>'+[t('Đã hiện','Shown'),t('Ngân sách','Budget'),t('Thứ hạng','Rank')][i]+' '+n+'%',m===i?'pick':'')).join('')+'</div><output>'+[t('Quảng cáo xuất hiện 55 lần trên 100 cơ hội.','The ad appeared in 55 of 100 opportunities.'),t('30 lần bị bỏ lỡ vì giới hạn chi tiêu. Kiểm tra ngân sách chiến dịch.','30 opportunities lost to budget. Check the spending cap.'),t('15 lần do thứ hạng thấp. Kiểm tra giá thầu và độ phù hợp của quảng cáo.','15 opportunities lost to rank. Check the bid and ad relevance.')][m]+'</output></div>',/analyze impression share metrics/,k=>s.mode=+k];
+});
+add('data-manager-api-audience-ingestion',/remove specific users/,({s,t})=>{
+ const people=['An','Mai','Vy','Nam','Hà','Minh'],mask=s.mask??19;
+ return [t('Thêm hoặc gỡ từng người khỏi nhóm quảng cáo','Add or remove people from an ad audience'),t('Chạm vào từng chân dung mẫu để thay đổi nhóm. Dấu tích cho biết ai đang nằm trong danh sách.','Tap a sample portrait to change membership. Check marks show who is in the audience.'),
+ '<div class="ad7-faces">'+people.map((p,i)=>'<button data-act="'+i+'" aria-pressed="'+!!(mask&(1<<i))+'" style="--skin:'+['#b77255','#d5926b','#f2c394'][i%3]+';--shirt:hsl('+i*60+' 48% 54%)"><i></i>'+p+(mask&(1<<i)?' ✓':' ＋')+'</button>').join('')+'</div><center>'+t('Nhóm hiện có ','Audience size ')+people.filter((_,i)=>mask&(1<<i)).length+'/6</center>',/remove specific users/,k=>s.mask=mask^(1<<k)];
+});
+add('data-manager-api-troubleshooting',/record_indices/,({s,t})=>{
+ const m=s.mode;
+ return [t('Gửi lại đúng đơn bị lỗi, tránh gửi trùng cả danh sách','Retry only the order that failed'),t('Chạm vào dấu lỗi trong bảng kết quả rồi sửa bản ghi. Chỉ gửi lại đến nơi đã từ chối đơn.','Tap the error in the delivery report, correct the record and retry only the failed destination.'),
+ '<div class="ad7-log"><table><thead><tr><th>'+t('Đơn','Order')+'</th><th>Google Ads</th><th>Analytics</th></tr></thead><tbody>'+[1,2,3].map(i=>'<tr><td>#00'+i+'</td><td>'+(i===2?button('next',[t('✕ Sai ngày','✕ Invalid date'),t('Sửa ngày','Fix date'),t('Gửi lại','Retry'),t('✓ Đã nhận · ↺','✓ Received · ↺')][m]):'✓')+'</td><td>✓</td></tr>').join('')+'</tbody></table><output>'+[t('1 lần gửi lỗi','1 failed delivery'),'31/02 → 28/02',t('Chỉ đơn #002 → Google Ads','Only #002 → Google Ads'),t('Đã nhận đủ. Không gửi lại các đơn thành công.','All received. Successful deliveries were left alone.')][m]+'</output></div>',/Resend only the/,()=>s.mode=(m+1)%4];
+});
+
+}
+{
+// Illustrations of Google Agent Platform and Agents CLI. All sample records stay local.
+const ga7Choice=(k,label,on,cls='')=>'<button type="button" data-act="'+k+'" class="'+cls+'" aria-pressed="'+!!on+'">'+label+'</button>';
+const ga7Repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+add('agent-platform-tuning',/Validation Split Confirmation/,({s,t})=>{
+ const cases=['☂','☀','❄','☀','☂','❄','☀','☂','☀','❄'];
+ return [t('Dạy AI bằng ví dụ và dành riêng một phần để kiểm tra','Teach AI with examples and keep a separate test set'),t('Chạm một thẻ thời tiết để dành thẻ đó cho bài kiểm tra. Trong ví dụ chia 90/10 này, AI chỉ học từ chín thẻ còn lại.','Tap a weather card to keep it for the test. In this 90/10 split, AI learns only from the other nine.'),
+ '<div class="ga7 ga7-deck"><div>'+cases.map((c,i)=>ga7Choice(i,'<b>'+c+'</b><small>'+[t('Mưa','Rain'),t('Nắng','Sunny'),t('Tuyết','Snow')]['☂☀❄'.indexOf(c)]+'</small>',i===s.mode)).join('')+'</div><output>'+t('9 thẻ để học　·　1 thẻ kiểm tra','9 for training　·　1 for validation')+'　<b>'+cases[s.mode]+'</b></output></div>',/permission to split the training dataset/,k=>s.mode=+k];
+});
+add('agent-platform-tuning-management',/Getting Details for a Specific Job/,({s,t})=>{
+ const jobs=[t('Dịch thực đơn','Menu translations'),t('Gắn nhãn ảnh','Photo labels'),t('Đọc hóa đơn','Invoice reading')],m=s.mode;
+ return [t('Xem AI nào đang học và AI nào đã học xong','Check which AI models are still training'),t('Bấm một dòng trong sổ theo dõi để xem trạng thái và bộ dữ liệu của lần huấn luyện đó.','Select a training run to see its status and the data it uses.'),
+ '<div class="ga7 ga7-job">'+jobs.map((j,i)=>ga7Choice(i,'<i class="ga7-job'+i+'"></i>'+j+'<small>#0'+(i+1)+'</small>',i===m)).join('')+'<output><b>'+[t('Đang học','Training'),t('Đang chờ','Queued'),t('Đã xong','Completed')][m]+'</b>　'+[t('1.200 món ăn','1,200 dishes'),t('800 bức ảnh','800 photos'),t('950 hóa đơn','950 invoices')][m]+'</output></div>',/Getting Details for a Specific Job/,k=>s.mode=+k];
+});
+add('agent-platform-rag-engine-management',/Retrieving Contexts/,({s,t})=>{
+ const rows=[[t('Bao lâu được đổi hàng?','How long do I have to exchange an item?'),t('Trong vòng 14 ngày sau khi nhận hàng.','Within 14 days of delivery.')],[t('Có cần hóa đơn không?','Do I need a receipt?'),t('Cần hóa đơn hoặc mã đơn hàng.','Bring a receipt or your order number.')],[t('Đổi ở đâu?','Where can I exchange it?'),t('Tại mọi cửa hàng trong hệ thống.','At any of our branches.')]];
+ return [t('Tra câu trả lời ngay trong tài liệu của cửa hàng','Find the answer in the store handbook'),t('Chọn câu hỏi. Trang quy định sẽ tô sáng đúng đoạn chứa câu trả lời.','Pick a question to highlight the passage that answers it.'),
+ '<div class="ga7 ga7-library"><div>'+rows.map(([q],i)=>ga7Choice(i,q,i===s.mode)).join('')+'</div><article><strong>'+t('Quy định đổi hàng','Exchange policy')+'</strong>'+rows.map(([,r],i)=>'<p class="'+(s.mode===i?'ga7-mark':'')+'">'+(i+1)+'. '+r+'</p>').join('')+'</article></div>',/Retrieving Contexts/,k=>s.mode=+k];
+});
+add('agent-platform-model-registry',/Describing a Model/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tra lại từng phiên bản của cùng một AI','Look up different versions of one AI model'),t('Mở từng gáy hồ sơ để xem phiên bản đó nhận diện được những loại trái cây nào.','Open a binder to see which fruit that version recognizes.'),
+ '<div class="ga7 ga7-catalog">'+ga7Repeat(3,i=>ga7Choice(i,'<b>0'+(i+1)+'</b><i></i>',m===i))+'<article><small>'+t('Phân loại trái cây · Bản ','Fruit sorter · Version ')+(m+1)+'</small><div>'+['🍎','🍊','🍐'].slice(0,m+1).join(' ')+'</div><strong>'+[t('Táo','Apples'),t('Táo và cam','Apples and oranges'),t('Táo, cam và lê','Apples, oranges and pears')][m]+'</strong></article></div>',/VERSION_ID/,k=>s.mode=+k];
+});
+add('agent-platform-inference',/Agent Platform GenAI Inference Skill/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đặt câu hỏi cho AI và xem câu trả lời','Ask an AI model a question'),t('Chạm vào câu hỏi để gửi thử cho Gemini. Đây là câu trả lời minh họa, không phát sinh chi phí.','Tap a question to try Gemini. These sample replies incur no charges.'),
+ '<div class="ga7 ga7-chat"><strong>✦　Gemini</strong><div>'+[t('Thủ đô Nhật Bản là gì?','What is the capital of Japan?'),t('Viết “cảm ơn” bằng tiếng Nhật','Say “thank you” in Japanese')].map((q,i)=>ga7Choice(i,q,m===i)).join('')+'</div><output>'+[t('Thủ đô Nhật Bản là Tokyo.','The capital of Japan is Tokyo.'),'ありがとう · Arigatō'][m]+'</output></div>',/Gemini Models/,k=>s.mode=+k];
+});
+add('agent-platform-eval-flywheel',/Optimize & Iterate/,({s,t})=>{
+ const m=s.mode,sets=[[70,90],[95,65],[95,90]],out=[t('Lần đầu · AI còn bỏ sót thông tin.','Baseline · The AI misses details.'),t('Đủ ý hơn, nhưng nhiều câu trả lời sai hơn.','More complete, but less accurate.'),t('Đủ ý hơn và giữ được độ chính xác ban đầu.','More complete with the original accuracy intact.')];
+ return [t('Kiểm tra xem sửa một lỗi có làm AI mắc lỗi khác','Check if a fix makes another answer worse'),t('Bấm các bản sửa trên biểu đồ. Mỗi lần đều dùng cùng bộ câu hỏi và so cả hai tiêu chí.','Compare the revisions on the chart. Each one uses the same questions and both measures.'),
+ '<div class="ga7 ga7-plot"><div>'+sets.map((pair,i)=>ga7Choice(i,pair.map(v=>'<i style="height:'+v+'%">'+v+'</i>').join('')+'<span>'+(i?t('Bản sửa ','Fix ')+i:t('Bản gốc','Original'))+'</span>',m===i)).join('')+'</div><small>'+t('Đủ ý','Completeness')+'　 /　'+t('Chính xác','Accuracy')+'</small><output>'+out[m]+'</output></div>',/no other metric regressed/,k=>s.mode=+k];
+});
+add('agent-platform-endpoint-management',/Traffic Splitting/,({s,t})=>{
+ const n=s.cut??2;
+ return [t('Chia lượt hỏi giữa AI hiện tại và bản mới','Split questions between two AI versions'),t('Bấm vào một chấm để đặt vạch chia. Các chấm xanh lá đi đến bản mới, các chấm xanh dương đến bản cũ.','Tap a dot to move the split. Green requests go to the new model, blue to the original.'),
+ '<div class="ga7 ga7-split"><strong>'+t('Bản mới','New')+'　'+n*10+'%</strong><strong>'+t('Bản cũ','Original')+'　'+(10-n)*10+'%</strong><div>'+ga7Repeat(10,i=>ga7Choice(i,'<i></i><small>'+(i+1)+'</small>',i<n))+'</div><output>'+n+t(' trên 10 lượt hỏi dành cho bản mới.',' of 10 requests go to the new version.')+'</output></div>',/Traffic Splitting/,k=>s.cut=+k===n-1?0:+k+1];
+});
+add('agent-platform-troubleshooting',/PSC Subnet Exhaustion/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm lý do trợ lý bị kẹt khi khởi động','Find out why an assistant is stuck starting up'),t('Chạm vào dãy địa chỉ để đếm chỗ còn trống. Khi tất cả đã có người dùng, trợ lý mới không có địa chỉ để kết nối.','Tap the address bank to count free slots. If every address is taken, a new assistant cannot connect.'),
+ '<div class="ga7 ga7-ports">'+button('count',ga7Repeat(12,i=>'<i style="--d:'+i*45+'ms">'+(m?'✓':i+1)+'</i>'),m?'ga7-scan':'')+'<output>'+(m?t('12 địa chỉ − 12 đang dùng = 0 chỗ trống. Cần thêm địa chỉ.','12 addresses − 12 in use = 0 free. More addresses are needed.'):t('Đang chờ kết nối · Chạm để kiểm tra','Waiting to connect · Tap to inspect'))+'</output></div>',/Usable - Allocated/,()=>s.mode=1-m];
+});
+add('agent-platform-deploy',/Checking Deployment Status/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kiểm tra khi nào AI sẵn sàng nhận câu hỏi','See when an AI model is ready for questions'),t('Chạm vào đồng hồ để kiểm tra từng lần. Chỉ thử gửi câu hỏi khi phiên bản mới đã được đưa vào hoạt động.','Tap the dial for one status check at a time. Send a test question only after deployment finishes.'),
+ '<div class="ga7 ga7-gauge">'+button('check','<i style="--angle:'+[-50,0,52,52][m]+'deg"></i><span>'+[t('Kiểm tra','Check'),t('Đang cài · Kiểm tra lại','Deploying · Recheck'),t('Sẵn sàng · Hỏi thử','Ready · Test'),t('↺ Làm lại','↺ Restart')][m]+'</span>')+(m===3?'<output>✓ '+t('AI đã phản hồi câu hỏi thử.','The model answered the test question.')+'</output>':'')+'</div>',m===3?/Verifying Deployment/:/Checking Deployment Status/,()=>s.mode=(m+1)%4];
+});
+add('google-agents-cli-scaffold',/Create, enhance or upgrade/,({s,t})=>{
+ const has=s.mode,ready=s.done;
+ return [t('Dựng sẵn bộ tệp cho một trợ lý mới hoặc có sẵn','Set up a project around a new or existing assistant'),t('Chọn thư mục trống hoặc thư mục đã có trợ lý rồi mở nó. Tệp đã có sẽ được giữ lại.','Choose an empty folder or one with an existing assistant. Open it to see which files get added.'),
+ '<div class="ga7 ga7-folder">'+select(t('Bắt đầu từ','Start with'),'mode',[t('Thư mục trống','Empty folder'),t('Trợ lý đã viết','Existing assistant')],has)+button('open','<span>'+(has?t('Trợ lý có sẵn','Existing assistant'):t('Dự án mới','New project'))+'</span>'+(ready?'<i>'+t('Cấu hình','Settings')+'</i><i>'+t('Hướng dẫn','Guide')+'</i>':'')+'<b>'+(ready?t('↺ Đóng','↺ Close'):t('Mở và chuẩn bị','Open and prepare'))+'</b>')+'</div>',has?/Hand-written agent code/:/No project:/,k=>s.done=k==='mode'?false:!ready];
+});
+add('google-agents-cli-observability',/See and verify telemetry/,({s,t})=>{
+ const steps=[t('Đọc câu hỏi','Read question'),t('Tra đơn hàng','Look up order'),t('Soạn câu trả lời','Draft reply')],times=[120,680,200];
+ return [t('Tìm xem trợ lý mất thời gian ở đâu','See which part of an answer takes longest'),t('Chọn một đoạn trên dòng thời gian một giây để xem trợ lý đang làm gì và mất bao lâu.','Tap a segment in this one-second sample trace to inspect the work and time spent.'),
+ '<div class="ga7 ga7-time"><small>0 ms　 — — — — — — — — — — — — — — — — —　1 000 ms</small><div>'+times.map((v,i)=>'<button data-act="'+i+'" aria-label="'+steps[i]+'" aria-pressed="'+(s.mode===i)+'" style="flex:'+v+'">'+(i+1)+'</button>').join('')+'</div><output>'+steps[s.mode]+'　<b>'+times[s.mode]+' ms</b></output></div>',/agent, model and tool spans/,k=>s.mode=+k];
+});
+add('google-agents-cli-adk-code',/add a tool/,({s,t})=>{
+ const ready=s.wired;
+ return [t('Cho trợ lý một công cụ để tra hàng còn trong kho','Give an assistant a tool to check stock'),t('Bấm vào phích cắm của kho hàng. Xem trợ lý trả lời cùng một câu hỏi khi có và khi chưa có dữ liệu.','Tap the inventory plug. See how the same question is answered with and without stock data.'),
+ '<div class="ga7 ga7-plug"><article><b>'+t('Còn áo xanh không?','Any blue shirts left?')+'</b><p>'+(ready?t('Còn 3 chiếc màu xanh.','Three blue shirts are left.'):t('Mình chưa xem được kho.','I cannot see the stock yet.'))+'</p></article>'+ga7Choice('wired','<i></i><span>'+t('Kho hàng','Stockroom')+'</span><strong>▣　▣　▣</strong>',ready)+'</div>',/add a tool/];
+});
+add('google-agents-cli-workflow',/Design and spec/,({s,t})=>{
+ const parts=[t('Tra lịch hẹn','Read bookings'),t('Ghi nhớ sở thích','Remember preferences'),t('Hỏi trước khi đặt','Ask before booking')];
+ return [t('Chốt việc trợ lý được phép làm trước khi xây dựng','Decide what your assistant can do before building it'),t('Đánh dấu các yêu cầu trên bản thiết kế trợ lý đặt lịch, rồi duyệt bản mẫu để khóa phạm vi.','Mark the requirements on the booking assistant brief, then approve the sample to lock the scope.'),
+ '<div class="ga7 ga7-brief"><strong>'+t('Trợ lý đặt lịch','Booking assistant')+'</strong>'+parts.map((p,i)=>'<button data-act="'+i+'" aria-pressed="'+!!s['req'+i]+'" '+(s.approved?'disabled':'')+'>'+(s['req'+i]?'☑ ':'☐ ')+p+'</button>').join('')+button('approve',s.approved?t('✓ Đã duyệt · Sửa lại','✓ Approved · Edit'):t('Duyệt bản mẫu','Approve draft'))+'</div>',/spec approval/,k=>{if(k==='approve')s.approved=!s.approved;else if(!s.approved)s['req'+k]=!s['req'+k]}];
+});
+add('google-agents-cli-eval',/a passing mean/,({s,t})=>{
+ const ok=s.fixed;
+ return [t('Tìm câu trả lời sai dù điểm trung bình đã đạt','Spot a bad answer behind a passing average'),t('Mỗi câu phải đạt 8 điểm. Chạm vào câu thứ hai để thử sửa và chấm lại đúng hai câu đó.','Each case needs 8 points. Tap the second answer to fix it and rerun both cases.'),
+ '<div class="ga7 ga7-exam"><header>'+t('Điểm trung bình','Average')+' <b>'+(ok?'9.5':'8')+'/10</b></header><p>✓　'+t('Giờ mở cửa','Opening time')+'　10/10</p>'+ga7Choice('fixed',(ok?'✓':'✕')+'　'+t('Phí giao hàng','Delivery fee')+'　'+(ok?'9':'6')+'/10',ok)+'<output>'+(ok?t('Cả hai câu đều đạt.','Both cases pass.'):t('Còn một câu dưới 8 điểm.','One case is below 8.'))+'</output></div>',/passing mean/];
+});
+add('google-agents-cli-deploy',/Get approval before every deploy/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kiểm tra và duyệt trước khi đưa trợ lý lên mạng','Test and approve an assistant before release'),t('Bấm công tắc để kiểm tra, duyệt bản thử rồi gửi một câu hỏi kiểm chứng. Đây là môi trường minh họa.','Use the switch to check, approve the test release and send a verification question. This is an illustration.'),
+ '<div class="ga7 ga7-console"><div>'+[t('Kiểm thử','Tests'),t('Đã duyệt','Approval'),t('Có phản hồi','Reply')].map((x,i)=>'<span><i class="'+(i<m?'ga7-lit':'')+'"></i>'+x+'</span>').join('')+'</div>'+button('toggle',[t('Chạy kiểm tra','Run tests'),t('Đạt · Duyệt bản thử','Passed · Approve test deploy'),t('Hỏi thử trợ lý','Test the assistant'),t('↺ Bắt đầu lại','↺ Start over')][m])+'</div>',m<2?/Get approval before every deploy/:/Test the deployed agent/,()=>s.mode=(m+1)%4];
+});
+add('google-agents-cli-publish',/Registers deployed agents/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đưa trợ lý đã chạy vào Gemini Enterprise','Make a deployed assistant available in Gemini Enterprise'),t('Chọn trợ lý văn bản để thêm vào Gemini, rồi chạm vào tên trợ lý để thử trò chuyện. Trợ lý giọng nói chưa dùng được theo cách này.','Add the text agent to Gemini and tap its name to test it. Voice assistants cannot use this route.'),
+ '<div class="ga7 ga7-publish"><header>✦　Gemini Enterprise</header>'+(m===0?button('add','＋　'+t('Thêm trợ lý văn bản','Add text assistant')):button('add','◉　'+t('Trợ lý thư viện','Library assistant')))+(m===2?'<p>'+t('Chào bạn! Bạn muốn tìm sách nào?','Hello! What book are you looking for?')+'</p>':'')+'<small>⊘　'+t('Trợ lý giọng nói','Voice assistant')+'</small></div>',m===2?/confirms it answers/:/agent is text-based/,()=>s.mode=(m+1)%3];
+});
+
+}
+{
+// Google data illustrations use fictional records, with a source line per interaction.
+const gd7Note=(text)=>'<output class="gd7-note" aria-live="polite">'+text+'</output>';
+const gd7Switch=(key,text,on,cls='')=>'<button type="button" class="'+cls+'" data-act="'+key+'" aria-pressed="'+!!on+'">'+text+'</button>';
+add('bigquery-migration-metadata-extractor',/BigQuery Migration Metadata Extraction/,({s,t})=>{
+ const sets=[t('Đơn hàng','Orders'),t('Khách hàng','Customers'),t('Sản phẩm','Products')],cols=[5,3,4];
+ const chosen=sets.filter((_,i)=>s['set'+i]);
+ return [t('Kiểm kê kho dữ liệu trước khi chuyển nhà','Inventory a warehouse before moving it'),t('Chạm vào những quyển sổ muốn kiểm kê. Chỉ tên bảng và mô tả các cột đi vào tệp nén. Các đơn hàng thật vẫn ở nơi cũ.','Tap ledgers to include them. Only table and column details go into the archive. The original orders stay put.'),
+ '<div class="gd7 gd7-shelf">'+sets.map((v,i)=>gd7Switch('set'+i,'<b>'+v+'</b><small>'+cols[i]+t(' cột',' columns')+'</small>',s['set'+i])).join('')+'<div><b>ZIP</b>'+chosen.map(x=>'<small>'+x+'</small>').join('')+'</div></div>'+gd7Note(chosen.length+t(' bảng · ',' tables · ')+cols.reduce((a,n,i)=>a+(s['set'+i]?n:0),0)+t(' cột · 0 dòng dữ liệu',' columns · 0 data rows')),/Table data transfer \(out of scope\)/];
+});
+add('bigquery-ai-ml',/BigQuery AI & ML/,({s,t})=>{
+ const forecast=s.forecast,values=[16,19,18,23,24,28,27,30,32,34];
+ return [t('Dự báo lượng đơn từ những ngày đã qua','Forecast orders from past demand'),t('Bấm phần nét đứt trên biểu đồ để xem dự báo ba ngày tới. Số minh họa giúp phân biệt đơn đã nhận và đơn dự kiến.','Tap the dashed area to see a three-day forecast. This sample separates recorded orders from estimates.'),
+ '<div class="gd7 gd7-chart">'+values.slice(0,7).map((n,i)=>'<div><i style="height:'+n*4+'px">'+n+'</i><small>'+(i+1)+'</small></div>').join('')+button('forecast',forecast?values.slice(7).map((n,i)=>'<div><i style="height:'+n*4+'px">'+n+'</i><small>'+(i+8)+'</small></div>').join(''):t('＋ Dự báo','＋ Forecast'))+'</div>'+gd7Note(t('Ngày 1–7 · Đơn đã nhận','Days 1–7 · Actual orders')+(forecast?t('　/　Ngày 8–10 · Dự kiến 96 đơn','　/　Days 8–10 · 96 orders forecast'):'')),/AI\.FORECAST/];
+});
+add('bigtable-basics',/Bigtable Basics/,({s,t})=>{
+ const m=s.mode,activity=[[1,1,2,1,1,2,1,1,1,2],[2,1,1,2,3,4,6,7,8,9],[1,2,1,1,2,1,1,1,1,1],[1,1,2,2,1,2,2,1,2,2]];
+ return [t('Tìm vùng dữ liệu bị truy cập dồn dập','Spot a busy area in a large table'),t('Mỗi hàng là một nhóm dữ liệu, mỗi ô là một phút. Chạm vào dải nóng nhất để xem lượng truy cập tăng thế nào.','Each strip represents a group of records, each tile one minute. Tap the hottest strip to inspect the surge.'),
+ '<div class="gd7 gd7-heat">'+activity.map((a,i)=>gd7Switch(i,String.fromCharCode(i+65)+a.map((v,j)=>'<i style="--h:'+(179-17*v)+';animation-delay:'+j*45+'ms">'+v+'</i>').join(''),m===i)).join('')+'</div>'+gd7Note(String.fromCharCode(m+65)+' · '+activity[m][0]+' → '+activity[m][9]+t(' nghìn lượt/phút',' thousand reads/min')+(m===1?t(' · Tăng gấp 4,5 lần',' · 4.5× increase'):'')),/Key Visualizer/,k=>s.mode=+k];
+});
+add('bigquery-migration-data-exporter',/BigQuery Migration Data Exporter/,({s,t})=>{
+ const fields=[t('Số lượng','Quantity'),t('Đơn giá','Unit price'),t('Thành tiền','Total')],sample=['3','12.50','37.50'],m=s.mode;
+ return [t('Chuẩn bị lệnh xuất dữ liệu để giữ đúng số tiền','Prepare an export that preserves price precision'),t('Chạm vào số trên hóa đơn để xem kiểu dữ liệu sẽ được ghi trong lệnh xuất. Skill tạo tệp lệnh để bạn kiểm tra trước khi chạy.','Tap a receipt value to see how the export script will store it. The skill prepares a script for review.'),
+ '<div class="gd7 gd7-slip"><div><small>№ 0048</small>'+fields.map((v,i)=>gd7Switch(i,v+'<b>'+sample[i]+'</b>',m===i)).join('')+'</div><article><b>export.sql</b><code>CAST('+['qty','price','total'][m]+' AS '+(m?'DECIMAL(10, 2)':'BIGINT')+')</code>'+ (m?t('Giữ hai chữ số sau dấu thập phân','Keep two decimal places'):t('Giữ số lượng là số nguyên','Keep quantities as whole numbers'))+'</article></div>',m?/Decimals, Numbers/:/TINYINT/,k=>s.mode=+k];
+});
+add('bigquery-migration-data-loader',/BigQuery Migration Data Loader/,({s,t})=>{
+ const count=(s.a?12:0)+(s.b?8:0);
+ return [t('Nạp tệp vào BigQuery và kiểm tra số dòng','Load files into BigQuery and check row counts'),t('Bấm để thêm hoặc bỏ từng tệp trong bản mẫu. Đối chiếu số dòng đã có với 20 dòng ở nguồn.','Tap to include or exclude each staged file in this example. Compare the total against 20 source rows.'),
+ '<div class="gd7 gd7-load">'+[['a','orders',12],['b','items',8]].map(([k,label,n])=>gd7Switch(k,'<strong>'+label+'.parquet</strong><span>'+Array.from({length:n},(_,j)=>'<i style="animation-delay:'+j*30+'ms"></i>').join('')+'</span><b>BigQuery · '+(s[k]?n:0)+' / '+n+'</b>',s[k])).join('')+'</div>'+gd7Note(count+' / 20 · '+(count===20?t('Số dòng khớp','Row counts match'):t('Còn thiếu ','Missing ')+(20-count)+t(' dòng',' rows'))),/Run a row-count audit/,k=>s[k]=!s[k]];
+});
+add('bigquery-migration-sql-translator',/BQMS.*SQL Translator/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đổi câu lệnh cũ sang cách viết của BigQuery','Translate an old query into BigQuery syntax'),t('Câu lệnh này điền số 0 khi chưa có giá. Chạm vào phần được gạch chân để dịch, rồi kiểm tra cú pháp trên bản mẫu.','This expression replaces a missing price with zero. Tap the underlined part to translate it, then check the sample syntax.'),
+ '<div class="gd7 gd7-transfer"><small>'+(m?'BigQuery':'Oracle')+' · '+t('Bản mẫu','Preview')+'</small><div>'+button('word',m?'IFNULL':'NVL')+'(price, 0)</div>'+button('step',[t('Dịch phần gạch chân','Translate underlined term'),t('Kiểm tra cú pháp','Check syntax'),t('↺ Xem bản gốc','↺ Show original')][m])+'</div>'+gd7Note([t('Đang dùng cách viết của Oracle','Oracle expression'),t('Đã dịch · Chờ kiểm tra','Translated · Check pending'),t('✓ Cú pháp hợp lệ · Chưa chạy trên dữ liệu thật','✓ Syntax valid · No live data queried')][m]),m===2?/dry-run the result/:/Submit Query/,()=>s.mode=(m+1)%3];
+});
+add('bigquery-troubleshooting',/BigQuery Troubleshooting/,({s,t})=>{
+ const m=s.mode,stats=[[5,5],[35,98],[8,8]],units=['GB','%','GB'],labels=[t('Dữ liệu đọc','Data read'),t('Công suất đang dùng','Capacity used'),t('Bộ nhớ','Memory')];
+ return [t('Tìm lý do cùng một báo cáo hôm nay chạy chậm','Find out why the same report slowed down'),t('Chọn từng cặp thanh để so hôm qua với hôm nay. Hãy tìm phần thay đổi khi báo cáo tăng từ 8 lên 36 giây.','Inspect each pair of bars for yesterday and today. Look for what changed as the report slowed from 8 to 36 seconds.'),
+ '<div class="gd7 gd7-compare">'+stats.map((a,i)=>gd7Switch(i,'<b>'+labels[i]+'</b>'+a.map((v,j)=>'<span style="--w:'+Math.round(v/(i===1?100:10)*100)+'%">'+(j?t('Nay','Today'):t('Qua','Yesterday'))+' · '+v+units[i]+'</span>').join(''),i===m)).join('')+'</div>'+gd7Note(m===1?t('98% công suất đã dùng. Các báo cáo có thể đang phải chờ nhau.','98% of capacity is busy. Reports may be waiting for one another.'):t('Không đổi giữa hai lần chạy. Hãy kiểm tra cặp khác.','No change between runs. Inspect another pair.')),m===1?/System Contention/:/comparative exercise/,k=>s.mode=+k];
+});
+add('spanner-graph-query-tuning',/Deduplicate converging paths/,({s,t})=>{
+ const paths=[25,90,155].map(y=>'<path d="M30 '+y+' C145 '+y+' 160 90 220 90"/><circle cx="30" cy="'+y+'" r="11"/>').join('');
+ return [t('Gộp những lần tra cứu trùng một người','Look up a shared destination just once'),t('Ba giao dịch cùng đến một tài khoản. Bấm vào tài khoản đích để gộp lượt tra cứu mà vẫn giữ cả ba giao dịch.','Three transfers reach the same account. Tap the destination to combine lookups while retaining all three transfers.'),
+ '<div class="gd7 gd7-graph"><svg viewBox="0 0 320 180" fill="none" stroke="#92e6d3" stroke-width="3" aria-hidden="true">'+paths+(s.merge?'<path d="M220 90H320"/>':'<path d="M220 90Q250 90 320 35M220 90H320M220 90Q250 90 320 145"/>')+'</svg>'+gd7Switch('merge','<strong>AC-09</strong><br>'+(s.merge?1:3)+t(' lượt tra',' lookups'),s.merge)+'</div>'+gd7Note(t('Đã giữ đủ 3 giao dịch','All 3 transfers retained')+(s.merge?t(' · Bớt 2 lần tra',' · 2 fewer lookups'):'')),/Deduplicate converging paths/];
+});
+add('dbt-sf-to-bq-translator',/dbt Snowflake to BigQuery Translator/,({s,t})=>{
+ return [t('Chuyển báo cáo và chỉ giữ bản mới nhất của mỗi đơn','Keep the latest order update when migrating a report'),t('Trong báo cáo này, một đơn có hai lần cập nhật. Bấm vào dấu giờ để xem quy tắc loại trùng được giữ khi chuyển sang BigQuery.','One order appears twice in this report. Tap its timestamp to see how the deduplication rule survives the move to BigQuery.'),
+ '<div class="gd7 gd7-dupes"><small>Snowflake → BigQuery</small>'+[['#A7','08:10',t('Đã đặt','Placed')],['#B8','08:40',t('Đã gửi','Shipped')],['#A7','09:15',t('Đã trả tiền','Paid')]].map(([id,time,status],i)=>button('newest','<b>'+id+'</b><time>'+time+'</time>'+status,s.newest&&i===0?'gd7-old':'')).join('')+'</div>'+gd7Note(s.newest?t('2 đơn · #A7 giữ bản 09:15','2 orders · #A7 uses the 09:15 update'):t('3 dòng · #A7 xuất hiện hai lần','3 entries · #A7 appears twice')),/order by \[TIMESTAMP\] desc/];
+});
+add('bigquery-observability',/BigQuery Observability/,({s,t})=>{
+ return [t('Xem báo cáo mất thời gian chờ hay xử lý','Separate a report’s wait time from its run time'),t('Chạm phần màu vàng trên đồng hồ để xem những báo cáo chạy cùng lúc. Màu xanh là lúc báo cáo này thực sự được xử lý.','Tap the amber interval to see what else ran during the wait. The green interval shows actual processing.'),
+ '<div class="gd7 gd7-time"><div>'+gd7Switch('all',t('Chờ 18 giây','18 s waiting'),s.all)+button('go',t('Chạy 6 giây','6 s running'))+'</div><small>0 s　　　　　　　　　24 s</small>'+(s.all?'<p>'+t('Báo cáo khác dùng chung tài nguyên','Other reports sharing capacity')+'</p><i></i><i></i><i></i>':s.detail?'<p>'+t('Đọc dữ liệu 2 giây · Tổng hợp 4 giây','Read for 2 seconds · Summarize for 4 seconds')+'</p>':'<p>'+t('Xem riêng một báo cáo · Tổng 24 giây','Single report · 24 seconds total')+'</p>')+'</div>',s.all?/Diagnostic Transition Logic/:/Single-Job Point-Lookup/,k=>{s.detail=k==='go'?!s.detail:false;s.all=k==='all'?!s.all:false}];
+});
+add('bigquery-migration-validator',/BigQuery Migration Validator/,({s,t})=>{
+ const checked=s.check;
+ return [t('Tìm sai lệch bị che khuất khi tổng tiền vẫn đúng','Catch migration errors even when totals match'),t('Hai bảng đều có tổng 100. Bấm vào tổng để so từng đơn theo mã và xem hai lỗi bù trừ cho nhau.','Both tables total 100. Tap the total to compare matching orders and reveal two offsetting mistakes.'),
+ '<div class="gd7 gd7-audit"><table><thead><tr><th>'+t('Đơn','Order')+'</th><th>'+t('Gốc','Source')+'</th><th>BigQuery</th><th>'+t('Chênh lệch','Difference')+'</th></tr></thead><tbody>'+[20,30,50].map((v,i)=>'<tr><th>#0'+(i+1)+'</th><td>'+v+'</td><td>'+[25,25,50][i]+'</td><td>'+(checked?['+5','−5','✓'][i]:'—')+'</td></tr>').join('')+'</tbody></table>'+button('check','100 = 100　'+(checked?t('↺ Chỉ xem tổng','↺ Totals only'):t('So từng đơn','Compare orders')))+'</div>'+gd7Note(checked?t('Hai đơn lệch 5 theo hai chiều ngược nhau.','Two orders are off by 5 in opposite directions.'):t('Tổng khớp. Chưa kiểm tra từng dòng.','Totals match. Rows not yet checked.')),checked?/Cell-by-cell values/:/offsetting errors/];
+});
+add('spanner-graph-schema-best-practices',/Prevent dangling edges/i,({s,t})=>{
+ const people=['An','Bảo','Chi'],live=people.filter((_,i)=>!s['p'+i]);
+ return [t('Giữ danh sách liên kết đúng khi xóa một hồ sơ','Keep connections consistent when a profile is removed'),t('Bấm một người để ẩn hồ sơ mẫu. Các liên kết của người đó cũng biến mất. Bấm lại để khôi phục ví dụ.','Tap a person to remove their sample profile along with its links. Tap again to reset that profile.'),
+ '<div class="gd7 gd7-social"><svg viewBox="0 0 300 170" preserveAspectRatio="none" aria-hidden="true">'+[[0,1,'M150 30L45 135'],[0,2,'M150 30L255 135'],[1,2,'M45 135H255']].map(([a,b,p])=>s['p'+a]||s['p'+b]?'':'<path d="'+p+'" stroke="#79dac3" stroke-width="3"/>').join('')+'</svg>'+people.map((n,i)=>gd7Switch('p'+i,(s['p'+i]?'+ ':'')+n,!s['p'+i])).join('')+'</div>'+gd7Note(live.length+t(' hồ sơ · ',' profiles · ')+live.length*(live.length-1)/2+t(' liên kết',' links')),/Same-Node-Type Edge Exception/];
+});
+add('bigquery-udfs',/BigQuery User-Defined Functions/,({s,t})=>{
+ const numbers=['912 345 678','(927) 456-789','938.567.890'];
+ return [t('Chuẩn hóa số điện thoại bằng một quy tắc dùng lại','Format phone numbers with one reusable rule'),t('Chạm vào con dấu để bỏ dấu chấm, gạch nối và khoảng trắng rồi thêm mã nước cho cả danh sách mẫu.','Tap the stamp to remove punctuation and spaces and add a country code to every example number.'),
+ '<div class="gd7 gd7-phone"><div>'+numbers.map(n=>'<p>'+(s.stamp?'<b>+84-</b>'+n.replace(/\D/g,''):n)+'</p>').join('')+'</div>'+gd7Switch('stamp',s.stamp?t('↺ Bỏ dấu','↺ Reset'):t('Đóng dấu','Stamp'),s.stamp)+'</div>'+gd7Note(t('Một quy tắc · 3 số điện thoại','One rule · 3 phone numbers')),/normalize_phone/];
+});
+
+}
+{
+// MiniMax • local illustrative data, no uploads or remote generation.
+const mm7=(key,rx,draw)=>add(key,rx,({s,t})=>{
+ const [heading,hint,body,act,anchor]=draw(s,t);
+ return [heading,hint,'<div class="mm7">'+body+'</div>',anchor||rx,act];
+});
+const mm7Cat=(face=0)=>'<svg aria-hidden="true" class="mm7-cat mm7-face'+face+'" viewBox="0 0 150 145"><path d="M37 91Q19 66 30 22L56 37Q75 31 94 37L120 22Q132 68 113 91Q122 103 119 120C109 135 42 135 31 120Q28 105 37 91Z" fill="#ffca78" stroke="#fff4dc" stroke-width="6"/><path d="M28 67Q74 2 122 67" fill="none" stroke="#d68939" stroke-width="5" stroke-dasharray="5 12"/><g fill="#443535">'+(face===1?'<path d="M45 73l8-6 8 6m28 0 8-6 8 6" fill="none" stroke="#443535" stroke-width="5"/>':'<circle cx="53" cy="68" r="5"/><circle cx="97" cy="68" r="5"/>')+'<ellipse cx="75" cy="82" rx="7" ry="'+(face===1?10:5)+'"/></g><path d="M36 81h15m48 0h15" stroke="#f99178" stroke-width="6"/><g class="mm7-arm"><ellipse cx="114" cy="99" rx="11" ry="19" fill="#ffe0a4" stroke="#dc9248" stroke-width="2"/></g>'+(face===2?'<path class="mm7-tears" d="M49 78l-3 12m55-12 3 12" stroke="#73cdff" stroke-width="6" stroke-linecap="round"/>':face===3?'<path class="mm7-heart" fill="#de4b60" d="M75 134L53 112C41 93 65 88 75 103C85 88 109 93 97 112Z"/>':'')+'</svg>';
+mm7('shader-dev',/Realistic lighting|lighting-model.md/,(s,t)=>[
+ t('Chiếu sáng vật thể 3D từ nhiều hướng','Light a 3D object from different angles'),t('Bấm vào quả cầu để di chuyển đèn. Vệt sáng và bóng đổ thay đổi cùng nhau.','Tap the sphere to move the light. Watch the reflection and shadow move together.'),
+ button('side','<span class="mm7-lamp"></span><span class="mm7-orb"></span><b>'+ (s.side?t('Đèn bên phải','Light on the right'):t('Đèn bên trái','Light on the left'))+'</b>','mm7-light '+(s.side?'mm7-right':''))]);
+mm7('buddy-sings',/personality into voice/,(s,t)=>[
+ t('Biến tính cách thú cưng thành giọng hát','Give a pet a singing voice that fits its personality'),t('Chạm vào Mơ để thử hai cá tính. Nhìn nhịp nốt nhạc và mô tả giọng hát mẫu.','Tap Mo to try two personalities. Watch the notes and compare the suggested voices.'),
+ button('sing',mm7Cat(s.sing?1:0)+'<i>♫</i><i>♪</i><i>♬</i><strong>'+ (s.sing?t('Mơ tinh nghịch · Giọng cao, nhịp nhanh','Playful Mo · Bright voice, quick beat'):t('Mơ mơ màng · Giọng ấm, nhịp chậm','Dreamy Mo · Warm voice, slow beat'))+'</strong>','mm7-singer '+(s.sing?'mm7-fast':''))]);
+mm7('flutter-dev',/Responsive breakpoints/,(s,t)=>[
+ t('Để cùng một ứng dụng vừa với ba cỡ màn hình','Fit one app to three screen sizes'),t('Chạm vào màn hình để đổi thiết bị. Cùng sáu bức ảnh tự xếp lại theo chiều rộng.','Tap the screen to change devices. The same six photos rearrange to fit.'),
+ '<button data-act="size" class="mm7-gallery" style="--n:'+(2+s.mode)+';--w:'+ [220,370,580][s.mode]+'px"><b>'+[t('Điện thoại','Phone'),t('Máy tính bảng','Tablet'),t('Máy tính','Desktop')][s.mode]+' ↔</b><span>'+Array.from({length:6},(_,i)=>'<i style="filter:hue-rotate('+i*50+'deg)">'+landscape+'</i>').join('')+'</span></button>',()=>s.mode=(s.mode+1)%3]);
+mm7('minimax-pdf',/Fill form fields in an existing PDF/,(s,t)=>[
+ t('Điền biểu mẫu PDF mà vẫn giữ nguyên bố cục','Fill a PDF without disturbing its layout'),t('Bấm các ô màu xanh để điền dữ liệu mẫu vào đúng chỗ.','Tap the blue fields to insert sample data into the original form.'),
+ '<div class="mm7-form"><small>PDF • 01</small><h3>'+t('Phiếu tham dự','Registration')+'</h3>'+[t('Họ tên','Name'),t('Thành phố','City'),t('Số khách','Guests')].map((v,i)=>'<div>'+v+button(i,s[i]?['An','Melbourne','2'][i]:'＋ '+t('Điền','Fill'))+'</div>').join('')+'<output>'+[0,1,2].filter(i=>s[i]).length+' / 3</output></div>']);
+mm7('frontend-dev',/Phase 5: Build UI/,(s,t)=>[
+ t('Từ bản phác thảo đến trang giới thiệu sản phẩm','Turn a sketch into a product landing page'),t('Chạm vào trang mẫu để thêm hình, lời giới thiệu và chuyển động. Chạm lần nữa để xem khung ban đầu.','Tap the page to add artwork, copy and motion. Tap again for the wireframe.'),
+ button('hero','<small>MIRA　/　01</small><b>'+t('Mang núi rừng về nhà','Bring the forest home')+'</b><i>'+t('Khám phá bộ sưu tập','Explore the collection')+' →</i>'+landscape,'mm7-web '+(s.hero?'':'mm7-wire'))]);
+mm7('minimax-docx',/OVERLAY \(apply styles/,(s,t)=>[
+ t('Áp mẫu trình bày cho tài liệu Word','Restyle a Word document with a template'),t('Bấm vào trang giấy để đổi đồng loạt tiêu đề, khoảng cách và kiểu chữ. Nội dung được giữ nguyên.','Click the paper to restyle headings, spacing and type without changing the text.'),
+ button('style','<small>01 / 06　　DOCX</small><b>'+t('Báo cáo tháng 5','May report')+'</b><strong>'+t('Kết quả bán hàng','Sales results')+'</strong><span>'+t('Số đơn tăng 12% so với tháng trước.','Orders rose 12% from last month.')+'</span><i></i><i></i><i></i>','mm7-doc '+(s.style?'mm7-formatted':''))]);
+mm7('minimax-xlsx',/Every derived value/,(s,t)=>[
+ t('Tự tính lại tổng tiền khi số lượng thay đổi','Recalculate the total when quantities change'),t('Bấm vào số lượng trong bảng tính. Các ô thành tiền và tổng cộng dùng công thức nên đổi theo.','Tap a quantity. Formulas update the line totals and grand total.'),
+ '<table class="mm7-sheet"><thead><tr>'+[t('Mặt hàng','Item'),t('Giá','Price'),t('Số lượng','Quantity'),t('Thành tiền','Amount')].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+[t('Sổ','Notebook'),t('Bút','Pen')].map((x,i)=>'<tr><td>'+x+'</td><td>&#36;'+[5,2][i]+'</td><td>'+button(i,(s[i]||1)+' ↻')+'</td><td>&#36;'+(s[i]||1)*[5,2][i]+'</td></tr>').join('')+'<tr><th colspan="3">'+t('Tổng cộng','Grand total')+'</th><td>&#36;'+((s[0]||1)*5+(s[1]||1)*2)+'</td></tr></tbody></table>',k=>s[k]=(s[k]||1)%5+1]);
+mm7('fullstack-dev',/CreateOrderInput/,(s,t)=>[
+ t('Kết nối nút đặt hàng với danh sách đơn của cửa hàng','Connect checkout to the store’s order list'),t('Bấm đặt hàng trên điện thoại. Khi hệ thống ghi nhận, đơn mới xuất hiện ở quầy.','Place an order on the phone. Once saved, it appears at the counter.'),
+ '<div class="mm7-shop">'+button('pay','<span>☕</span>'+t('Đặt cà phê','Order coffee'))+'<div><b>'+t('Đơn đã nhận','Orders received')+'</b>'+Array.from({length:Math.min(3,1+s.mode)},(_,i)=>'<p>✓　#'+(102+s.mode-i)+'　'+t('Cà phê','Coffee')+'</p>').join('')+'</div></div>',()=>s.mode++]);
+mm7('pptx-generator',/Plan Slide Outline/,(s,t)=>[
+ t('Biến dàn ý thành bài thuyết trình PowerPoint','Turn an outline into a PowerPoint presentation'),t('Bấm vào từng dòng dàn ý để mở trang tương ứng. Trang bìa, số liệu và kết luận có bố cục riêng.','Choose an outline entry to preview its slide. Compare the cover, data and closing layouts.'),
+ '<div class="mm7-outline"><div>'+[t('Trang bìa','Cover'),t('Tăng trưởng','Growth'),t('Kết luận','Summary')].map((x,i)=>button(i,x,i===s.mode?'mm7-pick':'')).join('')+'</div><article>'+[landscape+'<b>'+t('Du lịch xanh','Green travel')+'</b>','<strong>+28%</strong>'+t('lượt đặt chỗ','bookings')+'<small>02</small>','<b>'+t('Mở thêm hai tuyến','Add two routes')+'</b><small>03</small>'][s.mode]+'</article></div>',k=>s.mode=+k]);
+mm7('vision-analysis',/Extracted Text/,(s,t)=>[
+ t('Đọc chữ trong ảnh và tách ra thành văn bản','Extract readable text from an image'),t('Bấm tấm vé để quét. So sánh thông tin trên ảnh với chữ nhận được bên dưới.','Tap the ticket to scan it. Compare the picture with the extracted words below.'),
+ namedAction7('scan',t('Đọc chữ trên vé','Read the ticket'),'<svg viewBox="0 0 420 150" aria-hidden="true"><rect width="420" height="150" rx="12" fill="#ffdd9f"/><path d="M300 0V150" stroke="#79634c" stroke-dasharray="5 5"/><g fill="#3b2925" font-family="Georgia"><text x="24" y="58" font-size="32">FESTIVAL 26</text><text x="24" y="114" font-size="23">18.05　 /　 19:30</text><text x="322" y="90" font-size="34">A12</text></g></svg>', 'mm7-ticket '+(s.scan?'mm7-scan':''))+'<output>'+(s.scan?'FESTIVAL 26 · 18.05 · 19:30 · A12':t('Chưa quét vé','Ticket not scanned'))+'</output>']);
+mm7('react-native-dev',/tab navigation/,(s,t)=>[
+ t('Tạo thanh chuyển trang cho ứng dụng điện thoại','Build bottom navigation for a mobile app'),t('Bấm các mục ở cạnh dưới điện thoại để chuyển giữa ảnh, nội dung đã lưu và hồ sơ.','Use the bottom tabs to switch between photos, saved items and profile.'),
+ '<div class="mm7-tabs"><article>'+[landscape,'<b>♥</b>'+t('Đã lưu 3 ảnh','3 saved photos'),'<b>AN</b>'+t('Hồ sơ của An','An’s profile')][s.mode]+'</article><nav>'+[t('Ảnh','Photos'),t('Đã lưu','Saved'),t('Tôi','Me')].map((x,i)=>button(i,x,i===s.mode?'mm7-pick':'')).join('')+'</nav></div>',k=>s.mode=+k]);
+mm7('gif-sticker-maker',/Default Actions/,(s,t)=>[
+ t('Từ một nhân vật thành bốn nhãn dán động','Turn one character into four animated stickers'),t('Chạm từng nhãn dán để xem biểu cảm đi cùng câu chữ.','Tap a sticker to see its caption come to life.'),
+ '<div class="mm7-gifs">'+[t('Chào!','Hi!'),t('Ha ha!','Haha!'),t('Hu hu!','Oh no!'),t('Yêu!','Love!')].map((x,i)=>button(i,mm7Cat(i)+x,i===s.mode?'mm7-active':'')).join('')+'</div>',k=>s.mode=+k]);
+mm7('minimax-music-gen',/Basic Mode/,(s,t)=>[
+ t('Biến mô tả cảm xúc thành giai điệu','Turn a mood into a melody'),t('Bấm vào sóng nhạc để nghe hai giai điệu mẫu được tổng hợp ngay trên trình duyệt. Nhịp và cao độ đổi theo cảm xúc.','Tap the waveform to hear two locally synthesized previews. Mood changes the pace and pitch.'),
+ button('play','<span>'+Array.from({length:32},(_,i)=>'<i style="height:'+(25+Math.abs(Math.sin(i*(s.mode===1?.43:1.27)))*72)+'%;animation-delay:-'+i*.08+'s"></i>').join('')+'</span>▶　'+[t('Nghe thử','Preview'),t('Êm dịu · Thử nhịp nhanh','Calm · Try upbeat'),t('Rộn ràng · Thử nhịp chậm','Upbeat · Try calm')][s.mode],'mm7-wave'),
+ ()=>{s.mode=s.mode===1?2:1;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ const ac=s.audio??=new AC();ac.resume().catch(()=>{});
+ s.notes?.forEach(o=>o.stop());s.notes=[];
+ const pace=s.mode===1?.33:.18;
+ (s.mode===1?[392,330,294,262,294,330]:[392,494,587,784,659,784]).forEach((f,i)=>{
+ const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+i*pace;
+ o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.065,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+pace*1.3);o.start(at);o.stop(at+pace*1.4);s.notes.push(o);
+ });}]);
+mm7('android-native-dev',/48dp minimum touch targets/,(s,t)=>[
+ t('Làm nút nhỏ dễ chạm hơn trên Android','Make small Android icons easier to tap'),t('Chạm vào trái tim để mở rộng vùng nhận chạm. Biểu tượng vẫn giữ kích thước cũ.','Tap the heart to expand its touch area without changing the icon itself.'),
+ button('touch','<span>♥</span><strong>'+(s.touch?'48 × 48 dp ✓':'24 × 24 dp')+'</strong><small>'+(s.touch?t('Đủ rộng để chạm','Large enough to tap'):t('Vùng chạm quá nhỏ','Touch area too small'))+'</small>','mm7-hit '+(s.touch?'mm7-huge':''))]);
+mm7('ios-application-dev',/Dynamic Type supported/,(s,t)=>[
+ t('Giữ chữ dễ đọc khi người dùng đổi cài đặt iPhone','Keep text readable as iPhone settings change'),t('Bấm Aa để phóng chữ và mặt trăng để bật nền tối. Nội dung tự xuống dòng theo cỡ chữ.','Tap Aa to enlarge text and the moon to switch to dark mode. Text wraps to fit.'),
+ '<div class="mm7-reader '+(s.night?'mm7-night':'')+'">'+button('size','Aa')+button('night',s.night?'☀ '+t('Sáng','Light'):'☾ '+t('Tối','Dark'))+'<p style="font-size:'+(s.size?29:18)+'px">'+t('Hôm nay trời trong. Mình đi dạo bên hồ nhé?','Clear skies today. Shall we walk by the lake?')+'</p></div>']);
+mm7('minimax-music-playlist',/Build Taste Profile/,(s,t)=>[
+ t('Lên danh sách nhạc theo sở thích của bạn','Plan a playlist around your taste'),t('Bấm đĩa nhạc bạn thích để xem tên album và ba bài hát gợi ý đổi theo.','Tap a record to change the sample album and its three suggested tracks.'),
+ '<div class="mm7-vinyl">'+['Jazz','Pop'].map((x,i)=>button(i,x,i===s.mode?'mm7-spin':'')).join('')+'<article><strong>'+ (s.mode?t('Ngày nắng','Sunshine'):t('Sau giờ tan ca','After hours'))+'</strong>'+ (s.mode?t(['Nắng mới','Đi chơi','Mở cửa'],['First light','Day out','Open doors']):t(['Đèn phố','Hẻm nhỏ','Đêm muộn'],['Streetlights','Alley','Midnight'])).map((x,i)=>'<p>0'+(i+1)+'　'+x+'</p>').join('')+'</article></div>',k=>s.mode=+k]);
+mm7('minimax-multimodal-toolkit',/video generate/,(s,t)=>[
+ t('Từ mô tả thành ảnh, rồi thành đoạn phim','Turn words into an image, then a moving clip'),t('Chạm vào khung ngắm để tạo cảnh mẫu, rồi chạm lần nữa để xem máy quay tiến lại gần.','Tap the viewfinder for a sample image, then tap again to move the camera closer.'),
+ button('movie',(s.mode?landscape:'')+'<b>'+[t('Vẽ đồi xanh dưới nắng','Draw sunlit green hills'),t('Ảnh tĩnh · Tạo phim','Still image · Make a video'),t('Đang phát · Làm lại','Playing · Restart')][s.mode]+'</b>','mm7-movie '+(s.mode===2?'mm7-pan':'')),()=>s.mode=(s.mode+1)%3]);
+mm7('color-font-skill',/Color Scheme/,(s,t)=>{
+ const palettes=[['#edf6f9','#006d77','#e29578'],['#fdf0d5','#780000','#669bbc'],['#000814','#ffd60a','#003566']],p=palettes[s.mode];
+ return [t('Chọn màu và phông chữ cho bài thuyết trình','Pair colors and fonts for a presentation'),t('Chạm vào một bảng màu để thử ngay trên trang bìa.','Tap a swatch set to preview it on the cover.'),
+ '<div class="mm7-palette"><article style="background:'+p[0]+';color:'+p[1]+';font-family:' + ['system-ui','Georgia','monospace'][s.mode]+'"><b>'+t('Ánh sáng','Light')+'</b><i style="background:'+p[2]+'"></i></article><div>'+palettes.map((set,i)=>'<button data-act="'+i+'" aria-label="'+[t('Dịu nhẹ','Calm'),t('Cổ điển','Classic'),t('Đêm','Night')][i]+'" aria-pressed="'+(i===s.mode)+'">'+set.map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>').join('')+'</div></div>',k=>s.mode=+k];
+});
+mm7('ppt-editing-skill',/Replace each placeholder/,(s,t)=>[
+ t('Thay nội dung mẫu trong PowerPoint mà vẫn giữ bố cục','Replace placeholders in a PowerPoint template'),t('Chạm vào phần tiêu đề và ảnh trống để điền nội dung. Khi không còn chỗ trống, bản mẫu đã sẵn sàng để kiểm tra.','Tap the title and image placeholders. When both are filled, the deck is ready for review.'),
+ '<div class="mm7-edit">'+button('title',s.title?t('Kỳ nghỉ trên núi','Mountain break'):t('＋ Tiêu đề','＋ Title'))+button('image',s.image?landscape:t('＋ Ảnh','＋ Image'))+'</div><output>'+[s.title,s.image].filter(Boolean).length+' / 2　'+t('đã thay','replaced')+'</output>']);
+mm7('design-style-skill',/Sharp & Compact/,(s,t)=>[
+ t('Đổi góc bo và khoảng cách trên cả trang chiếu','Coordinate spacing and corners across a slide'),t('Chạm vào bản tin để thử bốn cách trình bày, từ gọn vuông đến bo tròn và thoáng.','Tap the bulletin to cycle through four layouts from compact to rounded and airy.'),
+ '<button data-act="style" class="mm7-style" style="--r:'+ [0,6,16,35][s.mode]+'px;--p:'+(9+s.mode*5)+'px"><strong>'+[t('Vuông gọn','Compact'),t('Mềm mại','Soft'),t('Bo tròn','Rounded'),t('Thông thoáng','Airy')][s.mode]+' ↻</strong><span>'+t('Khách mới','New visitors')+'　+24%</span><span>'+t('Lượt xem','Views')+'　+37%</span></button>',()=>s.mode=(s.mode+1)%4]);
+mm7('slide-making-skill',/Prevent text wrapping in titles/,(s,t)=>[
+ t('Thu gọn tiêu đề dài để vừa một dòng','Fit a long slide title onto one line'),t('Chạm tiêu đề đang xuống dòng để thu chữ vừa khung, giữ nguyên biểu đồ và số trang.','Tap the wrapped title to fit it to the frame without shifting the chart or page number.'),
+ '<div class="mm7-slide">'+button('fit',t('Doanh thu sáu tháng đầu năm','Revenue in the first six months'),s.fit?'mm7-fit':'')+'<div>'+[26,41,65,45,72,94].map(h=>'<i style="height:'+h+'%"></i>').join('')+'</div><small>02</small></div>']);
+mm7('ppt-orchestra-skill',/repeat the same layout/,(s,t)=>[
+ t('Phối nhiều bố cục để bài thuyết trình bớt lặp','Vary the layouts across a presentation'),t('Bấm vào từng trang nội dung đang giống nhau để thử bố cục khác. Trang bìa và trang kết vẫn giữ nguyên.','Tap each repeated content slide to vary its layout. The opening and closing slides stay fixed.'),
+ '<div class="mm7-deck"><div>'+t('Mở đầu','Cover')+'</div>'+[0,1,2].map((n)=>button(n,'<b>0'+(n+2)+'</b><i></i><i></i><i></i>',s[n]?'mm7-layout'+n:'')).join('')+'<div>'+t('Kết luận','Summary')+'</div></div>']);
+
+}
+{
+// Working examples of the decisions in mattpocock/skills.
+add('grilling',/design tree/,({s,t})=>{
+ const pickup=s.mode===1;
+ return [t('Đặt câu hỏi tiếp theo dựa trên câu trả lời của bạn','Ask follow-up questions that depend on your decision'),t('Chọn cách nhận bánh. Đổi ý ở nhánh đầu để thấy câu hỏi phía dưới thay đổi.','Pick how to receive a cake. Changing the first branch changes the next question.'),
+ '<div class="mp-branch"><b>'+t('Bạn muốn nhận bánh thế nào?','How should the cake arrive?')+'</b><div>'+[t('Giao tận nơi','Delivery'),t('Đến lấy','Pick up')].map((l,i)=>button(i,l,i===s.mode?'current':'')).join('')+'</div><span style="--x:'+(pickup?75:25)+'%"></span>'+button('answer',s.ok?(pickup?t('✓ 16 giờ tại tiệm','✓ 4 pm at the bakery'):t('✓ Giao đến nhà','✓ Deliver to my home')):(pickup?t('Đến lấy lúc 16 giờ nhé?','Pick up at 4 pm?'):t('Giao đến nhà bạn nhé?','Deliver to your home?')) )+'</div>',/reshapes the tree/,k=>{if(k==='answer')s.ok=!s.ok;else{s.mode=+k;s.ok=false}}];
+});
+add('grill-with-docs',/grilling.*domain-modeling/,({s,t})=>{
+ const m=s.mode;
+ return [t('Ghi lại quyết định ngay trong lúc trao đổi','Document decisions as you discuss a plan'),t('Trả lời câu hỏi trên trang sổ. Thử đổi thời hạn để xem cả quyết định và định nghĩa được cập nhật.','Answer in the notebook. Changing the time updates both the decision and its definition.'),
+ '<div class="mp-notes"><b>'+t('Giữ chỗ trong bao lâu?','How long should a hold last?')+'</b><div>'+[10,20].map(n=>button(n,n+t(' phút',' minutes'),n===m?'current':'')).join('')+'</div><article>'+(m?t('Quyết định — Trả chỗ sau ','Decision — Release after ')+m+t(' phút nếu chưa trả tiền.',' minutes without payment.')+'<br>'+t('Giữ chỗ — Khóa ghế tạm thời trong ','Hold — Reserve a seat for ')+m+t(' phút.',' minutes.'):t('Chưa chốt thời hạn.','Time limit undecided.'))+'</article></div>',/grilling.*domain-modeling/,k=>s.mode=+k];
+});
+add('improve-codebase-architecture',/deepening opportunities/,({s,t})=>{
+ const places=[t('Giỏ hàng','Cart'),t('Thanh toán','Checkout'),t('Hóa đơn','Invoice')];
+ return [t('Tìm quy tắc bị lặp ở nhiều nơi và gom về một chỗ','Spot a repeated rule and give it one home'),t('Bấm một nhãn phí để thử gom cách tính phí giao hàng. Xem cả ba nơi cùng dùng một quy tắc.','Tap a fee label to consolidate the shipping rule. All three views now use one calculation.'),
+ '<div class="mp-hub '+(s.join?'merged':'')+'"><div>'+places.map(p=>'<div>'+p+(s.join?'':button('join'+places.indexOf(p),t('Phí giao hàng','Delivery fee')) )+'</div>').join('')+'</div>'+(s.join?'<svg viewBox="0 0 600 62"><path d="M100 0Q100 27 300 60M300 0V60M500 0Q500 27 300 60" fill="none" stroke="#7ce0cc" stroke-width="2"/></svg>'+button('join',t('Một cách tính phí · ↺','One fee rule · ↺')):'')+'</div>',/deepening opportunities/,()=>s.join=!s.join];
+});
+add('setup-matt-pocock-skills',/Triage labels/,({s,t})=>{
+ return [t('Chọn nơi cả nhóm theo dõi công việc','Set a shared place to track project issues'),t('Gạt công tắc để chọn nơi lưu việc, rồi xác nhận trên bìa hồ sơ mẫu.','Flip the switch to choose a tracker and confirm on the project folder.'),
+ '<div class="mp-folder"><b>'+t('Quy ước dự án','Project rules')+'</b>'+oxSwitch('file',t('Lưu trong tệp trên máy','Use local files'),s.file)+'<p>'+t('Nơi ghi việc','Issue tracker')+' → '+(s.file?t('Thư mục dự án','Project directory'):'GitHub')+'</p>'+button('save',s.save?t('✓ Đã chốt · Sửa lại','✓ Confirmed · Edit'):t('Xác nhận quy ước','Confirm settings'))+'</div>',s.save?/Confirm and edit/:/Issue tracker/,k=>{s[k]=!s[k];if(k==='file')s.save=false}];
+});
+add('handoff',/Write a handoff document/,({s,t})=>[
+ t('Gói cuộc trò chuyện thành ghi chú cho người làm tiếp','Turn a conversation into a handoff note'),t('Bấm vào xấp tin nhắn để gói lại. Ghi chú giữ việc còn dở, dẫn tới tài liệu và bỏ thông tin riêng tư.','Tap the message stack to condense it. The note keeps pending work and references while removing private details.'),
+ '<div class="mp-stack">'+button('fold',s.fold?'<small>09:30 · 20/12 · '+t('Kiểm tra lại hiện trạng','Recheck current state')+'</small><h3>'+t('Còn thử trên điện thoại','Next, test on mobile')+'</h3>↗ '+t('Bản thiết kế','Design file')+'<br>'+t('Gợi ý dùng','Suggested skill')+' · browser-qa<br>↺':['↗ '+t('Bản thiết kế','Design file'),t('Liên hệ riêng •••','Private contact •••'),t('Còn thử trên điện thoại','Mobile test pending')].map(x=>'<span>'+x+'</span>').join(''),s.fold?'fold':'')+'</div>',s.fold?/Redact any sensitive/:/Write a handoff document/]);
+add('prototype',/throwaway code/,({s,t})=>{
+ const m=s.mode;
+ return [t('Thử nhanh hai cách đặt nút mua hàng','Compare two checkout layouts in a throwaway prototype'),t('Chạm sản phẩm để chuyển giữa hai bố cục. Thử nút mua, rồi đổi mẫu để bắt đầu lại.','Tap the product to switch layouts. Try buying, then change layouts to reset.'),
+ '<div class="mp-sample '+(m?'row':'')+'">'+button('flip','<i>✿</i>'+t('Chậu hoa','Flower pot'))+button('buy',s.buy?t('✓ Trong giỏ','✓ In basket'):t('Mua · 90.000 ₫','Buy · ₫90,000'))+'</div>',/What should this look like/,k=>{if(k==='flip'){s.mode=1-m;s.buy=false}else s.buy=!s.buy}];
+});
+add('triage',/exactly one category role/,({s,t})=>{
+ const m=s.mode;
+ return [t('Phân loại phản hồi và tìm xem ai cần xử lý','Sort feedback and decide who should act next'),t('Bấm tờ phiếu để đọc thêm thông tin từ người báo lỗi. Hai con dấu cho biết loại việc và trạng thái.','Tap the ticket to read a follow-up. The stamps show its category and current state.'),
+ '<div class="mp-stamp">'+button('reply','<small>#124　·　'+t('Hộp thư hỗ trợ','Support inbox')+'</small><p>'+[t('Tôi không lưu được.','I can’t save.'),t('Trên iPhone, bấm Lưu thì mất tên. Nhóm đã thử lại và xác nhận lỗi.','On iPhone, Save clears the name. The team reproduced it.')][m]+'</p><i>'+t('Lỗi','Bug')+'</i><i>'+ (m?t('Cần người xử lý','Needs a person'):t('Cần thêm thông tin','Needs info'))+'</i>')+'</div>',/exactly one category role/,()=>s.mode=1-m];
+});
+add('domain-modeling',/canonical term/,({s,t})=>{
+ const m=s.mode;
+ return [t('Làm rõ một từ đang có hai nghĩa','Clarify a word with two meanings'),t('Bấm từ gạch chân để xác định ai trả tiền và ai đăng nhập. Mục từ bên dưới đổi theo lựa chọn.','Tap the underlined term to separate the payer from the person who signs in.'),
+ '<div class="mp-dict"><p>'+button('term',[t('Tài khoản','Account'),t('Khách hàng','Customer'),t('Người dùng','User')][m])+' '+[t('là ai?','means whom?'),t('trả tiền cho gói dịch vụ.','pays for the plan.'),t('đăng nhập vào ứng dụng.','signs into the app.')][m]+'</p><hr><em>'+[t('Cần phân biệt hai vai trò.','Two roles need distinguishing.'),t('Khách hàng · Bên mua dịch vụ','Customer · Purchaser'),t('Người dùng · Người sử dụng dịch vụ','User · Person using the service')][m]+'</em></div>',/canonical term/,()=>s.mode=(m+1)%3];
+});
+add('codebase-design',/a lot of behaviour behind a small interface/,({s,t})=>[
+ t('Gom nhiều thao tác sau một nút dễ dùng','Hide complicated work behind one simple control'),t('Bấm nút pha cà phê để nhìn vào bên trong. Người dùng chỉ cần một nút dù máy làm nhiều việc.','Tap Brew to see inside. A single control handles several operations.'),
+ '<div class="mp-coffee">'+button('brew',s.brew?t('↺ Đặt lại','↺ Reset'):t('Pha cà phê','Brew coffee'))+'<div>'+(s.brew?[t('Xay','Grind'),t('Đun','Heat'),t('Rót','Pour')].map((l,i)=>'<span style="--d:'+i*.45+'s">'+l+'</span>').join(''):'')+'</div><i class="'+(s.brew?'filled':'')+'"></i></div>',/a lot of behaviour behind a small interface/]);
+add('teach',/retrieval practice/,({s,t})=>{
+ const m=s.mode;
+ return [t('Học bằng cách tự nhớ lại rồi kiểm tra đáp án','Practice recall before revealing the answer'),t('Tính nhẩm rồi chọn đáp án trên thẻ. Nếu sai, thử lại với gợi ý.','Work it out, then choose an answer on the card. Use the hint if you miss.'),
+ '<div class="mp-flash"><strong>25% × 80 = ?</strong><div>'+[10,20,40].map(n=>button(n,n,n===m?'current':'')).join('')+'</div><output>'+(m===20?t('Đúng! 80 chia 4 bằng 20.','Right! 80 divided by 4 is 20.'):m?t('Gợi ý · 25% là một phần tư.','Hint · 25% is one quarter.'):t('Bạn nhớ cách tính không?','Can you recall the rule?'))+'</output></div>',/retrieval practice/,k=>s.mode=+k];
+});
+add('diagnosing-bugs',/Reproduce \+ minimise/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tái hiện lỗi rồi thử lại đúng thao tác sau khi sửa','Reproduce a bug and rerun the same check after fixing it'),t('Bấm chiếc chuông một lần. Nếu hiện hai thông báo, sửa nguyên nhân rồi thử bấm lại.','Tap the bell once. If two notices appear, fix the cause and tap again.'),
+ '<div class="mp-bell">'+button('go',m===1?t('Bỏ lần gửi thừa','Remove duplicate send'):m===3?t('↺ Thử lại','↺ Restart'):'<svg viewBox="0 0 80 80"><path d="M15 57Q21 54 21 33A19 19 0 0 1 59 33Q59 54 65 57ZM31 63Q40 79 49 63" fill="#ffd082"/></svg>'+t('Bấm chuông','Ring bell'))+Array.from({length:[0,2,0,1][m]},(_,i)=>'<p style="--d:'+i*.18+'s">'+t('Có khách đến','Visitor at the door')+'</p>').join('')+'<output>'+[t('Mong đợi 1 thông báo','Expect 1 notification'),t('Lỗi · Nhận 2 lần','Bug · Received twice'),t('Đã sửa · Bấm để kiểm tra','Fixed · Ring to verify'),t('Đạt · Chỉ nhận 1 lần','Pass · Received once')][m]+'</output></div>',[/feedback loop/,/Reproduce \+ minimise/,/Fix \+ regression test/,/Fix \+ regression test/][m],()=>s.mode=(m+1)%4];
+});
+add('code-review',/Both axes run/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đối chiếu bản sửa với cả yêu cầu và quy chuẩn','Check a change against both the brief and the standards'),t('Chạm vào hai kính kiểm tra. Một bên xem nút có làm đúng việc, bên kia xem chữ có dễ đọc.','Tap each lens. One checks what the button does, the other checks readability.'),
+ '<div class="mp-lenses"><div>'+[t('Yêu cầu','Brief'),t('Quy chuẩn','Standards')].map((l,i)=>button(i,(m&(1<<i))?(i?t('✕ Chữ mờ','✕ Faint text'):t('✓ Lưu được','✓ Saves')):l)).join('')+'</div><span>'+t('Lưu','Save')+'</span><output>'+(m===3?t('Lưu đúng, cần tăng độ tương phản chữ.','Saving works. Increase text contrast.'):t('Đã kiểm tra ','Checked ')+((m&1)+(m>>1))+'/2')+'</output></div>',/Both axes run/,k=>s.mode=m^(1<<k)];
+});
+add('retro',/Automated checks/,({s,t})=>[
+ t('Nhìn lại lần làm trước để ngăn lỗi lặp lại','Review the last session to prevent repeat mistakes'),t('Chạm vào lần phát hiện lỗi trên dòng thời gian. Xem điều gì thay đổi nếu có kiểm tra sớm.','Tap the point where the error was found. See what an earlier check would change.'),
+ '<div class="mp-retro"><b>'+t('Thiếu ảnh bìa','Missing cover image')+'</b>'+button('early','<span style="left:'+(s.early?15:85)+'%">⚑</span>')+'<div>'+t('Soạn bài','Draft')+'<em>'+t('Xuất bản','Publish')+'</em></div><output>'+(s.early?t('Gợi ý · Kiểm tra ảnh trước khi lưu bản nháp.','Suggestion · Check artwork when saving a draft.'):t('Chỉ phát hiện sau khi đăng bài.','Only caught after publishing.'))+'</output></div>',/Automated checks/]);
+add('implement-spec',/task graph/,({s,t})=>{
+ const m=s.mode;
+ return [t('Chia việc để làm song song rồi ghép thành một bản','Work in parallel and merge the pieces'),t('Chạm để làm phần ảnh và phần chữ theo bất kỳ thứ tự nào. Chỉ ghép trang khi đủ cả hai.','Tap the photo and copy in either order. Assemble the page when both are ready.'),
+ '<div class="mp-compose '+(m===4?'joined':'')+'">'+button('photo',m===4||m&1?landscape:t('＋ Làm ảnh','＋ Make image'))+button('text',m===4||m&2?t('Chuyến đi mùa hè','Summer trip'):t('＋ Viết tiêu đề','＋ Write title'))+'<button data-act="merge" '+(m<3?'disabled':'')+'>'+(m===4?t('✓ Đã ghép và rà soát · ↺','✓ Merged and reviewed · ↺'):t('Ghép trang và rà soát','Merge and review'))+'</button></div>',m===4?/Once all tickets/:/task graph/,k=>s.mode=m===4?0:k==='merge'?4:m|(k==='photo'?1:2)];
+});
+add('remotion-markup',/Text highlights and annotations/,({s,t})=>[
+ t('Làm nổi bật một từ đúng lúc trong video','Time a highlight to a word in a video'),t('Chạm vào từ cần nhấn. Xem nét bút chạy trên chính từ đó.','Tap a word and watch the marker draw over it.'),
+ '<div class="mp-marker">'+t(['Bắt','đầu','hôm','nay'],['Make','it','happen','today']).map((w,i)=>button(i,w,s.mode===i?'selected':'')).join('')+'</div>',/highlight markers/,k=>s.mode=+k]);
+add('remotion-interactivity',/Interactive.textSchema/,({s,t})=>[
+ t('Chỉnh chữ ngay trên khung hình video','Edit a text layer directly on the video'),t('Chạm vào tiêu đề để đổi cỡ chữ. Chạm vào cảnh để đổi màu nền độc lập.','Tap the title to resize it. Tap the scenery to change its color independently.'),
+ '<div class="mp-frame">'+button('sky',landscape+'<small>'+t('Đổi màu cảnh','Change scene color')+'</small>',s.sky?'purple':'')+button('title',t('Bình minh','Daybreak'),s.title?'big':'')+'</div>',/Interactive.textSchema/]);
+
+}
+{
+// Local, fictional Firebase and Cloudflare demos. No remote accounts or APIs are accessed.
+const fb7Pick=(key,body,active=false)=>'<button type="button" data-act="'+key+'" aria-pressed="'+active+'">'+body+'</button>';
+const fb7Draw=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+add('firebase-ai-logic-basics',/Multimodal .*Text/,({s,t})=>{
+ const m=s.mode,objects=[t('mặt trời','sun'),t('đỉnh núi','summit'),t('con thuyền','boat')];
+ const answer=[t('Mặt trời đang lặn phía sau núi.','The sun is setting behind the mountain.'),t('Tuyết phủ trắng đỉnh núi cao nhất.','Snow covers the tallest peak.'),t('Thuyền buồm đang trôi trên hồ.','A sailboat is floating on the lake.')][m];
+ return [t('Cho Gemini xem ảnh và hỏi về chi tiết trong ảnh','Ask Gemini about the details in a picture'),t('Chạm vào mặt trời, đỉnh núi hoặc thuyền. Ứng dụng ghép hình với câu hỏi để tạo câu trả lời mẫu.','Tap the sun, peak or boat. The app pairs the picture with your question to produce a sample reply.'),
+ '<div class="fb7 fb7-photo"><div><svg viewBox="0 0 600 280" aria-hidden="true"><defs><linearGradient id="fb7-dawn" x2="0" y2="1"><stop stop-color="#9cbbd8"/><stop offset="1" stop-color="#f8c795"/></linearGradient></defs><rect width="600" height="280" fill="url(#fb7-dawn)"/><circle cx="120" cy="98" r="46" fill="#fff6af"/><path d="M0 173L124 132L200 159L350 39L485 155L600 81V240H0" fill="#477284"/><path d="M274 100L350 39L418 98L366 80L342 95L331 78Z" fill="#f0faff"/><path d="M0 169Q80 128 194 168T469 168L600 120V242H0" fill="#205465"/><path d="M0 195H600V280H0" fill="#398e9d"/><path d="M73 222h78m-57 8h38m65-19h99m-70 34h35m104 15h92" stroke="#8dd1c7" stroke-width="3"/><g class="fb7-sail"><path d="M409 224H511L489 241H432Z" fill="#783b29"/><path d="M461 154V218H417Z" fill="#fff8e3"/><path d="M466 167V218H502Z" fill="#ffbd87"/></g></svg>'+objects.map((o,i)=>fb7Pick(i,'<span>'+o+'</span>',i===m)).join('')+'</div><output><b>✦ Gemini</b>　'+answer+'</output></div>',/Multimodal .*Text/,k=>s.mode=+k];
+});
+add('firebase-crashlytics',/Add custom logs/,({s,t})=>{
+ const m=s.mode;
+ return [t('Lần lại những gì đã xảy ra trước khi ứng dụng gặp lỗi','Rewind what happened before an app error'),t('Mở từng mốc trong nhật ký mua hàng. Ở bước cuối, ứng dụng ghi nhận lỗi và vẫn giữ giỏ hàng.','Select a time in the shopping log. At the last step, the app records an error and keeps the cart.'),
+ '<div class="fb7 fb7-log"><div><strong>'+t('Giỏ hàng','Cart')+'</strong><p>▤　'+t('Sổ tay','Notebook')+'</p><b>'+[t('1 sản phẩm','1 item'),t('Đang tính phí giao hàng…','Checking delivery fee…'),t('Không lấy được phí · Thử lại','Fee unavailable · Retry')][m]+'</b></div><ol>'+[t('Thêm vào giỏ','Add to cart'),t('Tra phí','Check delivery'),t('Lỗi kết nối','Connection error')].map((x,i)=>'<li>'+fb7Pick(i,'<time>10:2'+i+'</time>　'+x,m===i)+'</li>').join('')+'</ol></div>',m===2?/Report non-fatal exceptions/:/Add custom logs/,k=>s.mode=+k];
+});
+add('xcode-project-setup',/Selecting the target/,({s,t})=>{
+ const m=s.mode;
+ return [t('Gắn một thư viện vào đúng ứng dụng iPhone','Link a library to the right iPhone app'),t('Chạm vào mảnh ghép để thêm thư viện vào dự án, rồi gắn nó vào ứng dụng mua hàng. Ứng dụng giao hàng vẫn giữ nguyên.','Tap the puzzle piece to add the library, then link it to the shopping app. The courier app stays unchanged.'),
+ '<div class="fb7 fb7-link fb7-link'+m+'"><header>Xcode　/　'+t('Dự án cửa hàng','Store project')+'</header>'+button('join','<svg viewBox="0 0 130 86" aria-hidden="true"><path d="M10 14H50a14 14 0 1 1 28 0H116V38a15 15 0 0 0 0 30V84H10Z" fill="#ffcc7d"/></svg><b>Alamofire</b>')+'<div><span>'+t('Mua hàng','Shopping')+(m===2?'<b>✓ Alamofire</b>':'')+'</span><span>'+t('Giao hàng','Courier')+'</span></div><output>'+[t('Thêm thư viện','Add library'),t('Đã thêm · Bấm lại để gắn vào ứng dụng','Added · Tap again to link the app'),t('Ứng dụng mua hàng đã kết nối · Bấm để đặt lại','Linked to Shopping · Tap to reset')][m]+'</output></div>',m===2?/Selecting the target/:/Adding the package repository/,()=>s.mode=(m+1)%3];
+});
+add('firebase-remote-config-basics',/Load new values for next startup/,({s,t})=>{
+ const live=!!s.live,pending=live!==!!s.offer;
+ return [t('Đổi thông báo trong ứng dụng mà không cần cài bản mới','Change an in-app announcement without an update'),t('Đổi ưu đãi trên đám mây rồi bấm vào điện thoại để mở lại. Cách này giữ nguyên nội dung trong lúc khách đang mua hàng.','Change the offer in the cloud, then tap the phone to reopen the app. The customer’s current visit stays unchanged.'),
+ '<div class="fb7 fb7-config"><div>'+fb7Pick('offer','<b>☁</b>'+t('Miễn phí giao hàng','Free shipping')+'<i></i>',!!s.offer)+'<small>'+(pending?t('Đang chờ lần mở tiếp theo','Waiting for next launch'):t('Đã đồng bộ','Up to date'))+'</small></div>'+button('launch','<b>09:41</b><i>'+t('Tiệm Mộc','Moc Store')+'</i><strong>'+(live?t('Miễn phí giao hàng','Free shipping'):t('Bộ sưu tập mùa hè','Summer collection'))+'</strong><small>↻ '+t('Mở lại','Reopen')+'</small>')+'</div>',/Load new values for next startup/,k=>{if(k==='offer')s.offer=!s.offer;else s.live=!!s.offer}];
+});
+add('extension-to-functions-codebase',/Target Migration Workflows/,({s,t})=>{
+ const share=s.mode;
+ return [t('Tách tiện ích Firebase để tự sửa hoặc chia sẻ','Turn a Firebase extension into code you can edit or share'),t('Chọn nơi dùng tiện ích thu nhỏ ảnh. Một ứng dụng có thể giữ mã ngay trong dự án. Nhiều ứng dụng có thể dùng chung một gói.','Choose a destination for the image resizer. Keep it in one app or share a reusable package across projects.'),
+ '<div class="fb7 fb7-package"><div><strong>▧　'+t('Thu nhỏ ảnh','Image resizer')+'</strong><small>'+t('Quy tắc xử lý · Cài đặt · Tác vụ tự động','Processing rules · Settings · Triggers')+'</small></div><article>'+fb7Pick(0,t('Một ứng dụng','One app'),!share)+fb7Pick(1,t('Dùng chung','Share'),!!share)+'</article><output>'+(share?t('Gói có thể chia sẻ kèm hướng dẫn cài đặt','Reusable package with installation guide'):t('Mã xử lý ảnh nằm trong dự án của bạn','Image processing code inside your project'))+'</output></div>',share?/Target B: Publishable/:/Target A: Local/,k=>s.mode=+k];
+});
+add('web-perf',/Web Performance Audit/,({s,t})=>{
+ const lite=s.lite;
+ return [t('Tìm bức ảnh làm trang web tải chậm','Spot the image that slows down a page'),t('Chạm vào ảnh bìa để thử bản nén. So thời gian hiển thị ảnh lớn nhất trong hai lần tải mẫu.','Tap the cover photo to try a compressed copy. Compare the time taken to display the largest image in these sample loads.'),
+ '<div class="fb7 fb7-speed" style="--load:'+(lite?'1.1':'2.8')+'s"><header>● ● ●　'+t('Trang du lịch','Travel page')+'</header>'+button('lite',landscape+'<strong>'+(lite?'WebP · 95 KB':'PNG · 450 KB')+'</strong>')+'<i></i><output>'+(lite?t('1,1 giây · Nhanh hơn 1,7 giây','1.1 seconds · 1.7 seconds faster'):t('2,8 giây · Chạm ảnh để nén','2.8 seconds · Tap the photo to compress'))+'</output></div>',/compress hero.png/];
+});
+add('durable-objects',/coordination atoms/,({s,t})=>{
+ const m=s.mode,score=s.scores??[1,4];
+ return [t('Giữ điểm riêng cho từng phòng chơi','Keep each game room’s score separate'),t('Bấm vào bảng điểm để cộng một điểm. Đổi phòng rồi quay lại xem điểm cũ có được giữ không.','Tap the scoreboard to add one point. Switch rooms and return to check the previous score.'),
+ '<div class="fb7 fb7-score">'+select(t('Phòng chơi','Game room'),'mode',[t('Phòng Đỏ','Red room'),t('Phòng Xanh','Blue room')],m)+button('point','<span>'+String(score[m]).padStart(2,'0')+'</span><b>＋ 1</b>',m?'fb7-blue':'')+'</div>',/coordination atoms/,k=>{if(k==='point'){score[m]=(score[m]+1)%100;s.scores=score}}];
+});
+add('agents-sdk',/Store and sync state/,({s,t})=>{
+ const list=[t('Bánh mì','Bread'),t('Trứng','Eggs'),t('Cà chua','Tomatoes')];
+ return [t('Đồng bộ danh sách giữa hai người đang trò chuyện với AI','Keep two people’s lists in sync with an AI assistant'),t('Chạm vào món đã mua trên một thiết bị. Thiết bị kia sẽ nhận cùng thay đổi từ trợ lý.','Check off a purchase on either device. The assistant reflects the same change on the other.'),
+ '<div class="fb7 fb7-sync">'+['An','Minh'].map((who,n)=>'<article><b>'+who+'</b>'+list.map((x,i)=>fb7Pick(n+'-'+i,(s[i]?'✓　':'○　')+x,!!s[i])).join('')+'</article>').join('<i>⇄</i>')+'</div>',/Store and sync state/,k=>{const i=k.split('-')[1];s[i]=!s[i]}];
+});
+add('cloudflare-email-service',/Forwarding to unverified destinations/,({s,t})=>{
+ const ok=s.mode===1;
+ return [t('Chuyển tiếp thư tới đúng hộp thư đã xác minh','Forward email to a verified inbox'),t('Chọn nơi nhận cho thư gửi đến cửa hàng. Địa chỉ chưa xác minh sẽ không nhận thư trong ví dụ này.','Choose where the store’s incoming mail should go. Unverified inboxes cannot receive forwarded messages here.'),
+ '<div class="fb7 fb7-mail"><div class="'+(ok?'fb7-sent':'')+'"><span>✉</span></div><article>'+fb7Pick(0,t('Chưa xác minh','Unverified'),!ok)+fb7Pick(1,t('✓ Đã xác minh','✓ Verified'),ok)+'</article><output>'+(ok?t('Thư đã tới hộp thư hỗ trợ.','The support inbox receives the email.'):t('Chưa chuyển được · Hãy chọn địa chỉ đã xác minh.','Forwarding paused · Choose a verified inbox.'))+'</output></div>',/Forwarding to unverified destinations/,k=>s.mode=+k];
+});
+add('cloudflare-one',/Policy needs: user groups, device posture/,({s,t})=>{
+ const ok=s.team&&s.device;
+ return [t('Kiểm tra ai được mở tài liệu nội bộ','Check who can open an internal document'),t('Trong quy định mẫu, người xem phải thuộc đúng nhóm và dùng thiết bị đạt yêu cầu. Chạm vào từng dấu kiểm trên thẻ ra vào.','This example requires both team membership and an approved device. Toggle each check on the access pass.'),
+ '<div class="fb7 fb7-pass"><article><b>'+t('Thẻ nhân viên','Employee pass')+'</b>'+fb7Pick('team',(s.team?'✓ ':'○ ')+t('Đúng nhóm','Correct team'),!!s.team)+fb7Pick('device',(s.device?'✓ ':'○ ')+t('Thiết bị đạt yêu cầu','Approved device'),!!s.device)+'</article><div class="'+(ok?'fb7-open':'')+'"><i></i><b>'+(ok?t('Được phép xem','Access granted'):t('Chưa đủ điều kiện','Access denied'))+'</b></div></div>',/Policy needs: user groups, device posture/];
+});
+add('turnstile-spin',/tokens are single-use/,({s,t})=>{
+ const m=s.mode;
+ return [t('Vì sao một lần xác minh chỉ gửi được một biểu mẫu?','Why does each form submission need a fresh verification?'),t('Bấm tấm vé để thử gửi biểu mẫu, rồi thử dùng lại vé đó. Máy chủ kiểm tra vé trước khi nhận thông tin.','Tap the ticket to submit a sample form, then try reusing it. The server checks the ticket before accepting the form.'),
+ '<div class="fb7 fb7-ticket">'+button('next','<small>Cloudflare Turnstile　·　031</small><b>'+[t('Gửi biểu mẫu','Submit form'),t('Dùng lại vé','Reuse ticket'),t('Lấy vé mới','Get new ticket')][m]+'</b><i></i>',m?'fb7-used':'')+'<output>'+[t('Vé xác minh chưa sử dụng','Unused verification ticket'),t('✓ Máy chủ đã nhận biểu mẫu. Vé hết hiệu lực.','✓ Form accepted. The ticket is now spent.'),t('Vé đã dùng · Máy chủ từ chối lần gửi lại.','Ticket already used · Repeat submission rejected.')][m]+'</output></div>',/tokens are single-use/,()=>s.mode=(m+1)%3];
+});
+add('cloudflare-one-migrations',/Account for every source rule/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm quy định bị bỏ sót khi chuyển hệ thống','Find gaps before switching access systems'),t('Mở từng dòng của sổ đối chiếu. Quy định chưa chuyển đủ cần người kiểm tra trước khi áp dụng.','Inspect each rule in the migration register. Incomplete matches need review before rollout.'),
+ '<div class="fb7 fb7-register"><header>'+t('Quy định cũ　→　Cloudflare One','Old rules　→　Cloudflare One')+'</header>'+[t('Nhóm người dùng','User groups'),t('Giờ làm việc','Working hours'),t('Thiết bị hợp lệ','Device health')].map((label,i)=>fb7Pick(i,'<b>'+label+'</b><span>'+[t('Đã đối chiếu','Matched'),t('Khớp một phần','Partial'),t('Chờ bổ sung','Pending')][i]+'</span>',m===i)).join('')+'<output>'+[t('Thử quyền truy cập bằng tài khoản trong nhóm.','Check access with a pilot group member.'),t('Kiểm tra lại từng khung giờ trước khi bật.','Check each time window before enabling.'),t('Cần kết nối hệ thống quản lý thiết bị trước.','Connect the device management system first.')][m]+'</output></div>',[/Validate group matching/,/schedule, and decryption/,/HIP\/device checks/][m],k=>s.mode=+k];
+});
+add('cloudflare',/need-to-product map/,({s,t})=>{
+ const m=s.mode;
+ return [t('Chọn nơi lưu dữ liệu theo cách bạn sử dụng','Choose storage based on what you need to do'),t('Chạm vào một món trên bàn để xem sản phẩm Cloudflare nào phù hợp và vì sao.','Pick an item on the desk to see which Cloudflare product fits and why.'),
+ '<div class="fb7 fb7-desk">'+fb7Pick(0,landscape+t('Ảnh tải lên','Upload photos'),m===0)+fb7Pick(1,'<i></i>'+t('Tra đơn hàng','Query orders'),m===1)+fb7Pick(2,'<b>☀　◐</b>'+t('Đọc cài đặt','Read settings'),m===2)+'<output><b>'+['R2','D1','KV'][m]+'</b>　'+[t('Giữ nguyên tệp ảnh để tải về.','Keep image files available for download.'),t('Tìm và lọc các đơn theo nhiều cột.','Query and filter orders by multiple columns.'),t('Đọc nhanh một giá trị theo tên cài đặt.','Look up a value by its setting name.')][m]+'</output></div>',[/Store uploads, downloads/,/Store application records/,/Distribute configuration/][m],k=>s.mode=+k];
+});
+
+}
+{
+// All resources, measurements and timelines here are fictional and local.
+const stg7out=text=>'<output class="stg7-output" aria-live="polite">'+text+'</output>';
+const stg7btn=(id,text,active,style='')=>'<button type="button" data-act="'+id+'" aria-pressed="'+!!active+'" style="'+style+'">'+text+'</button>';
+const stg7choose=s=>k=>s.mode=+k;
+add('secops-logging-best-practices',/Secret Redaction/,({s,t})=>{
+ const a=s.cover;
+ return [t('Ghi lại sự kiện mà không lộ nội dung riêng tư','Log what happened without revealing private content'),t('Đóng nắp che trên dòng nội dung. Nhật ký chỉ cần ghi ai đã thay đổi cài đặt và khi nào.','Close the privacy cover. The log needs the time and author of a settings change, not the private content.'),
+ '<div class="stg7 stg7-redact"><small>10:25　·　An</small><h3>'+t('Đã cập nhật cài đặt','Settings updated')+'</h3>'+stg7btn('cover',a?t('Nội dung đã ẩn','Content withheld'):t('Nội dung mẫu · Chạm để che','Sample content · Tap to hide'),a)+'</div>'+stg7out(a?t('Chỉ giữ thông tin sự kiện','Metadata only'):t('Bản nháp còn chứa nội dung mẫu','Draft includes sample content')),/Secret Redaction/];
+});
+add('google-cloud-filestore-auditing',/Disaster Recovery & Backup Protection/,({s,t})=>{
+ const ages=[2,11,null],m=s.mode;
+ return [t('Tìm kho tệp chưa có bản sao an toàn','Find shared drives without a recent backup'),t('Mở từng ngăn để xem lần sao lưu gần nhất. Mốc kiểm tra trong ví dụ là 7 ngày.','Open each drawer to check its last backup against a seven-day limit.'),
+ '<div class="stg7 stg7-cabinet">'+[t('Hợp đồng','Contracts'),t('Hóa đơn','Invoices'),t('Hình ảnh','Images')].map((x,i)=>stg7btn(i,'<span>'+x+'</span><i></i><b>'+(ages[i]===null?'—':ages[i]+t(' ngày',' days'))+'</b>',m===i)).join('')+'</div>'+stg7out([t('Bản sao cách đây 2 ngày · Đạt','Backed up 2 days ago · Current'),t('Đã 11 ngày · Cần sao lưu mới','11 days old · Refresh needed'),t('Rủi ro cao · Chưa có bản sao','High risk · No backup found')][m]),m===2?/Unprotected Instance/:/Stale Backup/,stg7choose(s)];
+});
+add('servicehealth-incident-correlation',/Correlate with what was observed/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đối chiếu lúc ứng dụng lỗi với sự cố của Google','Compare an app error with a Google outage'),t('Chọn thời điểm ứng dụng gặp lỗi. Dải cam là thời gian Google báo sự cố trên cùng dịch vụ và khu vực. Trùng giờ là manh mối cần kiểm tra thêm.','Choose an app error time. Amber marks an incident for the same service and region. Overlap is a clue, not proof.'),
+ '<div class="stg7 stg7-window"><b>Google Cloud　·　09:15 – 09:45</b><div><i style="left:'+[50,10,90][m]+'%"></i></div>'+['09:30','09:06','09:54'].sort().map((x,i)=>stg7btn([1,0,2][i],x,m===[1,0,2][i])).join('')+'</div>'+stg7out(m?t('Ngoài thời gian xảy ra sự cố','Outside the incident window'):t('Cùng thời điểm · Kiểm tra mức ảnh hưởng đến dự án','Times overlap · Check project impact')),/Timeline\.\*\*/,stg7choose(s)];
+});
+add('google-cloud-storage-basics',/Upload an Object/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đưa ảnh lên đám mây rồi mở lại','Upload a photo and read it back'),t('Chạm vào ảnh để tải lên kho mẫu. Khi ảnh đến nơi, bấm vào kho để mở bản đã lưu.','Tap the photo to upload a copy to the sample bucket. Open the cloud copy to see it again.'),
+ '<div class="stg7 stg7-object">'+button('pic',landscape+'<b>'+t('Ảnh trên máy','Local photo')+'</b>')+'<div>'+(m?'✓':'→')+'</div>'+button('bucket',(m?landscape:'<span>☁</span>')+'<b>'+[t('Kho trống','Empty bucket'),t('Mở ảnh','Open copy'),t('Đã đọc · Thử lại','Read · Retry')][m]+'</b>',m===2?'stg7-zoom':'')+'</div>'+stg7out([t('Chưa có bản trên đám mây','No cloud copy'),t('Đã lưu thêm một bản','Cloud copy saved'),t('Đã mở ảnh từ kho. Bản gốc vẫn còn.','Cloud photo opened. The original remains.')][m]),m===2?/Download or Read an Object/:/Upload an Object/,k=>s.mode=k==='pic'?1:m===1?2:0];
+});
+add('cloud-logging-cross-project-configuration',/Read-Time Aggregation/,({s,t})=>{
+ return [t('Xem nhật ký nhiều dự án từ một nơi','Read logs from multiple projects in one place'),t('Chạm vào cuốn sổ chung để đổi cách gom nhật ký. Bạn có thể lưu tập trung hoặc chỉ ghép khi xem.','Tap the shared notebook to switch between central storage and combining logs only when reading.'),
+ '<div class="stg7 stg7-books '+(s.join?'stg7-join':'')+'"><span>A</span>'+button('join','<b>'+ (s.join?t('Kho chung','Central store'):t('Góc nhìn chung','Shared view'))+'</b><i>A · 10:00</i><i>B · 10:02</i>')+'<span>B</span></div>'+stg7out(s.join?t('Nhật ký mới được chuyển về kho chung','New logs route to central storage'):t('Dữ liệu vẫn lưu riêng tại A và B','Records stay in A and B')),s.join?/Centralized Storage \(Log Routing\)/:/Read-Time Aggregation \(Log Scopes\)/];
+});
+add('cloud-monitoring-promql-query',/SRE Aggregation/,({s,t})=>{
+ return [t('Tìm máy bị quá tải sau con số trung bình','Reveal an overloaded machine behind the average'),t('Bấm vào vòng tròn để tách số liệu từng máy. Mức trung bình có thể che mất một máy sắp đầy bộ nhớ.','Tap the dial to split memory usage by machine. An average can conceal one machine at its limit.'),
+ '<div class="stg7 stg7-dials">'+(s.split?[95,5]:[50]).map((n,i)=>button('split','<span style="--p:'+n+'%"><b>'+n+'%</b></span>'+ (s.split?t('Máy ','Host ')+(i+1):t('Trung bình','Average')))).join('')+'</div>'+stg7out(s.split?t('Máy 1 dùng 95% bộ nhớ. Máy 2 chỉ dùng 5%.','Host 1 uses 95% memory, host 2 just 5%.'):t('Mức trung bình của hai máy','Average across both machines')),/average ratio/];
+});
+add('gke-observability',/Enabling Full Monitoring/,({s,t})=>{
+ return [t('Mở thêm góc nhìn vào cách hệ thống vận hành','See what the system is doing behind the scenes'),t('Bật ống kính theo dõi bộ điều phối để thấy lúc công việc được phân máy. Thu thêm số liệu có thể phát sinh phí.','Enable scheduler monitoring to see jobs assigned to machines. Extra measurements may cost more.'),
+ '<div class="stg7 stg7-scan"><div><small>'+t('Hệ thống','System')+'</small><b>●　●　●</b></div>'+stg7btn('scan','<small>'+t('Bộ điều phối','Scheduler')+'</small><span>'+(s.scan?t('Việc 8 → Máy 2','Job 8 → Host 2'):t('Chưa theo dõi','Not monitored'))+'</span>',s.scan)+'</div>'+stg7out(s.scan?t('Giữ dữ liệu hệ thống và thêm dữ liệu phân việc','System and scheduling data included'):t('Chỉ có dữ liệu hệ thống mặc định','Default system data only')),s.scan?/flag replaces/:/Control-plane metrics and logs/];
+});
+add('google-cloud-slo-alert-configuration',/Multi-Window Fast Burn/,({s,t})=>{
+ const danger=s.fast&&s.long;
+ return [t('Chỉ báo động khi lỗi tăng mạnh ở cả hai khoảng thời gian','Sound the alarm when errors spike in both windows'),t('Bấm từng mặt đồng hồ để thay đổi tốc độ phát sinh lỗi. Trong ví dụ này, cả hai phải vượt mức 14,4 lần mới bật báo động.','Tap either dial to alter how fast errors consume the allowance. Both must exceed 14.4× in this example.'),
+ '<div class="stg7 stg7-burn">'+['fast','long'].map((k,i)=>stg7btn(k,'<i></i><b>'+(s[k]?'16×':'4×')+'</b>'+[t('5 phút','5 minutes'),t('1 giờ','1 hour')][i],s[k])).join('')+'<strong class="'+(danger?'stg7-ring':'')+'">'+(danger?t('BÁO ĐỘNG','ALERT'):t('ĐANG THEO DÕI','WATCHING'))+'</strong></div>',/Multi-Window Fast Burn/];
+});
+add('gke-alert-configuration',/Robust Traffic Drop Detection/,({s,t})=>{
+ return [t('Phát hiện khi khách đột ngột ngừng truy cập','Catch a sudden drop in visits'),t('Bấm vào phần cuối biểu đồ để thử tình huống mất hẳn số liệu. Quy tắc cần bắt được cả lúc không có điểm đo mới.','Tap the end of the chart to simulate missing readings. The alert must also catch a missing series.'),
+ '<div class="stg7 stg7-traffic">'+[72,59,76,82,68,79].map(n=>'<i style="height:'+n+'%"></i>').join('')+button('stop',s.stop?'∅':t('Đang có khách','Visits arriving'))+'</div>'+stg7out(s.stop?t('Cảnh báo · Không còn điểm đo, cần kiểm tra lưu lượng','Alert · Missing measurements, check traffic'):t('Vẫn nhận được số liệu','Measurements arriving')),/time series disappear/];
+});
+add('google-cloud-storage-bucket-architect',/Draft Bucket Create Plan/,({s,t})=>{
+ const labels=[t('Phim','Video'),t('Hồ sơ','Records'),t('Bản sao','Backups')];
+ return [t('Thiết kế nơi lưu phù hợp với từng loại tệp','Plan storage around what you keep'),t('Chọn vật cần cất. Bản thiết kế đổi theo cách sử dụng tệp và chờ bạn duyệt trước khi tạo kho.','Pick an item to store. The plan adapts to its use and waits for review before creating anything.'),
+ '<div class="stg7 stg7-plan">'+labels.map((x,i)=>stg7btn(i,'<b>'+['▶','▥','▤'][i]+'</b>'+x,s.mode===i)).join('')+'<article>'+[t('Phân phối video gần người xem','Deliver media near viewers'),t('Lưu nhiều năm và ngăn sửa bản gốc','Long retention with changes blocked'),t('Cho phép phục hồi sau khi xóa nhầm','Recover from accidental deletion')][s.mode]+'</article></div>'+stg7out(t('Bản thiết kế · Chưa tạo kho','Proposed design · Not created')),[/Media Hosting & CDN/,/Long-Term Archive & Compliance/,/Backup & Disaster Recovery/][s.mode],stg7choose(s)];
+});
+add('google-cloud-filestore-log-troubleshooting',/Export ACL Evaluation/,({s,t})=>{
+ return [t('Tìm lý do mở được tệp nhưng không lưu được','Find out why a file opens but won’t save'),t('Mở sổ mẫu rồi thử lưu. Dòng nhật ký bên dưới cho biết kho chỉ cho đọc hay kết nối bị gián đoạn.','Open the notebook and try saving. The log distinguishes a read-only share from an interrupted connection.'),
+ '<div class="stg7 stg7-pad">'+button('open',t('Mở sổ','Open'))+button('save',t('Lưu','Save'))+button('link',s.off?t('Nối lại','Reconnect'):t('Ngắt kết nối mẫu','Simulate disconnect'))+'<p>'+(s.off?'…':t('Kế hoạch tháng 6','June plan'))+'</p></div>'+stg7out(s.off?t('Hết thời gian chờ · Kiểm tra đường truyền','Timeout · Check connectivity'):s.write?t('Lưu thất bại · Kho chỉ cho phép đọc','Save failed · The share is read-only'):t('Đã mở được tệp','File opened')),s.off?/Connection Timed Out/:/Read-only file system/,k=>{if(k==='link')s.off=!s.off;s.write=k==='save'}];
+});
+add('cloud-monitoring-list-time-series-request',/Alignment Period Determination/,({s,t})=>{
+ const m=s.mode,n=[60,36,24][m];
+ return [t('Đổi khoảng xem để gom các điểm đo cho vừa biểu đồ','Group readings to suit the time range'),t('Bấm các mốc thời gian dưới biểu đồ để thay đổi độ chi tiết. Mỗi vạch là một khoảng đo đã gom.','Select a time span under the plot to change detail. Each bar represents one aligned interval.'),
+ '<div class="stg7 stg7-range"><div>'+Array.from({length:n},(_,i)=>'<i style="height:'+Math.round(55+30*Math.sin(i*.23)+12*Math.cos(i*1.4))+'%"></i>').join('')+'</div>'+[t('1 giờ','1 hour'),t('3 giờ','3 hours'),t('1 ngày','1 day')].map((v,i)=>stg7btn(i,v,i===m)).join('')+'</div>'+stg7out(n+t(' vạch · Mỗi vạch ',' bars · Each spans ')+[t('1 phút','1 minute'),t('5 phút','5 minutes'),t('1 giờ','1 hour')][m]),[/Duration <= 110/,/Duration <= 23 hours/,/Duration <= 6 days/][m],stg7choose(s)];
+});
+add('google-cloud-storage-diagnostic',/403 Permission/,({s,t})=>{
+ return [t('Tìm lớp kiểm tra đã chặn việc mở kho tệp','Find which access check blocked the file store'),t('Thử mở hai cánh cửa theo thứ tự. Khi mạng đã chặn truy cập, chỉ thay đổi quyền tài khoản sẽ không giải quyết được.','Try the two gates in order. Changing account permissions alone won’t help when network rules block access.'),
+ '<div class="stg7 stg7-gate">'+stg7btn('network','<i></i>'+t('Mạng','Network'),s.network)+stg7btn('review','<i></i>'+t('Quyền xem','View permission'),s.review)+'<strong>'+(s.network&&s.review?'✓':'403')+'</strong></div>'+stg7out(!s.network?t('Cần kiểm tra phạm vi mạng trước','Check network restrictions first'):s.review?t('Cả hai bước đều cho phép xem cấu hình mẫu','Both checks permit inspection'):t('Mạng thông · Kiểm tra quyền xem cấu hình','Network clear · Check read permissions')),/perimeter security controls/];
+});
+add('google-cloud-filestore-autoscale',/scale-up safety threshold/,({s,t})=>{
+ const m=s.mode,free=[20,10,40][m];
+ return [t('Ước tính khi nào nên tăng hoặc giảm chỗ lưu tệp','See when to expand or shrink file storage'),t('Chạm vào ổ lưu trữ để thay đổi lượng tệp. Với kho Regional mẫu 1.000 GiB, đề xuất thay đổi khi chỗ trống dưới 15% hoặc trên 30%.','Tap the drive to vary usage. This 1,000 GiB regional example recommends changes below 15% or above 30% free space.'),
+ '<div class="stg7 stg7-drive">'+button('usage','<i style="width:'+(100-free)+'%"></i><strong>'+free+t('% trống','% free')+'</strong><small>1 000 GiB</small>')+'</div>'+stg7out([t('Giữ nguyên dung lượng','Keep current capacity'),t('Đề xuất tăng lên 1.100 GiB','Propose expanding to 1,100 GiB'),t('Đề xuất giảm còn 900 GiB','Propose shrinking to 900 GiB')][m]),m===2?/Yes \(Scale Down\)/:/Yes \(Scale Up\)/,()=>s.mode=(m+1)%3];
+});
+add('cloud-monitoring-metric-selection',/Extract Metric Concepts/,({s,t})=>{
+ return [t('Chọn đúng thước đo cho câu hỏi về lượng tải lên','Choose the right measurement for uploads'),t('Chạm vào phần gạch chân để đổi câu hỏi. Số lượt gửi và lượng dữ liệu gửi đi là hai thước đo khác nhau.','Tap the underlined phrase to change the question. Counting uploads and measuring bytes answer different questions.'),
+ '<div class="stg7 stg7-question">'+t('Trong một giây, cửa hàng tải lên ','In one second, the shop uploads ')+button('bytes',s.bytes?t('bao nhiêu dữ liệu?','how much data?'):t('bao nhiêu lần?','how many times?'))+'<div>'+[2,7,3].map(n=>'<i style="--n:'+n+'">'+n+' MB</i>').join('')+'</div></div>'+stg7out(s.bytes?t('Đo dung lượng ghi · 12 MB/giây','Write throughput · 12 MB/s'):t('Đếm lượt gửi · 3 lượt/giây','Request count · 3/s')),/write throughput/];
+});
+add('cloud-monitoring-alert-configuration',/Four Golden Signals/,({s,t})=>{
+ const names=[t('Phản hồi chậm','Latency'),t('Ít truy cập','Traffic'),t('Lỗi','Errors'),t('Gần hết chỗ','Saturation')];
+ return [t('Thiết lập cảnh báo và xem ai sẽ được báo','Set up alerts and see who gets notified'),t('Bấm vào một tín hiệu để xem cảnh báo thử trên điện thoại. Hãy nối điện thoại với hệ thống nếu chưa thấy thông báo.','Pick a signal to preview an alert on the phone. Connect the phone if the notification is missing.'),
+ '<div class="stg7 stg7-alert"><div>'+names.map((v,i)=>stg7btn(i,v,i===s.mode)).join('')+'</div>'+stg7btn('on','<small>09:41</small><strong>'+(s.on?names[s.mode]:t('Chưa nối','Disconnected'))+'</strong><span>'+(s.on?t('Ngắt kênh','Disconnect'):t('＋ Nhận tin','＋ Connect'))+'</span>',s.on)+'</div>'+stg7out(s.on?t('Cảnh báo mẫu đã đến điện thoại','Sample alert delivered'):t('Chưa chọn kênh nên chưa có người nhận','No recipient until a channel is attached')),s.on?/Four Golden Signals/:/Prompt for Notification Channels/,k=>k==='on'?s.on=!s.on:s.mode=+k];
+});
+add('gke-ai-troubleshooting-tpu-metrics-monitoring',/Monitor TPU Runtime Metrics/,({s,t})=>{
+ const m=s.mode;
+ return [t('Xem chip AI bận tính toán hay chỉ giữ dữ liệu','Check whether an AI chip is busy or just holding data'),t('Chọn một con chip. Các chấm sáng cho biết chip thực sự tính toán bao nhiêu giây trong phút vừa rồi.','Pick a chip. Lit dots show how many seconds it was actually computing over the last minute.'),
+ '<div class="stg7 stg7-chips">'+[12,48,30].map((n,i)=>stg7btn(i,'<div>'+Array.from({length:60},(_,j)=>'<i class="'+(j<n?'stg7-lit':'')+'" style="animation-delay:'+j*12+'ms"></i>').join('')+'</div>TPU '+(i+1),m===i)).join('')+'</div>'+stg7out([12,48,30][m]+t(' / 60 giây tính toán · Bộ nhớ ',' / 60 s computing · Memory ')+[85,58,68][m]+'%'),/past sampling period/,stg7choose(s)];
+});
+add('cloud-logging-configuration-basics',/logs-based counter metric/,({s,t})=>{
+ const n=s.n??0;
+ return [t('Biến từng dòng báo lỗi thành số đếm','Count errors as log entries arrive'),t('Chạm vào cuộn giấy để đọc thêm một sự kiện. Bộ đếm chỉ tăng khi máy báo hết bộ nhớ.','Tap the paper roll to read another event. Only out-of-memory errors advance the counter.'),
+ '<div class="stg7 stg7-roll">'+button('read',[true,false,true,true,false].slice(0,n).map((err,i)=>'<small>09:0'+i+'　'+(err?t('Hết bộ nhớ','Out of memory'):t('Đã lưu','Saved'))+'</small>').join('')+'<b>'+(n===5?t('↺ Đọc lại','↺ Restart'):t('↓ Đọc dòng tiếp','↓ Read next'))+'</b>')+'<span>0'+[0,1,1,2,3,3][n]+'</span></div>',/OutOfMemory/,()=>s.n=(n+1)%6];
+});
+add('cloud-logging-finops',/Partial history/,({s,t})=>{
+ const m=s.mode;
+ return [t('Phân biệt chi phí nhật ký thực tế và ước tính','Tell estimated logging costs from billed amounts'),t('Bấm vào từng cột chi phí mẫu. Phần kẻ sọc dựa trên lượng sử dụng khi chưa có hóa đơn.','Tap a monthly sample cost. Stripes indicate a usage estimate where billing history is missing.'),
+ '<div class="stg7 stg7-money">'+[46,52,41,35].map((n,i)=>stg7btn(i,'<b>$'+n+'</b><i style="height:'+n*2+'px"></i><span>'+t('Tháng ','Month ')+(i+1)+'</span>',i===m)).join('')+'</div>'+stg7out(m<2?t('Ước tính · Chưa có dữ liệu hóa đơn tháng này','Estimated · No invoice data for this month'):t('Thực tế · Có dữ liệu hóa đơn từ tháng 3','Billed · Invoice history starts in March')),/Partial history/,stg7choose(s)];
+});
+add('cloud-logging-query-generation',/Audit and Admin Logs/,({s,t})=>{
+ const data=[['An',0,'10:24'],['Linh',1,'10:32'],['Minh',0,'10:56']],m=s.mode;
+ return [t('Tra cứu ai đã tạo hoặc sửa tài liệu','Look up who created or changed a document'),t('Đổi hành động ngay trong câu hỏi. Nhật ký sẽ chỉ giữ những sự kiện khớp với điều bạn muốn tìm.','Change the action inside the question to filter the audit trail.'),
+ '<div class="stg7 stg7-log">'+t('Ai đã ','Who ')+select(t('',''),'mode',[t('tạo','created'),t('sửa','edited')],m)+t(' tài liệu hôm nay?',' documents today?')+data.filter(row=>row[1]===m).map(([n,,time])=>'<p><b>'+n+'</b>'+time+'</p>').join('')+'</div>',/Audit and Admin Logs/];
+});
+add('gke-storage-troubleshooting',/Volume Expansion Not Reflecting/,({s,t})=>{
+ return [t('Tìm lý do đã tăng dung lượng mà ứng dụng vẫn báo đầy','See why an app still reports a full drive after expansion'),t('Ổ đĩa mẫu đã tăng lên 20 GiB nhưng ứng dụng vẫn thấy 10 GiB. Bấm vào yêu cầu dung lượng để thử đồng bộ cả ba lớp.','The sample disk grew to 20 GiB, but the app still sees 10 GiB. Tap the storage request to resynchronize all three layers.'),
+ '<div class="stg7 stg7-resize">'+[t('Ổ đĩa','Disk'),t('Yêu cầu dung lượng','Storage request'),t('Ứng dụng nhìn thấy','Available to app')].map((x,i)=>{const v=s.grow?24:i?10:20,bar=x+'<i style="width:'+v/24*100+'%">'+v+' GiB</i>';return i===1?button('grow',bar):'<div>'+bar+'</div>'}).join('')+'</div>'+stg7out(s.grow?t('Đã đồng bộ ở 24 GiB','All three now show 24 GiB'):t('Yêu cầu mới phải lớn hơn 20 GiB','Request more than 20 GiB')),/PersistentVolumeClaim/];
+});
+add('gke-ai-troubleshooting-tpu-dynamic-slices-monitoring',/Describe the Slice/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kiểm tra một nhóm chip AI đã sẵn sàng chưa','Check whether a group of AI chips is ready'),t('Chạm vào cụm chip để xem các trạng thái có thể gặp. Mảnh màu cam vẫn hoạt động nhưng cần theo dõi.','Tap the array to inspect possible states. An amber section means the group can still run but needs attention.'),
+ '<div class="stg7 stg7-slice">'+namedAction7('slice',t('Xem tình trạng nhóm máy','Inspect machine group'),Array.from({length:16},(_,i)=>'<i style="animation-delay:'+i*42+'ms;background:'+(['#54708d','#7bd6b8',i===9?'#f9ba71':'#7bd6b8'][m])+'"></i>').join(''))+'<strong>'+[t('Đang ghép nhóm','Starting'),t('Đã sẵn sàng','Ready'),t('Đang chạy · Một phần suy giảm','Running · Partly degraded')][m]+'</strong></div>',[/ACTIVATING/,/\x60ACTIVE\x60/,/ACTIVE_DEGRADED/][m],()=>s.mode=(m+1)%3];
+});
+add('google-cloud-networking-observability',/VPC Flow Logs/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm nơi nhận nhiều dữ liệu nhất trên mạng','Find where the most network data goes'),t('Bấm vào các đường truyền để xem lượng dữ liệu mỗi nơi nhận trong một giờ. Đường càng dày, lượng truyền càng lớn.','Tap each connection to inspect an hour of traffic. Thicker routes carry more data.'),
+ '<div class="stg7 stg7-flows"><b>'+t('Cửa hàng','Store')+'</b><div>'+[t('Kho ảnh','Photos'),t('Báo cáo','Reports'),t('Tin nhắn','Messages')].map((v,i)=>stg7btn(i,'<i style="height:'+[21,9,4][i]+'px"></i><span>'+v+'</span>',m===i)).join('')+'</div></div>'+stg7out([60,28,12][m]+t(' GB trên tổng số 100 GB · 09:00–10:00',' GB of 100 GB · 09:00–10:00')),/top talkers/i,stg7choose(s)];
+});
+
+}
+{
+// Film, speech and product production. All examples are local and illustrative.
+const cn7=(key,anchor,illustrate)=>add(key,anchor,({s,t})=>{
+ const [heading,help,body,act,rx]=illustrate(s,t);
+ return [heading,help,'<div class="cn7">'+body+'</div>',rx||anchor,act];
+});
+const cn7Bottle='<span class="cn7-bottle"><i></i><strong>LOMA</strong><small>01 · 150 ml</small></span>';
+const cn7Host=(color='#ad6755',speak=false)=>'<svg class="cn7-host '+(speak?'cn7-speaking':'')+'" aria-hidden="true" viewBox="0 0 180 190"><path d="M33 172Q20 72 53 38C95-4 152 37 144 91L150 175Z" fill="#493640"/><path d="M15 190Q14 143 77 137L104 137Q170 143 166 190" fill="'+color+'"/><path d="M77 105V136Q68 139 60 141Q92 172 121 141L105 136V105" fill="#e6a37c"/><ellipse cx="90" cy="83" rx="44" ry="53" fill="#f6bf93"/><path d="M42 77Q41 20 89 22Q150 24 137 81Q108 68 93 48Q79 66 42 77" fill="#493640"/><g fill="#37262c"><circle cx="73" cy="88" r="3"/><circle cx="107" cy="88" r="3"/></g><ellipse class="cn7-mouth" cx="90" cy="111" rx="9" ry="2.5" fill="#a4473e"/><path d="M85 98l-2 4h6" stroke="#cb7d5e" stroke-width="2" fill="none"/><g stroke="#594541" fill="none" stroke-width="2"><circle cx="73" cy="88" r="12"/><circle cx="107" cy="88" r="12"/><path d="M85 87h10"/></g><path d="M58 141Q90 176 122 141" stroke="#ffe8bd" stroke-width="4" fill="none"/></svg>';
+const cn7Flight='<span class="cn7-flight">'+landscape+'<svg aria-hidden="true" class="cn7-balloon" viewBox="0 0 90 122"><path d="M38 100L27 70H63L52 100" fill="none" stroke="#562f31" stroke-width="2"/><path d="M33 86C26 75 6 63 6 39A39 36 0 0 1 84 39Q85 58 57 86Z" fill="#dd614b"/><path d="M45 3Q8 34 40 86H50Q82 34 45 3" fill="#ffdb8c"/><rect x="35" y="98" width="20" height="14" rx="3" fill="#844825"/></svg></span>';
+cn7('commercial',/Product invariant/,(s,t)=>[
+ t('Quay cảnh sản phẩm hiện ra dưới ánh đèn','Reveal a product under studio lighting'),t('Chạm vào chai để đổi ánh đèn. Nhãn, màu và dáng chai luôn giữ nguyên.','Tap the bottle to change the light while the label, color and silhouette stay fixed.'),
+ button('lamp',cn7Bottle+'<i></i>','cn7-reveal '+(s.lamp?'cn7-rose':''))]);
+cn7('character-design',/Character anchor/,(s,t)=>[
+ t('Đổi trang phục mà vẫn nhận ra cùng một nhân vật','Change outfits while keeping the character recognizable'),t('Chọn màu áo bên dưới. Kính, mái tóc và gương mặt của An giữ nguyên qua mỗi lần thử.','Choose a shirt color. An keeps her glasses, hair and facial features.'),
+ '<div class="cn7-closet">'+cn7Host(['#b25344','#287b73','#554b9b'][s.mode])+'<div>'+['#b25344','#287b73','#554b9b'].map((color,i)=>'<button data-act="'+i+'" aria-label="'+[t('Gạch','Clay'),t('Ngọc','Jade'),t('Tím','Purple')][i]+'" style="background:'+color+'">'+(i===s.mode?'✓':'')+'</button>').join('')+'</div></div>',k=>s.mode=+k]);
+cn7('storyboard-to-short-film',/timed shot table/,(s,t)=>[
+ t('Ghép các khung vẽ thành một đoạn phim','Assemble storyboard panels into a short film'),t('Bấm vào một đoạn trên thước phim. Xem cùng một khinh khí cầu cất cánh, lên cao rồi bay ra xa.','Tap a shot on the filmstrip. Follow one balloon as it lifts, climbs and floats away.'),
+ '<div class="cn7-reel cn7-shot'+s.mode+'">'+cn7Flight+'<div>'+['0:00 – 0:02','0:02 – 0:05','0:05 – 0:07'].map((x,i)=>button(i,x,s.mode===i?'cn7-on':'')).join('')+'</div></div>',k=>s.mode=+k]);
+cn7('ecommerce-product-photography',/detail and lifestyle/,(s,t)=>[
+ t('Chụp cả bộ ảnh bán hàng từ một sản phẩm','Build a shop photo set from one product'),t('Bấm ảnh thu nhỏ để kiểm tra ảnh toàn chai, cận cảnh nhãn và cách đặt chai trên bàn.','Select a thumbnail to inspect the whole bottle, the label and a tabletop setting.'),
+ '<div class="cn7-shop"><div class="cn7-photo cn7-view'+s.mode+'">'+cn7Bottle+'</div><aside>'+[t('Toàn cảnh','Full view'),t('Cận nhãn','Label'),t('Trên bàn','Table')].map((x,i)=>button(i,'<span class="cn7-photo cn7-view'+i+'">'+cn7Bottle+'</span>'+x,s.mode===i?'cn7-on':'')).join('')+'</aside></div>',k=>s.mode=+k]);
+cn7('ugc',/Script build order/,(s,t)=>[
+ t('Lên kịch bản video dọc có người giới thiệu sản phẩm','Plan a vertical creator video around a product'),t('Chạm vào đoạn phim để chuyển từ câu mở đầu sang cảnh dùng thử rồi đến lời mời xem thêm.','Tap the clip to move from a hook to a product demonstration and a closing invitation.'),
+ button('next','<small>'+(s.mode+1)+' / 3　▶</small>'+(s.mode===1?cn7Bottle:cn7Host('#537c92',true))+'<b>'+[t('Chai nào vừa túi nhỏ?','What fits in a small bag?'),t('Đây là chai 150 ml.','This bottle holds 150 ml.'),t('Xem kích thước bên dưới nhé!','Check the dimensions below!')][s.mode]+'</b>','cn7-portrait'),()=>s.mode=(s.mode+1)%3]);
+cn7('localize-and-repurpose',/channel variants/,(s,t)=>[
+ t('Chuyển một video sang kênh và ngôn ngữ khác','Adapt a video for another channel and language'),t('Bấm vào video để cắt lại khung và dịch phụ đề. Chủ thể vẫn nằm trọn trong hình.','Tap to reframe the video and translate its subtitles while keeping the subject visible.'),
+ button('cut',cn7Flight+'<b>'+(s.cut?'Bonjour !':t('Xin chào!','Hello!'))+'</b><small>'+(s.cut?'9:16 · FR':'16:9 · '+t('VI','EN'))+'</small>','cn7-local '+(s.cut?'cn7-tall':''))]);
+cn7('fal-recipes',/image-restoration.md/,(s,t)=>[
+ t('Chọn quy trình phục hồi cho ảnh cũ','Choose a restoration recipe for an old photo'),t('Bấm vào ảnh cũ để xem ví dụ làm rõ và giảm sương mờ. Chạm lại để đối chiếu.','Tap the photo for a preview of deblurring and dehazing. Tap again to compare.'),
+ button('clear',cn7Flight+'<span>'+(s.clear?t('Đã làm rõ','Restored preview'):t('Ảnh gốc · Bấm để làm rõ','Original · Tap to restore'))+'</span>','cn7-restore '+(s.clear?'':'cn7-hazy'))]);
+cn7('fal-prompting',/Visual facts beat/,(s,t)=>[
+ t('Mô tả ánh sáng cụ thể để ảnh đúng ý hơn','Describe the light you actually want in an image'),t('Bấm vào lời mô tả để thay cách nói chung chung bằng hướng chiếu sáng và thời điểm cụ thể.','Click the prompt to replace vague adjectives with a time of day and light direction.'),
+ '<div class="cn7-prompt '+(s.dusk?'cn7-dusk':'')+'">'+cn7Flight+button('dusk',s.dusk?t('Nắng vàng cuối ngày, chiếu từ bên trái','Golden evening light from the left'):t('Phong cảnh đẹp','A beautiful landscape'))+'</div>']);
+cn7('fal-workflow',/Dependencies Must Match References/,(s,t)=>[
+ t('Chờ đủ hình và âm thanh trước khi ghép phim','Wait for picture and sound before assembling a movie'),t('Bật từng đường hình và tiếng trên bàn dựng mẫu. Chỉ khi cả hai sẵn sàng mới có thể ghép phim.','Switch on the picture and sound tracks in the sample editor. Both must be ready to assemble the film.'),
+ '<div class="cn7-edit">'+button('image','▣　'+t('Hình','Picture')+landscape,s.image?'cn7-on':'')+button('voice','♫　'+t('Âm thanh','Audio')+'<span>'+Array.from({length:30},(_,i)=>'<i style="height:'+(10+(i*17)%31)+'px"></i>').join('')+'</span>',s.voice?'cn7-on':'')+'<output>'+(s.image&&s.voice?t('✓ Đủ hai phần, có thể ghép phim','✓ Both tracks are ready'):t('Đang chờ ','Waiting for ')+(!s.image?t('hình','picture'):t('âm thanh','sound')) )+'</output></div>']);
+cn7('fal-models-catalog',/Modality references/,(s,t)=>[
+ t('Tìm đúng loại AI cho nội dung cần làm','Find the right kind of AI for your media'),t('Chọn đầu ra bạn muốn trên kệ. Xem loại công cụ phù hợp trước khi kiểm tra khả năng sử dụng và giá.','Pick an output on the shelf. Review the model category before checking access and cost.'),
+ '<div class="cn7-shelf">'+[landscape,'<b>▶</b>','<b>♫</b>'].map((x,i)=>button(i,x+[t('Ảnh','Image'),t('Phim','Film'),t('Tiếng','Audio')][i],i===s.mode?'cn7-on':'')).join('')+'</div><output>'+[t('Tạo ảnh từ mô tả','Text to image'),t('Tạo video từ ảnh','Image to video'),t('Đọc văn bản thành lời','Text to speech')][s.mode]+'</output>',k=>s.mode=+k]);
+cn7('product-ad-campaign',/hook .* product benefit/,(s,t)=>[
+ t('Dùng một bộ nhận diện cho nhiều khổ quảng cáo','Keep one campaign consistent across ad sizes'),t('Bấm vào quảng cáo để thử khổ vuông, ngang và dọc. Chai và nhãn hiệu giữ nguyên khi bố cục đổi.','Tap the ad to try square, wide and vertical placements. The bottle and branding stay consistent.'),
+ button('ratio','<b>LOMA</b>'+cn7Bottle+'<small>'+['1:1','16:9','9:16'][s.mode]+'</small>','cn7-ad cn7-ad'+s.mode),()=>s.mode=(s.mode+1)%3]);
+cn7('storytelling',/Shot planning/,(s,t)=>[
+ t('Sắp xếp các cảnh để câu chuyện có mở đầu và kết thúc','Plan a story with a clear beginning and ending'),t('Bấm vào bức tranh ở giữa để sửa cảnh bị lạc mạch. Theo chiếc khinh khí cầu từ sáng đến tối.','Tap the middle panel to repair a continuity break. Follow the balloon from morning to evening.'),
+ '<div class="cn7-story"><div>'+cn7Flight+t('Bình minh','Dawn')+'</div>'+button('fix',s.fix?cn7Flight+t('Buổi trưa','Noon'):cn7Host()+t('Sai cảnh · Đổi','Wrong shot · Replace'))+'<div>'+cn7Flight+t('Hoàng hôn','Dusk')+'</div></div>']);
+cn7('cinematography',/camera movement/,(s,t)=>[
+ t('Đổi góc máy để dẫn mắt người xem','Guide attention with camera movement'),t('Bấm vào kính ngắm để đổi giữa cảnh rộng, cảnh tiến gần và cảnh lia ngang.','Tap the viewfinder to switch between a wide shot, a push-in and a pan.'),
+ button('lens',cn7Flight+'<b>●　'+[t('Toàn cảnh','Wide shot'),t('Tiến gần','Push in'),t('Lia ngang','Pan')][s.mode]+'</b><i></i>','cn7-lens cn7-cam'+s.mode),()=>s.mode=(s.mode+1)%3]);
+cn7('heygen-video',/aspect ratio correction/,(s,t)=>[
+ t('Chỉnh khung video để người dẫn luôn ở giữa','Reframe the presenter for your video'),t('Chạm vào khung hình để chuyển giữa màn hình ngang và dọc. Kiểm tra vị trí khuôn mặt và phụ đề.','Tap the frame to change orientation. Check that the face and captions still fit.'),
+ button('portrait',cn7Host('#296a78',true)+'<strong>'+t('Chào mừng bạn đến với lớp học!','Welcome to the class!')+'</strong><small>'+(s.portrait?'9:16':'16:9')+'</small>','cn7-demo '+(s.portrait?'cn7-tall':''))]);
+cn7('heygen-avatar',/Save to AVATAR File/,(s,t)=>[
+ t('Lưu gương mặt và giọng nói để dùng lại cho nhiều video','Save a face and voice for future videos'),t('Bấm vào hồ sơ An để lưu nhân vật mẫu. Cùng người dẫn và giọng nói sẽ được dùng cho cả hai video.','Tap An’s profile to save this sample presenter. Both videos can then use the same face and voice.'),
+ '<div class="cn7-passport">'+button('save',cn7Host()+'<b>An · '+t('Giọng trầm','Low voice')+'</b><span>'+(s.save?t('✓ Đã lưu','✓ Saved'):t('＋ Lưu hồ sơ','＋ Save profile'))+'</span>')+'<aside>'+[t('Bài học','Lesson'),t('Bản tin','News')].map(x=>'<div>'+(s.save?cn7Host():'◌')+x+'</div>').join('')+'</aside></div>']);
+cn7('heygen-translate',/lip-sync/,(s,t)=>[
+ t('Lồng tiếng video và khớp môi theo ngôn ngữ mới','Dub a presenter and match the new speech'),t('Bấm phụ đề để chuyển ngôn ngữ và xem nhịp miệng thay đổi. Hình minh họa không phát tiếng.','Tap the caption to switch languages and see the mouth timing change. This illustration is silent.'),
+ '<div class="cn7-dub" style="--pace:'+['.34s','.18s','.26s'][s.mode]+'">'+cn7Host('#65518c',true)+button('locale',[t('Xin chào bạn!','Hello there!'),'Bonjour à tous !','¡Hola a todos!'][s.mode]+' ↻')+'</div>',()=>s.mode=(s.mode+1)%3]);
+cn7('HeyGen Video Agent — NanoClaw Container Skill',/Write the Script/,(s,t)=>[
+ t('Chuyển lời nhắn thành video có người dẫn','Turn a written message into a presenter video'),t('Chạm tờ kịch bản để đưa lời nhắn lên màn hình cùng người dẫn mẫu.','Tap the script to preview the message with a presenter.'),
+ '<div class="cn7-script">'+button('cue','<b>'+t('Kịch bản','Script')+'</b><p>'+t('Hẹn gặp bạn lúc 9 giờ sáng mai!','See you tomorrow at 9!')+'</p>▶')+'<div>'+(s.cue?cn7Host('#255565',true)+t('Hẹn gặp bạn lúc 9 giờ sáng mai!','See you tomorrow at 9!'):'◌')+'</div></div>']);
+cn7('liveavatar-demo',/No mic, no conversation/,(s,t)=>[
+ t('Thử một cuộc trò chuyện với người dẫn ảo','Try a conversation with a virtual presenter'),t('Bấm nút nói trong buồng thử để gửi lời chào mẫu. Không dùng micro thật.','Press the talk button to send a sample greeting. No microphone is used.'),
+ '<div class="cn7-talk">'+cn7Host('#5a748d',!!s.hello)+'<p>'+(s.hello?t('Chào An, mình nghe bạn rồi!','Hi An, I can hear you!'):t('Đang chờ bạn nói…','Waiting for you…'))+'</p>'+button('hello',s.hello?t('↺ Thử lại','↺ Start over'):t('● Nói lời chào','● Say hello'))+'</div>']);
+cn7('liveavatar-debug',/OS-level mic mute/,(s,t)=>[
+ t('Tìm lý do người dẫn ảo không nghe thấy bạn','Find why the avatar can’t hear you'),t('Kiểm tra hai công tắc micro mẫu. Cả trình duyệt và thiết bị đều cần cho âm thanh đi qua.','Check both mic switches. The browser and the device must both let sound through.'),
+ '<div class="cn7-meter">'+[t('Micro máy','Device mic'),t('Quyền trình duyệt','Browser access')].map((x,i)=>button(i,x+'　'+(s[i]?'✓':'×'),s[i]?'cn7-on':'')).join('')+'<div class="'+(s[0]&&s[1]?'cn7-audible':'')+'">'+Array.from({length:21},(_,i)=>'<i style="--h:'+(15+((i*17)%64))+'px;animation-delay:-'+i*.09+'s"></i>').join('')+'</div><output>'+(s[0]&&s[1]?t('Đã có tín hiệu mẫu','Signal detected'):t('Chưa có âm thanh','No signal'))+'</output></div>']);
+cn7('liveavatar-feedback',/only after explicit consent/,(s,t)=>[
+ t('Xem lại góp ý trước khi đồng ý gửi','Review feedback before sharing it'),t('Mở phong bì để đọc bản nháp và thử cho phép hoặc từ chối. Không có góp ý nào được gửi đi.','Open the envelope to review the draft and try either choice. Nothing leaves this page.'),
+ '<div class="cn7-note">'+(s.mode===1?'<article>'+t('Hình lên rõ nhưng chưa nghe tiếng.','The picture is clear but I can’t hear the voice.')+'<div>'+button('no',t('Giữ riêng','Keep private'))+button('yes',t('Cho phép','Allow'))+'</div></article>':button('open','<span>✉</span>'+[t('Đọc góp ý','Review feedback'),'',t('Đã giữ riêng · Xem lại','Kept private · Review'),t('Đã cho phép trong ví dụ · Xem lại','Allowed in preview · Review')][s.mode]))+'</div>',k=>s.mode=({open:1,no:2,yes:3})[k]]);
+cn7('liveavatar-integrate',/Decision tree/,(s,t)=>[
+ t('Thêm trợ lý ảo vào trang web của bạn','Add a virtual assistant to a website'),t('Bấm biểu tượng trò chuyện ở góc trang để thử cách nhúng trợ lý có sẵn.','Click the corner widget to preview an embedded assistant on a simple site.'),
+ '<div class="cn7-embed"><b>'+t('Cẩm nang đi bộ','Walking guide')+'</b>'+landscape+button('chat',s.chat?cn7Host()+t('Bạn cần tìm đường?','Need directions?'):'☵ '+t('Trò chuyện','Chat'))+'</div>',undefined,/just wants an avatar/]);
+cn7('runway-dev',/Signed output and upload URLs expire/,(s,t)=>[
+ t('Giữ lại video sau khi đường dẫn tạm hết hạn','Keep a video after its temporary link expires'),t('Bấm vào video để lưu một bản, rồi tua thời gian đến khi đường dẫn hết hạn.','Tap the video to save a copy. Advance time to see what remains after the link expires.'),
+ '<div class="cn7-cache">'+(s.expire?'<span>'+t('Liên kết đã hết hạn','Link expired')+'</span>':button('keep',cn7Flight+(s.keep?'✓':t('＋ Lưu bản sao','＋ Save a copy'))))+'<div>'+(s.keep?cn7Flight+t('Thư viện','Library'):t('Thư viện trống','Empty library'))+'</div></div>'+button('expire',s.expire?t('↺ Làm lại','↺ Reset'):t('◷ Tua thời gian','◷ Advance time')),k=>{if(k==='keep')s.keep=true;else{if(s.expire)s.keep=false;s.expire=!s.expire}}]);
+cn7('runway-dev-setup',/Confirm the account and project/,(s,t)=>[
+ t('Xác nhận đúng dự án trước khi dùng Runway','Confirm the project before using Runway'),t('Bấm vào bìa dự án muốn mở. Quyền truy cập của tài khoản mẫu quyết định bạn có thể tiếp tục hay không.','Tap a project folder to check whether the sample account has access.'),
+ '<div class="cn7-access"><b>AN　/　Runway</b>'+[t('Phim mùa hè','Summer film'),t('Phim nội bộ','Internal film')].map((x,i)=>button(i,'<i></i>'+x,i===s.mode?'cn7-on':'')).join('')+'<output>'+(s.mode?t('Cần được cấp quyền vào dự án này','Project access required'):t('✓ Đã xác nhận quyền truy cập','✓ Access confirmed'))+'</output></div>',k=>s.mode=+k]);
+cn7('runway-dev-models',/Wire success, loading, and error states/,(s,t)=>[
+ t('Kết nối công cụ tạo video và xử lý khi có lỗi','Connect video generation and handle errors'),t('Bấm khung xem trước. Nếu còn thiếu ảnh đầu vào, thêm ảnh mẫu để thử lại.','Tap the preview. If the input image is missing, supply a sample and try again.'),
+ button('retry',(s.mode===2?cn7Flight:'<span>'+(s.mode?'!':'▶')+'</span>')+'<b>'+[t('Tạo video từ ảnh','Make a video from an image'),t('Thiếu ảnh · Thêm ảnh mẫu và thử lại','Image required · Add sample and retry'),t('Đã có video · Làm lại','Ready · Reset')][s.mode]+'</b>','cn7-model'),()=>s.mode=(s.mode+1)%3]);
+cn7('runway-dev-recipes',/required inputs/,(s,t)=>[
+ t('Kiểm tra nguyên liệu cho một công thức tạo phim','Check what a video recipe needs'),t('Chọn ảnh và lời mô tả chuyển động trong công thức mẫu. Xem trước khi đủ cả hai.','Choose the picture and motion brief for this sample recipe. Preview when both are ready.'),
+ '<div class="cn7-recipe">'+button('photo',landscape+'<b>'+(s.photo?'✓ ':'＋ ')+t('Ảnh nền','Scene')+'</b>')+button('action',(s.action?'✓ ':'＋ ')+t('Khinh khí cầu bay lên','Balloon rises'))+'<output>'+(s.photo&&s.action?cn7Flight:t('Chưa đủ nguyên liệu','Inputs missing'))+'</output></div>']);
+cn7('runway-dev-workflows',/Confirm the published workflow/,(s,t)=>[
+ t('Nối ứng dụng với quy trình đã xuất bản trên Runway','Connect an app to a published Runway workflow'),t('Chọn bản nháp hoặc bản đã xuất bản trên kệ. Chỉ bản công khai cho ứng dụng này mới trả về kết quả mẫu.','Pick a draft or a published version. Only the version published for this app returns a preview.'),
+ '<div class="cn7-publish">'+select(t('Phiên bản','Version'),'mode',[t('Bản nháp','Draft'),t('Đã xuất bản','Published')],s.mode)+'<article>'+(s.mode?landscape+'✓ '+t('Ứng dụng đã nhận ảnh','Image received by app'):t('Chưa thể dùng bản nháp','Draft unavailable to the app'))+'</article></div>']);
+cn7('runway-dev-characters',/End or cancel a Session/,(s,t)=>[
+ t('Mở và kết thúc cuộc gọi với nhân vật ảo','Start and end a virtual character call'),t('Bấm điện thoại để thử cuộc gọi. Kết thúc để đóng phiên mẫu. Không truy cập camera hay micro.','Press the handset for a sample call. Hang up to close it. No camera or microphone is accessed.'),
+ '<div class="cn7-call">'+(s.mode===1?cn7Host('#538177',true):'<span>AN</span>')+'<strong>'+[t('Sẵn sàng','Ready'),t('Đang trò chuyện','On a call'),t('Đã kết thúc','Call ended')][s.mode]+'</strong>'+button('call',s.mode===1?t('✕ Kết thúc','✕ Hang up'):t('☎ Gọi An','☎ Call An'),s.mode===1?'cn7-hang':'')+'</div>',()=>s.mode=s.mode===1?2:1]);
+cn7('runway-dev-model-routers',/Explain a routed result/,(s,t)=>[
+ t('Xem yêu cầu tạo ảnh được chuyển cho AI nào','See which model gets an image request'),t('Bấm vào yêu cầu để chạy thử. Kết quả mẫu ghi rõ công cụ được chọn mà không tạo ảnh thật.','Tap the request to try a routing check. The sample receipt identifies the chosen model without generating an image.'),
+ '<div class="cn7-router">'+button('check',t('Ảnh phong cảnh · Kiểm tra','Landscape image · Check'))+'<div><b>A</b><b class="'+(s.check?'cn7-routed':'')+'">B</b><b>C</b></div><output>'+(s.check?t('Kết quả thử · Công cụ B được chọn','Preview result · Model B selected'):t('Chưa kiểm tra','Not checked yet'))+'</output></div>']);
+
+}
+{
+// Compute Engine examples use fictional machines and times. The controls edit only the drawing.
+const marks=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),
+ plot=(body,h=210)=>'<svg aria-hidden="true" viewBox="0 0 600 '+h+'">'+body+'</svg>',
+ block=(x,y,w,h,c,r=6)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',
+ word=(x,y,label,c='#e4f1ff',size=17)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="550" text-anchor="middle" fill="'+c+'">'+label+'</text>',
+ line=(d,c='#7eb6e7',w=3)=>'<path fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" d="'+d+'"/>',
+ lights='#91ebca',amber='#ffbd86',blue='#9fc7ff',dark='#102637',hint=txt=>'<output>'+txt+'</output>',pick=s=>k=>s.mode=+k;
+add('compute-vm-creation',/Intent-Based Sizing Tiers/,({s,t})=>{
+ const web=s.mode===1,done=s.preview;
+ return [t('Chọn máy vừa sức cho trang web','Find the right size of computer for a website'),t('Chọn việc cần làm trên màn hình máy tính. Xem cấu hình đề xuất trước khi quyết định thuê máy.','Pick a task on the monitor. Preview the suggested computer before renting it.'),
+ '<div class="gc7 gc7-work">'+plot(block(73,12,454,163,'#506878',14)+block(82,21,436,144,dark)+block(264,172,72,16,'#8196a4')+block(219,186,162,9,'#a1b0be')+
+ (web?block(138,42,324,102,'#f1ece2')+block(151,52,298,12,'#698aba')+marks(3,i=>block(153+i*102,77,89,38,['#ffcd8c',lights,blue][i])+block(153+i*102,122,53,8,dark)):line('M249 67l-29 26 29 26m102-52 29 26-29 26m-36-65-29 80',lights,9)))+
+ [t('Tập lập trình','Learn to code'),t('Chạy trang bán hàng','Host a shop')].map((v,i)=>button(i,v,i===s.mode?'on':'')).join('')+button('preview',done?t('Thu gọn','Hide details'):t('Xem cấu hình','See the plan'))+
+ hint((web?'e2-standard-2':'e2-micro')+(done?' · '+(web?'30':'10')+' GB · '+t('Chờ bạn xác nhận, chưa tạo máy','Awaiting approval, no machine created'):''))+'</div>',web?/Standard Tier/:/Starter Tier/,k=>{if(k==='preview')s.preview=!done;else{s.preview=false;s.mode=+k}}];
+});
+add('compute-future-reservations',/Calendar-Mode Feasibility/,({s,t})=>{
+ const day=s.mode;
+ return [t('Tìm hai ngày liền nhau để thuê máy','Find two consecutive days to reserve machines'),t('Chạm ngày bắt đầu trên lịch. Cả hai ngày phải đủ máy. Ô có gạch là ngày đã hết chỗ.','Choose a starting date. Both days need capacity. Crossed dates are full.'),
+ '<div class="gc7 gc7-month"><strong>'+t('Tháng 8 · 8 máy mỗi ngày','August · 8 machines per day')+'</strong><div>'+marks(7,i=>'<button type="button" data-act="'+i+'" '+(i===6?'disabled ':'')+'class="'+(i===1||i===4?'full ':'')+(i===day||i===day+1?'span':'')+'">'+(10+i)+'</button>')+'</div>'+hint((day===2||day===5)?t('Có thể gửi yêu cầu đặt chỗ. Chưa giữ máy.','You can submit a request. Nothing booked yet.'):t('Vướng một ngày hết chỗ. Thử dời lịch.','One day is full. Try moving the start.'))+'</div>',/FEASIBLE/,pick(s)]
+});
+add('compute-host-events-troubleshooting',/Classify the Termination Event/,({s,t})=>{
+ const m=s.mode;
+ return [t('Vì sao máy dừng lúc nửa đêm?','Why did the machine stop at midnight?'),t('Chạm vào các mốc trên nhịp hoạt động để phân biệt bảo trì, hỏng máy và lệnh tắt từ bên trong.','Inspect each point on the pulse to distinguish maintenance, a hardware failure and a shutdown inside the machine.'),
+ '<div class="gc7 gc7-pulse">'+plot(marks(11,i=>block(20+i*56,20,1,115,'#2b4960',0))+line('M20 93H73L87 55L102 106L120 82H252L274 50L290 115H379V91H462L480 112H580',lights)+block(84+m*196,22,22,112,'#ffcb8d61')+word(95+m*196,18,'▼',amber,14),142)+
+ ['22:00','00:00','02:00'].map((tm,i)=>button(i,tm,m===i?'on':'')).join('')+hint([t('Chuyển máy khi bảo trì. Dịch vụ vẫn chạy.','Live migration during maintenance. Service stayed up.'),t('Lỗi máy chủ vật lý. Máy ảo bị gián đoạn.','A host hardware fault interrupted the virtual machine.'),t('Hệ điều hành trong máy gửi lệnh tắt.','The operating system inside the machine shut it down.')][m])+'</div>',[/migrateOnHostMaintenance/,/hostError/,/guestTerminate/][m],pick(s)]
+});
+add('compute-log-troubleshooting',/empty-logs decision tree/,({s,t})=>{
+ const n=!!s.number,w=!!s.wide;
+ return [t('Tìm lại dòng ghi chép bị bỏ sót','Find the missing log entry'),t('Máy ngừng chạy lúc 08:42. Chạm tên máy để dùng đúng mã số và kéo dài khoảng giờ bằng cách bấm vào thước thời gian.','The machine stopped at 08:42. Tap its name to use the numeric ID, then tap the timeline to widen the search.'),
+ '<div class="gc7 gc7-log">'+button('number',n?'#42091':t('Máy bán hàng','Shop computer'),n?'on':'')+namedAction7('wide',t('Đổi khoảng thời gian','Change time window'),plot(block(20,41,560,22,'#28394a')+block(w?20:335,41,w?560:245,22,blue)+marks(5,i=>word(45+i*127,94,['08:00','08:30','09:00','09:30','10:00'][i]))+word(223,32,'08:42',amber)+line('M223 39v29',amber,4),104))+
+ hint(n&&w?t('08:42 · Ổ đĩa đã đầy','08:42 · Disk full'):t('Chưa thấy bản ghi. Kiểm tra mã máy và khoảng giờ.','No matches. Check the machine ID and time window.'))+'</div>',!n?/numeric .*instance_id/:/explicit time bounds/]
+});
+add('compute-mig-autoscaling-troubleshooting',/CAPPED_AT_MAX_NUM_REPLICAS/,({s,t})=>{
+ const high=s.raised;
+ return [t('Khách tăng mà số máy vẫn đứng yên','A traffic spike with no extra machines'),t('Đường màu cam là giới hạn số máy. Bấm vào đường này để xem vì sao ba máy nữa vẫn đang chờ.','Tap the orange ceiling to see what keeps three more machines from starting.'),
+ '<div class="gc7">'+namedAction7('raised',t('Đổi giới hạn số máy','Change machine limit'),plot(marks(5,i=>block(80+i*91,159-i*29,74,26,i<2||high?lights:'#344e63')+word(117+i*91,179-i*29,i+1,dark))+'<g class="gc7-trace">'+line('M46 '+(high?33:124)+'h510',amber,4)+'</g>'+word(300,20,t('Giới hạn ','Limit ')+(high?5:2),amber),198),'gc7-canvas')+hint(high?t('Đã đủ 5 máy cho lượng khách trong ví dụ.','All five machines can now serve visitors.'):t('Cần 5 máy nhưng chỉ được phép chạy 2.','Five needed, only two allowed.'))+'</div>',/maxNumReplicas/]
+});
+add('compute-resource-availability-troubleshooting',/ZONE_RESOURCE_POOL_EXHAUSTED/,({s,t})=>{
+ const a=s.mode;
+ return [t('Còn hạn mức nhưng hết máy ở khu vực đã chọn','Enough quota, but no machines at this location'),t('Chọn một cụm nhà máy chủ khác. Cần hai chỗ trống trong cùng một khu.','Pick another site. Both machines need space at the same location.'),
+ '<div class="gc7 gc7-sites">'+marks(3,i=>button(i,plot(block(34,21,178,140,'#63849b')+block(220,51,120,110,'#3c627d')+block(330,0,230,161,'#5985a3')+marks(15,k=>block(49+k%5*31,38+~~(k/5)*40,22,21,'#263a50'))+marks(12,k=>block(357+k%4*48,20+~~(k/4)*47,35,25,k<[12,9,11][i]?'#162637':lights)),176)+String.fromCharCode(65+i)+' · '+[0,3,1][i]+t(' chỗ trống',' free'),i===a?'on':''))+hint(a===1?t('B đủ chỗ. Có thể đề xuất chuyển sang đây.','B has room. Suggest this location.'):t('Chưa đủ 2 chỗ. Hạn mức dự án vẫn còn.','Not enough space for two. The project still has quota.'))+'</div>',/zone with sufficient capacity/i,pick(s)]
+});
+add('compute-mig-healthcheck-troubleshooting',/autohealing recreate loops/,({s,t})=>{
+ const fixed=s.late;
+ return [t('Máy đang khởi động nhưng đã bị báo hỏng','A healthy machine keeps restarting too soon'),t('Chạm đồng hồ để dời lần kiểm tra đầu tiên qua lúc máy sẵn sàng.','Tap the clock to move the first health check past startup.'),
+ '<div class="gc7 gc7-clock">'+namedAction7('late',t('Dời thời điểm kiểm tra','Change check time'),plot('<circle cx="155" cy="105" r="84" fill="#152637" stroke="#375473" stroke-width="13"/><path fill="none" stroke="'+lights+'" stroke-width="13" d="M155 21A84 84 0 1 1 71 105"/>'+line('M155 105L'+(fixed?'98 64':'225 105'),amber,6)+word(155,141,(fixed?100:30)+' s',amber,22)+word(403,88,t('Khởi động xong','Ready after'))+word(403,134,'90 s',lights,34)),'gc7-canvas')+hint(fixed?t('100 giây · Máy đã trả lời. Vòng lặp dừng.','100 seconds · The machine responds. The loop stops.'):t('30 giây · Chưa kịp trả lời đã bị tạo lại.','30 seconds · Replaced before it can answer.'))+'</div>',/initial delay/i]
+});
+add('compute-on-demand-reservations',/inUseCount/,({s,t})=>{
+ const used=3+!!s.a+!!s.b+!!s.c;
+ return [t('Còn bao nhiêu máy đã đặt mà chưa dùng?','How many reserved machines are still free?'),t('Bấm vào ba chỗ phía bên phải để đưa máy vào sử dụng hoặc trả về.','Tap the three slots on the right to use or release reserved capacity.'),
+ '<div class="gc7 gc7-seats">'+marks(6,i=>{const key='abc'[i-3],active=i<3||s[key];return '<button type="button" '+(i<3?'disabled':'data-act="'+key+'"')+' class="'+(active?'busy':'')+'">'+(active?'●':'○')+'<br>0'+(i+1)+'</button>'})+hint(used+' / 6 '+t('đang dùng','in use')+' · '+(used===6?t('Hết chỗ','Full'):(6-used)+t(' còn trống',' available')))+'</div>',/inUseCount/]
+});
+add('compute-spot-capacity-advice',/Score Evaluation Rubric/,({s,t})=>{
+ const i=s.mode;
+ return [t('Chọn nơi chạy việc có thể bị gián đoạn','Where can a short, interruptible job run?'),t('Bấm vào từng đường chạy để xem khả năng lấy được máy và thời gian dự kiến trước khi bị thu hồi.','Tap a track to compare availability and estimated time before a machine is reclaimed.'),
+ '<div class="gc7 gc7-tracks">'+marks(3,j=>button(j,'<b>'+String.fromCharCode(65+j)+'</b><i style="--w:'+ [3,17,100][j]+'%"></i><span>'+[1,10,60][j]+t(' phút',' min')+'</span>',i===j?'on':''))+hint([t('Khó có máy. Nên thử nơi khác.','Low availability. Try a different site.'),t('Khả năng vừa phải. Lưu tiến độ thường xuyên.','Moderate availability. Save progress often.'),t('Dễ tìm máy hơn. Thời gian vẫn là ước tính.','Higher availability. Duration is still an estimate.')][i])+'</div>',/estimatedUptime/,pick(s)]
+});
+add('cloud-run-basics',/Cloud Run Basics/,({s,t})=>{
+ const i=s.mode;
+ return [t('Chọn cách chạy ứng dụng theo nhịp công việc','Match an app to the rhythm of its work'),t('Bấm lên từng dải thời gian. Khoảng sáng cho biết khi nào công việc diễn ra.','Tap a timeline. The lit segments show when work happens.'),
+ '<div class="gc7 gc7-run">'+[t('Khách mở trang','Page visits'),t('Chốt sổ mỗi tối','Nightly close'),t('Nhặt đơn liên tục','Watch an inbox')].map((txt,j)=>button(j,txt+plot(marks(24,h=>block(h*25,3,20,20,[[1,2,8,14,15,21].includes(h),h>19,h%3!==2][j]?lights:'#32516b',3)),28),i===j?'on':'')).join('')+hint([t('Dịch vụ trả lời khi có người truy cập.','A service responds to requests.'),t('Tác vụ chạy theo giờ rồi kết thúc.','A scheduled job runs to completion.'),t('Nhóm xử lý luôn chờ lấy đơn mới.','A worker pool pulls new orders.')][i])+'</div>',[/Responds to HTTP/,/Executes parallelizable/,/Worker pools:/i][i],pick(s)]
+});
+add('workload-manager-basics',/Inspect evaluation results/,({s,t})=>{
+ const n=s.checked;
+ return [t('Kiểm tra xem cửa hàng nào còn thiếu bản sao lưu','Check which shop is missing a backup'),t('Bấm con dấu trên phiếu để kiểm tra quy tắc của cửa hàng trong ví dụ. Mở dòng bị đánh dấu rồi kiểm tra lại.','Stamp the sample checklist to check a shop rule. Open the flagged entry and check again.'),
+ '<div class="gc7 gc7-paper"><strong>'+t('Mỗi cửa hàng cần một bản sao lưu','Each store needs a backup')+'</strong><p>'+t('Cửa hàng phía Bắc','North shop')+'  '+(n?'✓':'…')+'</p>'+button('shop',t('Cửa hàng phía Nam','South shop')+'  '+(s.checked?(s.shop?'✓':'!'):s.shop?t('Đã bổ sung','Added'):'…'),s.checked&&!s.shop?'issue':'')+button('check',t('Kiểm tra','Inspect'),'stamp')+hint(!s.checked?t('Chờ kiểm tra','Not checked'):s.shop?t('2 / 2 đạt yêu cầu','2 / 2 passed'):t('Cửa hàng phía Nam thiếu bản sao lưu. Bấm để bổ sung.','South shop needs a backup. Tap to add it.'))+'</div>',/Inspect evaluation results/,k=>{if(k==='check'){if(s.checked&&s.shop){s.checked=false;s.shop=false}else s.checked=true}else if(s.checked){s.shop=!s.shop;s.checked=false}else s.checked=true}]
+});
+add('cloud-databases-onboarding',/Requirement Discovery/,({s,t})=>{
+ const a=s.mode,m=s.plan;
+ return [t('Chọn nơi lưu dữ liệu theo nhu cầu của bạn','Pick a database based on your needs'),t('Chọn loại dữ liệu trên trang sổ. Mở đề xuất để xem lý do trước khi lập kế hoạch.','Choose what the notebook will hold. Open the recommendation to see why it fits before planning.'),
+ '<div class="gc7 gc7-data">'+button(0,plot(block(100,10,400,163,'#eee4d4')+marks(4,i=>block(116,27+i*35,369,28,i===0?'#84c8ca':'#d2c7b5')+word(165,48+i*35,['#','21','22','23'][i],dark)+word(300,48+i*35,[t('Mặt hàng','Product'),t('Trà','Tea'),t('Bánh','Cake'),t('Cà phê','Coffee')][i],dark)),190)+t('Bảng đơn hàng','Order tables'),a?'':'on')+
+ button(1,plot(marks(3,i=>block(105+i*49,10+i*33,290,86,['#91d5bd','#ffca85','#94bcff'][i])+word(248+i*49,34+i*33,'✎  '+(i+1),dark)),190)+t('Ghi chú trên điện thoại','Mobile notes'),a?'on':'')+button('plan',m?t('Đóng đề xuất','Close suggestion'):t('Xem đề xuất','See suggestion'))+hint(m?(a?t('Firestore lưu từng ghi chú riêng và đồng bộ giữa các máy.','Firestore keeps separate notes in sync across devices.'):t('Cloud SQL giúp liên kết đơn hàng với sản phẩm.','Cloud SQL can link orders to products.')):t('Ví dụ minh họa · Chưa tạo cơ sở dữ liệu','Example · No database created'))+'</div>',m?/Deliver Recommendation/:/Requirement Discovery/,k=>{if(k==='plan')s.plan=!m;else{s.mode=+k;s.plan=false}}]
+});
+add('alloydb-basics',/Explain Backup Lifecycle/,({s,t})=>{
+ const m=s.mode;
+ return [t('Bản sao lưu vẫn còn khi kho dữ liệu gốc biến mất','A backup can outlive the original database'),t('Bấm vào kho AlloyDB để tạo bản sao riêng. Thử ẩn kho gốc và xem phần nào vẫn còn.','Tap the AlloyDB database to make a separate backup. Hide the original and see what remains.'),
+ '<div class="gc7 gc7-db">'+button('store',plot(marks(3,i=>'<path d="M143 '+(45+44*i)+'a157 27 0 0 1 314 0v35a157 27 0 0 1-314 0Z" fill="'+(m===2?'#30495f':blue)+'" stroke="'+dark+'" stroke-width="3"/><ellipse cx="300" cy="'+(45+44*i)+'" rx="157" ry="27" fill="'+(m===2?'#44617c':'#d0e5ff')+'"/>'))+[t('Tạo bản sao','Make a backup'),t('Ẩn kho gốc','Hide original'),t('Hiện lại kho gốc','Show original')][m])+(m?'<aside>▤<br>'+t('Bản sao độc lập','Independent copy')+'</aside>':'')+hint(m===2?t('Vẫn giữ bản sao đã tạo trước đó.','The earlier backup remains available.'):t('Kho gốc đang hoạt động.','Original database available.'))+'</div>',/independently of the source cluster/,()=>s.mode=(m+1)%3]
+});
+
+}
+{
+// These are local, reversible illustrations. They never publish or send anything.
+const mt7Out=x=>'<output class="mt7-out" aria-live="polite">'+x+'</output>';
+const mt7Pick=(k,x,on)=>'<button type="button" data-act="'+k+'" aria-pressed="'+!!on+'">'+x+'</button>';
+add('supabase',/Making and Committing Schema Changes/,({s,t})=>{
+ const columns=[t('Mã đơn','Order'),t('Số tiền','Amount'),t('Ngày giao','Delivery date')],dates=['21/06','22/06','24/06'];
+ return [t('Thử thêm ngày giao vào sổ đơn hàng','Add delivery dates to the order book'),t('Bấm cột cuối để thử thay đổi cấu trúc bảng trên máy. Supabase kiểm tra thay đổi trước khi lưu hướng dẫn cập nhật cho cả nhóm.','Tap the last column to try a local table change. Supabase checks it before saving update instructions for the team.'),
+ '<div class="mt7 mt7-table">'+columns.map((v,i)=>{const c='<b>'+v+'</b>'+[1,2,3].map((a,j)=>'<span>'+[345+a,'$'+a*12,s.add?dates[j]:'· · ·'][i]+'</span>').join('');return i===2?mt7Pick('add',(s.add?'✓ ':'＋ ')+c,s.add):'<div>'+c+'</div>'}).join('')+'</div>'+mt7Out(s.add?t('Bản thử đã có cột mới. Kiểm tra rồi tạo một bản cập nhật.','The preview has a new column. Check it and create one migration.'):t('Bản gốc · 2 cột, 3 đơn hàng','Original · 2 columns, 3 orders')),s.add?/Run advisors/:/Imperative migrations/];
+});
+add('supabase-postgres-best-practices',/Supabase Postgres Best Practices/,({s,t})=>{
+ const a=s.index;
+ return [t('Tra một đơn hàng mà không phải lật cả sổ','Find an order without paging through the book'),t('Chạm vào thẻ mục lục để so cách tìm đơn 106. Đây là minh họa cách chỉ mục giúp tra cứu, không phải kết quả đo tốc độ.','Tap the index tab to compare ways to find order 106. This illustrates how an index helps, without estimating actual speed.'),
+ '<div class="mt7 mt7-fan">'+[101,102,103,104,105,106,107].map((n,i)=>'<span style="--i:'+i+'" class="'+(n===106?'target':!a&&i<5?'turn':'')+'">'+n+'</span>').join('')+mt7Pick('index',a?t('✓ Mục lục','✓ Index'):t('＋ Mục lục','＋ Index'),a)+'</div>'+mt7Out(a?t('Mục lục chỉ thẳng tới đơn 106.','The index points straight to order 106.'):t('Tìm lần lượt từ 101 đến 106.','Check each order from 101 to 106.')),/query-missing-indexes/];
+});
+add('stripe-projects',/Choose a workflow/,({s,t})=>{
+ const h=s.os===0;
+ return [t('Kết nối dịch vụ cho dự án qua Stripe','Connect services to a project through Stripe'),t('Chọn nơi trợ lý chạy để xem ai giữ chìa khóa truy cập dịch vụ. Mỗi dự án minh họa dùng một cách từ đầu đến cuối.','Choose where the assistant runs to see where service keys stay. Each sample project follows one path throughout.'),
+ '<div class="mt7 mt7-keys">'+select(t('Trợ lý chạy','The assistant runs'),'os',t(['Trên đám mây','Trên máy của bạn'],['In the cloud','On your computer']),s.os)+'<div>'+['Stripe',t('Máy của bạn','Your computer')].map((v,i)=>'<div><b>'+v+'</b>'+(h!==(i===1)?'<svg viewBox="0 0 160 60" aria-hidden="true"><path d="M61 25h73v11h-11v11h-13V36H61" fill="#ffcf73"/><circle cx="48" cy="30" r="18" fill="none" stroke="#ffcf73" stroke-width="11"/></svg>':'<span>••••</span>')+'</div>').join('')+'</div></div>'+mt7Out(h?t('Stripe giữ khóa. Trợ lý chỉ dùng tên dịch vụ đã kết nối.','Stripe holds the key. The assistant refers to the connected service by name.'):t('Stripe chuyển khóa về máy để ứng dụng dùng trực tiếp.','Stripe provides the key to the local machine for direct use.')),h?/Stripe stores the secrets/:/Secrets are pulled/];
+});
+add('amazon-product-research',/Amazon Product Research/,({s,t})=>{
+ const price=[20,25,30][s.mode],costs=[8,2,4,price*.15,2],profit=price-costs.reduce((a,b)=>a+b,0);
+ return [t('Bán một chiếc cốc còn lãi bao nhiêu?','How much is left from selling a mug?'),t('Bấm giá trên nhãn để thử ba mức giá. Khi nghiên cứu thị trường Amazon, trợ lý còn xem nhu cầu, đối thủ và rào cản gia nhập. Các chi phí dưới đây chỉ để minh họa.','Tap the price tag to test three prices. The research also checks demand, competitors and barriers to entry. Costs below are illustrative.'),
+ '<div class="mt7 mt7-mug"><div><svg viewBox="0 0 210 170" aria-hidden="true"><path d="M130 47c87-22 75 72 0 68" fill="none" stroke="#e6925c" stroke-width="17"/><path d="M25 30h123v87q0 29-29 29H54q-29 0-29-29Z" fill="#ffa973"/><ellipse cx="86" cy="30" rx="61" ry="13" fill="#ffddae"/><ellipse cx="86" cy="31" rx="51" ry="8" fill="#864736"/><path d="M42 50v60q0 15 13 16" fill="none" stroke="#ffcfac" stroke-width="8" stroke-linecap="round"/></svg>'+button('price','$'+price+'　↻')+'</div><div>'+t(['Giá vốn','Vận chuyển','Xử lý đơn','Phí Amazon','Quảng cáo'],['Product cost','Shipping','Fulfillment','Amazon fees','Marketing']).map((x,i)=>'<span>'+x+' <b>−$'+costs[i].toFixed(2)+'</b></span>').join('')+'<strong>'+t('Lãi','Profit')+' $'+profit.toFixed(2)+'</strong><i style="width:'+profit/price*100+'%"></i></div></div>',/Total cost breakdown/,()=>s.mode=(s.mode+1)%3];
+});
+add('better-auth-best-practices',/Better Auth Integration Guide/,({s,t})=>{
+ const m=s.mode;
+ return [t('Đổi địa chỉ đăng nhập qua hai hộp thư','Change your sign-in address through two inboxes'),t('Mở thư xác nhận ở địa chỉ hiện tại trước. Sau đó xác minh địa chỉ mới để hoàn tất việc đổi email trong ví dụ.','Open the approval message at your current address first. Then verify the new address to finish this sample email change.'),
+ '<div class="mt7 mt7-mail">'+t(['Hộp thư cũ','Hộp thư mới'],['Old inbox','New inbox']).map((v,i)=>button('inbox'+i,'<span class="'+(m>i?'opened':m===i?'arrived':'')+'"><i></i><b>'+(m>i?'✓':m===i?'1':'0')+'</b></span>'+v)).join('')+'</div>'+mt7Out(m===2?t('Đã đổi địa chỉ trong ví dụ. Bấm để thử lại.','Sample address changed. Tap to replay.'):s.early?t('Hộp thư mới chưa có thư. Hãy xác nhận ở địa chỉ cũ trước.','Nothing in the new inbox yet. Approve at the old address first.'):m?t('Đã chấp thuận. Mở thư gửi tới địa chỉ mới.','Approved. Open the message at the new address.'):t('Đang chờ chủ địa chỉ cũ chấp thuận.','Awaiting approval from the old address.')),/Change email flow/,k=>{s.early=m===0&&k==='inbox1';s.mode=m===2?0:k==='inbox'+m?m+1:m===1?0:m}];
+});
+add('prisma-postgres-setup',/Prisma Postgres setup/,({s,t})=>{
+ const existing=!s.empty;
+ return [t('Tìm kho dữ liệu trước khi tạo kho mới','Look for a database before creating another'),t('Bấm vào ngăn dữ liệu của dự án để thử khi đã có kho hoặc chưa có. Prisma ưu tiên dùng lại kết nối đã xác minh.','Tap the project’s data bay to try it with and without a database. Prisma reuses a verified connection first.'),
+ '<div class="mt7 mt7-bay">'+mt7Pick('empty','<span>'+(existing?'<i></i><i></i><i></i>':'＋')+'</span>'+t('Dự án cửa hàng','Shop project'),existing)+'<div><b>'+(existing?t('Đã tìm thấy kho','Database found'):t('Chưa có kho','No database yet'))+'</b><p>'+(existing?t('Xác nhận đúng dự án và môi trường rồi kết nối lại.','Verify project and environment, then reconnect.'):t('Có thể tạo kho tạm. Cần nhận quyền sở hữu trước khi kho hết hạn.','A temporary database is available. Claim it before it expires.'))+'</p></div></div>',existing?/Existing connection or connected integration/:/Temporary development database/];
+});
+add('prisma-driver-adapter-implementation',/Prisma SQL Driver Adapter Implementation/,({s,t})=>{
+ const n=s.mode,rows=[['2026-04-18','18/04/2026'],['15.90','15.90'],['9007199254740993','9007199254740993']];
+ return [t('Đọc đúng từng ô khi chuyển dữ liệu vào ứng dụng','Keep cell values intact on the way into the app'),t('Chọn ô trên phiếu bán hàng để xem bộ chuyển đổi đọc ngày, số tiền và mã dài. Đổi cách hiển thị vẫn phải giữ nguyên giá trị.','Tap a sale entry to see how the adapter reads dates, amounts and long IDs. Formatting can change while the value stays intact.'),
+ '<div class="mt7 mt7-slip">'+t(['Ngày','Số tiền','Mã đơn'],['Date','Amount','Order ID']).map((v,i)=>mt7Pick(i,v+' <b>'+rows[i][0]+'</b>',n===i)).join('')+'<div>'+t(['Ngày trên lịch','Số thập phân','Số nguyên dài'],['Calendar date','Decimal value','Long integer'])[n]+'<strong>'+rows[n][1]+'</strong></div></div>',[/date-only/,/decimal\/numeric/,/preserve 64-bit/][n],k=>s.mode=+k];
+});
+add('prisma-upgrade-v7',/Upgrade to Prisma ORM 7/,({s,t})=>{
+ const parts=t(['Gói cài đặt','Cấu hình','Kết nối','Tạo lại ứng dụng khách'],['Packages','Configuration','Connection','Regenerate client']),m=s.mode;
+ return [t('Nâng kết nối dữ liệu từ Prisma 6 lên 7','Upgrade a Prisma 6 data connection to version 7'),t('Bấm lần lượt từng khớp sáng để nâng cấp dự án dùng PostgreSQL. Mỗi khớp là một phần cần đổi cùng phiên bản.','Tap each glowing joint to upgrade a PostgreSQL project. These pieces must be updated together.'),
+ '<div class="mt7 mt7-rail"><b>6</b>'+parts.map((v,i)=>button('joint'+i,'<i>'+(m>i?'✓':i+1)+'</i><span>'+v+'</span>',m>i?'fitted':m===i?'fit':'')).join('')+'<b>7</b></div>'+mt7Out(t(['Nâng các gói lên phiên bản 7.','Chọn cách nạp mã và chuyển cấu hình sang tệp riêng.','Gắn bộ kết nối PostgreSQL và sửa cách gọi.','Tạo lại phần kết nối cho ứng dụng.','Đã ghép đủ bốn phần trong ví dụ. Bấm để làm lại.'],['Update the packages to version 7.','Choose a module format and move the configuration to a separate file.','Attach the PostgreSQL adapter and update the app calls.','Regenerate the client used by the app.','All four parts fit in this example. Tap to restart.'])[m]),[/Update packages to v7/,/Choose your module format/,/Install and configure a driver adapter/,/Regenerate client/,/Run migrations and generate/][m],k=>{s.mode=m===4?0:k==='joint'+m?m+1:m}];
+});
+add('prisma-compute',/Prisma Compute/,({s,t})=>{
+ const m=s.mode;
+ return [t('Mở bản xem thử và kiểm tra ứng dụng vừa đưa lên mạng','Open a preview and verify the deployed app'),t('Bấm vào cửa sổ xem thử để đưa bản thử lên, rồi mở đường dẫn của nó. Trang chính vẫn hiển thị bản cũ.','Tap the preview window to deploy a sample build, then open its link. The main site keeps serving the old release.'),
+ '<div class="mt7 mt7-browser"><div><b>●　●　●　 '+t('Trang chính','Main site')+'</b>'+landscape+'</div>'+button('build','<b>●　●　●　 '+t('Bản thử','Preview')+'</b>'+(m===2?landscape:'<span>'+(m?t('↗ Mở bản thử','↗ Open preview'):t('↑ Đưa bản thử lên','↑ Deploy preview'))+'</span>'))+'</div>'+mt7Out(t(['Bản thử chỉ có trên máy.','Đã có địa chỉ riêng. Cần thử mở trang.','Trang đã phản hồi. Kiểm tra dịch vụ và báo lại địa chỉ bản thử.'],['The preview is local.','Preview address ready. Open it to verify the app.','Page responded. Check the service and report the preview address.'])[m]),m?/Request each printed URL/:/Deploy a preview/,()=>s.mode=(m+1)%3];
+});
+add('prisma-mongodb-upgrade',/Prisma MongoDB Upgrade Path/,({s,t})=>{
+ const blocked=s.multi||s.risk;
+ return [t('Dự án MongoDB có thể chuyển từ Prisma 6 lên 8 không?','Can this MongoDB app move from Prisma 6 to 8?'),t('Bật từng điều kiện trên bản đồ để xem đường đi phù hợp theo hướng dẫn này. Prisma 7 không có lộ trình nâng cấp MongoDB.','Switch on a constraint to see the route in this guide. Version 7 has no MongoDB upgrade path.'),
+ '<div class="mt7 mt7-road"><svg viewBox="0 0 460 114" aria-hidden="true"><path d="M50 60H410M50 60C132 -2 332 -2 410 60" stroke="#61798a" stroke-width="5" fill="none"/><path d="'+(blocked?'M50 60q-55 55 39 40q72-18 7-40H50':'M50 60C132 -2 332 -2 410 60')+'" fill="none" stroke="#84eccc" stroke-width="6"/>'+[6,7,8].map((n,i)=>'<circle cx="'+(50+i*180)+'" cy="60" r="24" fill="'+(i===1?'#973f49':'#37597a')+'"/><text x="'+(50+i*180)+'" y="68" text-anchor="middle" fill="white" font-size="22">'+n+'</text>').join('')+'<path d="m210 80 40-40" stroke="#ffb698" stroke-width="4"/></svg>'+mt7Pick('multi',t('Nhiều bản ghi phải đổi cùng lúc','Records must change together'),s.multi)+mt7Pick('risk',t('Cần phiên bản ổn định','Stable release required'),s.risk)+'</div>'+mt7Out(s.risk?t('Giữ bản 6 cho tới khi hỗ trợ MongoDB ổn định.','Stay on 6 until MongoDB support is stable.'):s.multi?t('Giữ bản 6 hoặc chuẩn bị cách thay thế giao dịch trước.','Stay on 6 or plan equivalent transactions first.'):t('Có thể thử bản 8 trên bản sao và kiểm tra trước khi chuyển.','Try version 8 on a copy and verify before switching.')),s.risk?/Team cannot absorb/:s.multi?/multi-document transactions/:/Risk-averse but interested/];
+});
+add('prisma-orm-setup',/Prisma ORM setup/,({s,t})=>{
+ const ok=s.same;
+ return [t('Ứng dụng có đang đọc đúng kho dữ liệu?','Is the app reading the right database?'),t('Chạm vào điểm nối của ứng dụng để khớp với kho mà công cụ cài đặt đã chọn. Kiểm tra bằng cách đọc một dòng, dữ liệu vẫn nguyên vẹn.','Tap the app connector to match the database used by the setup tool. Verify with a read-only query that leaves the data intact.'),
+ '<div class="mt7 mt7-cord"><div>'+t('Công cụ cài đặt','Setup tool')+'</div><svg viewBox="0 0 180 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 25H180" stroke="#8df0d3"/><path d="'+(ok?'M0 95C105 95 55 25 180 25':'M0 95H180')+'" stroke="'+(ok?'#8df0d3':'#ffb776')+'"/></svg><b>'+t('Cửa hàng','Shop')+'</b>'+button('point',t('Ứng dụng','App')+' ◉')+'<b>'+t('Kho trống','Empty store')+'</b></div>'+mt7Out(ok?t('Đọc thành công · Đơn 018 · 2 quyển sổ','Read succeeded · Order 018 · 2 notebooks'):t('Hai nơi đang dùng hai kho khác nhau.','The two connections point to different databases.')),ok?/read-only query/:/CLI and the application/,()=>s.same=!s.same];
+});
+add('typefully',/Typefully Skill/,({s,t})=>{
+ const i=s.mode;
+ return [t('Đặt lịch cho một bài trên nhiều mạng xã hội','Schedule one post across social networks'),t('Chạm vào ô trống để đặt bản nháp, rồi chạm lại để xác nhận lịch tự đăng. Minh họa này không đăng bài thật.','Tap the free slot to place the draft, then tap again to confirm automatic posting. This example never publishes a real post.'),
+ '<div class="mt7 mt7-week"><b>X　+　LinkedIn</b><p>“'+t('Hẹn gặp tại triển lãm cuối tuần!','See you at the weekend show!')+'”</p><div><span>09:00<br>'+t('Đã đặt','Taken')+'</span>'+button('slot','12:00<br>'+t(['＋ Đặt chỗ','◷ Dự kiến','✓ Đã hẹn'],['＋ Plan','◷ Planned','✓ Scheduled'])[i])+'<span>15:00<br>'+t('Đã đặt','Taken')+'</span></div></div>'+mt7Out(t(['Một bản nháp cho hai mạng xã hội.','Đã ghi ngày giờ. Bài chưa tự đăng.','Bài sẽ tự đăng lúc 12 giờ trong ví dụ.'],['One draft for both networks.','The date is reserved. Publishing is still off.','The sample post will go live at noon.'])[i]),i?/Planned drafts/:/One draft per post/,()=>s.mode=(i+1)%3];
+});
+add('convex-create-component',/Convex Create Component/,({s,t})=>{
+ const a=s.plug;
+ return [t('Gắn một bộ đếm riêng vào ứng dụng','Plug a self-contained counter into an app'),t('Chạm vào bộ đếm để gắn nó. Ứng dụng kiểm tra người dùng rồi gọi bộ đếm, còn bộ đếm giữ dữ liệu riêng.','Tap the counter to attach it. The app verifies the user and calls the counter, which keeps its own data.'),
+ '<div class="mt7 mt7-socket"><strong>'+t('Ứng dụng','App')+'　✓ '+t('Đã đăng nhập','Signed in')+'</strong><div class="'+(a?'fixed':'')+'">'+button('plug','<i></i>'+t('Bộ đếm lượt thích','Like counter')+'<b>'+String(s.mode).padStart(3,'0')+'</b>')+'</div>'+(a?button('like','♡ '+t('Thích','Like')):'＋')+'</div>'+mt7Out(a?t('Bấm trái tim để gửi một lượt thích qua ứng dụng.','Tap the heart to send a like through the app.'):t('Bộ đếm đang tách rời.','Counter detached.')),a?/Keep authentication in the app/:/Wire the component/,k=>{if(k==='plug')s.plug=!s.plug;else s.mode++}];
+});
+add('add-analytics-instrumentation',/add-analytics-instrumentation/,({s,t})=>{
+ const m=s.mode;
+ return [t('Lập kế hoạch đo số đơn mua thành công','Plan how to measure successful purchases'),t('Thử mua cuốn sổ trên màn hình mẫu. Trợ lý lần theo thay đổi ở bước thanh toán và đề xuất thời điểm nên ghi nhận một đơn.','Try buying the notebook in the mock shop. The assistant traces the checkout change and proposes when to count a sale.'),
+ '<div class="mt7 mt7-shop"><div><i>✳</i><b>'+t('Sổ kẻ dòng','Lined notebook')+' · $8</b>'+button('pay',t(['Mua thử','Xác nhận đơn','✓ Đã mua · Thử lại'],['Try checkout','Confirm order','✓ Purchased · Retry'])[m])+'</div><div><b>'+t('Kế hoạch đo','Tracking plan')+'</b><p>'+t(['Cần biết bao nhiêu đơn hoàn tất.','Khách đã mở thanh toán. Chưa tính đơn.','Ghi nhận khi cửa hàng xác nhận đơn, kèm số tiền và loại tiền.'],['Count completed orders.','Checkout opened. No sale yet.','Record the confirmation with the amount and currency.'])[m]+'</p>'+(m===2?'<strong>$8 · USD</strong>':'')+'</div></div>',m===2?/What properties it sends/:/Capture intent/,()=>s.mode=(m+1)%3];
+});
+add('diff-intake',/diff-intake/,({s,t})=>{
+ const edits=t(['Sửa tài liệu','Tối ưu tốc độ','Sửa lỗi giỏ hàng','Thêm thanh toán'],['Edit docs','Improve speed','Fix cart','Add checkout']),m=s.add?3:s.fix?2:s.perf?1:0;
+ return [t('Lọc thay đổi cần kiểm tra số liệu','Which changes need analytics review?'),t('Đánh dấu các thay đổi sẽ đi cùng một bản cập nhật. Thay đổi ảnh hưởng nhất quyết định mức cần kiểm tra.','Select changes for one release. The highest-impact edit determines how much analytics review it needs.'),
+ '<div class="mt7 mt7-diff"><div><b>✓　'+edits[0]+'</b>'+['perf','fix','add'].map((v,i)=>mt7Pick(v,(s[v]?'✓':'＋')+'　'+edits[i+1],s[v])).join('')+'</div><div>'+[3,2,1,0].map(i=>'<i class="'+(m>=i?'lit':'')+'" style="--i:'+i+'"></i>').join('')+'<strong>'+t(['Bỏ qua','Thấp','Vừa','Cao'],['Skip','Low','Medium','High'])[m]+'</strong></div></div>'+mt7Out(t(['Chỉ có tài liệu nên dừng ở bản tóm tắt.','Kiểm tra xem nơi ghi nhận có thay đổi.','Kiểm tra lại điều kiện tính đơn.','Tìm những hành động mới cần ghi nhận.'],['Docs only. Stop at the summary.','Check whether tracking moved.','Recheck the conditions for counting orders.','Find new outcomes worth tracking.'])[m]),/highest implication present/];
+});
+add('discover-analytics-patterns',/discover-analytics-patterns/,({s,t})=>{
+ const a=s.rules;
+ return [t('Đặt tên mới theo đúng cách nhóm đang dùng','Match new event names to the team’s style'),t('Mở sổ quy ước để xem cách đặt tên thay đổi. Khi không có quy định, trợ lý xem các tên sẵn có của nhóm.','Open the style guide to see how the naming changes. Without a rule, the assistant looks for patterns in existing names.'),
+ '<div class="mt7 mt7-stamp">'+button('rules',(a?'✓ ':'＋ ')+t('Sổ quy ước','Style guide')+'<small>'+(a?t('Viết hoa từng từ','Capitalize words'):t('Chưa mở','Closed'))+'</small>')+'<div><small>'+t('Tên đã có','Existing names')+'</small><p>'+t('xem_hàng · thêm_hàng','item_viewed · item_added')+'</p><small>'+t('Tên đề xuất','Proposed name')+'</small><strong>'+(a?t('Đã Mua Hàng','Item Purchased'):t('mua_hàng','item_purchased'))+'</strong></div></div>'+mt7Out(a?t('Ưu tiên quy ước đã viết của nhóm.','The written convention takes precedence.'):t('Tên hiện có dùng dấu gạch dưới.','Current names use underscores.')),a?/Repo instrumentation context first/:/Amplitude MCP second/];
+});
+add('discover-event-surfaces',/discover-event-surfaces/,({s,t})=>{
+ const a=s.sent;
+ return [t('Phân biệt bấm gửi với đăng ký thành công','Tell a click apart from a completed signup'),t('Bấm gửi khi mẫu còn thiếu thông tin, sau đó chọn địa chỉ và gửi lại. Chỉ kết quả được xác nhận mới cho biết có người đăng ký.','Submit the empty form, then choose the address and try again. A confirmed outcome tells you someone actually signed up.'),
+ '<div class="mt7 mt7-sign"><b>'+t('Nhận bản tin cuối tuần','Weekend newsletter')+'</b>'+mt7Pick('email',s.email?'mai@example.org':t('＋ Chọn địa chỉ','＋ Choose address'),s.email)+button('send',a?t('✓ Đăng ký lại','✓ Try again'):t('Đăng ký','Subscribe'))+'<strong>'+(a?t('Đã xác nhận','Confirmed'):s.failed?t('Cần địa chỉ email','Email required'):'')+'</strong></div>'+mt7Out(t('Lượt bấm gửi','Submit clicks')+'　'+s.mode+'　　 '+t('Đăng ký thành công','Signups')+'　'+(a?1:0)),/Outcome-focused/,k=>{if(k==='email'){s.email=!s.email;s.failed=false;s.sent=false}else if(a){s.mode=0;s.sent=s.email=s.failed=false}else{s.mode++;s.sent=!!s.email;s.failed=!s.sent}}];
+});
+add('instrument-events',/instrument-events/,({s,t})=>{
+ return [t('Gửi đúng số liệu về đúng dự án','Route key outcomes to the right project'),t('Chạm vào nhãn đích để xác định dự án nhận số đơn. Chỉ khi đã rõ nơi nhận và bạn xác nhận, sự kiện quan trọng mới vào kế hoạch mẫu.','Tap the destination label to resolve the project for sales. A critical event joins the sample plan only after the destination and your approval are clear.'),
+ '<div class="mt7 mt7-parcel"><div><b>◆　'+t('Đã thanh toán','Payment completed')+'</b>'+button('addr',s.addr?t('Gửi tới cửa hàng','To shop'):t('Chưa rõ nơi nhận','Destination unknown'))+'<span>'+(s.ok?'✓':s.addr?'→':'?')+'</span></div>'+(s.addr?button('ok',s.ok?t('Đã thêm · Hoàn tác','Added · Undo'):t('Xác nhận thêm vào kế hoạch','Confirm addition to plan')):'')+'</div>'+mt7Out(s.ok?t('Đã lưu 1 sự kiện trong kế hoạch mẫu.','One event saved in the sample plan.'):s.addr?t('Đã rõ dự án. Chờ bạn xác nhận.','Project identified. Waiting for approval.'):t('Tạm giữ đến khi xác định được dự án.','Held until the project is known.')),s.addr?/Get explicit confirmation/:/confidence is low/,k=>{s[k]=!s[k];if(k==='addr')s.ok=false}];
+});
+add('taxonomy',/Taxonomy Generation & Data Auditing/,({s,t})=>{
+ const m=s.mode;
+ return [t('Biến mã khó đọc thành tên ai cũng hiểu','Give a cryptic event a readable label'),t('Chạm vào nhãn để xem trước tên mới, rồi xác nhận. Mã gốc của sự kiện vẫn giữ nguyên.','Tap the label to preview a clearer name, then confirm. The underlying event ID stays the same.'),
+ '<div class="mt7 mt7-label"><small>'+t('Mã gốc','Original ID')+' · ord_compl_v2</small>'+button('name','<i></i>'+(m?t('Đơn hàng đã hoàn tất','Order Completed'):'ord_compl_v2')+'　'+(m===2?'✓':'✎'))+'<p>'+(m?t('Cửa hàng đã xác nhận đơn của khách.','The store confirmed the customer’s order.'):'…')+'</p></div>'+mt7Out(t(['Bấm nhãn để xem đề xuất.','Đang xem trước. Bấm nhãn lần nữa để xác nhận.','Đã đổi tên hiển thị. Bấm để thử lại.'],['Tap the label for a suggestion.','Preview only. Tap the label again to approve.','Display name changed. Tap to replay.'])[m]),m?/Before\/after confirmation required/:/ord_compl_v2/,()=>s.mode=(m+1)%3];
+});
+add('serpapi-web-search',/Structured search data/,({s,t})=>{
+ const m=s.mode;
+ return [t('Cùng một từ khóa, mỗi nhu cầu có kết quả riêng','One search, different answers for different needs'),t('Chọn loại kết quả ngay trong ô tìm kiếm. Trợ lý chọn công cụ rồi lấy đúng thông tin cần dùng. Các kết quả ở đây là ví dụ.','Choose a result type in the search box. The assistant selects an engine and picks the relevant details. These are sample results.'),
+ '<div class="mt7 mt7-search"><div>⌕　'+t('Cà phê','Coffee')+select(t('Tìm','Find'),'mode',t(['Hình ảnh','Giá bán','Quán gần đây'],['Images','Prices','Nearby cafés']),m)+'</div>'+(m===0?'<div class="mt7-bean">'+[1,2,3].map(i=>'<i style="--i:'+i+'"></i>').join('')+'</div>':m===1?'<b>'+t('Cà phê hạt · 250 g','Coffee beans · 250 g')+'<strong>$9.50</strong></b>':'<b>◉　'+t('Quán Bờ Hồ','Lakeside Café')+'<strong>★ 4.7　·　126 '+t('đánh giá','reviews')+'</strong></b>')+'</div>'+mt7Out(t(['Ảnh thu nhỏ và ảnh gốc','Tên sản phẩm, giá và cửa hàng','Tên quán, địa chỉ và đánh giá'],['Thumbnail and original image','Product name, price and seller','Place, address and ratings'])[m]),[/Images \|/,/Shopping \/ prices/,/Local businesses \(list\)/][m]];
+});
+
+}
+{
+// Each miniature runs locally. No WordPress site, setting or remote service is touched.
+const wp7=(key,anchor,draw)=>add(key,anchor,({s,t})=>{
+ const [title,hint,html,act,rx]=draw(s,t);
+ return [title,hint,'<div class="wp7">'+html+'</div>',rx||anchor,act];
+});
+const wp7Action=(key,label,html,cls,pressed)=>'<button type="button" data-act="'+key+'" class="wp7-'+cls+'" aria-label="'+label+'"'+(pressed===undefined?'':' aria-pressed="'+pressed+'"')+'>'+html+'</button>';
+const wp7Title=t=>t('Một ngày trên đồi','A day in the hills');
+wp7('wpds',/WPDS components\/tokens\/patterns/,(s,t)=>[
+ t('Dùng chung một kiểu nút trên khắp WordPress','Give WordPress buttons a consistent appearance'),
+ t('Chạm vào chấm màu trong bảng thiết kế. Cả nút lưu và công tắc đang bật đều nhận cùng màu chủ đạo.','Pick a color in the design palette. The save button and the enabled switch share the same accent.'),
+ '<div class="wp7-library" style="--accent:'+['#006ba1','#7b379c','#006c5a'][s.mode]+'"><div>'+[t('Xanh biển','Blue'),t('Tím','Purple'),t('Xanh ngọc','Teal')].map((name,i)=>wp7Action(i,name,s.mode===i?'✓':'','swatch',s.mode===i)).join('')+'</div><section><b>'+t('Bài viết','Posts')+'</b><div>'+t('Cho phép bình luận','Allow comments')+'<i></i></div><strong>'+t('Lưu thay đổi','Save changes')+'</strong></section></div>',k=>s.mode=+k]);
+wp7('wp-env',/Start the environment/,(s,t)=>[
+ t('Bật một trang WordPress chạy riêng trên máy','Start a local copy of WordPress'),
+ t('Bấm nút nguồn trên máy tính để mở hoặc dừng trang thử. Trang công khai vẫn hoạt động bình thường.','Press the computer’s power switch to start or stop the test site. The public site stays online.'),
+ '<div class="wp7-monitor"><div class="'+(s.on?'wp7-running':'')+'">'+(s.on?'<small>localhost:8888</small>'+landscape+'<b>'+wp7Title(t)+'</b>':'<span>W</span>')+'</div>'+wp7Action('on',s.on?t('Dừng trang thử','Stop test site'):t('Mở trang thử','Start test site'),'⏻ '+(s.on?t('Đang chạy','Running'):t('Đang tắt','Off')),'power',!!s.on)+'</div>']);
+wp7('blueprint',/Plugin & Theme Installation/,(s,t)=>[
+ t('Lưu cách dựng trang để dùng lại nhiều lần','Write a recipe for a repeatable WordPress setup'),
+ t('Đánh dấu các mục trên tờ hướng dẫn. Bản xem trước cho thấy trang thử sẽ có giao diện và tiện ích nào khi mở.','Check the items on the recipe. The preview shows which theme and plugin will be installed when the test site opens.'),
+ '<div class="wp7-plan"><div><b>blueprint.json</b>'+['theme','calendar'].map((k,i)=>wp7Action(k,i?t('Lịch sự kiện','Event calendar'):t('Giao diện tối','Dark theme'),(s[k]?'☑ ':'☐ ')+(i?t('Thêm lịch','Add calendar'):t('Giao diện tối','Dark theme')),'tick',!!s[k])).join('')+'</div><section class="'+(s.theme?'wp7-night':'')+'"><b>'+t('Câu lạc bộ','The club')+'</b>'+landscape+(s.calendar?'<strong>17 · '+t('Dã ngoại','Field trip')+'</strong>':'')+'</section></div>']);
+wp7('wp-phpstan',/Fix errors with WordPress-specific typing/,(s,t)=>[
+ t('Tìm lỗi dùng dữ liệu trước khi mở trang','Catch data mistakes before the page runs'),
+ t('Chạm vào ô bị đánh dấu. Công cụ kiểm tra có thể phát hiện chỗ lấy tên tác giả trong khi trang cần số thứ tự của họ.','Tap the marked cell. A code check can catch a place where a page expects an author number but receives a name.'),
+ '<div class="wp7-type"><b>'+t('Tác giả bài viết','Post author')+'</b><div><span>42</span><span>Mai</span></div>'+button('fix','<span>↓</span>'+(s.fix?'42':'Mai'),'wp7-extract '+(s.fix?'wp7-fixed':''))+'<strong>'+(s.fix?t('✓ Mã tác giả là số','✓ Numeric author ID'):t('! Mã tác giả cần là số','! Expected a numeric author ID'))+'</strong></div>']);
+wp7('wp-patterns',/Plan block structure/,(s,t)=>{
+ const piece=(n)=>'<span>'+landscape+'<strong>'+[t('Ghé thăm thung lũng','Visit the valley'),t('Qua đồi lúc chiều','Sunset hike'),t('Đón bình minh','Catch the sunrise')][n]+'</strong><i>'+t('Xem hành trình','See itinerary')+' →</i></span>';
+ return [t('Chèn cả một bố cục vào bài viết','Insert a complete layout into a post'),
+ t('Bấm dấu cộng trong bài để dùng lại nhóm ảnh, tiêu đề và liên kết. Mỗi bản có thể thay nội dung riêng.','Use the plus inside the post to reuse a photo, heading and link together. Each copy can have its own content.'),
+ '<div class="wp7-pattern">'+Array.from({length:s.mode+1},(_,n)=>piece(n)).join('')+wp7Action('insert',s.mode===2?t('Làm lại','Start over'):t('Chèn bố cục','Insert layout'),s.mode===2?'↺':'+','insert')+'</div>',()=>s.mode=(s.mode+1)%3];
+});
+wp7('wp-rest-api',/Client-facing behavior/,(s,t)=>{
+ const titles=[t('Lên đồi','The hills'),t('Lội suối','The creek'),t('Hái mận','Plum picking'),t('Cắm trại','The campsite'),t('Đạp xe','Cycling'),t('Chèo thuyền','Canoeing')];
+ return [t('Đưa từng trang bài viết sang ứng dụng khác','Send posts to another app one page at a time'),
+ t('Bấm mũi tên trong điện thoại. Mỗi lần ứng dụng chỉ xin hai bài công khai từ WordPress.','Tap the arrow on the phone. Each request asks WordPress for just two public posts.'),
+ '<div class="wp7-feed"><div><b>WordPress</b>'+titles.map((x,n)=>'<span class="'+(Math.floor(n/2)===s.mode?'wp7-sent':'')+'">'+x+'</span>').join('')+'</div><i>⟶</i><section>'+titles.slice(s.mode*2,s.mode*2+2).map(x=>'<b>'+landscape+x+'</b>').join('')+button('next',t('Trang ','Page ')+(s.mode+1)+' / 3  '+(s.mode===2?'↺':'→'))+'</section></div>',()=>s.mode=(s.mode+1)%3];
+});
+wp7('wp-playground',/Browser-only Playground website workflows/,(s,t)=>[
+ t('Thử WordPress ngay trong trình duyệt','Try WordPress in a browser tab'),
+ t('Bấm vào tiêu đề trong trang thử để sửa. Bấm ↻ để tạo lại một trang trắng, tách biệt với trang thật.','Tap the test page title to edit it. Press ↻ to create a fresh playground, separate from your live site.'),
+ '<div class="wp7-sandbox"><div>'+wp7Action('reset',t('Tạo lại trang thử','Start a fresh preview'),'↻','reload')+' playground.wordpress.net</div>'+button('edit',(s.edit?wp7Title(t):t('Xin chào thế giới!','Hello world!'))+' ✎','wp7-edit')+(s.edit?landscape:'<i></i>')+'</div>',k=>s.edit=k==='edit'&&!s.edit]);
+wp7('wp-performance',/Verify \(repeat the same measurement/,(s,t)=>{
+ const chunks=[110,s.speed?95:580,120];
+ return [t('Tìm phần khiến trang phản hồi chậm','Find what slows down the page response'),
+ t('Bấm vào đoạn tra cứu màu cam để thử rút ngắn nó. Thời gian đo lại vẫn tính từ cùng một yêu cầu.','Tap the orange lookup segment to shorten it. The new measurement starts with the same request.'),
+ '<div class="wp7-stopwatch"><strong>'+chunks.reduce((x,y)=>x+y)+' ms</strong><div>'+chunks.map((x,i)=>i===1?wp7Action('speed',t('Đo lại phần tra cứu','Remeasure data lookup'),x+'','query',!!s.speed):'<span>'+x+'</span>').join('')+'</div><aside>'+[t('Khởi động','Startup'),t('Tra cứu','Lookup'),t('Dựng trang','Page layout')].map(x=>'<span>'+x+'</span>').join('')+'</aside><small>'+t('Mốc ban đầu','Baseline')+' · 810 ms</small></div>'];
+});
+wp7('wp-block-themes',/Style variations/,(s,t)=>[
+ t('Đổi diện mạo cả trang bằng một bộ kiểu','Restyle the entire site in one pass'),
+ t('Bấm vào bìa tạp chí để thử ba phong cách. Kiểu chữ, nền và đường viền đổi cùng lúc, bài viết vẫn giữ nguyên.','Tap the magazine cover to try three styles. The type, background and borders change together while the post stays the same.'),
+ button('style','<small>'+t('TẠP CHÍ','JOURNAL')+' · 0'+(s.mode+1)+'</small><b>'+wp7Title(t)+'</b>'+landscape+'<span>'+t('Đọc bài','Read article')+' ↗</span>','wp7-cover wp7-style'+s.mode),()=>s.mode=(s.mode+1)%3]);
+wp7('wordpress-router',/Route to domain workflows/,(s,t)=>{
+ const areas=[t('Đổi giao diện','Change theme'),t('Sửa khối ảnh','Edit image block'),t('Thêm tiện ích','Add a plugin')];
+ return [t('Chọn đúng công cụ cho phần trang cần sửa','Find the right tool for the part you want to edit'),
+ t('Bấm vào đầu trang, ảnh hoặc lịch. Dựa vào loại dự án và việc cần làm, WordPress chọn hướng xử lý phù hợp.','Tap the header, picture or calendar. The project type and intended change guide the choice of workflow.'),
+ '<div class="wp7-map"><div>'+areas.map((x,i)=>wp7Action(i,x,[wp7Title(t),landscape,'▦  '+t('Lịch','Calendar')][i],'zone',s.mode===i)).join('')+'</div><aside>↳ '+areas[s.mode]+'<small>'+['wp-block-themes','wp-block-development','wp-plugin-development'][s.mode]+'</small></aside></div>',k=>s.mode=+k];
+});
+wp7('wp-abilities-api',/Confirm REST exposure/,(s,t)=>[
+ t('Cho ứng dụng thấy một thao tác và kiểm tra ai được dùng','Expose an action to an app and check who can use it'),
+ t('Bật chia sẻ thao tác xem bản nháp, rồi bấm thẻ tên để đổi vai trò. Người xem vẫn cần quyền đọc bản nháp.','Share the draft reader, then tap the name badge to switch roles. The caller still needs permission to read drafts.'),
+ '<div class="wp7-access">'+wp7Action('share',t('Chia sẻ với ứng dụng','Expose to app'),'<i></i>'+t('Xem bản nháp','Read drafts'),'switch',!!s.share)+'<div>'+button('writer','<i></i>'+(s.writer?t('Tác giả','Author'):t('Khách','Visitor')),'wp7-pass')+'<output>'+(!s.share?t('Chưa chia sẻ','Not shared'):s.writer?'✓ '+wp7Title(t):t('Cần quyền xem','Permission needed'))+'</output></div></div>']);
+wp7('wp-wpcli-and-ops',/wp search-replace --dry-run/,(s,t)=>{
+ const labels=[t('Lưu bản sao','Save backup'),t('Xem trước','Preview changes'),t('Đổi hai địa chỉ','Replace two addresses'),t('Làm lại','Try again')];
+ return [t('Đổi địa chỉ trang mà vẫn có đường quay lại','Move a site while keeping a way back'),
+ t('Bấm nút trên phiếu chuyển địa chỉ. Lưu bản sao, xem trước những nơi bị ảnh hưởng rồi mới thay đồng loạt.','Use the moving slip to save a backup and preview affected links before replacing them.'),
+ '<div class="wp7-move"><small>'+t('TRANG THỬ','TEST SITE')+(s.mode?' · ✓ '+t('Đã sao lưu','Backed up'):'')+'</small>'+['/01','/02'].map(path=>'<div>'+(s.mode===2?'<del>old.test</del> ':'')+(s.mode>=2?'<ins>new.test</ins>':'old.test')+path+'</div>').join('')+button('advance',labels[s.mode]+' →')+'</div>',()=>s.mode=(s.mode+1)%4];
+});
+wp7('wp-project-triage',/Use the report to select workflow guardrails/,(s,t)=>[
+ t('Nhận diện một dự án từ những tệp đang có','Identify a project from the files it contains'),
+ t('Mở từng tệp trong thư mục để xem bằng chứng về loại giao diện, công cụ và cách kiểm thử của dự án.','Open each file to see what it reveals about the theme, tools and tests.'),
+ '<div class="wp7-folder"><div>'+['templates/index.html','package.json','phpunit.xml'].map((name,i)=>wp7Action(i,name,'▤  '+name,'file',s.mode===i)).join('')+'</div><output>'+[t('Mẫu trang của giao diện dạng khối','Block theme template'),t('Danh sách công cụ JavaScript','JavaScript tooling'),t('Cấu hình kiểm thử PHP','PHP test configuration')][s.mode]+'</output></div>',k=>s.mode=+k]);
+wp7('wp-abilities-audit',/Propose abilities using semantic-intent grouping/,(s,t)=>[
+ t('Gộp những cách hỏi cùng một việc','Group variations of the same request'),
+ t('Bấm vào hai tờ phiếu để xem đề xuất. Việc tìm bài theo tác giả và theo ngày có thể dùng chung một thao tác với hai bộ lọc.','Tap the paper slips to see the proposal. Looking up posts by author or by date can become one action with two filters.'),
+ button('group','<span>'+t('Tìm bài của Mai','Find posts by Mai')+'</span><span>'+t('Tìm bài hôm nay','Find today’s posts')+'</span><strong>'+(s.group?t('Tìm bài','Find posts'):t('Gộp vào đề xuất','Group in proposal'))+'</strong>'+(s.group?'<small>'+t('Tác giả  ·  Ngày đăng','Author  ·  Publication date')+'</small>':''),'wp7-merge '+(s.group?'wp7-grouped':''))]);
+wp7('wp-abilities-verify',/Annotation correctness/,(s,t)=>[
+ t('Kiểm tra thao tác “chỉ đọc” có âm thầm ghi dữ liệu','Check whether a “read-only” action quietly changes data'),
+ t('Bấm kính lúp để soi cách đếm lượt xem. Nếu mở bài làm tăng bộ đếm, thao tác này đã ghi dữ liệu.','Tap the magnifier to inspect the view counter. If opening a post increments it, the action writes data.'),
+ '<div class="wp7-probe"><div><b>'+wp7Title(t)+'</b>'+landscape+'<span>◉  18</span></div>'+wp7Action('inspect',t('Soi bộ đếm','Inspect counter'),'<span>'+(s.inspect?'18 → 19':'◉ 18')+'</span>','lens',!!s.inspect)+'<strong>'+(s.inspect?t('Có ghi · Nhãn sai','Write found · Label mismatch'):t('Nhãn ghi “Chỉ đọc”','Claims “Read only”'))+'</strong></div>']);
+wp7('wp-block-development',/Pick the right block model/,(s,t)=>{
+ const names=[t('Tin sáng','Morning news'),t('Tin trưa','Midday news'),t('Tin chiều','Evening news')];
+ return [t('Tạo khối tự hiện bài mới nhất','Build a block that always shows the latest post'),
+ t('Bấm cây bút để đăng một tin mẫu. Khối tin mới tự cập nhật khi mở trang, còn tiêu đề đã lưu vẫn như cũ.','Tap the pen to publish a sample post. When the page opens, the latest post block refreshes while the saved heading stays unchanged.'),
+ '<div class="wp7-news"><header>'+t('BẢN TIN','BULLETIN')+wp7Action('publish',t('Đăng bài mẫu','Publish sample post'),'✎ +','publish')+'</header><small>'+t('Đã lưu','Saved')+'</small><strong>'+names[0]+'</strong><small>'+t('Mới nhất','Latest')+'</small><b>'+names[s.mode]+'</b></div>',()=>s.mode=(s.mode+1)%3];
+});
+wp7('wp-interactivity-api',/Identify the store/,(s,t)=>[
+ t('Đồng bộ giỏ hàng ngay khi chạm vào sản phẩm','Update the cart as soon as a product is tapped'),
+ t('Chạm vào từng tấm bưu thiếp để thêm hoặc bỏ. Tổng tiền và số món trên đầu trang cùng thay đổi mà không cần tải lại.','Tap each postcard to add or remove it. The total and cart count update together without reloading the page.'),
+ '<div class="wp7-cart"><header>'+t('Bưu thiếp','Postcards')+'<output>'+[s.a,s.b,s.c].filter(Boolean).length+t(' món',' items')+' · '+[s.a,s.b,s.c].filter(Boolean).length*2+' €</output></header><div>'+['a','b','c'].map((k,i)=>wp7Action(k,t('Bưu thiếp ','Postcard ')+(i+1),landscape+'<i>'+(s[k]?'✓':'+')+'</i>','postcard',!!s[k])).join('')+'</div></div>']);
+wp7('wp-plugin-development',/Hooks and lifecycle/,(s,t)=>[
+ t('Thêm tính năng bằng một tiện ích có thể tắt mở','Add a feature with a switchable plugin'),
+ t('Bật tiện ích dưới bài viết để hiện thời gian đọc. Tắt nó đi, nội dung gốc vẫn còn nguyên.','Turn on the plugin below the article to show the reading time. Turn it off and the original text stays intact.'),
+ '<div class="wp7-plugin"><article><b>'+wp7Title(t)+'</b>'+(s.timer?'<small>◷  '+t('Đọc trong 4 phút','4 min read')+'</small>':'')+'<i></i></article>'+wp7Action('timer',t('Hiện thời gian đọc','Show reading time'),'<i></i>'+t('Thời gian đọc','Reading time'),'switch',!!s.timer)+'</div>']);
+wp7('wp-ability-development',/Model errors and empty results/,(s,t)=>{
+ const tags=[t('Du lịch','Travel'),t('Ẩm thực','Food'),t('Thử khi mất kết nối','Simulate disconnection')];
+ return [t('Phân biệt không có kết quả và tìm kiếm bị lỗi','Tell an empty search apart from a failed one'),
+ t('Bấm vào từ khóa để tìm bài. Khi không kết nối được, người đọc cần biết phải thử lại thay vì tưởng rằng không có bài.','Tap a topic to search. A failed connection should prompt a retry, while an empty search means no posts matched.'),
+ '<div class="wp7-find"><div>'+tags.map((x,i)=>wp7Action(i,x,i===2?(s.mode===2?'↻':'⚡'):x,'topic',s.mode===i)).join('')+'</div><output>'+(s.mode===2?t('Mất kết nối. Bấm ↻ để thử lại.','Disconnected. Tap ↻ to retry.'):s.mode===1?t('0 bài · Thử từ khóa khác','0 posts · Try another topic'):landscape+'<b>'+wp7Title(t)+'</b>')+'</output></div>',k=>s.mode=+k===2&&s.mode===2?0:+k];
+});
+wp7('wp-plugin-directory-guidelines',/Plugin Naming Rules \(Guideline 17/,(s,t)=>[
+ t('Rà tên tiện ích trước khi gửi vào thư viện','Check a plugin name before submitting it'),
+ t('Chạm tên trên hộp để đưa thương hiệu về sau chữ “for”. Địa chỉ ngắn cũng cần viết thường và dùng gạch nối giữa các từ.','Tap the package title to put the trademark after “for”. The short address should also use lowercase and hyphens.'),
+ '<div class="wp7-box">'+button('rename','<i>▦</i><b>'+(s.rename?'Luma Calendar for WordPress':'WordPress Luma Calendar')+'</b><small>'+(s.rename?'luma-calendar':'WordPress_Luma_Calendar')+'</small>','wp7-label')+'<strong>'+(s.rename?t('✓ Đã chỉnh tên và địa chỉ','✓ Name and address revised'):t('Quy tắc 17 · Cần đổi tên','Rule 17 · Rename needed'))+'</strong></div>']);
+
+}
+{
+// Google Cloud. These are interactive drawings with local sample data only.
+const kb7N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const kb7Hit=(k,label,on,cls='')=>'<button type="button" class="'+cls+'" aria-pressed="'+!!on+'" data-act="'+k+'">'+label+'</button>';
+const kb7Svg=(body,h=150)=>'<svg viewBox="0 0 420 '+h+'" aria-hidden="true">'+body+'</svg>';
+const kb7Path=(d,c,w=3,cls='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" class="'+cls+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const kb7Dot=(x,y,r,c,cls='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" class="'+cls+'"/>';
+add('iap-agent-platform-troubleshooting',/IAP logged the decision/,({s,t})=>{
+ const m=s.mode,pass=m!==0;
+ const gate=kb7Svg(kb7Path('M22 93H398','#455973',7)+kb7Path('M22 93H'+(pass?355:163),'#87e3c8',4,'kb7-flow')+kb7N(2,i=>'<rect x="'+(168+i*194)+'" y="42" width="16" height="79" rx="6" fill="#9fb8d3"/>')+kb7Path('M176 58l'+(pass?'35 -38':'0 49'),pass?'#91efd4':'#ff9b80',10)+kb7Path('M370 58v49','#ff9b80',10)+kb7Dot(pass?339:143,93,11,'#ffe28a','kb7-beat'));
+ return [t('Tìm đúng nơi từ chối yêu cầu của AI','Locate where an AI request was denied'),t('Chạm thanh chắn để đổi bản ghi. Cùng một thông báo từ chối có thể đến từ hai nơi khác nhau.','Tap the barrier to switch log entries. The same access error can come from different places.'),
+ '<div class="kb7 kb7-gate">'+button('gate',gate+'<span>AI</span><span>IAP · '+[t('Từ chối','Denied'),t('Chỉ ghi nhận','Log only'),t('Cho qua','Allowed')][m]+'</span><span>'+t('Dịch vụ','Service')+'</span>')+'<output>'+(pass?t('Kiểm tra cổng tiếp theo và dịch vụ nhận yêu cầu.','Inspect the next gateway and the destination service.'):t('IAP đã chặn yêu cầu này.','IAP denied this request.'))+'</output></div>',[/IAP denied the request/,/IAP logged the decision/,/IAP allowed the request/][m],()=>s.mode=(m+1)%3];
+});
+add('agent-platform-migrate-from-ai-studio',/Gemini API Comparison/,({s,t})=>{
+ const labels=[t('Liên kết thanh toán','Link billing'),t('Bật dịch vụ','Enable service'),t('Xác nhận danh tính','Verify identity')],ready=s.mode===3;
+ return [t('Chuyển ứng dụng Gemini sang dự án Google Cloud','Move a Gemini app into a Google Cloud project'),t('Chạm từng dòng trên phiếu chuyển ứng dụng. Khi đủ ba điều kiện, yêu cầu mới đi qua Agent Platform trong hình.','Tap each item on the transfer slip. Once all three are in place, the sample app routes requests through Agent Platform.'),
+ '<div class="kb7 kb7-ticket"><strong>Gemini　→　'+(ready?'Agent Platform':'AI Studio')+'</strong><div>'+labels.map((x,i)=>kb7Hit(i,(i<s.mode?'✓　':'○　')+x,i<s.mode)).join('')+'</div><output>'+[t('Chọn dự án đích và đặt cảnh báo chi tiêu.','Pick the project and set a spending alert.'),t('Dự án đã có tài khoản thanh toán.','Billing account linked.'),t('Dịch vụ đã bật. Hãy kiểm tra quyền của ứng dụng.','Service enabled. Check the app’s permissions.'),t('Ứng dụng đã đổi nơi gửi yêu cầu.','App requests now use the new destination.')][s.mode]+'</output></div>',[/Billing and Credits/,/Enable the Agent Platform API/,/Authentication/,/Gemini API Comparison/][s.mode],k=>s.mode=+k<s.mode?+k:Math.min(s.mode+1,+k+1)];
+});
+add('gke-cluster-creation',/Mode Selection/,({s,t})=>{
+ const mine=s.mine;
+ return [t('Chọn người quản lý các máy chạy ứng dụng','Choose who manages the machines behind your app'),t('Bấm vào tủ máy để chuyển quyền quản lý giữa Google và nhóm của bạn. Nếu cần tự chỉnh hệ điều hành, hãy chọn Standard.','Tap the rack to switch between Google and your team. Choose Standard for full control of the operating system.'),
+ '<div class="kb7 kb7-rack">'+button('mine','<b>'+ (mine?t('Nhóm của bạn','Your team'):'Google')+'</b>'+kb7N(3,i=>'<span><i></i><i></i><em></em>'+(mine?'⚙':'✓')+'</span>'))+'<output>'+(mine?t('Standard · Bạn quản lý từng máy.','Standard · You manage each machine.'):t('Autopilot · Google quản lý máy cho bạn.','Autopilot · Google manages the machines.'))+'</output></div>',/Node management/];
+});
+add('gke-workload-scaling-troubleshooting',/Inspect the HPA/,({s,t})=>{
+ const ok=s.base;
+ return [t('Tìm số còn thiếu khi ứng dụng không tự mở rộng','Find the missing number when an app cannot scale'),t('Máy đang dùng 4 đơn vị sức xử lý. Chạm mẫu số để đặt mức ứng dụng yêu cầu, rồi xem hệ thống có tính được tỷ lệ hay chưa.','The app is using 4 processing units. Tap the denominator to supply its requested amount and see whether the system can calculate utilization.'),
+ '<div class="kb7 kb7-fraction"><div><span>4</span>'+button('base',ok?'5':'?')+'</div><b>＝</b><div class="kb7-pie" style="--pct:'+(ok?80:0)+'%">'+(ok?'80%':'—')+'</div><output>'+(ok?t('Đã tính được mức sử dụng để quyết định tăng hay giảm số bản chạy.','The system can now use this ratio to decide whether to scale.'):t('Chưa biết ứng dụng cần bao nhiêu sức xử lý.','The app’s requested capacity is missing.'))+'</output></div>',/resources.requests/];
+});
+add('gke-statefulset-without-probes',/StatefulSet protected by PDB without readiness probe/,({s,t})=>{
+ const test=s.test;
+ return [t('Máy đã bật, nhưng đã phục vụ khách được chưa?','A machine is on. Can it serve customers yet?'),t('Chạm đèn của quầy đang khởi động để thử nhận đơn. Nếu chỉ nhìn đèn nguồn, hệ thống sẽ đếm thừa một quầy.','Tap the light on the counter that is starting up to test an order. Counting power lights alone overstates capacity by one.'),
+ '<div class="kb7 kb7-counters">'+kb7N(3,i=>button('test','<em></em><b>'+(i===2&&test?'×':'✓')+'</b><span>'+(i===2?t('Đang mở quầy','Opening'):t('Nhận đơn','Serving'))+'</span>',i===2&&test?'kb7-off':''))+'<output>'+(test?t('2 quầy nhận được đơn · Chưa nên đóng thêm quầy.','2 counters can take orders · Keep them both open.'):t('Cả 3 quầy có điện · Thử nhận đơn để đếm lại.','3 counters have power · Test an order to recount.'))+'</output></div>',/without readiness probes/];
+});
+add('gke-manifest-generation',/Health Checking .Mandatory Probes/,({s,t})=>{
+ const m=s.mode,labels=t(['Đang khởi động','Đang chạy','Sẵn sàng nhận khách'],['Starting up','Running','Ready for visitors']);
+ return [t('Viết quy tắc kiểm tra ứng dụng trước khi mở cửa','Define app health checks before opening the doors'),t('Chạm cửa để thử từng thời điểm. Ứng dụng khởi động chậm cần thời gian mở máy trước khi được kiểm tra và giao việc.','Tap the door to advance time. A slow app needs time to start before regular health checks and incoming requests begin.'),
+ '<div class="kb7 kb7-door">'+button('door','<span class="kb7-step'+m+'"><b>'+(m===0?'◷':m===1?'♥':'✓')+'</b></span>'+labels[m])+'<output>'+t(['Đợi khởi động xong.','Ứng dụng còn chạy. Kiểm tra xem đã nhận việc được chưa.','Mở cửa cho yêu cầu mới.'],['Wait for startup to finish.','The app is running. Check whether it can accept work.','Let new requests in.'])[m]+'</output></div>',m?/Liveness & Readiness Probes/:/Startup Probes for Slow-Starting Apps/,()=>s.mode=(m+1)%3];
+});
+add('gke-upgrades',/Maintenance Windows & Exclusions/,({s,t})=>{
+ const day=s.day??1,names=t(['T2','T3','T4','T5','T6','T7','CN'],['Mo','Tu','We','Th','Fr','Sa','Su']);
+ return [t('Lên lịch nâng cấp tránh ngày cao điểm','Schedule upgrades around busy days'),t('Chọn ngày bảo trì hằng tuần trên lịch. Cuối tuần đang có đợt bán hàng cần tránh. Một số cập nhật bắt buộc vẫn có thể diễn ra.','Pick a weekly maintenance window on the calendar. This weekend is reserved for a sale. Mandatory updates may still occur.'),
+ '<div class="kb7 kb7-calendar"><b>02:00 – 06:00</b><div>'+names.map((x,i)=>kb7Hit(i,x+'<span>'+(i>4?'×':day===i?'✓':'·')+'</span>',i===day,i>4?'kb7-sale':'')).join('')+'</div><output>'+(day>4?t('Trùng ngày bán hàng. Hãy chọn lại.','Sale day excluded. Pick another day.'):names[day]+t(' · Đã dành 4 giờ cho nâng cấp.',' · 4 hours reserved for upgrades.'))+'</output></div>',/Configure maintenance windows/,k=>s.day=+k];
+});
+add('gke-ai-troubleshooting-tpu-mxla-hang',/Correlate with 1-minute multi-slice/,({s,t})=>{
+ const m=s.mode,lat=[4,6,5,79,87],step=[26,27,28,28,28];
+ return [t('Tìm thời điểm nhóm máy ngừng học cùng nhau','Spot when a group of machines stopped learning together'),t('Chạm từng phút để so số bước AI đã học với thời gian các máy chờ nhau. Hai dấu hiệu trùng lúc là manh mối cần kiểm tra.','Tap each minute to compare training progress with how long the machines waited for each other. A coincidence is a lead to verify.'),
+ '<div class="kb7 kb7-stall"><div>'+lat.map((v,i)=>kb7Hit(i,'<b>'+step[i]+'</b><i style="height:'+(v+5)+'px"></i>09:0'+i,i===m)).join('')+'</div><output>'+t('Bước ','Step ')+step[m]+'　·　'+t('Chờ ','Wait ')+lat[m]+' ms'+(m>=3?t('　·　Đứng ở bước 28','　·　Stalled at step 28'):'')+'</output></div>',/Correlate with 1-minute multi-slice/,k=>s.mode=+k];
+});
+add('gke-platform-security',/Binary Authorization/,({s,t})=>{
+ const ok=s.signed;
+ return [t('Chỉ cho bản ứng dụng có nguồn gốc đã xác minh lên máy chủ','Allow only verified app releases onto servers'),t('Chạm con dấu trên gói ứng dụng để thử quy tắc yêu cầu chứng nhận. Gói thiếu chứng nhận sẽ bị giữ lại.','Tap the seal on the app package to try a policy that requires an attestation. Unverified packages are held back.'),
+ '<div class="kb7 kb7-parcel">'+button('signed','<strong>v2.4</strong><i>'+(ok?'✓':'?')+'</i>',ok?'kb7-ok':'')+'<output>'+(ok?t('Đã xác minh · Được phép cài đặt','Verified · Installation permitted'):t('Chưa có chứng nhận · Tạm giữ','No attestation · On hold'))+'</output></div>',/enforcing production/];
+});
+add('gke-workload-troubleshooting',/OOMKilled/,({s,t})=>{
+ const m=s.mode,used=[310,494,557,40][m];
+ return [t('Tìm lý do ứng dụng cứ tự khởi động lại','Find out why the app keeps restarting'),t('Chạm bình nhớ để xem từng thời điểm. So lượng bộ nhớ ứng dụng dùng với giới hạn và bản ghi lúc dừng.','Tap the memory tank to advance time. Compare usage with the limit and the recorded reason for stopping.'),
+ '<div class="kb7 kb7-tank">'+button('tank','<i style="height:'+used/6.4+'%"></i><span>512 MB</span><b>'+used+' MB</b>',used>512?'kb7-over':'')+'<output>'+t(['Ứng dụng đang chạy.','Bộ nhớ gần đầy.','Vượt giới hạn bộ nhớ. Hệ thống dừng ứng dụng.','Ứng dụng mở lại. Bản ghi trước đó báo hết bộ nhớ.'],['App running.','Memory nearly full.','Memory limit exceeded. The system stops the app.','App restarted. Its previous log reports a memory failure.'])[m]+'</output></div>',/Reason: OOMKilled/,()=>s.mode=(m+1)%4];
+});
+add('gke-kueue-troubleshooting',/Three-step protocol/,({s,t})=>{
+ const m=s.mode,asks=[6,2,4];
+ return [t('Tìm lý do một công việc vẫn phải xếp hàng','Find out why a job is still in line'),t('Mở phiếu của từng việc để xem lý do được ghi nhận. Hàng đợi này còn 4 chỗ. Một việc đủ chỗ vẫn có thể phải chờ kiểm tra.','Open a ticket for the recorded reason. This queue has four slots left. Even a job that fits may be waiting for another check.'),
+ '<div class="kb7 kb7-queue"><div>'+asks.map((n,i)=>kb7Hit(i,'<b>0'+(i+1)+'</b>'+kb7N(n,()=>'<i></i>'),m===i)).join('')+'</div><output>'+asks[m]+t(' chỗ · ',' slots · ')+t(['Bản ghi xác nhận thiếu 2 chỗ.','Đã được nhận vào hàng chạy.','Đủ chỗ, đang chờ phê duyệt.'],['The log confirms a shortfall of 2 slots.','Admitted to run.','Fits, awaiting approval.'])[m]+'</output></div>',/insufficient quota/,k=>s.mode=+k];
+});
+add('gke-productionize',/Production Readiness Scoring/,({s,t})=>{
+ const a=s.scores??=[0,100,50],score=Math.round((2*a[0]+2*a[1]+a[2])/5),labels=t(['Bảo mật','Sao lưu','Chi phí'],['Security','Backups','Cost']);
+ return [t('Kiểm tra ứng dụng trước ngày ra mắt','Check whether an app is ready for launch'),t('Chạm từng dòng để đổi kết quả kiểm tra. Trong ba mục này, bảo mật và sao lưu có trọng số gấp đôi. Chỉ một lỗi nghiêm trọng cũng đủ hoãn ra mắt.','Tap a check to change its result. Security and backups carry double weight here. One critical issue blocks launch.'),
+ '<div class="kb7 kb7-score"><div style="--pct:'+score+'%">'+score+'/100</div><section>'+a.map((v,i)=>button(i,labels[i]+' ×'+(i<2?2:1)+'<b>'+v+'</b>','kb7-check'+v)).join('')+'</section><output>'+(a.includes(0)||score<70?t('Chưa thể ra mắt','Not ready'):score<90?t('Có thể ra mắt, cần theo dõi','Ready with follow-ups'):t('Đủ điều kiện ra mắt','Ready for launch'))+'</output></div>',/Readiness verdict/,k=>a[k]=(a[k]+50)%150];
+});
+add('gke-ai-troubleshooting-tpu-partition-overlap',/Find the slice that uses the same nodes/,({s,t})=>{
+ const start=s.mode+2,conflict=start<4;
+ return [t('Tìm hai nhóm AI đang xin cùng một máy','Spot two AI groups requesting the same machine'),t('Chạm nhóm sọc để dời vùng xin chỗ trên sơ đồ. Ô cam là máy đã thuộc nhóm A mà nhóm B cũng cần.','Tap the striped group to move its requested footprint. Orange marks machines already held by A that B also needs.'),
+ '<div class="kb7 kb7-blocks">'+button('move',kb7N(12,i=>{const a=i%6<4,b=i%6>=start&&i%6<start+2;return '<i class="'+(a&&b?'kb7-clash':b?'kb7-b':a?'kb7-a':'')+'">'+(a&&b?'A+B':a?'A':b?'B':'·')+'</i>'}))+'<output>'+(conflict?(4-s.mode*2)+t(' máy bị trùng · Kiểm tra nhóm đang giữ chỗ.',' shared machines · Check which group holds them.'):t('Hai nhóm đã có vùng riêng.','The two groups now occupy separate areas.'))+'</output></div>',/Find the slice that uses the same nodes/,()=>s.mode=(s.mode+1)%3];
+});
+add('gke-inference',/Autoscaling LLM Inference/,({s,t})=>{
+ const m=s.mode,n=[2,8,14][m],machines=1+m;
+ return [t('Thêm máy trả lời khi nhiều người cùng hỏi AI','Add answering capacity as more people ask AI'),t('Chạm cụm tin nhắn để gửi thêm câu hỏi. Trong ví dụ này, khi hàng chờ dài hơn, hệ thống cho chạy thêm bản AI.','Tap the messages to add questions. In this example a growing queue brings more copies of the model online.'),
+ '<div class="kb7 kb7-chat">'+button('send',kb7N(n,i=>'<i style="--j:'+i+'">···</i>')+'<b>＋</b>')+'<section>'+kb7N(machines,()=>'<span>✦ AI</span>')+'</section><output>'+n+t(' câu hỏi đang chờ　·　',' pending questions　·　')+machines+t(' máy trả lời',' answering machines')+'</output></div>',/Consider queue depth/,()=>s.mode=(m+1)%3];
+});
+add('gke-ai-troubleshooting-tpu-reservation-stockout',/Confirm the stockout error/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm máy đã giữ chỗ nhưng không làm việc','Find reserved machines that cannot do any work'),t('Chạm từng cặp ghế để xem ai đang giữ chỗ. Máy bị lỗi vẫn có thể chiếm chỗ khiến nhóm mới phải đợi.','Tap a pair of seats to inspect its reservation. A faulty machine can still hold capacity and leave new work waiting.'),
+ '<div class="kb7 kb7-seats"><section>'+kb7N(3,i=>kb7Hit(i,'<i></i><i></i><b>'+['A','B','C'][i]+'</b>',i===m,i===1?'kb7-off':''))+'</section><output>'+(m===1?t('B · Hai máy lỗi vẫn giữ chỗ. Chế độ tự sửa đang tắt.','B · Two unhealthy machines hold seats. Auto-repair is off.'):t('Cặp máy đang làm việc · Cả 6 chỗ đã được giữ.','This pair is working · All 6 seats are reserved.'))+'</output></div>',/Verify node auto-repair on the leaking node pool/,k=>s.mode=+k];
+});
+add('gke-ai-troubleshooting-tpu-slice-mig-stuck-updating',/Check MIG stability/,({s,t})=>{
+ const later=s.later;
+ return [t('Tìm máy làm cả nhóm cập nhật dở dang','Find the machine holding up a group update'),t('Bấm mốc giờ để đối chiếu hai lần kiểm tra. Máy C không tiến thêm và còn báo lỗi, nên nhóm máy AI chưa thể khởi động.','Tap the time to compare two checks. C has stopped progressing and reports an error, leaving the AI group waiting.'),
+ '<div class="kb7 kb7-update">'+button('later',later?'10:15　↻':'10:00　→　10:15')+kb7N(4,i=>{const n=i===2?48:later?100:[86,72,0,94][i];return '<section><b>'+['A','B','C','D'][i]+'</b><span><i style="width:'+n+'%"></i></span><b>'+n+'%</b></section>'})+'<output>'+(later?t('C vẫn ở 48% · Kiểm tra lần cập nhật gặp lỗi.','C is still at 48% · Inspect its failed update.'):t('Nhóm chưa ổn định · Đối chiếu lần kiểm tra sau.','Group still updating · Compare the next check.'))+'</output></div>',/Find failed or stalled instance operations/];
+});
+add('gke-ai-troubleshooting-handle-disruption-gpu-tpu',/Upcoming Scheduled Maintenance/,({s,t})=>{
+ const h=[8,9,10][s.mode];
+ return [t('Biết trước khi nào máy AI phải dừng bảo trì','See when maintenance could interrupt an AI run'),t('Chạm kim đồng hồ để đổi giờ bắt đầu một việc kéo dài hai tiếng. Máy đã có lịch bảo trì lúc 11 giờ.','Tap the clock to change the start of a two-hour run. This machine has maintenance scheduled for 11.'),
+ '<div class="kb7 kb7-clock">'+button('hour','<i style="--a:'+h*30+'deg"></i><b>11</b><span>'+h+':00</span>')+'<output>'+h+':00 – '+(h+2)+':00　'+(h===10?t('Trùng bảo trì · Cần lưu tiến độ trước 11 giờ.','Overlaps maintenance · Save progress before 11.'):h===9?t('Vừa tới giờ bảo trì, không còn thời gian dự phòng.','Ends at maintenance with no buffer.'):t('Còn một giờ dự phòng.','One hour to spare.'))+'</output></div>',/Upcoming Scheduled Maintenance/,()=>s.mode=(s.mode+1)%3];
+});
+add('gke-golden-path',/Always-Apply Defaults/,({s,t})=>{
+ const labels=t(['Máy dùng mạng riêng','Nhận diện từng ứng dụng','Theo dõi hoạt động'],['Private machines','App identities','Activity monitoring']),a=s.sw??=[false,true,false];
+ return [t('So cấu hình máy mới với thiết lập Google khuyến nghị','Compare a new setup against Google’s recommended defaults'),t('Bật từng công tắc còn tắt để thử hoàn thành ba mục trong bản thiết kế. Mạng riêng cần được tính đến ngay từ đầu.','Flip the missing switches to complete three checks in the plan. Decide on private networking early.'),
+ '<div class="kb7 kb7-plan">'+labels.map((x,i)=>kb7Hit(i,x+'<i></i>',a[i])).join('')+'<output>'+a.filter(Boolean).length+'/3　'+t('mục khớp đề xuất','recommendations matched')+'</output></div>',/Always-Apply Defaults/,k=>a[k]=!a[k]];
+});
+add('gke-node-notready',/Identify NotReady nodes/,({s,t})=>{
+ const m=s.mode,d=[58,98,37],names=t(['Sức xử lý','Ổ đĩa','Bộ nhớ'],['Processing','Disk','Memory']);
+ return [t('Tìm phần bị quá tải khi máy ngừng nhận việc','Find the bottleneck on an unavailable machine'),t('Chạm từng đồng hồ để xem số đo cùng cảnh báo của máy. Cả hai cùng chỉ về một ổ đĩa gần đầy.','Tap each dial to see its reading alongside the machine’s warnings. Both point to a nearly full disk.'),
+ '<div class="kb7 kb7-gauges">'+names.map((x,i)=>kb7Hit(i,'<i style="--a:'+(-90+d[i]*1.8)+'deg"></i>'+x+'<b>'+d[i]+'%</b>',i===m)).join('')+'<output>'+(m===1?t('Ổ đĩa gần đầy · Máy cũng báo thiếu chỗ lưu.','Disk nearly full · Storage pressure warning recorded.'):t('Không có cảnh báo ở mục này.','No warning for this reading.'))+'</output></div>',/DiskPressure . disk throttling/,k=>s.mode=+k];
+});
+add('gke-workload-security',/Implement Network Policies/,({s,t})=>{
+ const inside=s.inside;
+ const diagram=kb7Svg(kb7Path('M225 25V126','#99bad7',5)+kb7Path('M41 44H'+(inside?185:213),'#ffb496',3,inside?'':'kb7-flow')+kb7Path('M41 106H368','#92ead5',3,inside?'kb7-flow':'')+kb7Dot(41,44,17,'#ffb496')+kb7Dot(41,106,17,'#92ead5')+kb7Dot(368,106,24,'#90c6ff')+kb7Path('M199 34l20 20m0 -20l-20 20','#ff967e',5));
+ return [t('Giới hạn ứng dụng nào được nói chuyện với kho dữ liệu','Control which apps can talk to a data store'),t('Chạm sơ đồ để thử hai nguồn gửi yêu cầu. Quy tắc mẫu chỉ cho ứng dụng bán hàng kết nối tới kho.','Tap the diagram to try both callers. This example permits only the store app to contact the database.'),
+ '<div class="kb7 kb7-filter">'+button('inside','<span>'+t('Khách lạ','Unknown visitor')+'</span>'+diagram+'<span>'+t('Ứng dụng bán hàng','Store app')+'</span><b>'+t('Kho dữ liệu','Database')+'</b>')+'<output>'+(inside?t('Ứng dụng có trong danh sách · Cho qua','Store app listed · Allowed'):t('Yêu cầu lạ dừng ở ranh giới mạng.','Unknown request stopped at the network boundary.'))+'</output></div>',/Implement Network Policies/];
+});
+add('gke-ai-troubleshooting-jobset-interruption',/Identify JobSet Restarts/,({s,t})=>{
+ const m=s.mode;
+ return [t('Lần theo từng lần AI phải học lại','Trace each time an AI run restarted'),t('Chạm vạch đứt trên cuộn thời gian để xem sự kiện ngay trước mỗi lần khởi động lại. Mỗi lần có thể do một nguyên nhân khác nhau.','Tap a break in the timeline to see what happened just before each restart. Each interruption can have a different cause.'),
+ '<div class="kb7 kb7-tape">'+kb7N(3,i=>kb7Hit(i,'<span></span>'+String(8+i).padStart(2,'0')+':'+[14,21,32][i],i===m))+'<output>'+t(['Máy thuê giá thấp bị thu hồi.','Máy chủ gặp lỗi phần cứng.','Chương trình điều phối dừng đột ngột.'],['A discounted machine was reclaimed.','The host reported a hardware fault.','The coordinating program crashed.'])[m]+'</output></div>',[/PreemptionEvent/,/Inspect Nodes and Underlying Host VMs/,/Inspect Pod and Worker/][m],k=>s.mode=+k];
+});
+add('gke-ai-troubleshooting-tpu-vbar-oom',/Custom Metrics Collection Usage/,({s,t})=>{
+ const dense=!s.sparse,n=dense?27:6;
+ return [t('Kiểm tra xem việc đo quá dày có đi cùng lỗi hết bộ nhớ','Check whether frequent readings coincide with a memory failure'),t('Chạm dải đo để so hai khoảng thời gian. Mỗi vạch là một lần lấy số liệu. Cần thêm bằng chứng trước khi kết luận nguyên nhân.','Tap the strip to compare two periods. Each tick is one reading. More evidence is needed before drawing a conclusion.'),
+ '<div class="kb7 kb7-strip">'+button('sparse',kb7Svg(kb7N(n,i=>kb7Path('M'+(16+388*i/(n-1))+' 106v27','#c4dbfb',3))+kb7Path('M15 32H404','#ff9276',2)+kb7Path(dense?'M15 92L62 80 93 85 172 67 223 73 292 49 351 43 385 19 401 94':'M15 89L92 84 170 91 249 85 327 82 401 87','#a2ead3',4,'kb7-draw'))+n+t(' lần đo',' readings'))+'<output>'+(dense?t('Bộ nhớ vượt ngưỡng · Bản ghi báo dừng.','Memory crosses the limit · A crash is recorded.'):t('Đo thưa hơn · Không ghi nhận lỗi trong khoảng này.','Fewer readings · No error recorded in this period.'))+'</output></div>',/Check for .*OOMs/];
+});
+add('gke-cost-optimization',/Pod Rightsizing/,({s,t})=>{
+ const n=s.trim?12:60;
+ return [t('Giảm phần công suất đặt trước nhưng ít khi dùng','Trim reserved capacity that rarely gets used'),t('Chạm phần gạch chéo để thử mức đề xuất. Trong 95% lần đo, ứng dụng dùng nhiều nhất 10 đơn vị. Ví dụ này giữ thêm 20% dự phòng.','Tap the striped area to try the recommendation. Usage was at most 10 units in 95% of samples. This example keeps 20% headroom.'),
+ '<div class="kb7 kb7-trim">'+button('trim','<span style="width:'+100*n/60+'%"></span><i></i><b>10</b><strong>'+n+'</strong>')+'<output>'+n+t(' đơn vị đặt trước · ',' units reserved · ')+(n===12?t('Dự phòng 2 đơn vị','2 extra units'):t('Gấp 6 lần mức sử dụng tham chiếu','6 times the reference usage'))+'</output></div>',/CPU request .*P95 actual/];
+});
+add('gke-workload-identity',/Verify the KSA/,({s,t})=>{
+ const m=s.mode;
+ return [t('Phân biệt sai danh tính với thiếu quyền xem tệp','Tell an identity problem from missing file access'),t('Lật thẻ ứng dụng để xem ba kết quả kiểm tra. Được nhận diện chưa chắc đã được quyền đọc kho ảnh.','Flip the app badge to compare three checks. Recognizing an app does not automatically give it access to photos.'),
+ '<div class="kb7 kb7-badge">'+button('badge','<i></i><strong>'+t('Ứng dụng ảnh','Photo app')+'</strong><b>'+(m?'✓':'?')+'　'+t('Danh tính','Identity')+'</b><b>'+(m===2?'✓':m?'×':'—')+'　'+t('Quyền xem ảnh','View photos')+'</b>')+'<output>'+t(['Chưa khớp tài khoản. Kiểm tra liên kết danh tính.','Đúng tài khoản nhưng kho ảnh chưa cho phép đọc.','Cả danh tính và quyền đọc đều khớp.'],['Account not matched. Check the identity link.','Account recognized but missing permission to read photos.','Both identity and read access match.'])[m]+'</output></div>',m?/Verify IAM permissions on the target resource/:/Verify the KSA/,()=>s.mode=(m+1)%3];
+});
+add('gke-ai-troubleshooting-tpu-vm-repair-stuck',/Check the VM status in the managed/,({s,t})=>{
+ const m=s.mode;
+ return [t('Kiểm tra máy đang sửa có làm cả nhóm phải chờ','See whether one machine under repair is holding up the group'),t('Chạm cờ lê để kiểm tra lại sau ít phút. Nhóm này cần đủ bốn máy. Đối chiếu trạng thái với lịch sử sửa chữa.','Tap the wrench to recheck a few minutes later. This group needs all four machines. Compare status with repair history.'),
+ '<div class="kb7 kb7-repair">'+button('repair',kb7N(4,i=>'<span class="'+(i===2&&m!==2?'kb7-fault':'')+'">'+(i===2&&m!==2?'⚒':'✓')+'</span>'))+'<output>'+['09:00','09:15','09:30'][m]+'　'+t(['3/4 · Máy C bắt đầu được sửa.','3/4 · Vẫn đang sửa. Xem lịch sử và báo cáo lỗi.','4/4 · Bản ghi mới xác nhận máy C đã hoạt động.'],['3/4 · Machine C enters repair.','3/4 · Still repairing. Check the history and fault reports.','4/4 · A new record confirms C is back online.'])[m]+'</output></div>',/Check the node status and slice impact/,()=>s.mode=(m+1)%3];
+});
+add('gke-compute-classes',/Spot VMs with on-demand fallback/,({s,t})=>{
+ const full=s.full;
+ return [t('Tự chọn máy dự phòng khi hết máy giá thấp','Choose a fallback when discounted machines run out'),t('Chạm máy giá thấp để đổi tình trạng còn chỗ. Việc xử lý ảnh có thể làm lại nên được ưu tiên chạy ở đây, sau đó mới chọn máy thường.','Tap the discounted machine to change availability. This retryable image job prefers the cheaper option and falls back to a regular machine.'),
+ '<div class="kb7 kb7-track">'+button('full','<span>'+t('Giá thấp','Discounted')+'　'+(full?'×':'✓')+'</span><span>'+t('Giá thường','Regular')+'　✓</span><i style="--x:'+(full?'74':'24')+'%">▧</i>')+'<output>'+(full?t('Hết chỗ giá thấp · Chọn máy thường.','Discounted capacity sold out · Use a regular machine.'):t('Còn chỗ · Ưu tiên máy giá thấp.','Space available · Prefer the discounted machine.'))+'</output></div>',/Cost optimization:.*Spot VMs/];
+});
+add('gke-capacity-triage',/Classify the cause/,({s,t})=>{
+ const m=s.mode,left=[0,4,3][m],quota=[3,0,2][m];
+ return [t('Phân biệt hết máy với hết hạn mức thuê','Tell a machine shortage from a rental limit'),t('Chạm phiếu thuê để thử ba yêu cầu bị từ chối. Kiểm tra số máy trống, hạn mức còn lại và loại máy yêu cầu.','Tap the rental slip to compare three rejected requests. Check free machines, the remaining allowance and the machine type.'),
+ '<div class="kb7 kb7-slip">'+button('slip','<b>'+t('Yêu cầu 1 máy','1 machine requested')+'</b>'+[t('Máy trống','Available'),t('Được thuê thêm','Remaining quota')].map((x,i)=>'<span>'+x+'<strong>'+[left,quota][i]+'</strong></span>').join('')+'<em>'+t('Đúng loại','Type matches')+'　'+(m===2?'×':'✓')+'</em>')+'<output>'+t(['Khu vực này hết máy trống.','Còn máy nhưng đã hết hạn mức thuê.','Còn máy và hạn mức nhưng cấu hình không khớp.'],['This zone has no machines left.','Machines are free but the rental limit has been reached.','Both are available, but the configuration does not match.'])[m]+'</output></div>',/Classify the cause/,()=>s.mode=(m+1)%3];
+});
+add('gke-ai-troubleshooting-tpu-performance-degradation',/Correlate with 1-minute Cloud Monitoring/,({s,t})=>{
+ const m=s.mode,speed=[100,97,74,72,96],active=[90,89,66,65,88];
+ return [t('Tìm phút AI bắt đầu học chậm lại','Find the minute AI training slowed down'),t('Chạm vào đường tốc độ để di chuyển kính ngắm. Đối chiếu số bước hoàn thành và thời gian bộ xử lý bận ở cùng một phút.','Tap the speed chart to move the crosshair. Compare completed steps with processor activity in the same minute.'),
+ '<div class="kb7 kb7-speed">'+button('scan',kb7Svg(kb7Path('M20 136H400','#517391',1)+kb7Path('M20 18L115 29 210 111 305 118 400 32','#8ce8cb',4,'kb7-draw')+kb7Path('M'+(20+m*95)+' 8v128','#ecda9e',2)+kb7Dot(20+m*95,[18,29,111,118,32][m],7,'#ffdf8a','kb7-beat'))+'10:0'+m)+'<output>'+speed[m]+t(' bước/phút　·　Máy bận ',' steps/min　·　Processor busy ')+active[m]+'%</output></div>',/Correlate with 1-minute Cloud Monitoring/,()=>s.mode=(m+1)%5];
+});
+add('gke-unprotected-statefulset',/Inspect the StatefulSet selector/,({s,t})=>{
+ const n=s.off??0;
+ return [t('Giữ ít nhất hai bản dữ liệu hoạt động khi bảo trì','Keep at least two data copies running during maintenance'),t('Chạm từng ổ để thử tạm ngừng hoặc mở lại. Quy tắc bảo trì này giữ hai trong ba bản hoạt động cùng lúc.','Tap each drive to pause or resume it. This maintenance policy keeps two out of three copies available.'),
+ '<div class="kb7 kb7-drives">'+kb7N(3,i=>kb7Hit(i,'<i></i>'+t('Bản ','Copy ')+(i+1),n===i+1))+'<output>'+(s.block?t('Không thể dừng thêm. Hãy mở lại bản đang nghỉ.','Cannot pause another copy. Resume the paused one first.'):n?t('Còn đúng 2 bản hoạt động.','Exactly 2 copies remain available.'):t('3 bản hoạt động · Có thể dừng 1 bản.','3 available · 1 may pause.'))+'</output></div>',/minAvailable.*quorum/,k=>{const pick=+k+1;s.block=n!==0&&n!==pick;if(!s.block)s.off=n===pick?0:pick}];
+});
+add('gke-ai-troubleshooting-node-unresponsive-timeout',/heartbeat timeout/,({s,t})=>{
+ const m=s.mode;
+ return [t('Tìm nguyên nhân một máy AI ngừng báo trạng thái','Investigate why an AI machine stopped checking in'),t('Chạm đường tín hiệu để xem lần báo cuối, dấu vết lỗi và tình trạng tự sửa. Mất tín hiệu thôi chưa cho biết nguyên nhân.','Tap the signal to inspect the last report, the failure log and auto-repair status. Silence alone cannot establish the cause.'),
+ '<div class="kb7 kb7-heart">'+button('pulse',kb7Svg(kb7Path('M10 75h29l8 -32 11 67 9 -35h49l8 -32 11 67 9 -35h49l8 -32 11 67 9 -35h186','#9af0cc',4,'kb7-draw')+kb7Dot([221,305,405][m],75,9,'#ffa887','kb7-beat'))+'<span>08:35</span><span>08:50</span>')+'<output>'+t(['08:35 · Máy gửi tín hiệu cuối cùng.','Bản ghi máy cho thấy hệ điều hành đã dừng đột ngột.','Chế độ tự sửa đang tắt. Chuyển thông tin cho người quản lý.'],['08:35 · Last machine heartbeat.','The machine log records an operating system crash.','Auto-repair is off. Pass the evidence to the operator.'])[m]+'</output></div>',[/heartbeat timeout/,/Inspect serial port output/,/Check node auto-repair status/][m],()=>s.mode=(m+1)%3];
+});
+add('gke-service-networking',/Traffic Splitting .Canary Deployments/,({s,t})=>{
+ const n=[1,3,5,10][s.mode];
+ return [t('Cho một phần khách dùng thử phiên bản mới','Let a share of visitors try a new release'),t('Chạm dòng khách để tăng tỷ lệ vào bản mới. Mỗi chấm đại diện cho 10% lưu lượng dự kiến.','Tap the stream of visitors to increase the new version’s share. Each dot represents 10% of expected traffic.'),
+ '<div class="kb7 kb7-fork">'+button('traffic',kb7Svg(kb7N(10,i=>kb7Path('M25 '+(18+i*13)+'C145 '+(18+i*13)+' 246 '+(i<n?42:120)+' 388 '+(i<n?42:120),i<n?'#94f2cd':'#97b0df',2,'kb7-flow')+kb7Dot(24,18+i*13,5,i<n?'#94f2cd':'#97b0df'))+kb7Dot(388,42,12,'#94f2cd')+kb7Dot(388,120,12,'#97b0df'),160)+'<span>'+t('Bản mới','New')+'　'+n*10+'%</span><span>'+t('Bản cũ','Old')+'　'+(100-n*10)+'%</span>')+'</div>',/HTTPRoute supports weighted traffic splitting/,()=>s.mode=(s.mode+1)%4];
+});
+
+}
+{
+// Offline illustrations. All durations, limits and records below are examples.
+const lk7=(name,anchor,draw)=>add(name,anchor,({s,t})=>{
+ const [title,hint,visual,act,rx]=draw(s,t);
+ return [title,hint,'<div class="lk7">'+visual+'</div>',rx||anchor,act];
+});
+const lk7Tap=(key,cls,label,content,pressed)=>'<button type="button" class="lk7-'+cls+'" data-act="'+key+'" aria-label="'+label+'"'+(pressed===undefined?'':' aria-pressed="'+pressed+'"')+'>'+content+'</button>';
+lk7('application-integration-authoring',/Test, Publish, and Unpublish/,(s,t)=>{
+ const action=[t('Tạo bản sửa','Make revision'),t('Chạy trên trang thử','Run in test project'),t('Dùng bản đã thử','Activate tested version'),t('Thử lại','Repeat')];
+ return [t('Thử quy trình mới trong khi bản cũ vẫn chạy','Test a new workflow while the old one keeps running'),
+ t('Lật từng tờ trên tập quy trình gửi hóa đơn. Thử thêm bản sao cho kế toán, rồi mới chuyển sang bản đã kiểm tra.','Flip through the invoicing workflow. Test sending a copy to accounting before switching over to the checked version.'),
+ '<div class="lk7-release"><aside><i></i>'+t('Đang dùng','Live')+'  ·  v'+(s.mode===3?2:1)+'</aside>'+button('turn','<small>v'+(s.mode?2:1)+' · '+[t('Hiện tại','Current'),t('Bản nháp','Draft'),t('Đã thử thành công','Test passed'),t('Đang dùng','Live')][s.mode]+'</small><b>'+t('Gửi hóa đơn','Send invoice')+'</b><span>✉  '+t('Khách hàng','Customer')+'</span>'+(s.mode?'<span>✉  '+t('Kế toán','Accounting')+'</span>':'')+'<strong>'+action[s.mode]+' →</strong>','lk7-leaf')+'</div>',()=>s.mode=(s.mode+1)%4];
+});
+lk7('api-gateway-openapi-spec-authoring',/Every operation has a unique/,(s,t)=>[
+ t('Rà thông tin bắt buộc trước khi mở một dịch vụ','Catch missing requirements before opening a service'),
+ t('Bấm vào ô tên thành phố. Bản mô tả cần ghi rõ người dùng phải điền thành phố nào để nhận đúng dự báo.','Tap the city field. The service specification needs to make the city mandatory to look up the right forecast.'),
+ '<div class="lk7-spec"><header>☼  '+t('Tra thời tiết','Weather lookup')+'<small>OpenAPI 3</small></header><div>/'+t('dự-báo','forecast')+'/'+button('required','{'+t('thành phố','city')+'}'+(s.required?' *':''),'lk7-slot')+'</div><output class="'+(s.required?'lk7-pass':'')+'">'+(s.required?t('✓ Tên thành phố là bắt buộc','✓ City is required'):t('Thiếu quy định về tên thành phố','Missing city requirement'))+'</output></div>']);
+lk7('google-cloud-global-frontend-configuration',/Step 4: Caching/,(s,t)=>[
+ t('Đưa bản sao của ảnh đến gần người xem','Bring a copy of a photo closer to the viewer'),
+ t('Chạm bức ảnh hai lần. Lần đầu ảnh đến từ kho gốc. Lần sau, nếu bản sao còn hạn, điểm gần bạn sẽ gửi ảnh.','Tap the photo twice. The original store sends the first image. A nearby location can serve the next one while the copy is fresh.'),
+ '<div class="lk7-globe"><svg aria-hidden="true" viewBox="0 0 600 225"><g fill="#1e414c" stroke="#36727a"><path d="M48 70L84 31L174 25L198 47L149 77L129 124L89 110Z M135 127L207 149L167 210L151 173Z M266 59L305 39L348 46L428 25L548 59L510 112L469 103L451 137L426 93L390 105L355 78L325 97L354 122L323 177L293 154L284 122L259 109Z M464 167L512 144L539 182L497 193Z"/></g><path class="lk7-arc" d="'+(s.mode===2?'M403 105Q441 73 483 109':'M115 76Q305 -34 483 109')+'"/><circle cx="115" cy="76" r="8" fill="#ffa96d"/><circle cx="403" cy="105" r="8" fill="'+(s.mode?'#76edcc':'#7298ac')+'"/></svg><small>'+t('Kho gốc','Origin')+'</small><span>'+t('Bản sao','Copy')+'</span>'+lk7Tap('photo','snap',t('Xem ảnh','View image'),landscape)+'<output>'+[t('Chạm để xem ảnh','Tap to view'),t('Lần đầu · Đã lưu bản sao gần bạn','First visit · Copy saved nearby'),t('Lần sau · Ảnh đến từ bản sao','Next visit · Nearby copy served')][s.mode]+'</output></div>',()=>s.mode=s.mode===2?1:s.mode+1]);
+lk7('managed-airflow-dag-troubleshooting',/TASK_QUEUED_TIMEOUT/,(s,t)=>[
+ t('Tìm việc hết giờ ngay khi còn trong hàng đợi','Spot a job that timed out before it started'),
+ t('Chạm vào phiếu đỏ để đọc nhật ký. Công việc đã chờ quá lâu, nên cần kiểm tra khả năng nhận việc của các máy xử lý.','Open the red ticket to inspect the log. The job waited too long, so worker capacity is worth checking.'),
+ '<div class="lk7-queue"><aside>'+t('Máy đang bận','Workers busy')+'<i></i><i></i></aside><div><span>04</span><span>03</span>'+button('ticket','<b>02</b> ◷ '+t('Hết giờ','Timed out'),'lk7-expired')+'</div><output>'+(s.ticket?t('09:00  Vào hàng đợi<br>09:15  Hết thời gian chờ · Chưa chạy','09:00  Queued<br>09:15  Wait expired · Never started'):t('Một báo cáo chưa tạo được','One report failed to run'))+'</output></div>']);
+lk7('integration-connectors-network-troubleshooting',/Endpoint Attachment .*endpointIp/,(s,t)=>[
+ t('Tìm chỗ sai trong danh bạ kết nối riêng','Find a wrong address in the private directory'),
+ t('Chạm vào dòng được gạch chân để đối chiếu. Trong kết nối riêng này, tên kho phải trỏ tới điểm tiếp nhận của bộ kết nối.','Tap the underlined entry to compare addresses. In this private connection the store name should point to the connector endpoint.'),
+ '<div class="lk7-book"><section><b>'+t('Danh bạ','Directory')+'</b><small>store.test</small>'+button('lookup',t('Kho gốc','Origin store'),'lk7-entry')+'</section><section><b>'+t('Đối chiếu','Compare')+'</b>'+(s.lookup?'<small>'+t('Đích cần tìm','Expected destination')+'</small><strong>'+t('Điểm tiếp nhận','Connector endpoint')+'</strong><i>≠</i>':'<span>?</span>')+'</section></div>']);
+lk7('api-gateway-troubleshooting',/401.*403.*via_upstream/,(s,t)=>[
+ t('Tìm nơi từ chối một yêu cầu','Locate the source of a rejected request'),
+ t('Bấm vào dấu 403 để lật biên nhận. Nhật ký cho thấy yêu cầu đã qua cổng và bị dịch vụ bên trong từ chối.','Tap the 403 stamp to turn the receipt over. The log shows that the request passed the gateway and was refused by the service behind it.'),
+ button('receipt','<small>09:42:16  ·  #817</small><strong>403</strong><span>'+(s.receipt?t('Qua cổng ✓<br>Dịch vụ từ chối ×','Gateway passed ✓<br>Service refused ×'):t('Không có quyền truy cập','Access denied'))+'</span><i></i>','lk7-receipt '+(s.receipt?'lk7-back':''))]);
+lk7('application-integration-troubleshooting',/SKIPPED.*edge condition/,(s,t)=>[
+ t('Lần chạy thành công nhưng thư vẫn chưa gửi','The run succeeded, but the email never went out'),
+ t('Mở phong bì để xem điều kiện bị bỏ qua. Hệ thống chỉ gửi thư khi khách đã chọn nhận thông báo.','Open the envelope to inspect the skipped step. Mail only goes out when the customer has opted in.'),
+ '<div class="lk7-skip"><small>✓ '+t('Quy trình hoàn tất','Workflow complete')+'</small>'+lk7Tap('open','envelope',t('Xem lý do thư chưa gửi','See why mail was skipped'),'<span>'+t('☐ Nhận thông báo','☐ Email updates')+'</span><i></i>',!!s.open)+'<output>'+(s.open?t('Chưa đăng ký · Bỏ qua bước gửi','No opt-in · Send step skipped'):t('0 thư đã gửi','0 emails sent'))+'</output></div>']);
+lk7('application-integration-basics',/Asynchronous runs/,(s,t)=>{
+ const times=[7,8,9];
+ return [t('Để đồng hồ tự khởi động việc gửi báo cáo','Use a schedule to trigger a report automatically'),
+ t('Chạm mặt đồng hồ để chuyển giờ. Đúng 8 giờ, lịch gửi việc vào hàng đợi và báo cáo được xử lý riêng.','Tap the clock to advance an hour. At eight, the schedule hands off a job and the report runs in the background.'),
+ '<div class="lk7-schedule">'+lk7Tap('clock','clock',t('Chuyển giờ','Advance time'),'<i style="rotate:'+times[s.mode]*30+'deg"></i><b>0'+times[s.mode]+':00</b>')+'<aside><small>'+t('Hằng ngày','Daily')+' · 08:00</small><span>'+[t('Đang chờ','Waiting'),t('Đã nhận việc','Job queued'),t('Báo cáo đã gửi','Report delivered')][s.mode]+'</span></aside></div>',()=>s.mode=(s.mode+1)%3];
+});
+lk7('apigee-agent-gateway-governance',/Token enforcement.*opt-in/,(s,t)=>{
+ const used=[60,115,115][s.mode];
+ return [t('Đếm lượng AI dùng riêng cho từng mô hình','Meter AI usage separately for each model'),
+ t('Chạm vào đồng hồ Pro. Trong ví dụ có bật giới hạn này, lượt vượt mốc vẫn hoàn tất. Lượt kế tiếp mới bị chặn.','Tap the Pro meter. With enforcement enabled in this example, the turn that crosses the limit finishes. The next turn is refused.'),
+ '<div class="lk7-quota">'+['Pro','Flash'].map((name,i)=>{
+ const body='<b>'+name+'</b><i style="--amount:'+Math.min(100,i?38:used)+'%"><strong>'+(i?38:used)+'</strong></i><small>'+t('Mốc 100','Limit 100')+'</small>';
+ return i?'<section>'+body+'</section>':lk7Tap('meter','dial',t('Gửi một lượt hỏi cho Pro','Send one Pro turn'),body);
+ }).join('')+'<output>'+[t('Thử gửi thêm một câu hỏi','Send one more question'),t('Đã trả lời · Vượt 15 đơn vị','Answered · 15 units over'),t('Lượt tiếp theo bị chặn · 429','Next request blocked · 429')][s.mode]+'</output></div>',()=>s.mode=(s.mode+1)%3];
+});
+lk7('api-gateway-mcp-server',/exposed_tools.*intended tools/,(s,t)=>[
+ t('Chọn thao tác nào sẽ xuất hiện trong bộ công cụ AI','Choose which actions appear in an AI toolbox'),
+ t('Bấm vào từng dụng cụ để thêm hoặc gỡ khỏi danh sách AI nhìn thấy. Mỗi thao tác vẫn cần đúng quyền khi sử dụng.','Tap a tool to add or remove it from the list shown to the AI. Each action still requires permission when used.'),
+ '<div class="lk7-toolbox"><div>'+['read','check','book'].map((k,i)=>lk7Tap(k,'tool',[t('Xem lịch','View calendar'),t('Tìm giờ trống','Find availability'),t('Đặt chỗ','Book')][i],'<i>'+['▦','◷','✎'][i]+'</i>'+[t('Xem lịch','Calendar'),t('Giờ trống','Free slots'),t('Đặt chỗ','Booking')][i],!!s[k])).join('')+'</div><aside>AI · '+[s.read,s.check,s.book].filter(Boolean).length+' / 3</aside></div>']);
+lk7('api-gateway-backend-security-and-rate-limiting',/Rate limit requests per consumer project/,(s,t)=>[
+ t('Đặt hạn mức riêng cho từng dự án','Set a request limit for each client project'),
+ t('Mỗi dự án mẫu có ba lượt mỗi phút. Bấm vào vé để dùng một lượt. Khi hết vé, thử dự án còn lại hoặc chuyển phút.','Each sample project has three requests per minute. Tap a ticket to use a request. Try the other project or advance the minute when one runs out.'),
+ '<div class="lk7-tickets"><header>'+t('Dự án','Project')+lk7Tap('minute','minute',t('Chuyển sang phút kế tiếp','Advance one minute'),'10:0'+s.mode+' ↻')+'</header>'+['A','B'].map(k=>lk7Tap(k,'stub',t('Gửi yêu cầu từ ','Send request from ')+k,'<b>'+k+'</b>'+Array.from({length:3},(_,n)=>'<i class="'+((s[k]||0)>n?'lk7-used':'')+'"></i>').join('')+'<span>'+((s[k]||0)>3?'429':(3-(s[k]||0))+' / 3')+'</span>')).join('')+'</div>',k=>{if(k==='minute'){s.mode=(s.mode+1)%10;s.A=s.B=0}else s[k]=Math.min(4,(s[k]||0)+1)}]);
+lk7('integration-connectors-troubleshooting',/AUTHORIZATION_REQUIRED.*consent/,(s,t)=>[
+ t('Phân biệt kết nối tạm dừng với kết nối thiếu quyền','Tell a paused connection from one awaiting permission'),
+ t('Chạm đầu cắm để xem hai tình huống. Một bên cần người dùng cấp quyền, bên kia cần xác nhận chạy lại.','Tap the plug to compare two states. One needs user consent, the other needs confirmation to resume.'),
+ '<div class="lk7-link">'+lk7Tap('pause','plug '+(s.pause?'lk7-paused':''),t('Đổi trạng thái kết nối','Switch connection state'),'<i></i><span>'+(s.pause?'Ⅱ':'!')+'</span><i></i>')+'<strong>'+(s.pause?t('Đã tạm dừng','Paused'):t('Chưa được cấp quyền','Authorization needed'))+'</strong><small>'+(s.pause?t('Xác nhận trước khi nối lại','Confirm before resuming'):t('Kiểm tra người dùng đã đồng ý chưa','Check whether the user consented'))+'</small></div>']);
+lk7('managed-airflow-migrations',/HTML in Descriptions/,(s,t)=>[
+ t('Chuyển lịch chạy cũ mà vẫn giữ được định dạng','Keep the formatting when migrating scheduled jobs'),
+ t('Bấm vào dòng mô tả bị lộ ký hiệu. Khi chuyển sang Airflow 2.11.1, đổi cách đánh dấu chữ đậm để người xem đọc được như cũ.','Tap the text showing formatting tags. When moving to Airflow 2.11.1, the description can use Markdown so the title stays bold.'),
+ '<div class="lk7-migrate"><header>Airflow 2.11.1 <small>07:30</small></header>'+button('convert',s.convert?'<b>'+t('Báo cáo sáng','Morning report')+'</b>':'&lt;b&gt;'+t('Báo cáo sáng','Morning report')+'&lt;/b&gt;','lk7-title')+'<output>'+(s.convert?t('✓ Đã đổi cách định dạng','✓ Formatting converted'):t('Phát hiện ký hiệu cũ','Old formatting detected'))+'</output></div>']);
+lk7('managed-airflow-recommendations',/CPU\/Memory\/Disk.*saturation/,(s,t)=>{
+ const data=[24,29,27,93,38,41,37,32],idx=(s.mode+3)%8;
+ return [t('Xem máy quá tải cả ngày hay chỉ trong chốc lát','Distinguish a brief spike from persistent overload'),
+ t('Bấm các cột để so mức dùng bộ xử lý theo giờ. Một đỉnh ngắn là lý do kiểm tra lịch chạy trước khi tăng số máy.','Tap the bars to compare CPU use by hour. One short peak calls for checking the schedule before adding workers.'),
+ '<div class="lk7-cpu"><header>'+t('Mức dùng bộ xử lý','CPU use')+'<output>'+(idx+9)+':00  ·  '+data[idx]+'%</output></header><div>'+data.map((x,i)=>lk7Tap(i,'bar',(i+9)+':00 · '+x+'%','<i style="height:'+x+'%"></i><small>'+(i+9)+'</small>',i===idx)).join('')+'</div></div>',k=>s.mode=(+k+5)%8];
+});
+lk7('cloud-network-insights',/Network.*policies measure loss/,(s,t)=>[
+ t('Đường truyền vẫn tốt nhưng trang web có thể lỗi','A healthy network can still lead to a broken website'),
+ t('Chạm vào màn hình dò tín hiệu để chuyển giữa đo đường truyền và mở trang thử. Trang có thể báo lỗi dù tín hiệu đi về nhanh.','Tap the scanner to switch between a network probe and a page request. The site can return an error even with a fast connection.'),
+ '<div class="lk7-watch">'+lk7Tap('web','scope',t('Đổi phép đo','Switch probe'),'<i></i><strong>'+(s.web?'503':'28 ms')+'</strong>',!!s.web)+'<aside><b>'+(s.web?t('Mở trang','Page request'):t('Đo đường truyền','Network test'))+'</b><span>'+(s.web?t('Trang tạm ngừng phục vụ','Service unavailable'):t('Không mất gói tin','No packet loss'))+'</span></aside></div>']);
+
+}
+{
+// Interactive sketches of the architecture choices in the Google Cloud guides.
+const sol7Out=x=>'<output class="sol7-out" aria-live="polite">'+x+'</output>';
+const sol7Tap=(k,body,on)=>'<button type="button" data-act="'+k+'" aria-pressed="'+!!on+'">'+body+'</button>';
+add('google-cloud-solution-architecture',/Google Cloud solution-architecture workflow/,({s,t})=>{
+ const ready=s.purpose&&s.privacy;
+ return [t('Từ yêu cầu của bạn đến bản vẽ hệ thống','Turn your needs into a system blueprint'),t('Mở hai ghi chú để cho biết ứng dụng làm gì và ai được xem dữ liệu. Trợ lý chỉ vẽ phương án khi đã rõ cả hai.','Open the notes to specify what the app does and who may see the data. The assistant needs both before proposing a design.'),
+ '<div class="sol7 sol7-print"><div>'+sol7Tap('purpose',s.purpose?t('Nhận đơn hàng','Take orders'):t('Làm việc gì?','What will it do?'),s.purpose)+sol7Tap('privacy',s.privacy?t('Chỉ nhân viên xem đơn','Staff access only'):t('Ai được xem?','Who has access?'),s.privacy)+'</div><div>'+(ready?'<svg viewBox="0 0 280 105" aria-hidden="true"><path d="M20 95V40L80 10l60 30v55Zm16 0V57h26v38m20-37h40v21H82Zm59 8h49m0-29h73v55h-73Zm18 0V21a18 18 0 0136 0v16m-18 19v18" fill="none" stroke="currentColor" stroke-width="3"/></svg>'+t('Cửa hàng · Kho đơn riêng','Shop · Private order store'):'<i>?</i>')+'</div></div>'+sol7Out(ready?t('Bản vẽ chờ bạn duyệt trước khi viết hướng dẫn triển khai.','The diagram awaits approval before deployment guidance.'):t('Cần cả mục đích sử dụng và yêu cầu bảo vệ dữ liệu.','Both the intended use and the privacy requirement are needed.')),ready?/Present the generated diagram/:/Non-functional requirements/];
+});
+add('google-cloud-solution-agentic-ai-bidirectional-streaming',/Live bidirectional multimodal streaming/,({s,t})=>{
+ const n=s.mode;
+ return [t('Trợ lý vừa xem hình trực tiếp vừa trả lời bạn','An assistant that watches and responds live'),t('Chạm vào máy quay để đưa nhãn hộp vào khung hình. Trong thiết kế này, hình và tiếng đi tới trợ lý, còn lời hướng dẫn truyền về ngay.','Tap the camera to bring the label into view. In this design, video and audio flow to the assistant while guidance flows back.'),
+ '<div class="sol7 sol7-live">'+button('focus','<span>●　'+t('Trực tiếp','Live')+'</span><svg viewBox="0 0 260 155" aria-hidden="true"><g transform="translate('+(n?48:155)+' 20)"><rect width="150" height="108" rx="3" fill="#bd835c"/><rect x="65" width="20" height="108" fill="#ebc08e"/><rect x="26" y="35" width="98" height="43" fill="#fff6dc"/><text x="75" y="64" text-anchor="middle" font-size="22" fill="#232f37">M – 24</text></g><path d="M34 54V32h20m130 0h20v22M34 94v22h20m130 0h20V94" stroke="#affdef" stroke-width="3" fill="none"/></svg>')+'<div><b>'+t('Bạn hỏi','You ask')+'</b> “'+t('Mã hộp là gì?','What’s the box ID?')+'”<div>'+[10,18,33,17,27,35,12,23,20,10,17,26,9].map((v,i)=>'<i style="height:'+v+'px;animation-delay:-'+i*.08+'s"></i>').join('')+'</div><strong>'+(n?t('Mình đọc được M–24.','I can read M–24.'):t('Đưa nhãn vào giữa nhé.','Center the label, please.'))+'</strong></div></div>',/continuous streams/,()=>s.mode=1-n];
+});
+add('google-cloud-solution-agentic-ai-borderless-data-lakehouse',/Borderless open data lakehouse/,({s,t})=>{
+ const sum=12+(s.aws?8:0)+(s.azure?15:0);
+ return [t('Gộp đơn từ nhiều nơi thành một báo cáo','Bring orders from different clouds into one report'),t('Chạm vào từng đám mây để nối thêm nguồn. Spark chuẩn hóa dữ liệu trước khi trợ lý BigQuery đọc bảng chung và trả lời.','Tap a cloud to connect a source. Spark standardizes the data before a BigQuery agent reads the shared table and answers.'),
+ '<div class="sol7 sol7-lake"><div><span>Google<br>12</span>'+sol7Tap('aws','AWS<br>8',s.aws)+sol7Tap('azure','Azure<br>15',s.azure)+'</div><svg viewBox="0 0 500 76" aria-hidden="true"><path d="M84 0q0 29 166 48v28'+(s.aws?'M250 0v48':'')+(s.azure?'M416 0q0 29-166 48':'')+'" stroke="#8ce8f5" stroke-width="4" fill="none"/><ellipse cx="250" cy="48" rx="42" ry="17" fill="#255875"/><text x="250" y="53" fill="white" text-anchor="middle">Spark</text></svg><div><b>BigQuery　·　'+sum+t(' đơn hàng',' orders')+'</b></div></div>',/Managed Service for Apache Spark as a shared/];
+});
+add('google-cloud-waf-operational-excellence',/Operational Excellence pillar/,({s,t})=>{
+ const m=s.mode;
+ return [t('Khi cửa hàng gián đoạn, ai xử lý và khách biết gì?','Who responds when the store goes down?'),t('Bấm vào sự cố trên đường thời gian để xem cách đội trực nhận việc, báo cho khách và tìm nguyên nhân sau khi khôi phục.','Tap the incident on the timeline to see how the on-call team responds, informs customers and investigates after recovery.'),
+ '<div class="sol7 sol7-duty"><div><b>09:00</b>'+button('event','<i></i>'+t(['09:04 · Mất kết nối','09:05 · Đội trực tiếp nhận','09:07 · Đã báo cho khách','09:16 · Đã khôi phục'],['09:04 · Offline','09:05 · Team responding','09:07 · Customers notified','09:16 · Restored'])[m])+'<b>09:20</b></div><p>'+t(['Khách chưa thể gửi đơn.','Người trực đang kiểm tra dịch vụ nhận đơn.','Khách được cập nhật thời gian kiểm tra tiếp theo.','Dịch vụ đã hoạt động. Đội trực ghi lại nguyên nhân và cách tránh tái diễn.'],['Customers cannot place orders.','The on-call lead checks order processing.','Customers receive the time of the next update.','Service restored. The team records the cause and how to prevent a repeat.'])[m]+'</p></div>',/Manage incidents and problems/,()=>s.mode=(m+1)%4];
+});
+add('google-cloud-waf-sustainability',/Sustainability pillar/,({s,t})=>{
+ const hour=[6,9,12,15,18,21],cfe=[43,61,86,78,48,33],i=s.mode;
+ return [t('Dời việc xử lý sang lúc điện sạch dồi dào','Move flexible work to a cleaner hour'),t('Chọn cột giờ cho việc tổng hợp báo cáo. Biểu đồ minh họa tỉ lệ điện không phát thải carbon của từng khung giờ.','Choose an hour for processing a report. The sample chart shows the carbon-free share of electricity in each time slot.'),
+ '<div class="sol7 sol7-sun">'+hour.map((v,j)=>sol7Tap(j,'<b>'+cfe[j]+'%</b><i style="height:'+cfe[j]*1.4+'px"></i>'+v+'h',i===j)).join('')+'</div>'+sol7Out(hour[i]+'h · '+cfe[i]+t('% điện sạch. ','% carbon-free energy. ')+(i===2?t('Cao nhất trong ngày mẫu.','Highest share in this example.'):t('Có thể dời việc sang 12h nếu không gấp.','If flexible, move the job to noon.'))),/execution during periods of high Carbon-Free Energy/,k=>s.mode=+k];
+});
+add('google-cloud-solution-build-deploy-agents',/Build and deploy AI agents/,({s,t})=>{
+ return [t('Trợ lý cần gì để trả lời về đơn hàng của bạn?','What does an order assistant need to answer you?'),t('Gắn trí nhớ và công cụ tra cứu vào trợ lý. Một phần giúp nhớ bạn đang hỏi đơn nào, phần kia đọc tình trạng giao hàng.','Give the assistant memory and a lookup tool. One keeps the order number in context, the other checks delivery.'),
+ '<div class="sol7 sol7-bot">'+sol7Tap('memory','<b>№ 28</b>'+t('Trí nhớ','Memory'),s.memory)+'<div><svg viewBox="0 0 150 126" aria-hidden="true"><rect x="14" y="26" width="122" height="84" rx="32" fill="#93bbde"/><rect x="25" y="38" width="100" height="56" rx="24" fill="#142533"/><path d="M75 5v22" stroke="#93bbde" stroke-width="5"/><circle cx="75" cy="8" r="7" fill="#ffc474"/><g fill="#87f5dd"><circle cx="53" cy="65" r="7"/><circle cx="97" cy="65" r="7"/></g></svg></div>'+sol7Tap('tool','<b>⌕</b>'+t('Tra đơn','Lookup'),s.tool)+'</div>'+sol7Out(!s.memory?t('Bạn đang hỏi đơn nào?','Which order do you mean?'):s.tool?t('Đơn 28 đang được giao.','Order 28 is out for delivery.'):t('Mình nhớ đơn 28 nhưng cần tra tình trạng.','I remember order 28 and need to check its status.')),/memory stores, and tools/];
+});
+add('google-cloud-solution-agentic-analytics-spark-knowledge-catalog',/Agentic analytics across cloud providers/,({s,t})=>{
+ return [t('Đọc đúng ý nghĩa của cột số trước khi cộng','Check what a column means before adding it up'),t('Mở nhãn trong danh mục dữ liệu. Hai nguồn ghi số tiền theo đơn vị khác nhau, nên Spark cần quy đổi trước khi trợ lý trả lời.','Open the catalog labels. The two sources use different units, so Spark must standardize them before the assistant answers.'),
+ '<div class="sol7 sol7-ledger"><b>'+t('Doanh thu hai nơi','Combined revenue')+'</b>'+['S3','Azure'].map((v,i)=>sol7Tap('tag'+i,'<strong>'+v+'</strong><span>'+[2400,18][i]+'</span><i>'+(s['tag'+i]?[t('Xu Mỹ','US cents'),'USD'][i]:t('Xem đơn vị','Show unit'))+'</i>',s['tag'+i])).join('')+'<div>'+(s.tag0&&s.tag1?'$24 + $18 = $42':t('Chờ kiểm tra đơn vị','Waiting for unit checks'))+'</div></div>',/Knowledge Catalog and Managed Service for Apache Spark/];
+});
+add('google-cloud-solution-graph-ml',/Graph machine learning/,({s,t})=>{
+ const a=s.link;
+ return [t('Khi nào nên học từ mối liên hệ giữa các khách hàng?','When do relationships between customers matter?'),t('Chạm vào cuốn sách ở giữa để hiện những người đã mua cùng một tựa. Các liên hệ này có thể hữu ích khi gợi ý sách tiếp theo.','Tap the middle book to reveal who bought the same title. These links may help recommend another book.'),
+ '<div class="sol7 sol7-graph"><svg viewBox="0 0 440 192" aria-hidden="true">'+[[45,38],[84,155],[349,35],[394,148]].map(([x,y],i)=>(a&&i!==3?'<path d="M'+x+' '+y+'L220 96" stroke="#7fd9da" stroke-width="3"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="27" fill="'+(a&&i!==3?'#236558':'#405469')+'"/><text x="'+x+'" y="'+(y+6)+'" fill="white" font-size="17" text-anchor="middle">'+['An','Vy','Min','Kim'][i]+'</text>').join('')+'</svg>'+button('link','<b>✴</b>'+t('Sách','Book'))+'</div>'+sol7Out(a?t('3 người cùng mua một tựa. Kiểm tra liên kết với dữ liệu thật trước khi học.','Three buyers share a title. Verify these links in the data before training.'):t('Nếu từng dòng độc lập, một bảng dữ liệu có thể đã đủ.','If records are independent, a simple table may be enough.')),a?/empirical SQL foreign-key join/:/independent and tabular/];
+});
+add('google-cloud-waf-security',/Security, Privacy, and Compliance pillar/,({s,t})=>{
+ const extra=2-Number(!!s.edit)-Number(!!s.remove);
+ return [t('Người xem báo cáo cần những quyền nào?','What permissions does a report viewer need?'),t('Chạm vào từng quyền thừa trên thẻ nhân viên. Người chỉ đọc báo cáo không cần sửa hay xóa báo cáo.','Tap unnecessary permissions on the staff pass. A viewer only needs to read reports.'),
+ '<div class="sol7 sol7-pass"><i></i><b>'+t('Nhân viên xem báo cáo','Report viewer')+'</b><span>✓　'+t('Đọc','Read')+'</span>'+['edit','remove'].map((k,i)=>sol7Tap(k,(s[k]?'−':'✓')+'　'+t(['Sửa','Xóa'],['Edit','Delete'])[i],!s[k])).join('')+'</div>'+sol7Out(extra?extra+t(' quyền vượt nhu cầu',' unnecessary permission(s)'):t('Đủ quyền để xem. Không thể thay đổi báo cáo.','Can read the report without changing it.')),/principle of least privilege/];
+});
+add('google-cloud-waf-reliability',/Reliability pillar/,({s,t})=>{
+ const m=s.mode;
+ return [t('Bản sao lưu có khôi phục được đơn hàng không?','Can your backup actually restore orders?'),t('Mở bản sao lưu rồi đối chiếu số đơn với bản gốc. Phục hồi thử giúp phát hiện dữ liệu bị thiếu trước khi xảy ra sự cố thật.','Open a backup and compare its orders with the original. A restore drill can reveal gaps before a real incident.'),
+ '<div class="sol7 sol7-restore"><div><b>'+t('Sổ gốc','Original')+'</b>'+[41,42,43,44].map(n=>'<span>№ '+n+'</span>').join('')+'</div>'+button('recover','<b>'+t(['Mở bản sao','Bản 09:00','Bản 10:00'],['Open backup','09:00 copy','10:00 copy'])[m]+'</b>'+(m?[41,42,43,44].slice(0,m+2).map(n=>'<span>№ '+n+' ✓</span>').join(''):'<i>↶</i>'))+'</div>'+sol7Out(t(['Có bản sao. Cần thử khôi phục.','Thiếu đơn 44. Bấm để thử bản mới hơn.','Đã khôi phục và đối chiếu đủ 4 đơn.'],['Backup found. Test the restore.','Order 44 is missing. Tap to try a newer copy.','All four orders restored and verified.'])[m]),/Perform testing for recovery/,()=>s.mode=(m+1)%3];
+});
+add('google-cloud-solution-guided-gke-ai-migration',/Migrate AI Workloads to GKE Inference/,({s,t})=>{
+ const m=s.mode;
+ return [t('Thử trợ lý ở nơi mới trước khi chuyển người dùng','Test the assistant on its new host before moving users'),t('Gửi cùng một câu hỏi thử đến hai hệ thống để so kết quả. Khi kiểm tra đạt, trợ lý đề xuất cách chuyển và đường quay lại.','Send the same trial question to both systems. Once checks pass, the assistant proposes a move and a way back.'),
+ '<div class="sol7 sol7-compare">'+button('ask',t('Hai tá là bao nhiêu?','How many are in two dozen?')+'　↗')+'<div>'+t(['Nơi cũ','Nơi mới · GKE'],['Current host','New host · GKE']).map((v,i)=>'<div><b>'+v+'</b><strong>'+(m?'24':'…')+'</strong><small>'+(i?t('Chỉ chạy thử','Test only'):t('Đang phục vụ khách','Serving users'))+'</small></div>').join('')+'</div></div>'+sol7Out(m?t('Hai câu trả lời khớp. Vẫn giữ nơi cũ và chờ bạn duyệt việc chuyển.','The replies match. Keep the previous service and wait for approval to switch.'):t('Chưa chuyển người dùng nào.','No users have moved.')),m?/Rollback readiness/:/Testing Inference/,()=>s.mode=1-m];
+});
+add('google-cloud-waf-performance-optimization',/Performance Optimization pillar/,({s,t})=>{
+ const cached=s.mode>0;
+ return [t('Giữ một bản ảnh gần người xem để tải lại nhanh hơn','Cache a picture close to viewers for faster repeat visits'),t('Chạm vào ảnh hai lần. Lần đầu lấy từ máy chủ, lần tiếp theo dùng bản đã lưu gần người xem. Đường sáng cho biết ảnh đi bao xa.','Tap the photo twice. The first visit fetches from the original server. Later views use a nearby copy. The bright line shows the distance traveled.'),
+ '<div class="sol7 sol7-cache"><div>'+t('Máy chủ gốc','Origin')+'</div><i class="'+(s.mode===1?'lit':'')+'"></i><div>'+(cached?landscape:'◌')+t('Bản gần','Local copy')+'</div><i class="'+(cached?'lit':'')+'"></i>'+button('photo',landscape+t('Xem ảnh','View photo'))+'</div>'+sol7Out(t('Lượt xem','Views')+'　'+s.mode+'　·　'+t('Lần lấy từ máy chủ gốc','Origin fetches')+'　'+(cached?1:0)),/Caching is implemented/,()=>s.mode++];
+});
+add('google-cloud-solution-hybrid-search-alloydb',/Dynamic Hybrid Search using AlloyDB/,({s,t})=>{
+ const prices=[39,54,32],names=t(['Áo giữ nhiệt','Áo khoác dày','Áo hè mỏng'],['Thermal top','Heavy coat','Summer tee']);
+ return [t('Tìm áo theo cả ý muốn và mức giá','Search by meaning as well as price'),t('Chọn từng phần trong câu tìm kiếm. Hệ thống hiểu “mặc khi trời lạnh” rồi lọc chính xác theo giá, dù tên áo không có từ “lạnh”.','Select parts of the search sentence. The system understands “for cold days” and applies a precise price filter, even if a listing never says “cold”.'),
+ '<div class="sol7 sol7-rack"><div>'+sol7Tap('warm',t('Áo mặc khi trời lạnh','A top for cold days'),s.warm)+sol7Tap('cheap',t('Dưới $40','Under $40'),s.cheap)+'</div><div>'+names.map((x,i)=>'<span class="'+((s.cheap&&i===1)||(s.warm&&i===2)?'dim':'')+'"><svg viewBox="0 0 120 95" aria-hidden="true"><path d="M43 10q17 19 34 0l35 18-12 25-14-7v42H34V46l-14 7L8 28Z" fill="'+['#77c7ae','#f4a86d','#9bbef9'][i]+'"/><path d="'+['M42 10q17 26 36 0M34 79h52','M60 20v68M36 65h16m16 0h16','M35 48h50M35 60h50'][i]+'" stroke="white" stroke-width="3" fill="none"/></svg>'+x+'<b>$'+prices[i]+'</b></span>').join('')+'</div></div>'+sol7Out(s.warm&&s.cheap?t('Áo giữ nhiệt đáp ứng cả hai điều kiện.','The thermal top meets both conditions.'):t('Các áo còn sáng phù hợp với phần đã chọn.','Bright items match your selected criteria.')),/Search \+ SQL WHERE Filters/];
+});
+add('application-design-center-design-deploy',/Designing and Deploying GCP Infrastructure/,({s,t})=>{
+ const m=s.mode;
+ return [t('Sửa lỗi ngay trên bản thiết kế trước khi triển khai','Fix design issues before deployment'),t('Chạm vào chỗ đánh dấu trên bản vẽ để sửa kho lưu trữ đang mở công khai. Kiểm tra lại rồi mới đưa bản thiết kế vào thư viện.','Tap the marked storage area to fix public access. Run the assessment again before importing the design into the library.'),
+ '<div class="sol7 sol7-draft"><svg viewBox="0 0 440 155" aria-hidden="true"><path d="M12 20H428V140H12ZM27 36H190V124H27ZM210 36H410V124H210ZM79 68h62v33H79Zm30 33v9m-23 0h46" stroke="#6c97af" stroke-width="3" stroke-dasharray="6 4" fill="none"/></svg>'+button('fix',t(['!　Kho công khai','↻　Kiểm tra lại','✓　Kho riêng'],['!　Public store','↻　Recheck','✓　Private store'])[m],m===2?'passed':'')+'</div>'+sol7Out(t(['Tạm dừng nhập bản vẽ vì quyền xem quá rộng.','Đã giới hạn quyền trên bản thử. Cần đánh giá lại.','Bản thử đã đạt kiểm tra này. Có thể trình duyệt bước nhập.'],['Import paused because access is too broad.','Access restricted in the local design. Run the assessment again.','This check passed. Request approval to import.'])[m]),m?/Local Remediation Loop/:/Analyze Findings/,()=>s.mode=(m+1)%3];
+});
+add('google-cloud-waf-cost-optimization',/Cost Optimization pillar/,({s,t})=>{
+ const sum=42+(s.disk?0:9)+(s.idle?0:17);
+ return [t('Tìm khoản vẫn trả tiền dù không còn dùng','Spot charges for resources no one uses'),t('Gạch các khoản không dùng trên hóa đơn mẫu để xem chi phí có thể tiết kiệm. Mọi thay đổi chỉ áp dụng cho phép tính này.','Cross out unused items on this sample invoice to estimate possible savings. Changes only affect this calculation.'),
+ '<div class="sol7 sol7-bill"><small>'+t('HÓA ĐƠN THÁNG','MONTHLY BILL')+'</small><div>'+t('Ứng dụng đang chạy','Active app')+'<b>$42</b></div>'+['disk','idle'].map((k,i)=>sol7Tap(k,t(['Ổ đĩa bỏ trống','Máy không hoạt động'],['Unused disk','Idle machine'])[i]+'<b>$'+[9,17][i]+'</b>',s[k])).join('')+'<strong>'+t('Còn lại','Total')+'　$'+sum+'</strong></div>'+sol7Out(t('Tiết kiệm dự kiến mỗi tháng','Estimated monthly savings')+'　$'+(68-sum)),/Idle Resource Management/];
+});
+add('google-cloud-solution-n-tier-serverless-web-app',/Secure n-tier serverless web application/,({s,t})=>{
+ const i=s.mode;
+ return [t('Cửa hàng mở cho khách, kho dữ liệu vẫn riêng tư','Open the shop to visitors while keeping its records private'),t('Thử vào từng tầng từ ngoài Internet. Khách đi qua cửa chính, còn việc xử lý và lưu đơn diễn ra ở các tầng riêng bên trong.','Try entering a floor from the internet. Visitors use the main entrance while order processing and storage stay inside.'),
+ '<div class="sol7 sol7-house"><div></div>'+t(['Cửa hàng · Qua cổng chính','Xử lý đơn · Nội bộ','Kho dữ liệu · Nội bộ'],['Shop · Main entrance','Order desk · Private','Database · Private']).map((v,j)=>sol7Tap(j,'<i></i>'+v+'<b>'+(j===i?j?'×':'✓':'')+'</b>',i===j)).join('')+'</div>'+sol7Out(t(['Được vào trang cửa hàng qua cổng công khai.','Chặn truy cập thẳng. Chỉ tầng cửa hàng chuyển yêu cầu tới đây.','Chặn truy cập thẳng. Tầng xử lý mới được đọc đơn.'],['The public entrance opens the shop.','No direct access. The shop forwards authorized requests here.','No direct access. The order service reads these records.'])[i]),[/Public-facing UI/,/Private application services/,/Private Cloud SQL/][i],k=>s.mode=+k];
+});
+add('google-cloud-solution-rag-enterprise-search-gke-sqldb',/RAG for enterprise search using GKE and AlloyDB/,({s,t})=>{
+ const m=s.mode;
+ return [t('Trả lời bằng đúng đoạn trong tài liệu công ty','Answer from the relevant passage in company documents'),t('Bấm câu hỏi để tìm đoạn liên quan. Hệ thống tra các phần tài liệu đã lập chỉ mục, rồi đưa đoạn phù hợp cho trợ lý viết câu trả lời.','Tap a question to find its source. The system searches indexed passages and passes matching text to the assistant for an answer.'),
+ '<div class="sol7 sol7-page"><div><b>'+t('Quy định đổi hàng','Exchange policy')+'</b>'+t(['Đổi trong vòng 14 ngày.','Mang theo hóa đơn mua hàng.'],['Exchanges within 14 days.','Bring your receipt.']).map((v,i)=>'<span class="'+(m===i+1?'match':'')+'">'+v+'</span>').join('')+'</div><div>'+button('days',t('Được đổi trong bao lâu?','How long do I have?'))+button('doc',t('Phải mang gì theo?','What should I bring?'))+'<b>'+t(['','Bạn có 14 ngày để đổi hàng.','Bạn cần mang hóa đơn.'],['','You have 14 days to exchange it.','You need your receipt.'])[m]+'</b></div></div>',/Retrieve matching data/,k=>s.mode=k==='days'?1:2];
+});
+add('google-cloud-solution-event-driven-decoupling',/Event-driven decoupling with Pub\/Sub/,({s,t})=>{
+ const q=s.mode-(s.sent||0);
+ return [t('Vẫn nhận đơn khi máy in đang nghỉ','Keep taking orders while the printer is offline'),t('Bấm quầy để nhận đơn rồi bật máy in. Hàng chờ giữ thông báo để quầy không phải đợi máy in hoạt động trở lại.','Tap the counter to take an order, then switch on the printer. A queue holds messages so the counter can continue taking orders.'),
+ '<div class="sol7 sol7-queue">'+button('order','<b>＋ '+t('Đơn','Order')+'</b>№ '+(s.mode+1))+'<div>'+Array.from({length:Math.min(q,5)},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'<span>'+q+t(' đang chờ',' queued')+'</span></div>'+sol7Tap('print','<b>▤　'+(s.sent||0)+'</b>'+(s.on?t('Tắt máy in','Stop printing'):t('Bật máy in','Start printer')),s.on)+'</div>'+sol7Out(s.mode+t(' đơn đã nhận · ',' orders accepted · ')+(s.sent||0)+t(' phiếu đã in',' tickets printed')),/asynchronous messaging on Pub\/Sub/,k=>{if(k==='order')s.mode++;else s.on=!s.on;if(s.on)s.sent=s.mode}];
+});
+add('google-cloud-solution-telco-dtwin-readiness',/Telco Network Digital Twin Data Readiness/,({s,t})=>{
+ const m=s.mode;
+ return [t('Dữ liệu đã đủ để dựng bản sao mạng viễn thông chưa?','Is the data ready for a virtual copy of the network?'),t('Chạm vào bản đồ để đổi tình trạng dữ liệu. Trợ lý xác định cần thu thập mới, kiểm tra dữ liệu thô hay kiểm chứng bản đồ đã có.','Tap the map to change the available data. The assistant decides whether to collect new records, check raw feeds or validate an existing map.'),
+ '<div class="sol7 sol7-towers">'+button('map','<svg viewBox="0 0 450 158" aria-hidden="true"><path d="M0 139q100-37 220 0t230-9v28H0Z" fill="#335768"/>'+(m===2?'<path d="M68 72L221 28L371 66" stroke="#82ebd7" stroke-width="4" fill="none"/>':'')+[[68,72],[221,28],[371,66]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><path d="M-18 '+(145-y)+'L0 0l18 '+(145-y)+'M-9 47H9M0 0V-10" stroke="#a5c2da" stroke-width="4" fill="none"/><circle r="7" fill="'+(m?'#8ef5c8':'#da9d71')+'"/>'+(m?'<circle r="15" stroke="#8ef5c8" stroke-width="2" fill="none"/>':'')+'</g>').join('')+'</svg>'+t(['Chưa có dữ liệu','Có tín hiệu thô','Có bảng trạm và liên kết'],['No data yet','Raw feeds available','Stations and links mapped'])[m]+'　↻')+'</div>'+sol7Out(t(['Lập danh sách thông tin cần lấy từ nhà cung cấp.','Chấm mức sẵn sàng và tìm những trường còn thiếu.','Kiểm chứng trạm và đường nối tại chỗ, không nhập lại từ đầu.'],['List the data needed from vendors.','Score readiness and find missing fields.','Check the existing station and link records without importing them again.'])[m]),[/Posture A — Greenfield/,/Posture B — Brownfield Raw/,/Posture C — Brownfield Curated/][m],()=>s.mode=(m+1)%3];
+});
+add('google-cloud-solution-multi-agent-security',/Agent Gateway multi-agent security/,({s,t})=>{
+ const a=!s.deny,b=a&&!s.stop;
+ return [t('Hai cổng kiểm tra bảo vệ nhóm trợ lý AI','Two checkpoints protect an AI team'),t('Đóng từng cổng để thử. Cổng vào kiểm tra yêu cầu của bạn. Cổng ra quyết định trợ lý có được dùng công cụ nội bộ hay không.','Close either gate to try it. The entrance checks your request. The exit checks whether an assistant may use a private tool.'),
+ '<div class="sol7 sol7-gates"><b>'+t('Bạn','You')+'</b>'+sol7Tap('deny','<i></i>'+t('Cổng vào','In'),a)+'<div class="'+(a?'open':'')+'"><span>✦　✦</span>'+t('Nhóm AI','AI team')+'</div>'+sol7Tap('stop','<i></i>'+t('Cổng ra','Out'),!s.stop)+'<b class="'+(b?'open':'')+'">'+t('Công cụ','Tools')+'</b></div>'+sol7Out(!a?t('Yêu cầu dừng trước khi tới trợ lý.','The request stops before reaching the team.'):!b?t('Trợ lý nhận yêu cầu nhưng không được gọi công cụ.','The team receives the request but cannot call the tool.'):t('Yêu cầu và quyền dùng công cụ đều đã được duyệt.','Both the request and the tool permission are approved.')),a?/Egress .*AGENT_TO_ANYWHERE/:/Ingress .*CLIENT_TO_AGENT/];
+});
+
+}
+{
+// Interactive Google AI examples. Sample records and controls work entirely in the current page.
+const ig7N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const ig7Pick=(k,inside,active,cls='')=>'<button data-act="'+k+'" type="button" class="'+cls+'" aria-pressed="'+!!active+'">'+inside+'</button>';
+const ig7Svg=(body,h=180)=>'<svg viewBox="0 0 460 '+h+'" aria-hidden="true">'+body+'</svg>';
+const ig7Path=(d,color,w=3,cls='')=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" class="'+cls+'" fill="none"/>';
+const ig7Circle=(x,y,r,fill,cls='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" class="'+cls+'"/>';
+add('agent-platform-access-audit',/Resolve the exact SPIFFE principal/,({s,t})=>{
+ const m=s.mode,places=t(['Thư mục ảnh','Lịch chung','Bảng lương'],['Photos','Team calendar','Payroll']);
+ return [t('Xem trợ lý AI đã mở gì và bị từ chối ở đâu','Review what an AI assistant opened and where it was denied'),t('Chạm một dòng trong nhật ký của cùng một trợ lý. Phân biệt tệp thực sự đã mở với yêu cầu bị chặn.','Tap a line in one assistant’s audit trail. Distinguish successful access from blocked requests.'),
+ '<div class="ig7 ig7-ledger"><b>'+t('Trợ lý sự kiện','Event assistant')+'　·　A17</b>'+places.map((x,i)=>ig7Pick(i,'<time>10:'+['05','09','18'][i]+'</time>'+x+'<b>'+(i===2?'×':'✓')+'</b>',i===m)).join('')+'<output>'+t(['Đã xem danh sách ảnh.','Đã đọc lịch của nhóm.','Quy tắc truy cập đã chặn yêu cầu. Chưa đọc bảng lương.'],['Listed the photos.','Read the team calendar.','Policy denied the request. No payroll data was read.'])[m]+'</output></div>',/Inspect individual data access operations/,k=>s.mode=+k];
+});
+add('google-agents-cli-onboarding',/Agent Development Lifecycle/,({s,t})=>{
+ const m=s.mode,names=t(['Mục tiêu','Mẫu thử','Khởi tạo','Xây dựng','Đánh giá','Đưa lên máy chủ','Công bố','Theo dõi'],['Goal','Samples','Setup','Build','Evaluate','Deploy','Publish','Monitor']);
+ const locations=[[7,78],[18,43],[30,66],[41,31],[54,55],[66,20],[79,43],[92,15]];
+ return [t('Tìm bước tiếp theo khi xây một trợ lý AI','Find the next step in building an AI assistant'),t('Chạm một mốc trên đường đi, từ lúc xác định công việc đến khi theo dõi trợ lý đã ra mắt.','Tap a waypoint on the route from choosing a task to monitoring the released assistant.'),
+ '<div class="ig7 ig7-route"><section>'+ig7Svg(ig7Path('M'+locations.map(([x,y])=>[x*4.6,y*2].join(' ')).join('L'),'#80c8d8',3,'ig7-flow'),200)+locations.map(([x,y],i)=>'<button type="button" style="left:'+x+'%;top:'+y+'%" aria-label="'+names[i]+'" aria-pressed="'+(i===m)+'" data-act="'+i+'">'+(i+1)+'</button>').join('')+'</section><output>'+names[m]+' · '+t(['Viết rõ trợ lý cần làm gì.','Xem một trợ lý đã làm việc tương tự.','Tạo bộ tệp ban đầu của dự án.','Dạy trợ lý dùng các công cụ cần thiết.','Chấm thử câu trả lời trên nhiều tình huống.','Cho trợ lý chạy trên máy chủ.','Đăng ký để mọi người tìm thấy trợ lý.','Xem tốc độ và lỗi sau khi ra mắt.'],['Describe what the assistant must do.','Study a similar assistant.','Create the project’s starting files.','Teach it to use the tools it needs.','Grade its replies on varied examples.','Run the assistant on a server.','Register it so people can find it.','Check response times and errors after launch.'])[m]+'</output></div>',[/0 — Understand/,/1 — Study/,/2 — Scaffold/,/3 — Build/,/4 — Evaluate/,/5 — Deploy/,/6 — Publish/,/7 — Observe/][m],k=>s.mode=+k];
+});
+add('developing-genkit-go',/DefineResumableTool/,({s,t})=>{
+ const m=s.mode;
+ return [t('Cho AI dừng lại xin phép trước khi tiếp tục công việc','Pause an AI action for human approval'),t('Trợ lý đã soạn thiệp mời. Chạm vào dấu duyệt hoặc trả lại bản nháp để xem ứng dụng Go tiếp tục từ đúng chỗ đã dừng. Thiệp chỉ có trong hình.','The assistant has drafted an invitation. Stamp it or return the draft to see this Go app resume where it paused. This is a local illustration.'),
+ '<div class="ig7 ig7-invite"><article><small>'+t('THIỆP MỜI','INVITATION')+'</small><b>'+t('Triển lãm cuối tuần','Weekend exhibition')+'</b>10:00　·　'+t('Phòng tranh số 2','Gallery 2')+'<div>'+(m?button('reset','↻ '+t('Duyệt lại','Review again')):button('yes','✓ '+t('Duyệt','Approve'))+button('no','↶ '+t('Sửa lại','Revise')))+'</div>'+(m?'<i class="ig7-stamp'+m+'">'+(m===1?t('ĐÃ DUYỆT','APPROVED'):t('BẢN NHÁP','DRAFT'))+'</i>':'')+'</article><output>'+t(['Đang chờ bạn quyết định.','Tiếp tục công việc với thiệp đã duyệt.','Giữ thiệp ở bản nháp để sửa.'],['Waiting for your decision.','Resume with the approved invitation.','Keep the invitation as a draft for editing.'])[m]+'</output></div>',/DefineResumableTool/,k=>s.mode=k==='yes'?1:k==='no'?2:0];
+});
+add('gemini-interactions-api',/Multi-Turn Stateful/,({s,t})=>{
+ const linked=!s.broken;
+ return [t('Giữ mạch trò chuyện giữa hai câu hỏi cho Gemini','Keep context across Gemini conversation turns'),t('Chạm mắt xích giữa hai tin nhắn để tách hoặc nối lượt trò chuyện. Câu sau cần dữ kiện từ câu trước mới trả lời được.','Tap the link between turns to disconnect or reconnect them. The follow-up needs information from the first turn.'),
+ '<div class="ig7 ig7-turns"><p>'+t('Mình có 3 quả cam.','I have 3 oranges.')+'</p>'+button('broken',(linked?'⛓　':'×　')+(linked?t('Đã nối hai lượt','Turns linked'):t('Cuộc trò chuyện mới','New conversation')))+'<p>'+t('Thêm 2 quả nữa thì sao?','What if I add 2 more?')+'</p><output>'+(linked?ig7N(5,i=>'<i style="--i:'+i+'"></i>')+t('Bạn có 5 quả cam.','You have 5 oranges.'):t('Lúc đầu bạn có bao nhiêu quả?','How many did you have at first?'))+'</output></div>',/Turn 2: server resolves prior state/];
+});
+add('developing-genkit-js',/Middleware wraps generation/,({s,t})=>{
+ const m=s.mode,safe=m===2;
+ return [t('Giúp ứng dụng tiếp tục trả lời khi AI chính gặp lỗi','Keep a web app responding when its main AI fails'),t('Chạm bộ chuyển hướng. Ứng dụng thử lại một lần rồi chuyển sang AI dự phòng nếu AI chính vẫn chưa trả lời.','Tap the switch. This app retries once, then routes to a fallback if the primary model still does not respond.'),
+ '<div class="ig7 ig7-relay">'+button('route',ig7Svg(ig7Path('M25 88H166Q212 88 248 38H419M166 88Q212 88 248 139H419','#526883',4)+ig7Path('M25 88H166Q212 88 248 '+(safe?'139':'38')+'H419',safe?'#9ce8ca':'#ffaa88',5,'ig7-flow')+ig7Circle(166,88,15,'#c1ddf9')+ig7Circle(419,38,16,'#f09f83')+ig7Circle(419,139,16,'#89dfc1'))+'<b>'+t('Chính','Main')+'</b><b>'+t('Dự phòng','Fallback')+'</b>')+'<output>'+t(['AI chính chưa trả lời. Chạm để thử lại.','Thử lại vẫn lỗi. Chuyển sang AI dự phòng.','AI dự phòng đã trả lời cho người dùng.'],['Main AI timed out. Tap to retry.','Retry failed. Switch to the fallback.','The fallback answered the user.'])[m]+'</output></div>',/Middleware wraps generation/,()=>s.mode=(m+1)%3];
+});
+add('mldiagnostics-mlrun-discovery',/Resolve and Normalize the Region/,({s,t})=>{
+ const m=s.mode,regions=['us-central1','europe-west1','asia-east1'],points=[[22,42],[50,30],[80,52]];
+ const map=ig7Svg('<g fill="#2d6073" stroke="#568497" stroke-width="1.5"><path d="M16 37L87 19 133 31 156 64 120 79 109 104 76 94 61 68 28 64Z M103 100L145 102 174 126 132 211 119 162Z M206 47L234 33 263 49 289 25 349 31 438 57 387 91 365 141 330 111 314 150 287 96 261 83 268 119 240 171 215 145 206 116 180 110 188 78 214 76Z M373 157L410 148 432 180 400 197 365 177Z"/></g>',220);
+ return [t('Tìm đúng lần huấn luyện AI theo khu vực','Find an AI training run in the right region'),t('Chạm một ghim để xem các bản ghi của khu vực đó. Khi bạn chỉ biết tên vùng máy, công cụ bỏ phần đuôi để tìm đúng khu vực.','Tap a pin to inspect training sessions there. If you only have a machine zone, the tool removes its suffix to find the region.'),
+ '<div class="ig7 ig7-atlas"><section>'+map+points.map(([x,y],i)=>'<button data-act="'+i+'" type="button" aria-pressed="'+(i===m)+'" aria-label="'+regions[i]+'" style="left:'+x+'%;top:'+y+'%">'+[2,4,1][i]+'</button>').join('')+'</section><output>'+regions[m]+'-a　→　'+regions[m]+'<br>'+[2,4,1][m]+t(' lần huấn luyện',m===2?' training run':' training runs')+'</output></div>',/Resolve and Normalize the Region/,k=>s.mode=+k];
+});
+add('pathways-workload',/Forever Suspended JobSet/,({s,t})=>{
+ const ok=s.short,sz=ok?18:55;
+ return [t('Tìm lý do một nhóm máy AI chưa khởi động được','Find why a group of AI workers never started'),t('Tên máy con gồm tên nhóm và phần nối tự động. Chạm nhãn để rút ngắn tên nhóm trong ví dụ giới hạn 63 ký tự này.','A worker name combines the group name and an automatic suffix. Tap the label to shorten the group name in this 63-character example.'),
+ '<div class="ig7 ig7-ruler">'+button('short','<div><span style="width:'+sz/72*100+'%">'+sz+'</span><i>14</i></div><b>63</b><strong>'+(sz+14)+'/63</strong>')+'<output>'+(ok?t('Tên vừa giới hạn · Có thể kiểm tra bước khởi động tiếp theo.','Name fits · Continue checking startup.'):t('Tên quá dài 6 ký tự · Bản ghi báo lỗi tạo tên máy con.','Name is 6 characters too long · Worker naming failed.'))+'</output></div>',/JobSet name is too long/];
+});
+add('gemini-agents-api',/Programmatic Agent Management/,({s,t})=>{
+ const m=s.mode;
+ return [t('Trang bị tài liệu cho một trợ lý Gemini mới','Equip a new Gemini assistant with reference files'),t('Chạm tập tài liệu để gắn vào trợ lý, tạo trợ lý rồi xem tiến độ. Chỉ khi tạo xong bạn mới có thể bắt đầu trò chuyện.','Tap the folder to attach files, create the assistant and check progress. Start chatting once creation is complete.'),
+ '<div class="ig7 ig7-agent">'+button('folder','<span>✦</span><i>'+t('Tài liệu','Files')+'</i><b>'+t(['Gắn tài liệu','Tạo trợ lý','Kiểm tra tiến độ','↻ Tạo lại'],['Attach files','Create assistant','Check progress','↻ Restart'])[m]+'</b>','ig7-join'+m)+'<output>'+t(['Trợ lý chưa có dữ liệu tham khảo.','Đã gắn bộ tài liệu hướng dẫn.','Đang tạo trợ lý trên máy chủ.','Trợ lý đã sẵn sàng trả lời từ tài liệu.'],['No reference files attached yet.','Handbook attached.','Creating the server-managed assistant.','The assistant is ready to use the handbook.'])[m]+'</output></div>',[/mount remote files/,/Create Agent .Long-Running/,/Polling the LRO Status/,/Interacting with Custom Agents/][m],()=>s.mode=(m+1)%4];
+});
+add('developing-genkit-python',/Structured output, streaming/,({s,t})=>{
+ const bits=t(['2','cà phê sữa','ít đá'],['2','iced coffees','less ice']),labels=t(['Số lượng','Món','Ghi chú'],['Quantity','Item','Note']),set=s.filled??=new Set();
+ return [t('Biến lời đặt món thành phiếu có đủ từng mục','Turn a spoken order into a structured ticket'),t('Chạm vào từng phần của lời nhắn để xem ứng dụng Python đưa đúng thông tin vào từng ô. Phiếu còn thiếu mục sẽ được đánh dấu.','Tap each phrase to see where this Python app puts it on the order. Missing fields stay marked.'),
+ '<div class="ig7 ig7-cafe"><section>'+bits.map((x,i)=>ig7Pick(i,x,set.has(i))).join('')+'</section><article>'+labels.map((x,i)=>'<div>'+x+'<strong>'+(set.has(i)?bits[i]:'?')+'</strong></div>').join('')+'<b>'+set.size+'/3　'+(set.size===3?t('Đủ thông tin','Complete'):t('Cần bổ sung','Incomplete'))+'</b></article></div>',/Structured output, streaming/,k=>{k=+k;set.has(k)?set.delete(k):set.add(k)}];
+});
+
+}
+{
+// Read-only local examples. No cloud credentials, customer data, or live policy changes.
+const gv7=(id,anchor,draw)=>add(id,anchor,({s,t})=>{
+ const [title,desc,body,act]=draw(s,t);
+ return [title,desc,'<div class="gv7">'+body+'</div>',anchor,act];
+});
+const gv7Pick=(id,cls,name,html,active)=>'<button type="button" data-act="'+id+'" class="gv7-'+cls+'" aria-label="'+name+'"'+(active===undefined?'':' aria-pressed="'+active+'"')+'>'+html+'</button>';
+gv7('assuredworkloads-environment-assessor',/Residency & Boundary Alignment/,(s,t)=>{
+ const entries=[t('Kho ảnh','Photos'),t('Báo cáo','Reports'),t('Bản sao lưu','Backup')];
+ return [t('Kiểm tra dữ liệu hiện đang nằm ở đâu','Check where existing data is stored'),
+ t('Mở từng kho để kiểm tra vị trí so với vùng cho phép. Báo cáo mẫu phát hiện một bản sao nằm ngoài vùng.','Open a store to compare its location with the allowed area. The sample report detects a backup outside the boundary.'),
+ '<div class="gv7-area"><small>'+t('Vùng cho phép','Allowed area')+' · 2/3</small><div>'+entries.map((x,i)=>gv7Pick(i,'vault',x,'<i></i>'+x,s.mode===i)).join('')+'</div><output>'+entries[s.mode]+' · '+(s.mode===2?t('Ngoài vùng · Cần xem lại','Outside · Review needed'):t('Đúng vùng','Inside boundary'))+'</output></div>',k=>s.mode=+k];
+});
+gv7('assuredworkloads-violation-remediation',/Impact.*Walk related violations/,(s,t)=>[
+ t('Xem ai bị ảnh hưởng trước khi sửa một vi phạm','Trace the impact of fixing a violation'),
+ t('Chạm vào cảnh báo ở thư mục chung để mở các dự án liên quan. Người phụ trách cần duyệt đề xuất trước khi có thay đổi.','Tap the shared folder warning to reveal the projects involved. Changes wait for the owner’s approval.'),
+ '<div class="gv7-impact">'+button('trace','<i>!</i>'+t('Quy tắc thư mục chung','Shared folder policy'),'gv7-alert')+'<div class="'+(s.trace?'gv7-visible':'')+'"><span>'+t('Cửa hàng','Shop')+'</span><span>'+t('Kho hàng','Inventory')+'</span></div><output>'+(s.trace?t('2 dự án liên quan · Chờ duyệt','2 affected projects · Pending approval'):t('Xem phạm vi ảnh hưởng','Check impact'))+'</output></div>']);
+gv7('iam-helper-for-code-aware-access',/Scan code and save output/,(s,t)=>[
+ t('Đọc chương trình để tìm đúng quyền cần dùng','Read a program to find the permissions it needs'),
+ t('Bấm vào dòng xử lý ảnh để xem đề xuất từ lần quét mẫu. Chương trình chỉ đọc ảnh nên không cần thêm quyền xóa.','Tap the image operation for the sample scan result. A program that only reads photos needs no extra permission to delete them.'),
+ '<div class="gv7-scan"><article><small>photos.py</small>'+button('scan','<i>07</i> '+t('Đọc ảnh từ kho','Read stored photo'),'gv7-line')+'<span></span></article><output class="'+(s.scan?'gv7-read':'')+'">'+(s.scan?t('✓ Đề xuất quyền đọc ảnh','✓ Recommend read access'):t('Chọn thao tác để quét','Select operation to scan'))+'</output></div>']);
+gv7('cloud-operator-setup',/Check or create the agent/,(s,t)=>[
+ t('Tìm trợ lý đã có trong tổ chức','Look for an existing assistant in your organization'),
+ t('Chạm vào biểu tượng trợ lý để gửi lời hỏi thử. Nếu trợ lý trả lời thì không cần tạo thêm.','Tap the assistant to send a test greeting. A reply means there’s no need to create another one.'),
+ '<div class="gv7-wake">'+gv7Pick('ping','bot',t('Kiểm tra trợ lý','Check assistant'),'<i></i><span></span>',!!s.ping)+'<output>'+(s.ping?t('Chào bạn! Mình có thể tra cứu tài nguyên.','Hi! I can look up your resources.'):t('Đã có trợ lý chưa?','Is an assistant available?'))+'</output></div>']);
+gv7('cloud-operator-share-context',/Show the list/,(s,t)=>{
+ const notes=[t('Dự án thử','Test project'),t('Sự cố hôm qua','Yesterday’s outage'),t('Cách khôi phục','Recovery steps')];
+ return [t('Chọn đúng ghi chú muốn chia sẻ với trợ lý','Pick the notes to share with your assistant'),
+ t('Chạm từng mảnh giấy để đưa vào hoặc gỡ khỏi thư nháp. Trợ lý chỉ nhận được những ghi chú bạn đã chọn khi bạn xác nhận gửi.','Tap a note to include or remove it from the draft. The assistant would only receive your selections after confirmation.'),
+ '<div class="gv7-notes"><div>'+notes.map((x,i)=>gv7Pick(i,'note',x,'<small>'+[t('Hồ sơ','Profile'),t('Nhật ký','Log'),t('Sổ tay','Handbook')][i]+'</small><b>'+x+'</b><i>'+(s[i]?'✓':'+')+'</i>',!!s[i])).join('')+'</div><output>✉  '+t('Thư nháp','Draft')+'  ·  '+notes.filter((x,i)=>s[i]).length+' / 3</output></div>'];
+});
+gv7('cloud-operator-admin-setup',/## Step 6: Agent actions/,(s,t)=>[
+ t('Chọn trợ lý trong tổ chức được phép làm gì','Set what assistants across an organization can do'),
+ t('Gạt công tắc trên bảng quản trị mẫu. Khi được phép sửa, trợ lý vẫn phải xin bạn duyệt từng thay đổi.','Use the switch in this sample admin panel. Even with editing enabled, the assistant needs approval for each change.'),
+ '<div class="gv7-admin"><header>'+t('Cả tổ chức','Whole organization')+gv7Pick('change','switch',t('Cho phép sửa sau khi duyệt','Allow edits with approval'),'<i></i>',!!s.change)+'</header><div>'+[t('Kế toán','Finance'),t('Thiết kế','Design'),t('Bán hàng','Sales')].map(x=>'<span><b>'+(s.change?'✎':'◉')+'</b>'+x+'</span>').join('')+'</div><output>'+(s.change?t('Có thể sửa sau khi duyệt','Edit after approval'):t('Chỉ xem','Read only'))+'</output></div>']);
+gv7('cloud-operator',/## Conversation context/,(s,t)=>[
+ t('Chuyển đúng thông tin cho trợ lý Google Cloud','Pass relevant context to the Google Cloud assistant'),
+ t('Chạm vào câu hỏi cuối. Trợ lý cần biết bạn đang nói về dự án nào để tra chi phí, còn chuyện ăn trưa có thể bỏ qua.','Tap the last question. The assistant needs the project name to check costs, while lunch plans can stay out of the request.'),
+ '<div class="gv7-chat"><span>'+t('Mình đang xem dự án Vườn.','I’m looking at the Garden project.')+'</span><span class="'+(s.ask?'gv7-dim':'')+'">'+t('Trưa nay ăn gì nhỉ?','What should we have for lunch?')+'</span>'+button('ask',t('Tháng này tốn bao nhiêu?','How much did it cost this month?')+' ↗','gv7-ask')+'<output>'+(s.ask?t('Tra chi phí tháng này của dự án Vườn.','Check this month’s costs for the Garden project.'):t('Chọn câu hỏi để xem nội dung chuyển đi','Choose a question to preview the request'))+'</output></div>']);
+
+}
+{
+// Local fictional evidence only. No policies, tickets or external tools are changed.
+const df7Report=x=>'<output class="df7-note" aria-live="polite">'+x+'</output>';
+const df7Btn=(k,text,on)=>'<button type="button" data-act="'+k+'" aria-pressed="'+!!on+'">'+text+'</button>';
+add('secops-cases',/Google SecOps Case Management Skill/,({s,t})=>{
+ const m=s.mode;
+ return [t('Gom thông báo liên quan vào đúng hồ sơ','Keep related reports in one case'),t('Mở hồ sơ đang theo dõi để kiểm tra trước. Bấm vào ghi chú mới để nối thêm diễn biến mà vẫn giữ nguyên lịch sử.','Open the active case to check it first. Tap the new note to append an update while retaining the history.'),
+ '<div class="df7 df7-folder">'+button('folder','№ 27　'+t('Đang theo dõi','Open'))+(m?'<div><b>09:20　'+t('Đã tiếp nhận','Received')+'</b><p>09:32　'+t('Đội trực đang đối chiếu.','Review in progress.')+'</p>'+(m===1?button('note','＋　'+t('Thêm ghi chú liên quan','Append related note')):'<strong>09:45　'+t('Đã nhận thêm thông báo cùng vụ việc.','Related report received.')+'</strong>')+'</div>':'<span>'+t('1 hồ sơ · 1 thông báo mới','1 case · 1 new report')+'</span>')+'</div>'+df7Report(m===2?t('Vẫn là 1 hồ sơ. Các ghi chú cũ được giữ nguyên.','Still one case. Previous entries are preserved.'):t('Kiểm tra hồ sơ hiện có để tránh tạo trùng.','Check existing cases to avoid duplicates.')),m?/Preserve Case History/:/Correlate Before Creating/,k=>s.mode=k==='note'?2:m?0:1];
+});
+add('cloud-armor-crs-rule-upgrader',/Cloud Armor OWASP Rule Upgrader/,({s,t})=>{
+ const p=!s.inline;
+ return [t('Xem trước tác động của bộ quy tắc mới','Preview the impact of a new ruleset'),t('Đổi cách nâng cấp ngay trên bảng phiên bản. Khi xem trước, bộ cũ vẫn quyết định. Khi thay tại chỗ, bộ mới tiếp quản. Đây là hình minh họa.','Switch upgrade modes on the version panel. Preview leaves the old version in charge. In-place replacement hands off to the new version. This is an illustration.'),
+ '<div class="df7 df7-shield">'+button('inline','<svg viewBox="0 0 300 151" aria-hidden="true">'+['3.3','4.22'].map((v,i)=>'<g transform="translate('+(i?166:26)+' 8)"><path d="M54 0L108 19V63Q108 106 54 132Q0 106 0 63V19Z" fill="'+((!i===p)?'#226e63':'#304960')+'" stroke="'+((!i===p)?'#8ce9c8':'#6787a4')+'" stroke-width="3"/><text x="54" y="75" fill="white" font-size="27" text-anchor="middle">'+v+'</text></g>').join('')+'</svg>↻　'+(p?t('Xem trước','Preview'):t('Thay tại chỗ','In-place')) )+'</div>'+df7Report(p?t('3.3 vẫn bảo vệ. 4.22 chỉ ghi nhận điều có thể thay đổi.','3.3 stays active. 4.22 only records possible differences.'):t('4.22 thay 3.3 ngay trong phương án này.','In this scenario, 4.22 immediately replaces 3.3.')),p?/Preview Mode \(Recommended\)/:/In-Place Upgrade/];
+});
+add('secops-hunt',/Google SecOps Threat Hunting Skill/,({s,t})=>{
+ const values=[14,16,15,13,17,36,15],v=values[s.mode],odd=v>17;
+ return [t('Ngày nào có hoạt động khác thường?','Which day looks unusual?'),t('Chọn một điểm trên đường ghi nhận hằng ngày. Dải xanh thể hiện khoảng thường thấy trong ví dụ. Số liệu khác thường cần được kiểm tra thêm.','Tap a point on the daily activity line. The green band marks the sample’s usual range. An outlier deserves a closer look.'),
+ '<div class="df7 df7-plot"><svg viewBox="0 0 490 180" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="100" width="490" height="25" fill="#75e2b933"/><polyline points="'+values.map((v,i)=>(i*70+35)+','+(173-v*4.03)).join(' ')+'" fill="none" stroke="#90b6dc" stroke-width="2"/></svg>'+values.map((v,i)=>'<button data-act="'+i+'" type="button" aria-pressed="'+(s.mode===i)+'" style="left:'+(100*(i+.5)/7)+'%;top:'+(173-v*4.03)+'px">'+v+'</button>').join('')+'</div>'+df7Report(t('Ngày ','Day ')+(s.mode+1)+' · '+v+(odd?t(' lượt. Cao hơn mức thường thấy, chưa thể kết luận nguyên nhân.',' events. Above normal, with cause still unknown.'):t(' lượt. Trong khoảng thường thấy.',' events. Within the usual range.'))),/deviations from established baseline/,k=>s.mode=+k];
+});
+add('detection-engineering-coverage-evaluation',/SecOps Detection Coverage Skill/,({s,t})=>{
+ const names=t(['Hộp thư','Tài liệu','Thiết bị'],['Mail','Documents','Devices']),n=[1,0,2];
+ return [t('Tìm khoảng trống trong hệ thống cảnh báo','Find gaps in alert coverage'),t('Thử từng tình huống giả lập trên tấm lưới. Trợ lý kiểm tra cả nhóm rồi chỉ đề nghị thêm quy tắc cho tình huống chưa có quy tắc nào nhận ra.','Test each simulated case on the grid. After checking the full set, the assistant suggests rules only where no match was found.'),
+ '<div class="df7 df7-net">'+names.map((v,i)=>df7Btn(i,'<span class="'+(s[i]?n[i]?'pass':'gap':'')+'">'+(s[i]?n[i]?'✓':'○':'?')+'</span>'+v,s[i])).join('')+'</div>'+df7Report(s[0]&&s[1]&&s[2]?t('Tài liệu chưa có quy tắc phù hợp. Cần duyệt bản đề xuất trước khi thêm.','Documents have no matching rule. Review the proposal before adding it.'):t('Tình huống đã thử','Cases tested')+'　'+names.filter((_,i)=>s[i]).length+'/3'),/confirmed to have zero matching/];
+});
+add('secops-siem-data-architecture',/Google SecOps SIEM Data Architecture/,({s,t})=>{
+ const n=s.mode;
+ return [t('Một nhật ký, hai cách lưu để tra cứu và đối chiếu','One log, two copies for search and verification'),t('Chạm cuốn sổ để gửi một ghi nhận mẫu. Một nhánh giúp tìm nhanh, nhánh kia giữ nguyên bản gốc để đối chiếu về sau.','Tap the journal to record a sample entry. One copy supports quick searches while the other preserves the original for future review.'),
+ '<div class="df7 df7-fork">'+button('record','<i></i>'+t('Ghi thêm','Record')+' ＋')+'<svg viewBox="0 0 420 65" aria-hidden="true"><path d="M210 0v17Q210 30 110 30T110 65M210 17Q210 30 310 30T310 65" fill="none" stroke="#94e0e9" stroke-width="3"/></svg><div><span>⌕　'+t('Tra nhanh','Search')+'<b>'+n+'</b></span><span>▤　'+t('Bản gốc','Original')+'<b>'+n+'</b></span></div></div>',/Pattern 2: Dual Replication/,()=>s.mode++];
+});
+add('secops-triage',/Google SecOps Security Alert Triage Specialist/,({s,t})=>{
+ const m=s.urgent?2:s.planned?0:1;
+ return [t('Thông tin mới thay đổi mức ưu tiên như thế nào?','How does new evidence change the priority?'),t('Gắn các bằng chứng vào phiếu cảnh báo. Khi hai dấu hiệu mâu thuẫn, nguy cơ đã xác minh vẫn được ưu tiên xử lý.','Attach evidence to an alert. When signals conflict, a confirmed risk still takes precedence.'),
+ '<div class="df7 df7-triage"><div>'+t(['Thấp','Vừa','Khẩn'],['Low','Medium','Urgent']).map((v,i)=>'<b class="'+(i===m?'selected':'')+'">'+v+'</b>').join('')+'</div>'+df7Btn('planned',t('Lịch bảo trì đã xác minh','Verified maintenance window'),s.planned)+df7Btn('urgent',t('Đã xác nhận sự cố nghiêm trọng','Serious incident confirmed'),s.urgent)+'</div>'+df7Report(t(['Có lý do hợp lệ để hạ mức ưu tiên.','Thu thập thêm thông tin trước khi quyết định.','Chuyển ngay cho đội ứng phó sự cố.'],['A verified explanation supports lower priority.','Gather more context before deciding.','Escalate to the incident response team.'])[m]),m===2?/Precedence Rule/:/Severity Adjustment Matrix/];
+});
+add('secops-investigate',/Google SecOps Incident & Entity Investigation Skill/,({s,t})=>{
+ const a=s.full;
+ return [t('Xếp những gì xảy ra quanh một cảnh báo theo thời gian','Reconstruct what happened around an alert'),t('Bấm mốc cảnh báo để nhìn ngược hai giờ và xem tiếp bốn giờ. Ghép hoạt động của thiết bị và người dùng giúp lập báo cáo có căn cứ.','Tap the alert to look two hours back and four ahead. Combining device and user activity helps build an evidence-based report.'),
+ '<div class="df7 df7-seq">'+(a?'<span>08:00　'+t('Máy bật','Device on')+'</span><span>09:30　'+t('Bắt đầu phiên','Session began')+'</span>':'')+button('full','10:00　'+t('Cảnh báo','Alert')+'　'+(a?'−':'＋'))+(a?'<span>11:10　'+t('Đã xem xét','Reviewed')+'</span><span>14:00　'+t('Hết khoảng kiểm tra','Review window ends')+'</span>':'')+'</div>'+df7Report(a?t('Đã sắp thứ tự các ghi nhận. Cần đối chiếu trước khi kết luận.','Records are in order. Corroborate before drawing conclusions.'):t('Đang xem riêng thời điểm báo.','Showing the alert time alone.')),/Expand Time Window/];
+});
+
+}
+{
+// Local-only examples. Each display models one specific decision in the original instructions.
+const out=txt=>'<output>'+txt+'</output>', drawn=(cls,body)=>'<div class="rel7 rel7-'+cls+'">'+body+'</div>',
+ rows=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),
+ choice=s=>k=>s.mode=+k,seq=(s,n)=>()=>s.mode=(s.mode+1)%n,
+ paper=(h,b)=>'<article><strong>'+h+'</strong>'+b+'</article>';
+add('dpop-adoption',/binds the refresh token/,({s,t})=>{
+ const ok=s.mode===0;
+ return [t('Chỉ thiết bị đã đăng ký mới gia hạn được phiên đăng nhập','Only the paired device can renew a session'),t('Chạm vào từng điện thoại. Cùng một thẻ gia hạn chỉ khớp với chìa khóa ban đầu.','Tap each phone. The same renewal pass only works with the original key.'),
+ drawn('phones',rows(2,i=>button(i,'<b>▮</b><i>'+(i?'◆':'●')+'</i>'+t('Máy ','Device ')+(i?'B':'A'),i===s.mode?'on':''))+'<div class="rel7-pass">●　'+t('Thẻ gia hạn','Renewal pass')+'</div>'+out(ok?t('Khớp chìa khóa · Có thể gia hạn','Key matches · Renewal allowed'):t('Sai chìa khóa · Từ chối gia hạn','Wrong key · Renewal refused'))),/binds the refresh token/,choice(s)]
+});
+add('migrate-to-rust',/A.B Differential Output Parity/i,({s,t})=>{
+ const m=s.mode;
+ return [t('Đổi sang Rust mà vẫn cho cùng kết quả','Move to Rust and keep the same results'),t('Bấm vào cột bị lệch để sửa phép tính rồi đối chiếu lại cả bốn đơn hàng.','Tap the mismatched bar to fix the calculation and recheck all four orders.'),
+ drawn('parity','<p>'+t('Bản cũ màu xanh lam · Rust màu cam','Original in blue · Rust in orange')+'</p>'+rows(4,i=>{const v=[3,6,4,8][i],w=v+(i===1&&!m?2:0),bars='<i style="height:'+v*14+'px">'+v+'</i><i style="height:'+w*14+'px">'+w+'</i>';return i===1?button('test',bars):'<span>'+bars+'</span>'})+out(m?t('4/4 đơn cho cùng kết quả. Bây giờ mới so tốc độ.','All four match. Now compare speed.'):t('Đơn thứ hai bị tính thành 8 thay vì 6.','The second order totals 8 instead of 6.'))),/A.B Differential Output Parity/i,seq(s,2)]
+});
+add('gerrit-code-review',/unpublished draft comments/i,({s,t})=>{
+ const n=s.mode;
+ return [t('Góp ý ngay trên dòng cần sửa','Leave a note on the exact line under review'),t('Chạm dòng màu xanh để đặt ghi chú. Bạn có thể xem lại trước khi chia sẻ với nhóm.','Tap the green line to attach a note. Review your draft before sharing it with the team.'),
+ drawn('review',paper(t('Thay đổi trên trang thanh toán','Checkout changes'),'<p>−　'+t('Đồng ý','OK')+'</p>'+button('line','+　'+t('Mua ngay','Buy now'))+(n?'<aside>'+t('Có nên hiện cả số tiền?','Should we show the total too?')+button('send',n===1?t('Chia sẻ bản nháp','Share draft'):t('Đã chia sẻ · Làm lại','Shared · Start again'))+'</aside>':''))+out([t('Chưa có ghi chú','No notes'),t('Chỉ mình bạn thấy bản nháp','Private draft'),t('Nhóm thấy ghi chú trong ví dụ','Visible to the sample team')][n])),n===2?/publish review comments/:/unpublished draft comments/i,k=>s.mode=k==='line'?(n?0:1):(n+1)%3]
+});
+add('google-cloud-recipe-onboarding',/Verify and Link Billing/,({s,t})=>{
+ const n=s.mode;
+ return [t('Chuẩn bị dự án Google Cloud đầu tiên','Get your first Google Cloud project ready'),t('Mở bìa hồ sơ rồi gắn thẻ thanh toán minh họa. Xem điều cần cân nhắc trước khi tạo tài nguyên.','Open the folder and attach the sample billing card. See what to consider before creating a resource.'),
+ drawn('folder',button('open','<i></i><strong>'+t('Tiệm bánh','Bakery')+'</strong>'+(n?'<span>'+[t('Gắn thẻ minh họa','Attach sample card'),t('✓ Đã liên kết','✓ Linked')][n-1]+'</span>':''),n?'opened':'')+out([t('Đã đăng nhập · Chọn dự án','Signed in · Select project'),t('Dự án chưa liên kết thanh toán','No billing account linked'),t('Tiếp theo, đặt cảnh báo chi phí. Ví dụ không tính phí.','Next, set a budget alert. This example is free.')][n])),[/Select or Instantiate/,/Verify and Link Billing/,/Spend Controls/][n],seq(s,3)]
+});
+add('developer-device-platform-device-run',/Pick devices/,({s,t})=>{
+ const done=s.check,qty=Number(!!s.a)+Number(!!s.b);
+ return [t('Thử ứng dụng trên nhiều điện thoại Android','Test an app on different Android phones'),t('Chọn máy ngay trên bàn thử. Xác nhận lượt chạy minh họa để nhận kết quả riêng của từng máy.','Choose phones on the bench. Confirm the sample run to get one result per device.'),
+ drawn('devices',rows(2,i=>{const on=s['ab'[i]];return button('ab'[i],'<i></i>Android '+(14+i)+'<b>'+(on?(done?(i?'!':'✓'):'●'):'○')+'</b>',on?'on':'')})+out(!qty?t('Chọn ít nhất một máy','Pick at least one phone'):done?t('Mỗi máy có một báo cáo riêng.','A separate report is ready for each phone.'):qty+t(' lượt thử · Chạy thật có thể tốn phí',' runs · Real tests may incur charges'))+(qty?button('run',done?t('Làm lại','Reset'):t('Xác nhận thử','Confirm test')):'')),done?/Collect results/:qty?/Confirm cost/:/Pick devices/,k=>{if(k==='run')s.check=!done;else{s[k]=!s[k];s.check=false}}]
+});
+add('google-cloud-recipe-auth',/Who or what is authenticating/,({s,t})=>{
+ const i=s.mode;
+ return [t('Ai đang yêu cầu vào Google Cloud?','Who needs access to Google Cloud?'),t('Chọn người hoặc ứng dụng trên thẻ ra vào. Nơi ứng dụng chạy quyết định cách nó xác nhận danh tính.','Choose who is on the badge. Where an app runs changes how it identifies itself.'),
+ drawn('badge',paper('Google Cloud','<i></i>'+button('flip',['☺','⌨','☁'][i]+'<br>'+[t('Người dùng','Person'),t('Ứng dụng trên máy cá nhân','Local app'),t('Ứng dụng trên đám mây','Cloud app')][i])+'<b></b>')+out([t('Dùng tài khoản cá nhân để đăng nhập.','Sign in with your account.'),t('Ứng dụng dùng thông tin đăng nhập mặc định trên máy.','The app uses local default credentials.'),t('Ứng dụng dùng danh tính dịch vụ được gắn cho nó.','The app uses its attached service identity.')][i])),/Who or what is authenticating/,seq(s,3)]
+});
+add('firebase-basics',/Active Project:/i,({s,t})=>{
+ const i=s.mode;
+ return [t('Đừng nhầm dự án thử nghiệm với bản khách đang dùng','Keep the test project separate from the live app'),t('Chọn dự án Firebase ngay trên màn hình điện thoại. Tên tệp giống nhau nhưng nội dung thuộc dự án đã chọn.','Select a Firebase project on the phone. The file name stays the same but its contents belong to that project.'),
+ drawn('firebase','<section><b>Firebase</b>'+[t('Bản thử','Test'),t('Bản của khách','Live')].map((x,j)=>button(j,(i===j?'● ':'○ ')+x,i===j?'on':'')).join('')+'</section>'+paper('google-services.json','<p>'+t('Dự án','Project')+'</p><strong>'+['shop-test','shop-live'][i]+'</strong>')+out(t('Kiểm tra dự án trước khi tải tệp cấu hình.','Check the active project before downloading its configuration.'))),/Active Project:/i,choice(s)]
+});
+add('google-cloud-recipe-foundation-builder',/resource hierarchy folders/,({s,t})=>{
+ const side=s.mode;
+ return [t('Tổ chức các dự án dưới một mái nhà','Organize projects under one roof'),t('Chọn một tầng để xem dự án nào nằm trong đó. Hai tầng gửi nhật ký về cùng một nơi.','Choose a floor to reveal its projects. Both floors send records to a single location.'),
+ drawn('building','<div><strong>'+t('Công ty','Company')+'</strong>'+[t('Vận hành','Production'),t('Thử nghiệm','Testing')].map((label,i)=>button(i,label+'<i></i><i></i><i></i>',side===i?'on':'')).join('')+'<footer>▤　'+t('Nhật ký chung','Central logs')+'</footer></div>'+out(side?t('Bản thử của nhóm · Tách khỏi dữ liệu thật','Team prototype · Separate from real data'):t('Trang mua hàng · Đang phục vụ khách','Online store · Serving customers'))),/centralized logging/i,choice(s)]
+});
+add('google-cicd-release-orchestration',/canary deployment strategy/,({s,t})=>{
+ const n=s.mode,count=[0,2,10,20][n];
+ return [t('Cho một nhóm nhỏ thử trước khi mở cho tất cả','Try a release with a small audience first'),t('Chạm vào nhóm người để mở dần bản mới. Nếu thấy lỗi, đưa mọi người về bản cũ.','Tap the audience to expand the rollout. Return everyone to the previous version if an issue appears.'),
+ drawn('crowd',namedAction7('go',t('Mở rộng nhóm thử','Increase rollout'),rows(20,i=>'<i class="'+(i<count?'new':'')+'" style="--n:'+i+'"></i>'))+out(count+t(' / 20 người dùng bản mới',' / 20 using the new version'))+(n?button('back',t('Quay về bản cũ','Roll back')):'')),/canary deployment strategy/,k=>s.mode=k==='back'?0:(n+1)%4]
+});
+add('google-cicd-pipeline-design',/push_to_deploy/,({s,t})=>{
+ const dated=s.tag;
+ return [t('Khi nào bản sửa được đưa tới khách hàng?','When should an update reach users?'),t('Gắn hoặc tháo nhãn phát hành trên bản mới nhất để so sánh hai cách đưa thay đổi lên mạng.','Attach or remove the release tag on the latest edit to compare two publishing strategies.'),
+ drawn('stamp','<div>'+rows(3,i=>'<span>● v1.'+i+'</span>')+button('tag',dated?t('◆ Chờ gắn nhãn','◆ Wait for tag'):t('● Tự đăng','● Auto-publish'),dated?'tag':'')+'</div>'+out(dated?t('Mỗi lần sửa đều được kiểm tra. Chỉ bản có nhãn mới được phát hành.','Every edit is checked. Only tagged releases ship.'):t('Mỗi thay đổi hợp lệ trên nhánh chính đều được phát hành.','Each passing change on the main branch ships.'))),dated?/tag_based_cd/:/push_to_deploy/]
+});
+add('google-cicd-deploy',/Application Type Analysis/,({s,t})=>{
+ const dyn=s.checkout;
+ return [t('Một trang giới thiệu và một cửa hàng cần gì khác nhau?','What changes when a brochure becomes a shop?'),t('Bấm giỏ hàng trên trang mẫu để thêm hoặc bỏ phần xử lý đơn. Xem nơi phù hợp để chạy trang.','Tap the basket to toggle order processing. See where the site fits.'),
+ drawn('site',paper(t('Tiệm hoa','Flower shop'),'<div>✽　✿　❀</div>'+button('checkout',dyn?t('✓ Nhận đơn trực tuyến','✓ Checkout enabled'):t('＋ Thêm giỏ hàng','＋ Add checkout')))+out(dyn?t('Cloud Run có thể chạy phần xử lý đơn hàng.','Cloud Run can run the checkout service.'):t('Chỉ có hình và chữ. Cloud Storage có thể lưu trang này.','Just photos and text. Cloud Storage can hold the site.'))),dyn?/Workflow B: Google Cloud Run/:/Workflow A: Google Cloud Storage/]
+});
+add('google-cicd-terraform',/terraform plan -out=tfplan/,({s,t})=>{
+ const n=s.mode;
+ return [t('Xem trước những gì sẽ được xây trên đám mây','Preview a cloud change before building it'),t('Bấm khu đất nét đứt để xem kế hoạch. Phần mới chỉ được xây trong hình sau khi bạn duyệt.','Select the outlined plot to preview the plan. The drawing changes only after your approval.'),
+ drawn('blueprint','<div><b>▥</b>'+button('build',['＋',t('Duyệt thêm 1 máy','Approve 1 machine'),'▥ ✓'][n],n===2?'on':'')+'</div>'+out([t('Đã kiểm tra bản thiết kế. Một máy đang chạy.','Design checked. One machine is running.'),t('Dự kiến thêm 1, sửa 0, bỏ 0.','Plan to add 1, edit 0, remove 0.'),t('Hoàn tất ví dụ. Hai máy đang chạy.','Example complete. Two machines running.')][n])),n===2?/terraform apply tfplan/:/terraform plan -out=tfplan/,seq(s,3)]
+});
+add('google-cloud-release-radar',/Default Watchlist Configuration/,({s,t})=>{
+ const shop=s.a,db=s.b;
+ return [t('Chỉ xem tin mới của sản phẩm bạn theo dõi','Follow updates for the products you use'),t('Chọn các chấm trên màn hình quét. Bản tin ví dụ bên dưới chỉ giữ sản phẩm bạn quan tâm.','Select dots on the radar. Only your chosen products appear in the sample digest.'),
+ drawn('radar','<div>'+button('a','Cloud Run',shop?'on':'')+button('b','BigQuery',db?'on':'')+'</div>'+out(!shop&&!db?t('Chưa theo dõi sản phẩm nào','Watchlist empty'):(shop?t('Cloud Run · Thay đổi cách chạy ứng dụng','Cloud Run · Runtime changes'):'')+(db?(shop?'<br>':'')+t('BigQuery · Thêm cách xem báo cáo','BigQuery · Reporting updates'):''))),/Default Watchlist Configuration/]
+});
+add('cloud-build-basics',/Running an Existing Trigger Manually/,({s,t})=>{
+ const n=s.mode;
+ return [t('Tự đóng gói ứng dụng mỗi khi có bản sửa','Build the app whenever an edit arrives'),t('Gạt công tắc để bật tự động. Bấm vào tệp để gửi một thay đổi và theo dõi sổ lịch sử.','Enable the automatic trigger. Tap the file to send an edit and watch the history.'),
+ drawn('pack',button('toggle',s.auto?t('● Tự động','● Automatic'):t('○ Thủ công','○ Manual'),s.auto?'on':'')+button('file','▤<br>'+t('Bản sửa ','Edit ')+(n+1))+(s.auto?'':button('build',t('Đóng gói','Build')))+out(t('Lịch sử','History')+' · '+(s.packed?'✓ '+t('Đã đóng gói bản ','Built edit ')+s.packed:t('Chưa có bản nào','No builds yet')))),s.auto?/Save and Test/:/Running an Existing Trigger Manually/,k=>{if(k==='toggle')s.auto=!s.auto;else if(k==='file'){if(s.auto)s.packed=n+1;s.mode=(n+1)%10}else s.packed=n+1}]
+});
+add('gcloud',/Data Reduction Strategies/,({s,t})=>{
+ const n=s.filter;
+ return [t('Tìm nhanh máy đang dừng trong cả danh sách','Find the stopped machine in a long list'),t('Bấm kính lọc trên bảng để chỉ giữ đúng máy cần xem và tên của nó.','Tap the filter on the board to keep only the stopped machine and its name.'),
+ drawn('filter',button('filter',n?t('↺ Hiện tất cả','↺ Show all'):t('▽ Chỉ máy dừng','▽ Stopped only'))+'<div>'+rows(7,i=>n&&i!==3?'':'<p><b>'+['A','B','C','D','E','F','G'][i]+'</b>'+(n?'':'<span> '+(i+2)+' GB</span>')+'<strong>'+(i===3?t('Dừng','Stopped'):t('Đang chạy','Running'))+'</strong></p>')+'</div>'+out(n?'1 / 7':'7 / 7')),/Data Reduction Strategies/]
+});
+
+}
+// Two obsolete Google entries point directly to their documented replacements.
+for (const [oldName,successor,titleVI,titleEN] of [
+ ['developer-device-platform-basics','developer-device-platform-device-streaming','Xem và điều khiển điện thoại Android từ xa','View and control a remote Android phone'],
+ ['google-cloud-solution-agentic-ai-data-science-workflow','google-cloud-solution-agentic-analytics-spark-knowledge-catalog','Phân tích dữ liệu với Spark và Knowledge Catalog','Analyze data with Spark and Knowledge Catalog']
+]){
+ const renamed=new RegExp('DEPRECATED.*'+successor,'i');
+ add(oldName,renamed,({t})=>[t('Skill này đã được thay thế','This skill has been replaced'),t('Google đã chuyển hướng dẫn sang mục mới. Bạn có thể mở hình tương tác ở đó.','Google moved the instructions to a new entry. Open its interactive illustration below.'),'<a class="df7-next" href="#anatomy/'+encodeURIComponent('community:gh:google/skills/'+successor)+'">'+t(titleVI,titleEN)+' →</a>',renamed]);
+}
+
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=scenes.get(d.name);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
