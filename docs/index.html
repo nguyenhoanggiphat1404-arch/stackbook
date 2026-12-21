@@ -2149,8 +2149,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=1c2bea9d51">
-  <script defer src="anatomy-interactions.js?v=531cd07e29"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=2a13fde1dc">
+  <script defer src="anatomy-interactions.js?v=07eb983f67"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -5391,7 +5391,7 @@
         setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
-      const libraryReady=fetch('anatomy-paths.json?v=9').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
+      const libraryReady=fetch('anatomy-paths.json?v=10').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
