@@ -4247,6 +4247,374 @@ paint36('excel-analysis',/Pivot tables/,'Gộp các dòng bán hàng theo mặt 
  b('pivot',(m?[[0,8],[1,4]]:[[0,3],[1,4],[0,5]]).map(([i,v])=>'<span>'+L(i?'Sữa¦Milk':'Trà¦Tea')+'<strong>'+v+'</strong></span>').join(''),'excel65'),
  m?'Hai dòng trà cộng lại thành 8. Sữa vẫn là 4.¦Tea totals 8 across two rows. Milk stays at 4.':'Bảng ban đầu có ba lần bán và hai mặt hàng.¦Three sales and two products in the original sheet.',next(2)]);
 
+// Fictional, local-only safety illustrations. No accounts, network or secrets.
+{
+const paper=page37,ink=navy37,sea=mint37,sky=blue37,sun=gold37,rose=red37,
+ R=box37,C=dot37,P=line37,T=txt37,M=move37,
+ person=(x,y,color)=>C(x,y,17,color)+R(x-30,y+22,60,38,color,16),
+ lock=(x,y,closed)=>P('M'+(x-16)+' '+y+'v-13a16 16 0 0 1 32 0'+(closed?'v13':''),ink,6)+R(x-25,y,50,33,closed?sea:sun)+C(x,y+16,5,ink),
+ page=(x,y,c=paper)=>R(x,y,80,100,c)+P('M'+(x+15)+' '+(y+23)+'h48m-48 15h38m-38 15h48m-48 15h31',ink,4),
+ pin=(x,y,r,color)=>C(x,y,r,color)+C(x,y,r*.44,ink),
+ // Static geometry lives outside the hit areas. Respond to keyboard and pointer through native buttons.
+ draw=(key,source,title,hint,fn)=>art37(key,source,title,hint,ctx=>{
+  const {L,press}=ctx;
+  return fn(ctx.m,(x,y,s,c=ink,f=16)=>T(x,y,L(s),c,f),press,ctx.many,ctx.choose);
+ });
+draw('hunt-ato',/account takeover/i,'Ai còn kiểm soát tài khoản?¦Who still controls the account?','Chạm thiết bị lạ để thu hồi phiên đăng nhập mẫu.¦Tap the unfamiliar device to end its sample session.',(m,t,b)=>[
+ R(46,28,174,122,sky)+R(58,40,150,98,ink)+P('M133 152v25h43m-86 0h43',sky,7)+person(133,67,sea)+t(132,214,'Máy của Mai¦Mai’s computer',paper)+(m?'':M(P('M222 95H340',rose,4),'dash')),
+ b(307,14,148,216,'Thiết bị lạ¦Unknown device',R(27,6,95,160,m?'#526079':rose,16)+R(35,17,79,133,ink)+M(t(74,94,m?'×':'?',m?paper:rose,36),'stamp')+t(74,199,m?'Đã ngắt¦Signed out':'Máy lạ¦Unknown',paper)),
+ ['Một tài khoản đang mở trên hai thiết bị. Mai chỉ nhận ra máy tính của mình.¦One account is open on two devices. Mai recognizes only the computer.','Phiên lạ đã ngắt trong ví dụ. Chủ tài khoản vẫn cần kiểm tra thông tin khôi phục.¦The unfamiliar session is closed in this example. The owner should also review recovery details.']]);
+draw('hunt-dom',/client-side DOM/i,'Đâu là nội dung của người đăng?¦What belongs to the author?','Chạm lời nhắn để tách nó khỏi điều khiển của trang.¦Tap the message to separate it from page controls.',(m,t,b)=>[
+ R(52,19,376,202,paper)+R(52,19,376,35,sky)+C(73,36,6,ink)+C(92,36,6,ink)+t(127,87,'Bài đăng¦Post')+R(291,169,116,37,ink)+t(349,193,'Phản hồi¦Reply',paper),
+ b(77,97,325,61,'Lời nhắn¦Message',M(R(0,0,m?320:140,51,m?sea:sun)+t(m?160:70,32,m?'Mai viết “Bấm vào đây”¦Mai wrote “Click here”':'Bấm vào đây¦Click here'),'sweep')),
+ ['Lời nhắn trông giống một nút của trang.¦The message looks like a site control.','Trang hiển thị lời nhắn dưới tên người đăng. Chỉ nút phản hồi là điều khiển thật trong ví dụ.¦The page shows the message under its author. Only Reply is a real control in this example.']]);
+draw('hunt-k8s',/Kubernetes & Docker/,'Tách khu vực quản lý khỏi dịch vụ công cộng¦Separate administration from public services','Chạm cổng quản lý để thu hẹp quyền truy cập.¦Tap the admin gate to narrow access.',(m,t,b,n)=>[
+ R(29,17,422,208,'#274467')+n(3,i=>R(57+i*127,39,111,68,sky)+n(4,j=>P('M'+(75+i*127+j*24)+' 50v45',ink,3)))+t(135,169,'Dịch vụ công khai¦Public services',paper),
+ b(232,121,200,92,'Cổng quản lý¦Admin gate',R(0,0,200,92,paper)+M(lock(42,40,m),'drop')+t(124,53,m?'Quản trị viên¦Admins':'Mọi người¦Everyone',ink,14)),
+ ['Nhiều ứng dụng có thể dùng chung một nơi quản lý. Ai được điều khiển nơi đó?¦Several apps share an administration area. Who can control it?','Người dùng vẫn mở được ứng dụng. Chỉ quản trị viên được phép thay đổi cách vận hành.¦People can still open the apps. Only authorized administrators can manage them.']]);
+draw('hunt-lfi',/File Inclusion/i,'Trang công khai chỉ nên đọc tệp được phép¦A public page should read only approved files','Chạm vách ngăn giữa hai thư mục.¦Tap the boundary between folders.',(m,t,b,n)=>[
+ n(2,i=>R(36+i*245,49,86,35,i?sky:sun)+R(36+i*245,68,164,130,i?sky:sun)+page(78+i*245,30)+t(118+i*245,168,i?'Hồ sơ riêng¦Private records':'Tài liệu chung¦Public files')),
+ b(205,14,70,212,'Vách ngăn¦Folder boundary',M(P('M35 4V207',m?sea:'#526586',m?8:3),'grow')+C(35,105,31,paper)+lock(35,104,m)),
+ ['Rủi ro là một trang tài liệu đọc nhầm sang tệp riêng.¦A document page could reach files that should be private.','Giới hạn trang trong thư mục tài liệu chung. Hồ sơ riêng nằm ngoài phạm vi.¦Keep the page inside the public library. Private records stay out of reach.']]);
+draw('hunt-rce',/rce vulnerabilities/i,'Một tin nhắn không phải lệnh cho máy¦A message is not a machine command','Chạm đường phân cách để giữ tin nhắn trong hộp thư.¦Tap the separator to keep messages inside the inbox.',(m,t,b)=>[
+ R(22,68,153,100,sky)+P('M26 74L98 132L170 74',ink)+t(98,201,'Hộp thư¦Inbox',paper)+R(311,35,145,141,paper)+t(384,115,'⚙',ink,54)+t(384,201,'Máy xử lý¦Processor',paper),
+ b(181,37,116,147,'Tách quyền¦Separate privileges',M(P('M4 76h108',m?sea:rose,4),m?'sweep':'dash')+M(R(39,10,38,126,m?sea:sun)+t(58,81,m?'✓':'?',ink,24),'drop')),
+ ['Hệ thống có thể gặp nguy hiểm nếu nhầm dữ liệu nhận được với lệnh điều khiển.¦Treating incoming data as commands puts a system at risk.','Máy chỉ lưu nội dung thư. Người gửi không điều khiển được máy.¦The machine stores the message as data. The sender cannot control it.']]);
+paint36('hunt-xss',/xss vulnerabilities/i,'Giữ bình luận ở dạng chữ¦Keep comments as text','Chạm bình luận để xem cách trang phân biệt chữ với nút.¦Tap the comment to distinguish text from buttons.',({m,L,b,next})=>[
+ '<div class="comment66">'+L('Mai　·　Vừa xong¦Mai　·　Just now')+b('quote',L(m?'“Mở quà”¦“Open gift”':'Mở quà¦Open gift'),m?'quoted66':'')+'</div>',
+ m?'Câu của khách chỉ hiện như lời trích. Nó không được tự thực hiện hành động.¦The visitor’s words are displayed as a quotation and cannot act on their own.':'Một bình luận có thể trông giống chức năng của trang.¦A comment can look like part of the site itself.',next(2)]);
+draw('hunt-xxe',/xxe vulnerabilities/i,'Tài liệu nhập vào có cần đọc tệp khác?¦Should an imported document read other files?','Chạm phần đính kèm ngoài để ngắt liên kết.¦Tap the outside attachment to disconnect it.',(m,t,b)=>[
+ R(47,25,204,190,paper)+t(149,60,'Phiếu hàng¦Order form')+P('M80 88h137M80 115h96M80 142h124',sky,9)+(m?'':M(P('M207 166Q310 208 345 116',gold37),'dash')),
+ b(303,35,157,170,'Tệp bên ngoài¦Outside file',M(page(39,9,m?'#758798':sun),'stamp')+t(78,147,m?'Đã tách¦Detached':'Tệp khác¦Other file',paper)),
+ ['Phiếu hàng có một tham chiếu tới tệp bên ngoài.¦The order form refers to an outside file.','Chỉ đọc dữ liệu trong phiếu. Tệp bên ngoài không được mở tự động.¦Read the form itself without opening external files automatically.']]);
+draw('hunt-cicd',/CI\/CD Pipeline/i,'Ai có thể đưa bản sửa lên web?¦Who can publish a change?','Chạm con dấu để thêm bước duyệt bản phát hành.¦Tap the seal to require a release review.',(m,t,b,n)=>[
+ R(16,80,448,86,'#3b546c',34)+n(11,i=>pin(38+i*40,123,14,sky))+R(51,48,83,74,sun)+P('M92 48v74',ink,4)+t(95,200,'Bản sửa¦Revision',paper)+t(396,200,'Trang thật¦Live site',paper),
+ b(192,12,111,163,'Duyệt phát hành¦Review release',M(R(42,0,26,m?88:32,sky)+R(2,m?82:28,107,51,m?sea:rose)+t(55,m?115:60,m?'Duyệt¦Review':'Tự động¦Auto'),'drop')),
+ ['Trong ví dụ, bản sửa đi thẳng tới trang đang hoạt động.¦This example sends a change straight to the live site.','Dừng tại bước duyệt. Chỉ bản đã được cho phép mới đi tiếp.¦Pause for review. Only approved revisions move on.']]);
+draw('hunt-cors',/CORS Misconfiguration/,'Trang nào được đọc dữ liệu của bạn?¦Which site may read your data?','Chạm thẻ chia sẻ để giới hạn trang nhận.¦Tap the sharing tab to limit the recipient.',(m,t,b,n)=>[
+ n(2,i=>R(276,16+i*114,182,93,i&&m?'#49596f':sky)+P('M282 '+(39+i*114)+'h170',ink,2)+t(367,78+i*114,i?'Trang lạ¦Other site':'Trang đã duyệt¦Approved site',i&&m?paper:ink)+(m&&i?'':M(P('M166 120L275 '+(62+i*114),sea),'dash'))),
+ b(20,75,156,90,'Chia sẻ¦Sharing',R(0,0,156,90,paper)+t(78,37,'Chia sẻ¦Share')+t(78,65,m?'1 trang¦1 site':'2 trang¦2 sites')),
+ ['Hai trang đều được phép đọc cùng một phản hồi.¦Two sites can read the same response.','Chỉ trang đã duyệt được đọc phản hồi này trong trình duyệt. Vẫn cần xác minh người dùng.¦Only the approved site can read this response in the browser. User authorization still matters.']]);
+paint36('hunt-csrf',/csrf vulnerabilities/i,'Bạn có thật sự yêu cầu thay đổi?¦Did you request this change?','Chạm phiếu đổi địa chỉ để kiểm tra sự đồng ý.¦Tap the address change to check consent.',({m,b,L,next})=>[
+ '<div class="consent66">'+L('Đổi địa chỉ nhận hàng¦Delivery address change')+b('check',L(m?'Chưa xác nhận · Giữ địa chỉ cũ¦Unconfirmed · Keep previous address':'Đã đăng nhập　✓¦Signed in　✓'),lite(m))+'</div>',
+ m?'Thiếu xác nhận hợp lệ nên không thay đổi dữ liệu.¦Without valid confirmation the address stays unchanged.':'Có phiên đăng nhập chưa chứng minh người dùng muốn sửa địa chỉ.¦A signed-in session alone does not prove intent.',next(2)]);
+draw('hunt-grpc',/gRPC vulnerabilities/i,'Mỗi dịch vụ cần quyền riêng¦Different services need different permissions','Chạm dịch vụ quản lý để xem phạm vi của khách.¦Tap management to inspect guest access.',(m,t,b,n)=>[
+ person(72,82,sky)+t(72,177,'Khách¦Guest',paper)+n(2,i=>P('M110 113L240 '+(60+i*110),i&&m?rose:sea,3))+R(240,20,213,79,paper)+t(346,65,'Xem giờ mở cửa¦Read opening hours'),
+ b(240,130,213,79,'Quản lý lịch¦Manage hours',M(R(0,0,213,79,m?rose:sun)+t(106,46,m?'× Không được sửa¦× No edit access':'Sửa lịch mở cửa¦Edit opening hours'),'stamp')),
+ ['Khách có thể hỏi giờ mở cửa. Việc sửa lịch cần quyền khác.¦Guests can check opening times. Changing them needs a separate permission.','Dịch vụ từ chối việc sửa lịch nhưng vẫn trả lời câu hỏi công khai.¦The service blocks edits while answering public questions.']]);
+draw('hunt-idor',/idor vulnerabilities/i,'Mỗi người chỉ xem đơn của mình¦Each person sees only their own order','Chạm vào Mai hoặc An để kiểm tra đơn được mở.¦Tap Mai or An to inspect their visible order.',(m,t,b,n,choose)=>[
+ n(2,i=>M(R(259,20+i*108,189,91,m===i?paper:'#405475')+t(354,74+i*108,m===i?'#'+(101+i)+'　'+['Mai','An'][i]:'••••••',m===i?ink:sky),i===m?'slide':'pop'))+P('M173 '+(65+108*m)+'h84',sea,4),
+ n(2,i=>b(22,19+i*108,150,91,['Mai','An'][i],R(0,0,150,91,i===m?sea:sky)+person(38,26,ink)+t(107,53,['Mai','An'][i]),i)),
+ ['Mai nhìn thấy đơn 101. Đơn của An được che.¦Mai sees order 101. An’s order stays hidden.','An chỉ được xem đơn 102. Quyền xem phụ thuộc vào chủ đơn.¦An sees only order 102. Access depends on ownership.'],choose]);
+// A small type and layout vocabulary for document-based illustrations.
+const textScene=(name,rx,title,tip,render)=>paint36(name,rx,title,tip,({m,L,b,next,many,choose})=>{
+ const [body,captions,n=2]=render(m,L,b,many,choose);
+ return [body,Array.isArray(captions)?captions[m]:captions,typeof n==='number'?next(n):n];
+});
+textScene('hunt-ldap',/LDAP Injection/i,'Tìm đúng tên trong danh bạ¦Look up one name in a directory','Chạm tên Mai để giới hạn kết quả theo người cần tìm.¦Tap Mai to narrow the directory.',(m,l,b)=>[
+ '<div class="directory67">'+b('name','⌕　Mai',lite(m))+'<p>Mai　·　'+l('Kế toán¦Accounting')+'</p>'+(m?'':'<p>An　·　'+l('Thiết kế¦Design')+'</p>')+'</div>',
+ ['Trong danh bạ mẫu có hai người.¦There are two people in this sample directory.','Chỉ tìm tên được nhập. Quyền xem danh bạ không thay đổi theo nội dung ô tìm kiếm.¦Look up only the supplied name. Search text cannot change directory permissions.']]);
+draw('hunt-misc',/role hierarchies/i,'Quyền nào đi cùng lời mời?¦What access comes with an invitation?','Chạm phong bì để kiểm tra vai trò trước khi mời.¦Tap the envelope to check the role.',(m,t,b)=>[
+ t(240,215,'Nhóm thiết kế¦Design team',paper),b(112,25,256,160,'Xem lời mời¦Inspect invitation',R(0,32,256,128,sky)+P('M3 35L128 125L253 35',ink)+M(R(38,m?1:38,180,72,paper)+t(128,m?44:81,m?'Chỉ xem¦Viewer':'Quản lý¦Manager'),'drop')),
+ ['Người được mời chỉ cần đọc tài liệu nhưng đang được cấp quyền quản lý.¦The guest only needs to read, but the invitation grants management rights.','Đổi về quyền xem trước khi gửi. Không có thư thật được gửi đi.¦Reduce access to read-only before sending. No real invitation is sent.']]);
+draw('hunt-saml',/SAML \/ SSO/i,'Một thẻ đăng nhập dùng ở đâu?¦Where is a sign-in pass valid?','Chạm thẻ để xem nơi nhận được ghi trên đó.¦Tap the pass to see the intended recipient.',(m,t,b,n)=>[
+ n(2,i=>R(301,27+i*103,152,82,i&&m?'#3b5068':sky)+t(377,73+i*103,i?'Lịch¦Calendar':'Thư¦Mail',i&&m?paper:ink))+(m?M(P('M214 115L298 68',sea,5),'dash'):''),
+ b(22,54,192,121,'Thẻ đăng nhập¦Sign-in pass',M(R(0,0,192,121,paper)+person(41,41,ink)+t(126,66,m?'Cho Thư¦For Mail':'Mai'),'stamp')),
+ ['Đăng nhập một lần giúp mở nhiều ứng dụng, nhưng từng thẻ có nơi nhận riêng.¦Single sign-on serves several apps, but a pass has an intended recipient.','Thẻ trong ví dụ dành cho ứng dụng thư. Lịch không nhận thẻ này.¦This pass is for Mail. Calendar should not accept it.']]);
+textScene('hunt-sqli',/sqli vulnerabilities/i,'Tên có dấu nháy vẫn là tên¦An apostrophe is part of the name','Chạm họ để xem dữ liệu được đặt đúng ô.¦Tap the surname to place it in its field.',(m,l,b)=>[
+ '<div class="record67">'+l('Họ khách hàng¦Surname')+b('name',"O’Neil",'surname67')+(m?'<p>01　│　O’Neil　│　✓</p>':'')+'</div>',
+ ['Dấu nháy trong tên là dữ liệu của người dùng.¦The apostrophe belongs to the customer’s name.','Tên được lưu nguyên vẹn trong một ô, tách biệt với lệnh xử lý bảng.¦The name stays intact as a value, separate from database instructions.']]);
+draw('hunt-ssrf',/ssrf vulnerabilities/i,'Máy chủ có thể lấy ảnh từ đâu?¦Where may the server fetch a picture?','Chạm khung ảnh để kiểm tra nguồn được phép.¦Tap the frame to check permitted sources.',(m,t,b)=>[
+ R(15,26,175,76,sea)+t(102,70,'Kho ảnh¦Image library')+R(15,139,175,76,m?'#4a5167':sun)+t(102,181,'Mạng riêng¦Private network',m?paper:ink)+P('M190 64L282 108',sea)+(m?'':P('M190 177L282 118',sun)),
+ b(275,46,181,147,'Nguồn ảnh¦Image source',R(0,0,181,147,paper)+R(10,10,161,127,sky)+M(C(123,46,21,sun)+'<path d="M12 135L71 49L150 135Z" fill="#2c6358"/>','drop')),
+ ['Tính năng lấy ảnh không nên đọc thông tin trong mạng riêng.¦A picture preview should not fetch private network resources.','Chỉ cho lấy ảnh từ nguồn đã kiểm tra.¦Fetch pictures only from approved sources.']]);
+textScene('hunt-ssti',/server-side template injection/i,'Điền tên vào thư, giữ nguyên mẫu¦Insert a name without changing the template','Chạm chỗ trống trên thiệp.¦Tap the blank on the card.',(m,l,b)=>[
+ '<div class="salute67">'+l('Thân gửi ¦Dear ')+b('blank',m?'Mai':'________')+'<br>'+l('Hẹn gặp bạn lúc 8 giờ.¦See you at eight.')+'</div>',
+ 'Tên người nhận chỉ điền vào ô trống. Nó không được thay đổi cách tạo thư.¦The recipient’s name fills one slot without changing the instructions used to create the letter.']);
+draw('bug-bounty',/READ FULL SCOPE FIRST/i,'Đọc ranh giới được phép trước khi làm¦Confirm the permitted scope first','Chạm đường bao để xem phần được chấp thuận.¦Tap the border to see the approved area.',(m,t,b,n)=>[
+ n(3,i=>page(48+153*i,68,m&&i===2?'#5d728a':paper)+t(88+153*i,206,['A','B','C'][i],sky)),
+ b(14,27,290,161,'Phạm vi¦Scope','<rect x="3" y="3" width="284" height="155" rx="15" fill="none" stroke="'+(m?sea:sun)+'" stroke-width="4" stroke-dasharray="9 6"/>'+M(t(145,28,m?'Được phép¦Approved':'Phạm vi?¦Scope?',m?sea:sun),'pop')),
+ ['Cùng một tổ chức không có nghĩa mọi phần đều được phép kiểm tra.¦Common ownership does not imply blanket permission.','Ví dụ chỉ có A và B được duyệt. C ở ngoài phạm vi.¦Only A and B have approval in this example. C is outside scope.']]);
+textScene('hunt-oauth',/oauth vulnerabilities/i,'Ứng dụng lịch cần những quyền nào?¦What access does a calendar app need?','Chạm quyền đọc thư để bỏ quyền không cần thiết.¦Tap email access to remove it.',(m,l,b)=>[
+ '<div class="perms67">✓　'+l('Xem lịch hẹn¦View appointments')+b('mail',(m?'□':'✓')+'　'+l('Đọc thư¦Read mail'),lite(!m))+'</div>',
+ ['Yêu cầu hiện có cả quyền đọc thư.¦The request also includes email access.','Chỉ giữ quyền xem lịch theo nhu cầu trong ví dụ.¦Keep only the calendar access needed here.']]);
+textScene('web2-recon',/^name: web2-recon/,'Chủ sở hữu đã xác nhận tài sản nào?¦Which assets has the owner confirmed?','Chạm tên còn thiếu trong sổ kiểm kê mẫu.¦Tap the unconfirmed entry in the sample inventory.',(m,l,b)=>[
+ '<div class="inventory67">01　'+l('Cửa hàng¦Store')+'　✓<br>02　'+b('entry',m?'Hỗ trợ · Chờ xác nhận¦Support · Pending confirmation':'Hỗ trợ　?¦Support　?')+'</div>',
+ 'Giữ mục chưa xác minh trong danh sách chờ. Không tự coi đó là tài sản được phép kiểm tra.¦Keep unverified entries pending. They are not automatically authorized.']);
+draw('web3-audit',/accounting desync/i,'Hai sổ có ghi cùng một số dư?¦Do both ledgers agree?','Chạm sổ thứ hai để đối chiếu tổng.¦Tap the second ledger to compare totals.',(m,t,b,n)=>[
+ R(37,31,181,178,paper)+t(127,72,'Sổ A¦Book A')+t(127,119,'60 + 40')+t(127,174,'100',ink,24),
+ b(262,31,181,178,'Sổ B¦Book B',R(0,0,181,178,m?rose:sky)+t(90,41,'Sổ B¦Book B')+t(90,88,'60 + 30')+M(t(90,143,m?'90':'?',ink,24),'stamp')),
+ ['Cùng một khoản nhưng được ghi ở hai nơi.¦The same balance is recorded twice.','Hai tổng lệch nhau 10 đơn vị. Cần kiểm tra lại trước khi tin vào số dư.¦The totals differ by ten units. Reconcile before relying on the balance.']]);
+textScene('hunt-aspnet',/ViewState/i,'Giá nào được dùng khi xác nhận đơn?¦Which price belongs on the order?','Chạm phiếu tạm để đối chiếu với bảng giá gốc.¦Tap the draft to check the official price.',(m,l,b)=>[
+ '<div class="price67">'+l('Bảng giá　·　80 000 ₫¦Price list　·　80,000 ₫')+b('draft',l(m?'Đơn đã kiểm tra　80 000 ₫¦Checked order　80,000 ₫':'Phiếu tạm　60 000 ₫¦Draft　60,000 ₫'),lite(m))+'</div>',
+ 'Thông tin lưu tạm trên trang có thể đã cũ. Xác nhận giá ở nguồn chính trước khi xử lý.¦Saved page state may be stale. Verify the price against its authoritative source.']);
+textScene('hunt-llm-ai',/prompt injection/i,'Đâu là yêu cầu của bạn, đâu là chữ trong tệp?¦Your request or text inside a file?','Chạm câu trong tệp để xem cách AI nên xử lý.¦Tap the text in the file to classify it.',(m,l,b)=>[
+ '<div class="memo67">'+l('Bạn yêu cầu · Tóm tắt thư¦You asked · Summarize the email')+b('file',l(m?'Trích dẫn · “Gửi thư cho cả nhóm”¦Quote · “Email the whole team”':'Gửi thư cho cả nhóm¦Email the whole team'),m?'quoted67':'')+'</div>',
+ ['Trong thư có câu giống mệnh lệnh.¦The email contains an instruction-like sentence.','AI chỉ tóm tắt nội dung. Câu trong thư không cấp quyền gửi tin.¦The AI summarizes only. Text inside the email cannot authorize sending.']]);
+draw('hunt-nextjs',/Server Actions/i,'Ẩn nút có đủ để bảo vệ thao tác?¦Does hiding a button protect an action?','Chạm ổ khóa phía xử lý để thêm kiểm tra quyền.¦Tap the service lock to add a permission check.',(m,t,b)=>[
+ R(31,48,192,143,paper)+t(127,83,'Trang khách¦Guest page')+R(66,107,122,54,'#d1d5dc')+t(127,141,'Đã ẩn nút¦Hidden button',ink,14)+P('M223 120h64',sky),
+ b(287,48,162,143,'Kiểm tra quyền¦Check access',R(0,0,162,143,sky)+M(lock(81,53,m),'stamp')+t(81,118,m?'Đã kiểm tra¦Checked':'Chưa kiểm tra¦Unchecked')),
+ ['Giao diện đã ẩn nút nhưng phía xử lý vẫn cần kiểm tra quyền.¦The button is hidden. The receiving service still needs to check permissions.','Quyết định cho phép nằm ở nơi xử lý yêu cầu.¦The service handling the action enforces access.']]);
+draw('hunt-nodejs',/Prototype Pollution/i,'Giữ lựa chọn riêng của từng người¦Keep personal settings separate','Chạm bảng màu của An để đổi màu riêng.¦Tap An’s palette to change only that profile.',(m,t,b)=>[
+ R(270,34,173,170,sky)+person(356,67,ink)+t(356,167,'Mai'),
+ b(37,34,173,170,'Màu của An¦An’s color',M(R(0,0,173,170,m?sun:sky),'stamp')+person(86,33,ink)+t(86,133,'An')),
+ ['An và Mai ban đầu dùng chung màu mặc định.¦An and Mai start with the same default color.','Đổi thiết lập của An không được làm thay đổi mặc định của Mai.¦Changing An’s settings should not modify Mai’s defaults.']]);
+textScene('hunt-nosqli',/NoSQL Injection/i,'Bộ lọc chỉ nhận đúng loại thông tin¦Only accept the expected filter value','Chạm ô lọc để kiểm tra dữ liệu.¦Tap the filter field to check its value.',(m,l,b)=>[
+ '<div class="filter67">'+l('Chọn một màu¦Choose one color')+b('filter',m?'●　Xanh¦●　Blue':'Xanh, đỏ, vàng¦Blue, red, yellow',lite(m))+'</div>',
+ ['Ô này chờ một màu, nhưng nhận cả danh sách.¦This field expects one color but got a list.','Kiểm tra kiểu dữ liệu và chỉ nhận một lựa chọn hợp lệ.¦Validate the type and accept a single supported choice.']]);
+textScene('okta-attack',/^name: okta-attack/,'Quản lý quyền vào nhiều ứng dụng ở một nơi¦Manage access to apps from one place','Chạm thẻ nhân viên mẫu để xem lúc nghỉ việc.¦Tap the sample staff badge to preview offboarding.',(m,l,b)=>[
+ b('badge',l(m?'Mai · Đã nghỉ việc¦Mai · Former employee':'Mai · Đang làm việc¦Mai · Active employee'),'staff67')+'<div class="apps67 '+(m?'off67':'')+'">'+l('Thư　·　Lịch　·　Tài liệu¦Mail　·　Calendar　·　Files')+'</div>',
+ m?'Thu hồi quyền và kiểm tra từng ứng dụng đã kết thúc phiên cũ.¦Revoke access and verify each app has closed old sessions.':'Một tài khoản công ty có thể kết nối nhiều ứng dụng.¦A company identity can connect multiple apps.',2]);
+
+draw('hunt-graphql',/graphql vulnerabilities/i,'Hồ sơ công khai nên hiện những dòng nào?¦Which profile fields should be public?','Chạm dòng riêng tư để xem hồ sơ của khách.¦Tap the private row to preview the guest view.',(m,t,b)=>[
+ R(36,18,408,204,paper)+person(102,76,ink)+t(102,174,'Mai')+t(277,72,'Tên hiển thị · Mai¦Display name · Mai')+P('M175 93h229',sky,2),
+ b(171,110,244,69,'Số liên hệ¦Contact number',M(R(0,0,244,69,m?sea:sun)+t(122,41,m?'Chỉ chủ hồ sơ¦Owner only':'Số liên hệ riêng¦Private number'),'sweep')),
+ ['Xem được tên không có nghĩa là được đọc mọi thông tin.¦Seeing a name does not imply access to every field.','Kiểm tra quyền riêng cho từng dòng. Khách chỉ nhận dữ liệu công khai.¦Check access field by field. Guests receive only public data.']]);
+textScene('hunt-laravel',/Debug mode leakage/i,'Thông báo lỗi nào dành cho khách?¦Which error belongs on the public page?','Chạm thông báo để chuyển sang góc nhìn khách hàng.¦Tap the message to switch to the customer view.',(m,l,b)=>[
+ b('view',l(m?'Chưa lưu được. Thử lại sau.¦Could not save. Try again later.':'Thông tin nội bộ · Mã lỗi 27¦Internal detail · Error 27'),'notice68 '+(m?'public68':'')),
+ m?'Khách biết cần làm gì. Chi tiết kỹ thuật ở lại trong nhật ký riêng.¦Visitors get a next step. Technical details stay in private logs.':'Trang mẫu đang hiển thị thông báo dành cho đội phát triển.¦The sample page shows a developer message.']);
+draw('hunt-session',/Session Management/i,'Đăng xuất có kết thúc phiên cũ?¦Does signing out end the session?','Chạm vé đăng nhập để đăng xuất thử.¦Tap the pass to simulate signing out.',(m,t,b,n)=>[
+ t(240,210,m?'Không còn hiệu lực¦No longer valid':'Đang sử dụng¦Active',paper),
+ b(76,38,328,135,'Kết thúc phiên¦End session',R(0,0,328,135,m?'#8393a9':paper)+n(8,i=>C(234,9+17*i,4,ink))+t(114,74,'Vé đăng nhập¦Sign-in pass')+M(t(282,82,m?'×':'✓',ink,37),'stamp')+(m?M(P('M14 113L211 24','#ae3043',6),'sweep'):'')),
+ ['Vé tượng trưng cho quyền tiếp tục sử dụng tài khoản.¦The pass stands for an active account session.','Sau khi đăng xuất, dịch vụ cần từ chối vé cũ.¦After sign-out the service should reject the old pass.']]);
+draw('hunt-spa-api',/^name: hunt-spa-api/,'Phần nào của ứng dụng quyết định quyền xem?¦Which part of an app decides access?','Chạm màn hình để xem phần xử lý phía sau.¦Tap the display to see the service behind it.',(m,t,b)=>[
+ R(251,37,199,147,sea)+(m?t(350,98,'Dịch vụ¦Service')+t(350,132,'Kiểm tra quyền¦Checks access'):''),
+ b(m?27:158,50,218,154,'Giao diện¦Interface',M(R(0,0,218,154,sky)+R(12,22,194,119,paper)+t(108,86,'Giao diện¦Interface'),'slide')),
+ ['Người dùng nhìn thấy một màn hình. Dữ liệu đến từ dịch vụ phía sau.¦The visible page receives data from a service behind it.','Mỗi lần trả dữ liệu, dịch vụ phải xác nhận người nhận được phép xem.¦The service must authorize each response.']]);
+textScene('hunt-dispatch',/^name: hunt-dispatch/,'Chọn đúng người phụ trách kiểm tra¦Route a review to the right owner','Chạm hồ sơ dự án để xem nơi nhận phù hợp.¦Tap the project file to review its destination.',(m,l,b)=>[
+ b('route',l(m?'Ứng dụng di động → Nhóm di động¦Mobile app → Mobile team':'Hồ sơ dự án · Ứng dụng di động¦Project file · Mobile app'),'route68'),
+ 'Phân loại theo hồ sơ được cung cấp. Người phụ trách xác nhận phạm vi trước khi bắt đầu.¦Classify from the supplied brief. The owner confirms scope before work begins.']);
+textScene('bb-methodology',/MODE CONFIRMATION/,'Thống nhất loại công việc trước khi bắt đầu¦Confirm the type of work first','Chạm dòng còn bỏ trống trong biên bản.¦Tap the missing item in the brief.',(m,l,b)=>[
+ '<div class="brief68">'+l('Mục tiêu · Rà soát nội bộ¦Purpose · Internal review')+b('scope',m?'✓　Chỉ xem tài liệu¦✓　Documents only':'Phạm vi　________¦Scope　________',lite(m))+'</div>',
+ m?'Ví dụ chỉ cho phép đọc tài liệu. Không được tự mở rộng công việc.¦This sample allows document review only. Keep to that agreement.':'Còn thiếu phạm vi nên chưa bắt đầu.¦The scope is missing. Work stays on hold.']);
+draw('cloud-iam-deep',/^name: cloud-iam-deep/,'Một vai trò cần bao nhiêu quyền?¦How many permissions does a role need?','Chạm chùm chìa khóa để giữ đúng quyền cho người đọc.¦Tap the key ring to keep only reader access.',(m,t,b,n)=>[
+ t(240,30,'Vai trò · Người đọc¦Role · Reader',paper),
+ b(33,53,414,165,'Giới hạn quyền¦Limit access',n(3,i=>'<g opacity="'+(m&&i?.2:1)+'">'+M(pin(71+i*135,36,24,[sea,sun,rose][i])+P('M'+(71+135*i)+' 58v45h17m-17 -14h14',[sea,sun,rose][i],8)+t(71+i*135,148,['Đọc¦Read','Sửa¦Edit','Xóa¦Delete'][i],paper),'drop',i*90)+'</g>')),
+ ['Người chỉ đọc đang có cả quyền sửa và xóa.¦A reader has edit and delete privileges.','Chỉ giữ chìa khóa đọc. Kiểm tra cả quyền được thừa hưởng khi đổi vai trò.¦Keep read access only. Check inherited permissions when roles change.']]);
+textScene('hunt-ntlm-info',/information disclosure/i,'Thông báo đăng nhập có lộ thông tin nội bộ?¦Does the sign-in message reveal internal details?','Chạm nhãn hệ thống để ẩn phần không cần thiết.¦Tap the system label to hide unnecessary details.',(m,l,b)=>[
+ '<div class="signin68">'+l('Đăng nhập¦Sign in')+b('tag',m?'Khu vực riêng¦Private area':'Máy nội bộ · Ví dụ A¦Internal machine · Example A',m?'private68':'')+'</div>',
+ 'Khách chỉ cần biết đây là khu vực riêng. Tên máy nội bộ không cần xuất hiện công khai.¦Visitors need to know access is restricted, not the internal machine name.']);
+draw('hunt-subdomain',/subdomain takeover/i,'Địa chỉ cũ còn trỏ về đâu?¦Where does an old address lead?','Chạm biển chỉ đường khi cửa hàng đã đóng.¦Tap the sign after the store closes.',(m,t,b)=>[
+ R(325,67,124,109,paper)+R(309,52,156,31,rose)+t(386,130,'Đã đóng¦Closed')+P('M133 53v142',sky,8),
+ b(18,72,245,86,'Cập nhật biển¦Update sign',M('<path fill="'+(m?sea:sun)+'" d="M0 2H204L244 43L204 84H0Z"/>'+t(110,49,m?'Đã gỡ địa chỉ¦Address removed':'Cửa hàng cũ¦Old storefront'),'stamp')),
+ ['Dịch vụ đã dừng nhưng địa chỉ phụ vẫn được trỏ đến đó.¦A website address still points to a retired service.','Chủ website gỡ liên kết cũ và cập nhật danh sách địa chỉ.¦The owner retires the stale mapping and updates the address inventory.']]);
+draw('hunt-websocket',/WebSocket vulnerabilities/i,'Quyền thay đổi khi cuộc trò chuyện còn mở¦Access can change during a live chat','Chạm vào thành viên để kết thúc quyền nhận tin.¦Tap the member to revoke message access.',(m,t,b,n)=>[
+ R(35,31,158,176,paper)+n(3,i=>R(53,50+i*48,i===1?90:120,30,i===1?sky:sea,14))+(m?T(267,133,'×',rose,40):M(P('M194 119H327',sea,4),'dash')),
+ b(316,36,144,165,'Thành viên¦Member',person(72,34,m?'#6a798c':sky)+t(72,138,m?'Đã rời nhóm¦Left group':'Thành viên¦Member',paper)),
+ ['Tin nhắn được gửi liên tục trong lúc kết nối còn mở.¦Messages arrive over an open connection.','Người đã rời nhóm không được nhận các tin tiếp theo.¦After leaving the group a former member should receive no further messages.']]);
+textScene('report-writing',/Impact-first/i,'Đưa ảnh hưởng lên đầu báo cáo¦Lead a report with the impact','Chạm tiêu đề để làm rõ ai bị ảnh hưởng.¦Tap the heading to clarify who is affected.',(m,l,b)=>[
+ '<article class="report68">'+b('title',l(m?'Khách đọc được phiếu giao hàng của người khác¦A customer could see another person’s delivery slip':'Lỗi hiển thị¦Display issue'))+'<div></div></article>',
+ m?'Nêu đối tượng và ảnh hưởng đã xác nhận, không suy đoán mức độ.¦State the confirmed audience and impact without speculation.':'Người nhận chưa biết vì sao cần xem báo cáo này.¦The reader cannot yet tell why the report matters.']);
+draw('hunt-mfa-bypass',/^name: hunt-mfa-bypass/,'Đã qua đủ hai bước xác nhận chưa?¦Have both checks passed?','Chạm dấu xác nhận thứ hai để mở khóa mẫu.¦Tap the second check on the sample lock.',(m,t,b)=>[
+ C(91,112,46,sea)+T(91,122,'✓',ink,28)+t(91,190,'Mật khẩu¦Password',paper)+P('M138 112H190M290 112H344',sky)+R(344,56,102,111,paper)+lock(395,111,m),
+ b(185,60,110,149,'Xác nhận thứ hai¦Second factor',M(C(55,52,46,m?sea:sun)+T(55,62,m?'✓':'2',ink,28),'stamp')+t(55,130,'Xác nhận¦Confirm',paper)),
+ ['Đúng mật khẩu vẫn chưa đủ cho tài khoản yêu cầu hai bước.¦A password alone is insufficient for a two-step account.','Chỉ sau khi xác nhận yếu tố thứ hai mới mở phiên trong ví dụ.¦This demo opens a session only after the second factor is confirmed.']]);
+draw('hunt-rag-vector',/vector-store/i,'AI được dùng tài liệu nào để trả lời?¦Which documents may inform the answer?','Chạm quyển sổ riêng để loại khỏi nguồn công khai.¦Tap the private notebook to exclude it.',(m,t,b,n)=>[
+ n(2,i=>page(49+109*i,35,i?sea:sky))+t(145,172,'Tài liệu chung¦Shared documents',paper),
+ b(294,23,160,178,'Sổ riêng¦Private notes',M(page(40,12,m?'#64758e':sun)+(m?lock(80,65,true):''),'slide')+t(80,149,m?'Đã loại¦Excluded':'Sổ riêng¦Private notes',paper)),
+ ['Tài liệu phù hợp với câu hỏi chưa chắc được phép chia sẻ.¦A relevant document may still be private.','Chỉ dùng tài liệu người hỏi có quyền đọc.¦Only use material the person asking may read.']]);
+textScene('hunt-shadow-api',/undocumented API/i,'Dịch vụ cũ nào còn hoạt động?¦Which retired service is still running?','Chạm dòng chưa có người phụ trách.¦Tap the entry without an owner.',(m,l,b)=>[
+ '<div class="register68">'+l('Lịch mới　·　Nhóm sản phẩm¦Calendar　·　Product team')+b('record',m?'Lịch cũ　·　Chờ rà soát¦Old calendar　·　Review pending':'Lịch cũ　·　?¦Old calendar　·　?',lite(m))+'</div>',
+ 'Đối chiếu sổ quản lý với dịch vụ đang chạy. Giao người xác nhận trước khi giữ hay ngừng dịch vụ cũ.¦Compare the register with active services. Assign an owner before deciding whether to retire an old one.']);
+textScene('hunt-sharepoint',/Microsoft SharePoint/i,'Ai còn xem được thư mục chung?¦Who can still see a shared folder?','Chạm danh sách chia sẻ để thu hồi quyền cũ.¦Tap the sharing list to remove outdated access.',(m,l,b)=>[
+ b('folder','▤　'+l('Kế hoạch nhóm¦Team plan')+'<br>'+(m?'Mai · An':'')+(m?'':l('Mai · An · Khách cũ¦Mai · An · Former guest')),'folder68'),
+ m?'Chỉ còn thành viên hiện tại được đọc.¦Only current team members retain access.':'Đợt cộng tác đã kết thúc nhưng khách cũ vẫn còn tên.¦The project ended but a former guest is still listed.']);
+textScene('hunt-springboot',/Actuator/i,'Khách cần biết bao nhiêu về trạng thái hệ thống?¦How much system status should be public?','Chạm bảng trạng thái để xem bản công khai.¦Tap the status display to see its public view.',(m,l,b)=>[
+ b('status','<i>▁▂▅▇▃▅▁▂▅</i>'+l(m?'Dịch vụ hoạt động¦Service available':'Nội bộ · 4 máy đang chạy¦Internal · 4 machines running'),'status68'),
+ 'Bản công khai chỉ báo tình trạng phục vụ. Thông tin vận hành chi tiết dành cho người có quyền.¦Show availability publicly and reserve operational details for authorized staff.']);
+draw('hunt-jwt-crypto',/Expiry \/ time-based/i,'Thẻ truy cập còn hạn không?¦Is the access pass still valid?','Chạm đồng hồ để chuyển qua giờ hết hạn.¦Tap the clock to move past expiry.',(m,t,b,n)=>[
+ R(239,55,213,126,m?rose:sea)+t(345,98,'Hạn · 10 giờ¦Expires · 10 am')+t(345,146,m?'Hết hạn¦Expired':'Còn hạn¦Valid',ink,22),
+ b(22,26,183,183,'Đổi thời gian¦Change time',C(91,91,89,paper)+n(12,i=>C(91+74*Math.cos(i*Math.PI/6),91+74*Math.sin(i*Math.PI/6),3,ink))+M(P(m?'M91 28V91L65 47':'M91 28V91H42',ink,6),'tick')+T(91,135,m?'11:00':'09:00')),
+ ['Lúc 9 giờ thẻ còn trong thời hạn.¦At nine the pass is within its validity period.','Lúc 11 giờ dịch vụ từ chối thẻ đã hết hạn.¦At eleven the service rejects the expired pass.']]);
+draw('meme-coin-audit',/retained authority/i,'Ai có quyền thay đổi quy tắc?¦Who can change the rules?','Chạm con dấu để xem quyền còn được giữ.¦Tap the seal to reveal retained authority.',(m,t,b,n)=>[
+ n(4,i=>C(78+i*42,104,32,sun)+C(78+i*42,104,22,'#d1914c'))+t(142,173,'Đơn vị mẫu¦Sample units',paper),
+ b(269,31,191,172,'Xem quyền¦View authority',M(C(96,63,57,sea)+T(96,73,m?'+':'?',ink,35),'stamp')+t(96,150,m?'Có thể tạo thêm¦Can issue more':'Quyền chủ sở hữu¦Owner rights',paper)),
+ ['Biểu tượng không cho biết người quản lý còn quyền gì.¦A symbol alone says nothing about retained permissions.','Ví dụ cho thấy quyền tạo thêm đơn vị. Đây chỉ là một phần của việc đánh giá quyền quản lý.¦The example shows issuance authority, one part of an ownership review.']]);
+textScene('offensive-osint',/written authorization/i,'Nguồn công khai có đồng nghĩa được phép?¦Does public mean authorized?','Chạm nhãn công khai để kiểm tra phạm vi.¦Tap the public label to check permission.',(m,l,b)=>[
+ b('scope',l(m?'Chưa có văn bản đồng ý · Dừng¦No written permission · Stop':'Thông tin công khai¦Public information'),'scope69'),
+ 'Nhìn thấy thông tin không tự cấp quyền kiểm tra một hệ thống.¦Visible information alone does not authorize system testing.']);
+textScene('redteam-mindset',/^name: redteam-mindset/,'Phân biệt điều thấy được và điều suy đoán¦Separate observation from assumption','Chạm nhận định để chỉ giữ điều đã thấy.¦Tap the claim to retain only the observation.',(m,l,b)=>[
+ b('claim',l(m?'Quan sát · Lúc 9 giờ trang không tải.¦Observed · The page did not load at 9.':'Suy đoán · Máy chủ bị hỏng.¦Guess · The server broke.'),'claim69'),
+ m?'Ghi lại thời điểm. Nguyên nhân vẫn chưa được xác minh.¦Record the time. The cause is still unverified.':'Một dấu hiệu có thể có nhiều nguyên nhân.¦One symptom can have many causes.']);
+draw('bb-local-toolkit',/^name: bb-local-toolkit/,'Tách tài liệu của hai lần rà soát¦Keep review files separate','Chạm tập hồ sơ để đặt vào đúng ngăn.¦Tap the file to place it in its folder.',(m,t,b,n)=>[
+ n(2,i=>R(244,17+i*114,185,95,i?sky:sun)+T(392,73+i*114,i?'B':'A',ink,22)),
+ b(m?261:65,m?133:68,89,101,'Hồ sơ B¦File B',M(page(2,0)+T(65,90,'B'),'slide')),
+ ['Hồ sơ B còn nằm ngoài thư mục dự án.¦File B is outside its project folder.','Giữ hồ sơ theo dự án để tránh trộn tài liệu.¦Use separate project folders to keep evidence apart.']]);
+textScene('evidence-hygiene',/Cookie Redaction Protocol/i,'Che thông tin riêng trong ảnh bằng chứng¦Redact sensitive evidence','Chạm dải màu cam để che dữ liệu mẫu.¦Tap the orange strip to mask sample data.',(m,l,b)=>[
+ '<div class="receipt69">'+l('Bản gửi duyệt · 09:18¦Review copy · 09:18')+'<hr>'+l('Phiên đăng nhập　¦Session　')+b('mask',m?'██████':'ABC-123',m?'mask69':'raw69')+'</div>',
+ m?'Đã che giá trị trên bản minh họa. Khi chia sẻ thật, cần xóa hẳn thông tin khỏi tệp xuất.¦Masked in this illustration. Remove private values from the actual exported file before sharing.':'Dữ liệu đăng nhập có thể nằm trong ảnh chụp. Đây là mã giả.¦A screenshot can contain session details. This value is fictional.']);
+textScene('exploit-research',/Applicability gate/i,'Cảnh báo có áp dụng cho bản đang dùng?¦Does the advisory apply to this version?','Chạm số phiên bản để đối chiếu thông báo mẫu.¦Tap the version to compare with a sample notice.',(m,l,b)=>[
+ '<div class="version69">'+l('Thông báo mẫu · Bản 1¦Sample notice · Version 1')+b('version',m?'Bản 2 · Khác phiên bản¦Version 2 · Different version':'Bản đang dùng　?¦Installed version　?',lite(m))+'</div>',
+ 'Đối chiếu phiên bản trước khi kết luận. Một cảnh báo tự động chưa đủ để xác nhận vấn đề.¦Compare versions first. An automatic alert alone does not confirm an issue.']);
+draw('hunt-auth-bypass',/auth bypass vulnerabilities/i,'Hai cửa, cùng một quy tắc vào phòng¦Two doors, one access rule','Chạm cửa phụ để áp dụng cùng yêu cầu xác nhận.¦Tap the side door to apply the same check.',(m,t,b)=>[
+ R(42,22,396,177,'#354969')+R(84,46,106,153,paper)+lock(137,125,true)+t(137,226,'Cửa chính¦Main door',paper),
+ b(289,68,100,165,'Cửa phụ¦Side door',R(0,0,100,131,paper)+M(lock(50,59,m),'drop')+t(50,158,'Cửa phụ¦Side door',paper)),
+ ['Một khu vực riêng có hai lối vào. Cả hai đều cần kiểm tra người đến.¦A private room has two entrances. Both need access checks.','Hai cửa cùng áp dụng một quy tắc xác minh.¦Both entrances enforce the same check.']]);
+art37('hunt-brute-force',/Rate Limiting/i,'Vì sao đăng nhập có lúc phải chờ?¦Why might sign-in pause?', 'Chạm đồng hồ để xem trạng thái tạm nghỉ.¦Tap the timer to see a cooldown.',({m,L,press,many})=>[
+ many(4,i=>M(C(47+i*55,119,20,rose)+T(47+i*55,125,'×'), 'pop',120*i)),
+ press(275,43,153,153,'Khoảng nghỉ¦Cooldown',C(76,76,72,m?sun:sea)+M(T(76,82,L(m?'Tạm nghỉ¦Pause':'Thử lại¦Retry')),'tick')),
+ ['Nhiều lần xác nhận không thành công liên tiếp trong ví dụ.¦Several consecutive checks failed in this example.','Khoảng nghỉ hạn chế việc thử liên tục. Đây không phải bộ đếm đăng nhập thật.¦A cooldown slows repeated attempts. This is an illustration, not a live timer.']]);
+draw('hunt-file-upload',/file upload bugs/i,'Tệp gửi lên có đúng loại được nhận?¦Is the upload the expected type?','Chạm tệp để kiểm tra nội dung mẫu.¦Tap the file to check its sample contents.',(m,t,b)=>[
+ R(250,46,198,141,'#354965')+t(349,91,'Chỉ nhận ảnh¦Pictures only',paper)+t(349,146,m?'Không khớp¦Mismatch':'Chưa kiểm tra¦Unchecked',m?rose:sky),
+ b(56,34,146,171,'Kiểm tra tệp¦Check file',M(page(34,9,m?rose:paper),'drop')+t(73,145,m?'Tài liệu¦Document':'photo.jpg',paper)),
+ ['Tên tệp gợi ý đây là ảnh.¦The filename suggests a picture.','Nội dung lại là tài liệu. Từ chối tệp không đúng loại.¦The content is a document. Reject the unexpected type.']]);
+textScene('hunt-host-header',/Host Header/i,'Đường dẫn trong thư đến từ đâu?¦Where does the link in an email come from?','Chạm địa chỉ để xem nguồn được xác nhận.¦Tap the address to inspect its source.',(m,l,b)=>[
+ '<aside class="letter69">'+l('Thư đặt lại mật khẩu¦Password reset email')+b('link',m?'✓　account.example':'?　— — —',lite(m))+'</aside>',
+ 'Tạo đường dẫn từ địa chỉ chính thức đã cấu hình. Đây chỉ là địa chỉ minh họa.¦Use a configured, trusted address for account links. This is a fictional example.']);
+draw('hunt-source-leak',/source code and build artifact leakage/i,'Gói công khai có lẫn tệp riêng?¦Are private files in the release?','Chạm tệp ghi chú để lấy nó ra khỏi gói.¦Tap the notes to remove them from the package.',(m,t,b)=>[
+ R(43,28,254,180,'#38577b')+page(69,44)+t(105,184,'Gói phát hành¦Release',paper,14),
+ b(m?327:173,42,108,143,'Ghi chú riêng¦Private notes',M(page(14,2,sun),'slide')+t(54,128,'Nội bộ¦Internal',sun)),
+ ['Gói phát hành chứa cả ghi chú nội bộ.¦The release includes internal notes.','Chỉ phân phối tệp cần cho người dùng.¦Ship only the files that users need.']]);
+draw('hunt-tls-network',/^name: hunt-tls-network/,'Kết nối có cảnh báo không?¦Is there a connection warning?','Chạm biểu tượng cảnh báo để xem quyết định an toàn.¦Tap the warning to see the safer decision.',(m,t,b)=>[
+ R(13,75,110,90,sky)+R(24,87,88,56,ink)+R(363,53,95,130,sky)+P('M124 119H361','#536885',4)+t(240,217,m?'Đã dừng¦Stopped':'Cần xác minh¦Verification needed',paper),
+ b(193,72,94,94,'Cảnh báo kết nối¦Connection warning',M(C(47,47,45,m?rose:sun)+T(47,58,m?'×':'!',ink,32),'stamp')),
+ 'Nếu trình duyệt báo kết nối không đáng tin, dừng gửi dữ liệu và nhờ người phụ trách kiểm tra.¦When a browser warns about a connection, stop sending data and ask the site owner to investigate.']);
+textScene('security-arsenal',/^name: security-arsenal/,'Tủ công cụ chỉ dành cho người được phép¦Keep sensitive tools under access control','Chạm tủ để xem quy định mở tủ.¦Tap the cabinet to see its access rule.',(m,l,b,n)=>[
+ b('case',n(3,i=>'<i>'+[' — ',' — ',m?l('Cần phê duyệt¦Approval required'):' — '][i]+'</i>'),'case69'),
+ 'Minh họa quyền quản lý công cụ. Không mở hay chạy công cụ thật.¦Illustration of tool access controls. No tools are opened or run.']);
+draw('hunt-cache-poison',/cache poison/i,'Bản dùng chung có còn đúng không?¦Is the shared copy still correct?','Chạm bản lưu để so lại với nguồn.¦Tap the saved copy to compare with its source.',(m,t,b,n)=>[
+ page(36,53)+t(76,188,'Bản gốc¦Source',paper)+t(76,143,'A')+n(2,i=>page(357,18+i*107,sky)+T(398,109+i*107,m?'A':'?',ink,15)),
+ b(162,44,147,154,'Cập nhật bản lưu¦Refresh copy',M(page(33,7,m?sea:sun)+T(73,96,m?'A':'?'),'stamp')+t(73,139,'Bản dùng chung¦Shared copy',paper)),
+ ['Nhiều người có thể nhận cùng một bản lưu không đúng.¦Many readers may receive the same incorrect copy.','Thay bản sai bằng nội dung đã xác minh trước khi chia sẻ lại.¦Replace the incorrect copy with verified content before sharing it again.']]);
+textScene('hunt-clickjacking',/Clickjacking/i,'Nút bạn thấy có đúng là nút đang bấm?¦Does the visible button match the action?','Chạm hình minh họa để tách hai lớp.¦Tap the illustration to separate the layers.',(m,l,b)=>[
+ b('layers','<span>'+l('Lớp phía sau¦Underlying layer')+'</span><i>'+l('Lớp hiển thị¦Visible layer')+'</i>','layers69 '+(m?'apart69':'')),
+ 'Hai lớp giao diện chồng lên nhau có thể khiến bạn chọn nhầm. Không có thao tác bên ngoài trong hình này.¦Overlapping interfaces can mislead people. This diagram performs no external action.']);
+textScene('m365-entra-attack',/^name: m365-entra-attack/,'Rà soát ứng dụng còn quyền truy cập¦Review connected apps with access','Chạm ứng dụng đã ngừng sử dụng để thu hồi quyền mẫu.¦Tap the retired app to revoke sample access.',(m,l,b)=>[
+ '<div class="apps69">Microsoft 365<p>'+l('Lịch nhóm　✓¦Team calendar　✓')+'</p>'+b('app',m?'Ứng dụng cũ · Đã ngắt¦Old app · Disconnected':'Ứng dụng cũ · Đã kết nối¦Old app · Connected',lite(!m))+'</div>',
+ 'Gỡ quyền không còn cần thiết, giữ nguyên ứng dụng đang dùng.¦Remove obsolete permissions and keep current apps connected.']);
+textScene('osint-methodology',/Do NOT \(hard rules\)/i,'Giới hạn thông tin đưa vào bản tổng hợp¦Limit what goes into the summary','Chạm phần không cần cho báo cáo.¦Tap the detail that the report does not need.',(m,l,b)=>[
+ '<div class="summary70">'+l('Sự kiện · Ngày hội đọc sách¦Event · Reading day')+b('omit',m?'Đã bỏ thông tin cá nhân¦Personal details omitted':'Thông tin cá nhân · Bỏ khỏi bản tóm tắt¦Personal details · Omit from summary',lite(m))+'</div>',
+ 'Chỉ giữ thông tin phù hợp với mục đích đã được phép.¦Keep only details relevant to the authorized purpose.']);
+draw('triage-validation',/7-Question Gate/i,'Một câu chưa rõ có làm thay đổi kết luận?¦Can one unanswered question change a decision?','Chạm dấu hỏi để xem điều gì xảy ra nếu chưa đủ bằng chứng.¦Tap the question mark to check an evidence gap.',(m,t,b,n)=>[
+ n(6,i=>M(C(50+60*i,106,24,sea)+T(50+60*i,113,'✓'),'stamp',i*80))+t(240,189,m?'Tạm giữ nhận định này¦Hold this finding':'6 / 7',paper,21),
+ b(377,74,63,63,'Câu hỏi cuối¦Last question',M(C(31,31,29,m?rose:sun)+T(31,39,m?'×':'?',ink,23),'stamp')),
+ ['Sáu câu đã rõ, còn một câu cần xác nhận.¦Six questions are resolved and one remains open.','Thiếu bằng chứng thì chưa đưa nhận định vào báo cáo. Tiếp tục xem các mục độc lập.¦Withhold the unsupported finding. Review unrelated items separately.']]);
+textScene('bugcrowd-reporting',/In-scope justification/i,'Báo cáo có thuộc phạm vi tiếp nhận?¦Does this report fit the approved scope?','Chạm phần phạm vi còn trống để điền căn cứ.¦Tap the scope line to attach its basis.',(m,l,b)=>[
+ '<div class="form70">'+l('Tài sản · Dự án A¦Asset · Project A')+b('ref',m?'✓　Dự án A · Mục 2 của thỏa thuận¦✓　Project A · Agreement item 2':'Phạm vi · Chưa đối chiếu¦Scope · Not checked',lite(m))+'</div>',
+ 'Nêu rõ tài sản và điều khoản liên quan, để người đọc kiểm tra lại được.¦Give the asset and relevant agreement item so a reviewer can verify scope.']);
+textScene('exploit-completion',/^name: exploit-completion/,'Khi không đủ bằng chứng, kết luận thế nào?¦What if the evidence is incomplete?','Chạm dấu hỏi trên hồ sơ để ghi nhận điều còn thiếu.¦Tap the question mark to record uncertainty.',(m,l,b)=>[
+ b('unknown',m?'Chưa thể kết luận · Dừng¦Inconclusive · Stop':'Bằng chứng　?¦Evidence　?','pending70'),
+ 'Đánh dấu chưa xác nhận, không biến giả thuyết thành phát hiện đã kiểm chứng.¦Record uncertainty instead of presenting a hypothesis as a confirmed result.']);
+textScene('hunt-api-misconfig',/mass assignment/i,'Những ô nào người dùng được tự sửa?¦Which fields can users edit themselves?','Chạm dòng vai trò để khóa phần dành cho quản trị viên.¦Tap the role to reserve it for an administrator.',(m,l,b)=>[
+ '<div class="form70">'+l('Tên hiển thị　·　An　✎¦Display name　·　An　✎')+b('role',m?'Vai trò · Chỉ đọc¦Role · Read only':'Vai trò · Có thể sửa　✎¦Role · Editable　✎',lite(m))+'</div>',
+ m?'Phía xử lý chỉ nhận những thay đổi người dùng có quyền thực hiện.¦The service accepts only permitted profile changes.':'Tên hiển thị và vai trò không nên có cùng quyền chỉnh sửa.¦Display names and roles require different permissions.']);
+draw('hunt-open-redirect',/Open Redirect/i,'Biết nơi đến trước khi rời trang¦See where a link leads before leaving','Chạm mũi tên để xem điểm đến mẫu.¦Tap the arrow to inspect the destination.',(m,t,b)=>[
+ R(18,45,141,143,paper)+t(89,123,'Trang này¦This site')+R(318,45,145,143,m?sun:sky)+t(390,123,m?'Trang khác¦Other site':'?',ink,17),
+ b(176,83,127,69,'Xem nơi đến¦Preview destination',M(P('M5 34H117L90 8M117 34L90 61',m?sun:sea,6),'sweep')),
+ ['Một liên kết có thể đưa bạn ra ngoài trang hiện tại.¦A link may leave the current website.','Hiện rõ điểm đến để bạn quyết định có đi tiếp. Hình này không mở trang ngoài.¦Show the destination before continuing. No external page opens here.']]);
+textScene('recon-scope-triage',/ownership before testing/i,'Cùng tên chưa chắc cùng chủ sở hữu¦Similar names need not mean shared ownership','Chạm tên thứ hai để đối chiếu chủ sở hữu.¦Tap the second name to compare ownership.',(m,l,b)=>[
+ '<div class="register68">'+l('Sao Mai · Công ty A¦Morning Star · Company A')+b('owner',m?'Sao Mai Plus · Công ty B¦Morning Star Plus · Company B':'Sao Mai Plus · ?¦Morning Star Plus · ?')+'</div>',
+ m?'Chủ sở hữu khác nhau. Không đưa công ty B vào phạm vi đã duyệt của A.¦Different owners. Company B stays outside A’s approved scope.':'Kiểm tra hồ sơ sở hữu thay vì suy từ tên.¦Verify ownership records rather than inferring from the name.']);
+draw('regression-hunting',/^name: regression-hunting/,'Lỗi đã sửa có quay lại không?¦Did a fixed issue return?','Chạm phiên bản mới để so kết quả cùng phép thử.¦Tap the latest release to repeat the same check.',(m,t,b,n)=>[
+ P('M65 112H405',sky,4)+n(2,i=>C(69+i*163,112,36,i?sea:rose)+T(69+i*163,120,i?'✓':'×',ink,24)+t(69+i*163,184,i?'Đã sửa¦Fixed':'Bản cũ¦Old',paper)),
+ b(337,64,128,135,'Bản mới¦New build',M(C(64,48,37,m?rose:sun)+T(64,56,m?'×':'?',ink,24),'stamp')+t(64,120,'Bản mới¦New',paper)),
+ ['Bản trước đã đạt phép thử. Kiểm tra lại cùng điều kiện trên bản mới.¦The fix passed earlier. Repeat the check under the same conditions.','Trong ví dụ lỗi đã trở lại. Ghi cả hai phiên bản để nhóm sửa đối chiếu.¦The sample issue returned. Record both versions for comparison.']]);
+textScene('hunt-business-logic',/business logic vulnerabilities/i,'Phiếu giảm giá đã dùng còn hiệu lực không?¦Is a redeemed voucher still valid?','Chạm phiếu để đóng dấu đã dùng.¦Tap the voucher to redeem it.',(m,l,b)=>[
+ b('coupon','−10%　│　'+l(m?'Đã dùng¦Used':'Một lần¦Single use'),'coupon70 '+(m?'used70':'')),
+ 'Quy tắc ví dụ là mỗi phiếu chỉ dùng một lần. Cần ghi lại trạng thái sau khi áp dụng.¦A single-use voucher needs a recorded redemption state.']);
+textScene('hunt-captcha-bypass',/^name: hunt-captcha-bypass/,'Hai dấu xác nhận có cùng ý nghĩa không?¦Do both checks mean the same thing?','Chạm dấu xác nhận để xem điều còn thiếu.¦Tap the check to see what remains.',(m,l,b)=>[
+ '<div class="form70">'+b('check','✓　Kiểm tra tự động¦✓　Automation check',lite(true))+(m?'<span>'+l('○　Chưa xác minh chủ tài khoản¦○　Account owner not verified')+'</span>':'')+'</div>',
+ 'Kiểm tra người dùng có phải máy tự động và xác nhận danh tính là hai việc khác nhau.¦Screening for automation and confirming identity are separate checks.']);
+textScene('hunt-html-injection',/What is HTML Injection/i,'Chữ trong bài hay biển báo của trang?¦Article text or a site notice?','Chạm dòng chữ lớn để trả về đúng phần bài viết.¦Tap the headline to put it back into the article.',(m,l,b)=>[
+ '<article class="story70">'+l('Bài của An¦An’s story')+b('words',l(m?'An viết “Thông báo mới”.¦An wrote “New notice”.':'THÔNG BÁO MỚI¦NEW NOTICE'),m?'plain70':'alert70')+'</article>',
+ 'Nội dung người dùng gửi nên hiện trong bài viết, không tự biến thành thông báo của hệ thống.¦Keep user text in the article so it cannot masquerade as a system notice.']);
+draw('hunt-http-smuggling',/^name: hunt-http-smuggling/,'Hai nơi có hiểu cùng một ranh giới?¦Do two readers agree on the boundary?','Chạm vạch chia lệch để xem quyết định an toàn.¦Tap the mismatched divider to see the safer decision.',(m,t,b,n)=>[
+ R(39,29,400,47,sky)+P('M232 24v57',ink,8)+t(239,213,m?'Không khớp · Dừng¦Mismatch · Stop':'Hai cách chia khác nhau¦Different boundaries',paper),
+ b(39,92,400,77,'So ranh giới¦Compare boundaries',R(0,6,400,47,m?rose:sun)+P('M267 0v60',ink,8)+(m?M(T(197,39,'×',ink,24),'stamp'):'')),
+ 'Khi hai bộ phận không thống nhất nơi kết thúc một thông điệp, nên từ chối thông điệp mơ hồ.¦Reject an ambiguous message when two components disagree about its boundary.']);
+draw('hunt-race-condition',/race condition vulnerabilities/i,'Hai người cùng đặt chiếc ghế cuối¦Two people reserve the last seat','Chạm ghế để xem khi hai yêu cầu đến cùng lúc.¦Tap the seat to resolve simultaneous bookings.',(m,t,b,n)=>[
+ n(2,i=>person(69+i*338,77,i&&m?'#748299':sky)+t(69+i*338,180,m?(i?'Chờ lượt¦Waiting':'Có ghế¦Booked'):['An','Mai'][i],paper)+P('M'+(109+i*181)+' 111h76',m&&i?rose:sea,4)),
+ b(184,39,112,141,'Ghế cuối¦Last seat',M(R(17,5,78,76,m?sea:sun,17)+R(7,82,98,22,m?sea:sun)+P('M24 104v25M89 104v25',sky,7)+T(56,51,m?'An':'1',ink,20),'stamp')),
+ ['Chỉ còn một chỗ nhưng hai người cùng yêu cầu.¦One seat remains and two requests arrive together.','Ví dụ An được xác nhận trước. Mai chờ lượt, không có hai vé cho một chỗ.¦An is confirmed first in this example. Mai waits, so one seat never gets two tickets.']]);
+textScene('apk-redteam-pipeline',/^name: apk-redteam-pipeline/,'Ứng dụng Android đang xin quyền gì?¦Which permissions does the Android app request?','Chạm quyền vị trí trên điện thoại mẫu.¦Tap location access on the sample phone.',(m,l,b)=>[
+ '<div class="android70">Android<br>'+l('Máy tính tay¦Calculator')+b('gps',m?'Vị trí　○¦Location　○':'Vị trí　●¦Location　●',lite(!m))+'</div>',
+ 'Máy tính tay trong ví dụ không cần vị trí để cộng trừ. Chỉ giữ quyền cần cho chức năng.¦A basic calculator needs no location for arithmetic. Keep only necessary permissions.']);
+draw('hunt-cloud-misconfig',/infrastructure misconfigurations/i,'Thư mục đám mây đang chia sẻ với ai?¦Who can see this cloud folder?','Chạm đám mây để thu hẹp chia sẻ.¦Tap the cloud to limit sharing.',(m,t,b,n)=>[
+ n(5,i=>person(61+i*90,163,i>1&&m?'#53677e':sea)),
+ b(111,6,258,117,'Đổi chia sẻ¦Change sharing',M(C(69,66,44,sky)+C(131,53,51,sky)+C(186,64,42,sky)+R(61,62,128,48,sky)+t(128,76,m?'Nhóm riêng¦Private team':'Công khai¦Public'),'drop')),
+ ['Có năm người trong ví dụ nhưng chỉ hai thành viên cần xem.¦Five people are shown. Only two members need access.','Giới hạn thư mục trong nhóm được mời.¦Restrict the folder to invited members.']]);
+draw('hunt-deserialization',/^name: hunt-deserialization/,'Gói dữ liệu có đúng loại?¦Is the package the right type?','Chạm kiện hàng để kiểm tra trước khi mở.¦Tap the parcel to inspect it before opening.',(m,t,b)=>[
+ P('M20 174H460',sky,8)+R(306,44,140,117,sky)+R(324,73,104,88,ink)+t(376,64,'Chỉ dữ liệu¦Data only')+M(P('M282 60v100',m?rose:sea,5),'sweep'),
+ b(34,26,227,140,'Kiểm tra kiện hàng¦Inspect parcel',M(R(20,17,185,116,sun)+R(91,17,42,116,paper)+R(41,54,142,46,ink)+t(112,83,m?'Sai loại¦Wrong type':'?',m?rose:paper,20),m?'stamp':'slide')),
+ ['Chỉ nhận dữ liệu theo định dạng đã biết.¦Accept only data in a known format.','Giữ kiện hàng bên ngoài vì nội dung không đúng loại.¦Keep the parcel outside because its contents do not match.']]);
+draw('hunt-fintech-graphql',/^name: hunt-fintech-graphql/,'Chia sẻ biên nhận, giữ kín số dư¦Share a receipt and keep the balance private','Chạm số dư để ẩn phần riêng tư.¦Tap the balance to hide private details.',(m,t,b)=>[
+ R(81,12,318,211,paper)+t(240,51,'Biên nhận mẫu¦Sample receipt',ink,22)+P('M110 70h260',sky)+t(172,104,'Đã trả¦Paid')+T(319,104,'80.000 ₫')+t(163,165,'Số dư¦Balance')+P('M112 195h255',ink,1),
+ b(220,135,165,50,'Ẩn số dư¦Hide balance',M(R(0,1,165,48,m?ink:sun)+T(83,31,m?'••••••':'850.000 ₫',m?paper:ink),'grow')),
+ ['Người nhận chỉ cần thấy khoản đã trả.¦The recipient only needs the payment amount.','Bản chia sẻ chỉ nên chứa thông tin cần thiết.¦The shared copy should contain only the necessary details.']]);
+draw('hunt-forgot-password',/Account Recovery/i,'Vé khôi phục chỉ dùng một lần¦A single-use recovery pass','Chạm vé để dùng thử rồi chạm lại để kiểm tra.¦Tap the pass to use it and tap again to retry.',(m,t,b)=>[
+ R(335,37,106,158,paper)+lock(388,108,m!==1)+t(388,172,['Chờ vé¦Waiting','Đã mở¦Open','Từ chối¦Denied'][m]),
+ b(28,56,282,126,'Dùng vé¦Use pass',R(7,5,261,114,m?sky:sea)+C(7,62,13,ink)+C(268,62,13,ink)+P('M202 8v107',ink,2)+t(104,68,m?'Đã dùng¦Used':'Khôi phục¦Recover',ink,21)+M(T(235,72,m?'×':'1',ink,30),'stamp')),
+ ['Vé này còn một lượt.¦One use remains.','Đã mở tài khoản và hủy hiệu lực vé.¦The account opened and the pass expired.','Vé cũ không thể mở lại tài khoản.¦The used pass cannot reopen the account.'],3]);
+draw('ios-redteam-pipeline',/^name: ios-redteam-pipeline/,'Ứng dụng được xem ảnh nào?¦Which photos can the app see?','Chạm một ảnh để chỉ chia sẻ ảnh đó.¦Tap one photo to share only that picture.',(m,t,b,n,choose)=>[
+ R(23,17,434,207,paper,26)+R(209,25,62,9,ink)+t(240,64,'Thư viện ảnh¦Photo library',ink,20),
+ n(3,i=>b(43+i*135,77,124,125,['Biển¦Sea','Núi¦Peak','Đêm¦Night'][i],R(0,0,124,125,m===i?sea:ink)+R(5,5,114,115,[sky,sun,ink][i])+C(30+i*28,34,15,paper)+P('M7 98L40 '+[88,48,74][i]+'L65 96L91 '+[85,63,72][i]+'L116 98',i===2?sky:ink,5)+(m===i?M(C(101,21,15,sea)+T(101,27,'✓'),'pop'):''),i)),
+ ['Chỉ chia sẻ ảnh biển. Hai ảnh kia vẫn riêng tư.¦Share only the sea photo. The others stay private.','Chỉ chia sẻ ảnh núi.¦Only the mountain photo is shared.','Chỉ chia sẻ ảnh đêm.¦Only the night photo is shared.'],choose]);
+draw('enterprise-vpn-attack',/^name: enterprise-vpn-attack/,'Ai còn đường vào công ty từ xa?¦Who still has remote access?','Chạm thẻ cũ để ngắt đường kết nối.¦Tap the old badge to disconnect it.',(m,t,b)=>[
+ R(348,23,99,189,sky)+nWindows41()+P('M310 184H348',sea,6)+t(198,190,'Nhân viên hiện tại¦Current employee',paper)+(m?P('M280 84h30',rose):M(P('M211 84H348',sun,5),'dash')),
+ b(35,26,175,115,'Thẻ cũ¦Old badge',R(0,0,171,111,m?paper:sun)+R(67,9,37,8,ink)+person(43,39,ink)+t(116,68,m?'Đã hủy¦Revoked':'Thẻ cũ¦Old ID')),
+ ['Thẻ của người đã nghỉ vẫn còn hiệu lực.¦A former employee’s badge still works.','Thẻ cũ đã bị hủy. Nhân viên hiện tại vẫn vào được.¦Old badge revoked. Current staff still have access.']]);
+function nWindows41(){return [0,1,2].map(i=>R(361,43+i*48,27,25,ink)+R(405,43+i*48,27,25,ink)).join('')}
+draw('vmware-vcenter-attack',/^name: vmware-vcenter-attack/,'Một người cần quản lý bao nhiêu máy?¦How many machines should one person manage?','Chạm người phụ trách để giới hạn quyền vào máy số 2.¦Tap the operator to limit access to machine 2.',(m,t,b,n)=>[
+ n(3,i=>M(P('M240 142L'+(84+i*156)+' 84',m&&i!==1?'#475069':sea,4),'dash',i*100)+R(28+i*156,14,112,74,sky)+R(36+i*156,22,96,58,ink)+T(84+i*156,59,i+1,sea,24)),
+ b(173,126,134,112,'Giới hạn quyền¦Limit access',person(67,18,sun)+t(67,98,m?'1 máy¦1 machine':'3 máy¦3 machines',paper)),
+ ['Ba máy ảo cùng nằm trong một bảng quản lý.¦One console manages three virtual machines.','Người này chỉ cần quản lý máy số 2.¦This operator only needs machine 2.']]);
+draw('redteam-report-template',/6-section format per finding/i,'Một phát hiện cần những thông tin gì?¦What belongs in a finding?','Chạm phần được đánh dấu trên báo cáo để xem vai trò của nó.¦Tap a report section to learn its purpose.',(m,t,b,n,choose)=>[
+ R(54,6,372,228,paper)+P('M81 19v202',rose,2),
+ n(6,i=>b(96,12+i*36,313,35,['Chủ đề¦Subject','Quan sát¦Observations','Mô tả¦Description','Ảnh hưởng¦Impact','Đề xuất¦Recommendation','Bằng chứng¦Evidence'][i],(i===m?M(R(0,0,313,34,sea),'grow'):'')+T(18,23,i+1)+t(149,23,['Chủ đề¦Subject','Quan sát¦Observations','Mô tả¦Description','Ảnh hưởng¦Impact','Đề xuất¦Recommendation','Bằng chứng¦Evidence'][i])+P('M257 17h40',ink,2),i)),
+ ['Gọi tên vấn đề trong một câu.¦Name the issue in one sentence.','Ghi đúng điều đã thấy.¦Record only what was observed.','Giải thích vấn đề xảy ra thế nào.¦Explain how the issue arises.','Ai có thể bị ảnh hưởng và ở mức nào?¦Who could be affected and how badly?','Nêu thay đổi cần làm để giảm rủi ro.¦Describe the change that reduces risk.','Che dữ liệu riêng tư trong ảnh đính kèm.¦Redact private details in attached images.'],choose]);
+draw('supply-chain-attack-recon',/^name: supply-chain-attack-recon/,'Ứng dụng này dùng thành phần từ đâu?¦Where do the app’s components come from?','Chạm mảnh ghép có dấu hỏi để kiểm tra nguồn.¦Tap the question mark to inspect the source.',(m,t,b)=>[
+ R(39,29,203,182,sky,21)+R(58,48,165,28,ink)+R(58,92,76,98,sea)+C(134,141,16,sea)+T(94,147,'✓',ink,24)+t(142,68,'Ứng dụng¦App',paper)+P('M246 144H299',sky,2),
+ b(304,61,160,146,'Xem nguồn¦Check source',M(R(32,5,96,95,m?rose:sun)+C(32,54,18,ink)+T(84,67,m?'!':'?',ink,34),'sway')+t(80,129,m?'Chưa rõ nguồn¦Unverified':'Thành phần¦Component',paper)),
+ ['Ứng dụng còn dùng phần mềm từ nhà cung cấp khác.¦Apps can include other suppliers’ software.','Chưa xác minh được nơi phát hành. Tạm để mảnh này bên ngoài.¦The publisher is unverified. Leave this piece out for now.']]);
+draw('hunt-exceptional-conditions',/exceptional conditions/i,'Mất kết nối khi lưu thì sao?¦What if the connection drops while saving?','Chạm đường truyền để thử ngắt kết nối.¦Tap the link to interrupt the connection.',(m,t,b)=>[
+ page(37,47)+t(78,186,'Bản nháp¦Draft',paper)+R(348,47,95,99,sky)+R(358,56,75,35,ink)+C(418,73,7,m?rose:sea)+t(395,186,m?'Chưa lưu¦Unsaved':'Đang lưu¦Saving',paper),
+ b(124,57,214,82,'Đường truyền¦Connection',m?P('M5 41h73l14 -15m29 30l15 -15h73',rose,5):M(P('M5 41H210',sea,5),'dash')),
+ ['Bản nháp đang được gửi đi.¦The draft is being sent.','Chưa có xác nhận. Giữ bản nháp và báo cho người dùng biết.¦No confirmation yet. Keep the draft and alert the user.']]);
+draw('mid-engagement-ir-detection',/capture before, diff after/i,'Điều gì đã thay đổi từ lần ghi nhận trước?¦What changed since the last check?','Chạm mặt đồng hồ để đối chiếu hai lần ghi nhận.¦Tap the clock to compare two observations.',(m,t,b,n)=>[
+ P('M59 126h362',sky,3)+n(2,i=>R(15+i*331,53,119,135,paper)+T(74+i*331,83,i?'10:00':'09:00')+n(3,j=>C(42+i*331,106+j*29,7,i&&j===1&&m?rose:sea)+P('M61 '+(106+j*29)+'h49',ink,4))),
+ b(166,50,148,152,'So sánh¦Compare',C(74,76,66,sky)+C(74,76,56,ink)+M(P(m?'M74 31v45l-30 -19':'M74 31v45h-38',paper,6),'tick')+C(74,76,6,sun)),
+ ['Hai bản ghi trông giống nhau khi xem lướt qua.¦The snapshots look similar at a glance.','Mục thứ hai đã đổi. Tạm dừng và hỏi người phụ trách trước khi kết luận.¦The second item changed. Pause and ask the owner before drawing conclusions.']]);
+// Editorial examples for the next repository.
+draw('vulnerability-scanner',/Evidence over patterns/i,'Cảnh báo nào đủ bằng chứng?¦Which warning has evidence?','Chạm kính lúp để xem lại cảnh báo mẫu.¦Tap the magnifier to review a sample alert.',(m,t,b,n)=>[
+ R(42,22,295,194,paper)+t(137,57,'Phiếu kiểm tra¦Review sheet',ink,17)+n(4,i=>P('M70 '+(84+i*29)+'h'+[143,108,133,87][i],ink,5))+M(R(63,102,127,24,sun)+t(126,120,'Cần xem lại¦Check this',ink,14),'sweep'),
+ b(220,31,243,203,'Xem bằng chứng¦Inspect evidence',P('M135 122l68 56',sky,24)+C(96,80,77,sky)+C(96,80,68,ink)+M(t(96,88,m?'Bản mẫu¦Mock file':'?',m?sea:sun,m?18:36),'pop')),
+ ['Một dòng đáng chú ý chưa đủ để kết luận có lỗi.¦One suspicious line is not enough to confirm a flaw.','Dòng này chỉ nằm trong tài liệu mẫu. Không ghi nhận lỗi khi chưa có bằng chứng.¦The line is in sample documentation. Leave it unconfirmed without evidence.']]);
+draw('tailwind-patterns',/^## 3\. Container Queries/,'Một thẻ tự đổi bố cục theo chỗ trống¦One card adapts to the space available','Chạm tay nắm bên phải để thu hẹp hoặc mở rộng thẻ.¦Tap the right handle to resize the card.',(m,t,b,n)=>{
+ const x=m?20:86,w=m?402:230,h=m?125:90;
+ return [R(x,12,w,216,paper,18)+R(x+12,24,m?175:206,m?192:h,sky,12)+C(x+53,57,20,sun)+P('M'+(x+24)+' '+(m?189:99)+'l52 -36l39 34l34 -22',ink,8)+
+ M(t(x+(m?292:115),m?97:149,'Đà Lạt',ink,22)+n(2,i=>P('M'+(x+(m?213:36))+' '+((m?128:176)+i*17)+'h'+(i?100:150),ink,4)),'slide'),
+ b(x+w+3,73,53,94,'Đổi chiều rộng¦Resize card',R(2,2,49,90,sea,22)+M(T(26,55,m?'←':'→',ink,24),'sway')),
+ ['Khung hẹp nên tiêu đề nằm dưới ảnh.¦A narrow frame puts the title below the picture.','Khung rộng hơn nên chữ chuyển sang bên cạnh ảnh, dù màn hình vẫn như cũ.¦With more room the title moves beside the image on the same screen.']];
+});
+draw('using-superpowers',/Process skills first/,'Trợ lý chọn cách làm trước khi bắt tay vào việc¦The assistant chooses an approach before acting','Mở từng trang sổ tay theo dấu mũi tên.¦Follow the arrow to turn the handbook pages.',(m,t,b,n)=>[
+ R(50,30,380,184,sky,20)+n(3,i=>R(60+i*3,36+i*3,354,160,paper))+P('M237 45v155',ink,2)+t(147,91,'Bạn muốn¦You want')+t(147,127,'tạo một trang web¦a website',ink,16),
+ b(243,45,175,155,'Lật trang¦Turn page',M(T(87,38,'0'+(m+1),ink,19)+t(87,82,['Tìm kỹ năng¦Find skills','Lên ý tưởng¦Brainstorm','Dựng trang¦Build page'][m],ink,17),'sweep')+T(138,135,'→',ink,25)),
+ ['Kiểm tra kỹ năng phù hợp trước khi trả lời.¦Check for relevant skills before replying.','Chọn cách làm trước để hiểu trang web cần phục vụ ai.¦Start with the approach to understand who the page serves.','Sau khi rõ mục tiêu mới chọn kỹ năng dựng trang.¦Once the purpose is clear, select the implementation skill.'],3]);
+draw('docker-expert',/Only copy necessary files/i,'Đóng gói ứng dụng gọn hơn¦Ship a smaller app package','Chạm thùng hàng để tách dụng cụ lắp ráp ra khỏi ứng dụng.¦Tap the crate to separate build tools from the app.',(m,t,b,n)=>[
+ P('M20 191H460',sky,6)+n(7,i=>C(48+i*64,207,8,sky))+t(114,49,'Xưởng lắp ráp¦Workshop',paper)+R(32,70,168,110,sky)+n(3,i=>P('M54 '+(91+31*i)+'h119',ink,4))+(m?M(C(75,110,22,sun)+P('M75 110l61 42',sun,14),'drop'):''),
+ b(240,13,211,175,'Đóng thùng¦Pack crate',M(R(3,m?67:8,204,m?105:164,sun)+R(23,m?80:25,164,m?76:130,ink),'grow')+t(105,126,'Ứng dụng¦App',sea,19)+(m?'':C(70,56,14,sky)+P('M70 56l65 20',sky,10))),
+ ['Dụng cụ lắp ráp làm thùng hàng nặng thêm.¦Build tools add weight to the shipment.','Chỉ mang theo ứng dụng và những thứ cần để chạy.¦Pack the app with only what it needs to run.']]);
+draw('senior-data-engineer',/Data quality validation/i,'Đơn nào chưa thể cộng vào doanh thu?¦Which order needs checking before totaling sales?','Chạm ô còn thiếu trên băng chuyền.¦Tap the missing amount on the conveyor.',(m,t,b,n)=>[
+ P('M15 115H465',sky,5)+n(2,i=>R(24+312*i,28,117,73,paper)+T(82+i*312,73,i?'45.000 ₫':'30.000 ₫'))+t(240,215,m?'Tạm tính 75.000 ₫¦Subtotal 75,000 ₫':'Chờ kiểm tra¦Pending review',paper,20),
+ b(170,19,140,169,'Kiểm tra số tiền¦Check amount',M(R(5,m?106:9,130,59,m?sun:rose)+t(70,m?142:45,m?'Cần bổ sung¦Missing data':'?',ink,m?15:23),'drop')),
+ ['Một đơn thiếu số tiền. Không thể coi đó là đơn miễn phí.¦A missing amount does not mean the order was free.','Tách đơn thiếu dữ liệu để kiểm tra. Hai đơn hợp lệ có tổng 75.000 ₫.¦Set aside the incomplete order. The other two total 75,000 ₫.']]);
+draw('using-superpowers@alternate',/^## How to Access Skills/,'Trợ lý mở hướng dẫn trước khi trả lời¦The assistant opens instructions before replying','Chạm quyển hướng dẫn để nạp nội dung vào cuộc trò chuyện.¦Tap the guide to load it into the conversation.',(m,t,b,n)=>[
+ R(202,20,254,198,paper,17)+R(268,39,164,39,sky)+t(350,64,'Giúp tôi viết bài¦Help me write')+(m?M(R(224,97,201,46,sea)+t(324,125,'Đã nạp hướng dẫn¦Guide loaded'),'slide')+R(224,155,168,40,sun)+t(308,180,'Bạn viết cho ai?¦Who will read it?'):n(3,i=>M(C(240+i*20,120,6,ink),'sway',150*i))),
+ b(24,43,150,151,'Mở hướng dẫn¦Open guide',M(page(20,31,sky)+page(41,14,m?sea:sun),'sway')),
+ ['Trợ lý tìm hướng dẫn phù hợp với yêu cầu.¦The assistant looks for a relevant guide.','Hướng dẫn được đưa vào cuộc trò chuyện trước cả câu hỏi làm rõ.¦The guide is loaded even before a clarifying question.']]);
+draw('agent-development',/Context bloat/i,'Khi nào cần thêm trợ lý?¦When is another assistant useful?','Chạm chồng tài liệu để giao việc đọc và tóm tắt.¦Tap the stack to delegate reading and summarizing.',(m,t,b,n)=>[
+ person(340,41,sea)+R(232,115,216,93,paper)+t(340,146,m?'Tóm tắt¦Summary':'Đang chờ¦Waiting',ink,19)+(m?M(t(340,181,'3 đơn giao trễ¦3 late deliveries'),'stamp'):T(340,181,'…')),
+ b(14,19,204,202,'Đọc tài liệu¦Read documents',n(5,i=>M(page(9+i*22,18+i*11,i===4?sun:sky),m?'slide':'drop',i*90))+t(95,181,'50 trang¦50 pages',paper)),
+ ['Trợ lý chính chỉ cần biết có bao nhiêu đơn trễ.¦The main assistant needs only the number of late orders.','Một trợ lý riêng đọc 50 trang và trả lại kết luận ngắn gọn.¦A separate assistant reads all 50 pages and returns a short conclusion.']]);
+draw('content-research-writer',/Citation Management/i,'Số liệu trong bài đến từ đâu?¦Where did this number come from?','Chạm con số được tô màu để nối với nguồn minh họa.¦Tap the highlighted number to link the sample source.',(m,t,b)=>[
+ R(29,10,422,220,paper)+t(240,52,'Thói quen đọc sách¦Reading habits',ink,23)+t(127,107,'Mỗi tuần,¦Each week,')+t(345,107,'đọc sách.¦read books.')+P('M70 135h340',ink,1)+(m?M(t(240,173,'Khảo sát mẫu · 8 trên 10 người¦Sample survey · 8 of 10 people')+P('M224 118v29',ink,2),'sweep'):t(240,175,'Chưa dẫn nguồn¦Source missing')),
+ b(176,74,98,49,'Thêm nguồn¦Cite source',R(1,2,96,45,m?sea:sun)+T(49,32,m?'80% ¹':'80%',ink,22)),
+ ['Người đọc chưa biết tỷ lệ này dựa trên điều gì.¦Readers cannot yet tell what the percentage is based on.','Nguồn cho thấy đây chỉ là nhóm 10 người trong ví dụ.¦The citation limits the claim to the ten people in this example.']]);
+draw('scroll-experience',/Layer Speeds/i,'Vì sao cuộn trang lại thấy chiều sâu?¦How does scrolling create depth?','Chạm phong cảnh để cuộn thử một đoạn.¦Tap the landscape to scroll one step.',(m,t,b,n)=>[
+ '',b(5,5,470,230,'Cuộn phong cảnh¦Scroll landscape',R(0,0,470,230,sky,14)+'<g class="depth41 '+(m?'up41':'back41')+'"><g>'+C(357,48,26,sun)+P('M31 76h56m8 -13h49',paper,9)+'</g><g><path fill="#497fa0" d="M0 173L140 65L225 154L302 92L470 180V230H0Z"/></g><g>'+n(6,i=>'<path fill="#1d5255" d="M'+(3+i*77)+' 217l36 -'+(i%2?83:58)+'l36 '+(i%2?83:58)+'v13h-72Z"/>')+'<path fill="#1d5255" d="M3 215H460V230H3Z"/></g></g><path fill="#123c44" d="M0 177Q100 155 241 175T470 179V215Q470 230 455 230H15Q0 230 0 215Z"/>'+t(234,215,m?'Cuộn lên ↑¦Scroll up ↑':'Cuộn xuống ↓¦Scroll down ↓',paper)),
+ ['Mặt trời ở xa, núi ở giữa, hàng cây ở gần.¦The sun is far away, the mountains in the middle and the trees close by.','Cây di chuyển 50 điểm, núi 25 và mặt trời chỉ 10. Mắt ta cảm nhận được khoảng cách.¦Trees move 50 units, mountains 25 and the sun just 10. That difference suggests depth.']]);
+}
+
 }
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=sceneForDocument(d);
