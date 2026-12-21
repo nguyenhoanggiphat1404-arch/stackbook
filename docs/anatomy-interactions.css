@@ -1474,4 +1474,26 @@
 .size44,.spin44{transform-origin:105px 105px;animation:size44 2.5s ease-in-out infinite}.spin44{animation-name:spin44}.spin44.sync44{animation-name:sync44}@keyframes size44{0%,100%{transform:scale(1)}20%,80%{transform:scale(1.5)}}@keyframes spin44{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(360deg)}}@keyframes sync44{0%{transform:rotate(0)}40%,100%{transform:rotate(360deg)}}
 
 
+.jump49{animation:jump49 .85s both}@keyframes jump49{0%,100%{transform:translateY(0)}50%{transform:translateY(-72px)}}
+.star49{opacity:0;animation:star49 .6s both}@keyframes star49{0%,50%{opacity:1}100%{opacity:0}}
+.fit49{animation:fit49 .6s ease-out}@keyframes fit49{from{transform:translate(7px,26px) scale(1.75,.77778)}to{transform:translate(97px,6px)}}
+
+
+
+
+
+.angle49{transform-origin:109px 109px;transform:rotate(var(--angle));animation:angle49 .55s ease-out}@keyframes angle49{from{transform:rotate(calc(var(--angle) - 45deg))}}
+.fly49{transform:translate(150px,50px);animation:fly49 4s ease-in-out infinite alternate}@keyframes fly49{0%{transform:translate(3px,80px) rotate(-20deg)}55%{transform:translate(148px,39px)}100%{transform:translate(298px,54px) rotate(7deg)}}
+
+
+@keyframes mail49{from{transform:translateX(0)}to{transform:translateX(156px)}}
+.mail49{transform:translateX(156px);animation:mail49 .72s ease-in-out both}
+
+
+@keyframes crop49{from{opacity:0}to{opacity:1}}
+.crop49{animation:crop49 .65s ease-out}
+@media(prefers-reduced-motion:reduce){.mail49,.crop49,.fly49,.angle49{animation:none}}
+
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
