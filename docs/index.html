@@ -2497,16 +2497,16 @@
 
         <div class="comm-layout">
           <aside class="comm-sidebar is-mobile-collapsed" id="comm-sidebar" aria-label="Filter community skills">
-            <div id="comm-plugin-group" hidden>
-              <div class="side-title">Plugin</div>
-              <div class="comm-filter-list" id="comm-plugin-list"></div>
-              <hr class="side-div" />
-            </div>
             <div class="comm-sidebar-group">
               <span class="comm-sidebar-title" id="c-roles-title"></span>
               <div class="comm-filter-list" id="comm-role-chips"></div>
             </div>
             <hr class="side-div" />
+            <div id="comm-plugin-group" hidden>
+              <div class="side-title">Plugin</div>
+              <div class="comm-filter-list" id="comm-plugin-list"></div>
+              <hr class="side-div" />
+            </div>
             <div class="comm-sidebar-group">
               <span class="comm-sidebar-title" id="c-jobs-title"></span>
               <div class="comm-filter-list" id="comm-job-chips"></div>
@@ -4355,6 +4355,37 @@
         for (const c of list) { const k = packOf(c); if (!m.has(k)) m.set(k, { key: k, list: [] }); m.get(k).list.push(c); }
         return [...m.values()];
       }
+      const packUrl = (key) => 'https://github.com/' + (key.startsWith('aitmpl / ') ? 'davila7/claude-code-templates/tree/main/cli-tool/components/skills/' + key.slice(9) : key);
+      const packGithub = (key, cls) => '<a class="' + cls + '" target="_blank" rel="noopener noreferrer" href="' + esc(packUrl(key)) + '" aria-label="' + esc(packName(key)) + ' GitHub">GitHub ↗</a>';
+      // Show the plugin name only. Repos just called "skills" or "cli" take their brand's name instead.
+      const PACK_BRANDS = { anthropics: 'Anthropic', openai: 'OpenAI', huggingface: 'Hugging Face', googleworkspace: 'Google Workspace', 'minimax-ai': 'MiniMax', mattpocock: 'Matt Pocock', emilkowalski: 'Emil Kowalski', addyosmani: 'Addy Osmani', elevenlabs: 'ElevenLabs', wordpress: 'WordPress', 'fal-ai-community': 'fal.ai', runwayml: 'Runway', larksuite: 'Lark', veniceai: 'Venice AI', serpapi: 'SerpApi', 'vercel-labs': 'Vercel Labs' };
+      function basePackName(key) {
+        if (key.startsWith('aitmpl / ')) return key.slice(9);
+        const [owner, repo] = key.split('/');
+        if (!/^((ai|agent)-)?skills?$|^(ai|cli|agents|mcp-marketplace)$/.test(repo)) return repo;
+        const brand = PACK_BRANDS[owner] || owner.replace(/-(dev|com|io|ai)$/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+        return brand + (repo === 'cli' ? ' CLI' : '');
+      }
+      let packNames = new Map(), packNamesFor = null;
+      // Two plugins with one name: the one with more stars keeps it, the others add their owner or repo.
+      function packName(key) {
+        if (packNamesFor !== COMMUNITY_SKILLS) {
+          packNamesFor = COMMUNITY_SKILLS;
+          packNames = new Map();
+          const taken = new Set();
+          for (const x of packsOf(COMMUNITY_SKILLS).sort((a, b) => packStars(b) - packStars(a))) {
+            const name = basePackName(x.key), id = name.toLowerCase();
+            packNames.set(x.key, !taken.has(id) ? name : id === x.key.split('/')[1] || !x.list[0].repo ? name + ' (' + x.key.split(/ ?\/ ?/)[0] + ')' : name + ' ' + x.key.split('/')[1]);
+            taken.add(id);
+          }
+        }
+        return packNames.get(key) || basePackName(key);
+      }
+      const packStars = (pack) => pack.list[0].stars ?? -1;
+      // Big AI companies first, then the most starred repos; aitmpl.com folders have no stars and end up last.
+      const AI_LABS = [/^anthropics\//, /^openai\//, /^google/, /^(microsoft|azure)\//, /^(meta-llama|facebookresearch)\//, /^nvidia/, /^xai-org\//, /^mistralai\//, /^deepseek-ai\//, /^huggingface\//, /^minimax-ai\//];
+      const labRank = (pack) => { const i = AI_LABS.findIndex((re) => re.test(pack.key)); return i < 0 ? AI_LABS.length : i; };
+      const sortPacks = (packs) => packs.sort((a, b) => labRank(a) - labRank(b) || !!b.list[0].repo - !!a.list[0].repo || packStars(b) - packStars(a) || b.list.length - a.list.length);
       function packIcon(pack, size) {
         const n = {};
         for (const c of pack.list) n[c.job] = (n[c.job] || 0) + 1;
@@ -4461,11 +4492,14 @@
         const qCache = new Map();
         const qHit = (s) => { if (!qCache.has(s.id)) qCache.set(s.id, scoreSkill(s, facetQ) > 0); return qCache.get(s.id); };
         const facetPool = (skip) => COMMUNITY_SKILLS.filter((s) => facetOk(s, skip));
+        const pluginMode = state.cGroup === 'plugin';
+        // While browsing plugins, filters count plugins; inside one plugin they count its skills.
+        const countOf = (list) => pluginMode && state.cPlugin === 'All' ? new Set(list.map(packOf)).size : list.length;
         const rolePool = facetPool('role'), jobPool = facetPool('job'), platPool = facetPool('plat');
-        const roleChips = [{ id: 'All', label: t('allRolesLabel'), count: rolePool.length }, ...ROLES.map((r) => ({
+        const roleChips = [{ id: 'All', label: t('allRolesLabel'), count: countOf(rolePool) }, ...ROLES.map((r) => ({
           id: r.id,
           label: r.short[state.lang],
-          count: rolePool.filter((s) => (s.roles || []).includes(r.id)).length
+          count: countOf(rolePool.filter((s) => (s.roles || []).includes(r.id)))
         }))].filter((r) => r.count > 0 || r.id === 'All' || r.id === state.cRole);
         document.getElementById('comm-role-chips').innerHTML = roleChips.map((r) =>
           '<button type="button" class="job-btn" data-crole="' + esc(r.id) + '" aria-pressed="' + (state.cRole === r.id) + '"><span>' + esc(r.label) + '</span><span>' + r.count + '</span></button>'
@@ -4477,23 +4511,23 @@
         const jobs = ['All', ...new Set(COMMUNITY_SKILLS.map((s) => s.job))]
           .filter((j) => j === 'All' || j === state.cJob || jobPool.some((s) => s.job === j));
         document.getElementById('comm-job-chips').innerHTML = jobs.map((j) => {
-          const count = j === 'All' ? jobPool.length : jobPool.filter((s) => s.job === j).length;
+          const count = countOf(j === 'All' ? jobPool : jobPool.filter((s) => s.job === j));
           return '<button type="button" class="job-btn" data-cjob="' + esc(j) + '" aria-pressed="' + (state.cJob === j) + '"><span>' + esc(j === 'All' ? t('allLabel') : jobLabel(j)) + '</span><span>' + count + '</span></button>';
         }).join('');
         document.querySelectorAll('[data-cjob]').forEach((b) => {
           b.addEventListener('click', () => { state.cJob = b.dataset.cjob; renderCommunity(); });
         });
 
-        // GitHub repos first (biggest on top), then the aitmpl.com folders; 15 rows until "show more".
-        const pluginMode = state.cGroup === 'plugin';
+        // 15 rows until "show more".
         document.querySelectorAll('[data-cgroup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cgroup === state.cGroup)));
         document.getElementById('comm-plugin-group').hidden = !pluginMode;
+        document.querySelector('#comm-sort option[value="stars"]').textContent = pluginMode ? words('Hãng AI lớn, rồi nhiều sao', 'Big AI companies, then stars') : t('sortStars');
         if (pluginMode) {
-          const pool = facetPool('plugin'), all = packsOf(pool).sort((a, b) => !!b.list[0].repo - !!a.list[0].repo || b.list.length - a.list.length);
+          const pool = facetPool('plugin'), all = sortPacks(packsOf(pool));
           const top = state.cPluginsOpen ? all : all.filter((x, i) => i < 15 || x.key === state.cPlugin);
-          const row = (key, n, icon) => '<button type="button" class="job-btn" data-cplugin="' + esc(key) + '" aria-pressed="' + (state.cPlugin === key) + '"><span class="job-btn-left">' + icon + '<span>' + esc(key === 'All' ? t('allLabel') : key) + '</span></span><span>' + n + '</span></button>';
+          const row = (key, n, icon) => '<button type="button" class="job-btn" data-cplugin="' + esc(key) + '" aria-pressed="' + (state.cPlugin === key) + '"><span class="job-btn-left">' + icon + '<span>' + esc(key === 'All' ? t('allLabel') : packName(key)) + '</span></span><span>' + n + '</span></button>';
           const box = document.getElementById('comm-plugin-list');
-          box.innerHTML = row('All', pool.length, renderSkillIcon({ job: 'All' }, 22)) + top.map((x) => row(x.key, x.list.length, packIcon(x, 22))).join('') +
+          box.innerHTML = row('All', all.length, renderSkillIcon({ job: 'All' }, 22)) + top.map((x) => row(x.key, x.list.length, packIcon(x, 22))).join('') +
             (all.length > 15 ? '<button type="button" class="link-btn" data-cmore>' + (state.cPluginsOpen ? words('Thu gọn', 'Show less') : words('Xem thêm ', 'Show ') + (all.length - top.length) + words(' plugin', ' more')) + '</button>' : '');
           box.querySelectorAll('[data-cplugin]').forEach((b) => b.addEventListener('click', () => pickPack(b.dataset.cplugin)));
           box.querySelector('[data-cmore]')?.addEventListener('click', () => { state.cPluginsOpen = !state.cPluginsOpen; renderCommunity(); });
@@ -4502,7 +4536,7 @@
         const plats = ['All', 'Claude Code', 'Claude Desktop', 'Cursor', 'Codex', 'Antigravity']
           .filter((p) => p === 'All' || p === state.cPlatform || platPool.some((s) => (s.platforms || []).includes(p)));
         document.getElementById('comm-platform-chips').innerHTML = plats.map((p) => {
-          const count = p === 'All' ? platPool.length : platPool.filter((s) => (s.platforms || []).includes(p)).length;
+          const count = countOf(p === 'All' ? platPool : platPool.filter((s) => (s.platforms || []).includes(p)));
           return '<button type="button" class="job-btn" data-cplat="' + esc(p) + '" aria-pressed="' + (state.cPlatform === p) + '">' +
             '<span class="job-btn-left">' + (p === 'All' ? '' : platformIconHtml(p)) + '<span>' + esc(p === 'All' ? t('allLabel') : p) + '</span></span>' +
             '<span>' + count + '</span>' +
@@ -4571,6 +4605,8 @@
 
         const grid = document.getElementById('community-cards');
         const packs = pluginMode && state.cPlugin === 'All' ? packsOf(visible.map((x) => x.c)) : null;
+        if (packs && state.cSort === 'stars' && !q) sortPacks(packs);
+        else if (packs && state.cSort === 'name') packs.sort((a, b) => packName(a.key).localeCompare(packName(b.key)));
         const total = packs ? packs.length : visible.length;
         const shown = visible.slice(0, state.cLimit);
         if (packs) document.querySelector('#community-summary span').innerHTML = '<strong>' + packs.length + '</strong> plugin · ' + visible.length + ' skill';
@@ -4578,8 +4614,8 @@
         const panel = document.getElementById('comm-plugin-panel');
         const open = pluginMode && state.cPlugin !== 'All' ? packsOf(COMMUNITY_SKILLS).find((x) => x.key === state.cPlugin) : null;
         panel.innerHTML = !open ? '' :
-          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + packIcon(open, 36) + '<div><h3>' + esc(open.key) + '</h3><p>' + open.list.length + words(' skill trong StackBook', ' skills in StackBook') + '</p></div></div>' +
-            '<div class="plugin-panel-actions">' + (packInstall(open) ? '<button type="button" class="btn btn-sm" data-pack-install>' + lineIcon('copy') + words('Copy lệnh cài cả bộ', 'Copy install for all') + '</button>' : '') +
+          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + packIcon(open, 36) + '<div><h3>' + esc(packName(open.key)) + '</h3><p>' + open.list.length + words(' skill trong StackBook', ' skills in StackBook') + '</p></div></div>' +
+            '<div class="plugin-panel-actions">' + packGithub(open.key, 'btn btn-sm') + (packInstall(open) ? '<button type="button" class="btn btn-sm" data-pack-install>' + lineIcon('copy') + words('Copy lệnh cài cả bộ', 'Copy install for all') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" data-close>' + words('Tất cả plugin', 'All plugins') + '</button></div></div></div>';
         panel.querySelector('[data-close]')?.addEventListener('click', () => pickPack('All'));
         panel.querySelector('[data-pack-install]')?.addEventListener('click', (e) => copyAction(e.currentTarget, packInstall(open)));
@@ -4587,10 +4623,10 @@
         grid.innerHTML = packs && packs.length ? packs.slice(0, state.cLimit).map((x) =>
           '<article class="skill-card">' +
             '<div class="skill-head"><div class="skill-id-wrap">' + packIcon(x, 36) +
-              '<div><button type="button" class="skill-name" data-pack="' + esc(x.key) + '">' + esc(x.key) + '</button>' + starLink(x.list[0]) +
-              '<div class="skill-plug">' + (x.list[0].bundle ? words('Bộ ', 'Bundle of ') + x.list[0].bundle : x.list.length) + ' skill</div></div></div></div>' +
+              '<div><button type="button" class="skill-name" data-pack="' + esc(x.key) + '">' + esc(packName(x.key)) + '</button>' + starLink(x.list[0]) +
+              '<div class="skill-plug">' + (hasCommFilters ? x.list.length + words(' skill khớp bộ lọc', ' matching skills') : (x.list[0].bundle ? words('Bộ ', 'Bundle of ') + x.list[0].bundle : x.list.length) + ' skill') + '</div></div></div></div>' +
             '<ul class="plugin-names">' + x.list.slice(0, 4).map((c) => '<li>' + esc(c.name) + '</li>').join('') + (x.list.length > 4 ? '<li>+' + (x.list.length - 4) + '</li>' : '') + '</ul>' +
-            '<div class="skill-foot"><span></span><button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
+            '<div class="skill-foot">' + packGithub(x.key, 'foot-link') + '<button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
           '</article>').join('') : shown.map(({ c, match, rec }) => {
           const badge = false
             ? scanBadgeHtml(c.scan)
@@ -4637,7 +4673,7 @@
                 Object.assign(state, saved);
                 if (n) drops.push('<button type="button" class="btn btn-sm" data-drop-filter="' + key + '">' + esc((vi ? 'Bỏ lọc ' : 'Remove ') + label) + ' (' + n + ')</button>');
               };
-              if (state.cPlugin !== 'All') tryDrop('cPlugin', state.cPlugin, { cPlugin: 'All' });
+              if (state.cPlugin !== 'All') tryDrop('cPlugin', packName(state.cPlugin), { cPlugin: 'All' });
               if (state.cPlatform !== 'All') tryDrop('cPlatform', state.cPlatform, { cPlatform: 'All' });
               if (state.cJob !== 'All') tryDrop('cJob', jobLabel(state.cJob), { cJob: 'All' });
               if (state.cRole !== 'All') { const r = ROLES.find((x) => x.id === state.cRole); tryDrop('cRole', r ? r.short[state.lang] : state.cRole, { cRole: 'All' }); }
