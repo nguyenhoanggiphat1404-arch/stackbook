@@ -192,10 +192,11 @@ class WebSearchTest(unittest.TestCase):
         js = (cut("const fold = ", "\n") + "\n" + cut("const STOP_WORDS", "const DOMAIN_ACRONYMS") + "const JOB_VI = {};\n"
               + cut("const SEARCH_SYNONYMS", "// A plugin fits when") + """
 const list = [['write-query', 'Write optimized SQL.'], ['content-audit', 'Audit social data and content.'], ['brainstorming', 'Explore ideas.'],
-  ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.']].map(([name, what]) => ({ name, what }));
-console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'xyzzy'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
+  ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.'], ['pdf', 'Read files.'], ['jira', 'Boards.', ['pm']],
+  ['handoff', 'Đọc và chuyển giao dịch vụ.', ['pm', 'ops-legal']]].map(([name, what, roles]) => ({ name, what, roles }));
+console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], []])
+        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], []])
 
 
 if __name__ == "__main__":

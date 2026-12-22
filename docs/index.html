@@ -1255,8 +1255,10 @@
     .setup-cmd .btn { min-height:36px }
     #personal-setup :is(button,select):focus-visible { outline:2px solid var(--personal); outline-offset:3px }
     #personal-search { caret-color:var(--personal); padding-right:88px }
-    #personal-search:not(:placeholder-shown) + .search-kbd { display:none }
-    #personal-hits { position:absolute; right:14px; color:var(--personal); pointer-events:none; font-size:13px; font-variant-numeric:tabular-nums }
+    #community-search { padding-right:104px }
+    :is(#personal-search, #community-search):not(:placeholder-shown) + .search-kbd { display:none }
+    #community-hits { --hits:var(--community) }
+    #personal-hits, #community-hits { position:absolute; right:14px; color:var(--hits, var(--personal)); pointer-events:none; font-size:13px; font-variant-numeric:tabular-nums }
     @keyframes setup-in { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
     @media (prefers-reduced-motion:no-preference) {
       .setup-intro,.setup-step,#personal-hits:not(:empty),#setup-error:not(:empty) { animation:setup-in .32s cubic-bezier(.22,1,.36,1) backwards }
@@ -2474,6 +2476,7 @@
             <span class="search-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
             <input id="community-search" class="search-input" type="search" aria-label="Search community skills" />
             <span class="kbd search-kbd">/</span>
+            <span id="community-hits" role="status"></span>
           </div>
 
           <div class="hero-utility-strip">
@@ -3316,9 +3319,15 @@
         'y tuong|len y tuong|brainstorm': 'brainstorm brainstorming ideation ideas idea', 'bao mat|security': 'security secure vulnerability',
         'trien khai|deploy': 'deploy deployment', 'cuoc hop|bien ban|ghi chu hop|meeting': 'meeting meetings meet minutes notes',
         'phan tich|analyze': 'analyze analysis analytics', 'du lieu|data': 'data dataset', 'khach hang|customer': 'customer customers client',
+        'quan ly du an|du an|project management': 'kanban jira linear trello sprint pm', 'tieng anh|english': 'english ielts language',
+        'google drive|gdrive': 'gws drive', 'google sheets|google sheet': 'gws sheets', 'google docs|google doc': 'gws docs', 'lich hen|lich hop|dat lich|calendar': 'calendar scheduling',
+        'viet cv|cv|ho so xin viec|xin viec|resume': 'cv resume cover job career', 'phong van': 'interview', 'tuyen dung': 'recruiting recruiter hiring',
+        'luan van|khoa luan|bai luan|essay': 'academic thesis essay paper scientific', 'trich dan': 'citation citations', 'doi thu|canh tranh': 'competitor competitors competitive',
+        'ban hang|sales': 'sales sale crm', 'tai chinh|ke toan|finance': 'finance financial accounting', 'hop dong|phap ly|legal': 'legal contract contracts',
+        'tu dong hoa|automation': 'automation automate n8n zapier', 'ung dung|app': 'app apps mobile ios android', 'khao sat': 'survey surveys', 'nguoi dung': 'user users ux',
         'tom tat|summary': 'summary summarize', 'trang web|website|web': 'web website landing', 'viet': 'write writer writing'
       }).flatMap(([from, to]) => from.split('|').map((f) => [f, to.split(' ')])).sort((a, b) => b[0].length - a[0].length);
-      const SEARCH_SKIP = new Set([...STOP_WORDS, 'skill', 'skills', 'plugin', 'plugins', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
+      const SEARCH_SKIP = new Set([...STOP_WORDS, 'write', 'đọc', 'sửa', 'xem', 'vẽ', 'gửi', 'dùng', 'tìm', 'cần', 'muốn', 'chuyển', 'chỉnh', 'chạy', 'skill', 'skills', 'plugin', 'plugins', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
       // Same cleanup with accents kept, so "họp" does not match "phù hợp".
       const accented = (v) => ' ' + String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
       const plain = (v) => ' ' + fold(v).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -3327,15 +3336,22 @@
         const q = plain(query), ideas = [];
         let rest = q;
         for (const [from, to] of SEARCH_SYNONYMS) {
-          if (from !== 'viet' && rest.includes(' ' + from + ' ')) { ideas.push({ word: from, also: to }); rest = rest.replace(' ' + from + ' ', '  '); }
+          if (from !== 'viet' && rest.includes(' ' + from + ' ')) { ideas.push({ word: /^(dich|nhac)$/.test(from) ? to[0] : from, also: to }); rest = rest.replace(' ' + from + ' ', '  '); }
         }
-        const typed = accented(query).trim().split(' ').filter((w) => fold(w) !== w);
+        const typed = accented(query).trim().split(' '), hasAccents = typed.some((w) => fold(w) !== w);
         const left = rest.split(' ').filter(Boolean), last = q.trim().split(' ').pop();
-        const useful = left.filter((w) => !SEARCH_SKIP.has(w));
+        const useful = left.filter((w) => !SEARCH_SKIP.has(w) && !(hasAccents && typed.some((v) => fold(v) === w && SEARCH_SKIP.has(v))));
         for (const w of useful.length || ideas.length ? useful : left) {
           if (w.length < 2) continue;
           // An unfinished last word still matches: "brain" finds brainstorming.
-          ideas.push({ word: w, also: w === 'viet' ? ['write', 'writer', 'writing'] : [], prefix: w.length > 2 || w === last, exact: typed.find((v) => fold(v) === w) });
+          ideas.push({ word: w, also: w === 'viet' ? ['write', 'writer', 'writing'] : [], prefix: w.length > 2 || w === last, exact: hasAccents ? typed.find((v) => fold(v) === w) : '' });
+        }
+        // One Vietnamese syllable says little ("quản lý"), so it only counts next to the syllable typed beside it.
+        for (const idea of ideas) {
+          const at = typed.indexOf(idea.exact);
+          if (!idea.exact || fold(idea.exact) === idea.exact) continue;
+          const near = [typed[at - 1] && typed[at - 1] + ' ' + idea.exact, typed[at + 1] && idea.exact + ' ' + typed[at + 1]].filter(Boolean);
+          if (near.length && ideas.length > 1) idea.near = near;
         }
         return { q, ideas };
       }
@@ -3345,16 +3361,16 @@
         let x = searchText.get(skill);
         if (!x || x.vi !== skill.whatVi) {
           x = { vi: skill.whatVi, name: plain(skill.name), job: plain((skill.job || '') + ' ' + (JOB_VI[skill.job] || '')),
-            body: plain([skill.what, skill.whatVi, skill.description, skill.when, skill.plugin, skill.author, ...(skill.roles || []), ...(skill.keywords || [])].join(' ')),
+            body: plain([skill.what, skill.whatVi, skill.description, skill.when, skill.plugin, skill.author, ...(skill.keywords || [])].join(' ')),
             raw: accented([skill.what, skill.whatVi, skill.description].join(' ')) };
           searchText.set(skill, x);
         }
         let pts = 0, found = 0;
-        for (const { word, also, prefix, exact } of ideas) {
+        for (const { word, also, prefix, exact, near } of ideas) {
           const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.name.includes(' ' + w + ' ')).length;
           const body = exact ? x.raw : x.body, from = ' ' + (exact || word);
           const n = x.name.includes(whole) ? 10 : prefix && x.name.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
-            : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
+            : near ? (near.some((w) => x.raw.includes(' ' + w + ' ')) ? 4 : 0) : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
             : x.job.includes(whole) ? 1.5 : 0;
           if (n) found++;
           pts += n;
@@ -4709,6 +4725,7 @@
           visible.sort((a, b) => (q ? b.qScore - a.qScore : 0) || b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
         }
 
+        document.getElementById('community-hits').textContent = q ? visible.length + ' / ' + COMMUNITY_SKILLS.length : '';
         const hasCommFilters = Boolean(q || state.cPlugin !== 'All' || state.cRole !== 'All' || state.cJob !== 'All' || state.cPlatform !== 'All' || state.cScan !== 'all' || state.cHideCovered);
         document.getElementById('community-summary').innerHTML =
           '<span><strong>' + visible.length + '</strong> ' + esc(t('skillsShown')) +
@@ -5217,25 +5234,28 @@
         const show = () => {
           const q = input.value.trim();
           if (!q) return close();
-          let n = 0;
-          const row = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" id="' + box.id + '-' + n++ + '" class="suggest-row" data-kind="' + x.kind + '" data-type="' + x.type + '" data-key="' + esc(x.type === 'plugin' ? x.key : x.s.id) + '">' +
+          const row = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" class="suggest-row" data-kind="' + x.kind + '" data-type="' + x.type + '" data-key="' + esc(x.type === 'plugin' ? x.key : x.s.id) + '">' +
             hitIcon(x, 30) + '<span class="suggest-text"><strong>' + esc(x.type === 'plugin' ? x.name : x.s.name) + '</strong><span>' + esc(x.type === 'plugin' ? pluginHitText(x) : skillWhat(x.s)) + '</span></span>' +
             (x.type === 'plugin' ? '<span class="badge-pill">Plugin</span>' : '') + '</button>';
+          const alone = here === 'community' && !PERSONAL_SKILLS.length;
           const column = (kind) => {
             const list = kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, hits = searchHits(list, q), names = new Set();
             // Between equal matches the more starred repo wins; skills you already have are in the other column.
             const rank = (s) => hits.get(s) + (kind === 'community' ? Math.log10(Math.max(1, s.stars || 1)) * 0.4 : 0);
             const skills = [...hits.keys()].filter((s) => kind === 'personal' || !findPersonalMatch(s)).sort((a, b) => rank(b) - rank(a))
               .filter((s) => !names.has(s.name) && names.add(s.name));
-            const plugins = searchPlugins(kind, q).slice(0, 2);
-            const rows = [...plugins, ...skills.slice(0, 5 - plugins.length).map((s) => ({ kind, type: 'skill', s }))];
+            const plugins = searchPlugins(kind, q).slice(0, alone ? 5 : 2);
+            const found = (n) => skills.slice(0, n).map((s) => ({ kind, type: 'skill', s }));
+            const all = hits.size ? '<button type="button" role="option" tabindex="-1" aria-selected="false" class="suggest-all" data-kind="' + kind + '" data-type="all">' + words('Xem ' + hits.size + ' skill khớp', 'See ' + hits.size + ' matching skill' + (hits.size > 1 ? 's' : '')) + ' →</button>' : '';
+            const col = (title, rows, end) => '<div class="suggest-col is-' + kind + '" role="group" aria-label="' + title + '"><div class="suggest-title"><span class="eyebrow-dot"></span>' + title + '</div>' + (rows.map(row).join('') || '<p class="suggest-none">' + (list.length ? words('Không có gì khớp.', 'Nothing matches.') : words('Chưa có sổ tay. Gõ /stackbook để tạo.', 'No handbook yet. Type /stackbook to make one.')) + '</p>') + end + '</div>';
+            if (alone) return col('Skill', found(5), all) + col('Plugin', plugins, '');
+            const rows = [...plugins, ...found(5 - plugins.length)];
             const title = kind === 'personal' ? words('Của bạn', 'Yours') : PERSONAL_SKILLS.length ? words('Community · chưa cài', 'Community · not installed') : 'Community';
-            return '<div class="suggest-col is-' + kind + '" role="group" aria-label="' + title + '"><div class="suggest-title"><span class="eyebrow-dot"></span>' + title + '</div>' +
-              (rows.map(row).join('') || '<p class="suggest-none">' + (list.length ? words('Không có gì khớp.', 'Nothing matches.') : words('Chưa có sổ tay. Gõ /stackbook để tạo.', 'No handbook yet. Type /stackbook to make one.')) + '</p>') +
-              (hits.size ? '<button type="button" role="option" tabindex="-1" aria-selected="false" id="' + box.id + '-' + n++ + '" class="suggest-all" data-kind="' + kind + '" data-type="all">' + words('Xem ' + hits.size + ' skill khớp', 'See ' + hits.size + ' matching skill' + (hits.size > 1 ? 's' : '')) + ' →</button>' : '') + '</div>';
+            return col(title, rows, all);
           };
           box.setAttribute('aria-label', words('Gợi ý', 'Suggestions'));
-          box.innerHTML = [here, here === 'personal' ? 'community' : 'personal'].map(column).join('');
+          box.innerHTML = (alone ? [here] : [here, here === 'personal' ? 'community' : 'personal']).map(column).join('');
+          options().forEach((o, i) => { o.id = box.id + '-' + i; });
           box.hidden = false;
           input.setAttribute('aria-expanded', 'true');
           mark(-1);
