@@ -18,7 +18,7 @@ class JsonHandbookTest(unittest.TestCase):
             skill(root, "b", "product-brainstorming", "Brainstorm product ideas with a partner.")
             out = os.path.join(root, "out", "stackbook.json")
             stackbook.write_page(stackbook.collect([root]), out)
-            data = {d["name"]: d for d in json.load(open(out, encoding="utf-8"))}
+            data = {d["name"]: d for d in json.load(open(out, encoding="utf-8"))["skills"]}
             self.assertEqual(set(data), {"brainstorm", "product-brainstorming"})
             self.assertTrue(data["brainstorm"]["overlaps"])
 
@@ -58,6 +58,43 @@ class JobTest(unittest.TestCase):
         block = page.split("const JOB_RULES = [")[1].split("];")[0]
         web = re.findall(r"\['([^']+)', /(.+)/g\]", block)
         self.assertEqual(web, [(job, rx.pattern) for job, rx in stackbook.JOB_RULES])
+
+
+class PluginsTest(unittest.TestCase):
+    def put(self, path, data):
+        import json
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(data if isinstance(data, str) else json.dumps(data))
+
+    def make(self, d, name, skills=("one",)):
+        self.put(os.path.join(d, ".claude-plugin", "plugin.json"), {"name": name, "version": "1.0"})
+        for s in skills:
+            self.put(os.path.join(d, "skills", s, "SKILL.md"), f"---\nname: {s}\ndescription: Does {s}.\n---\n")
+
+    def test_only_installed_plugins_and_active_skills_count(self):
+        with tempfile.TemporaryDirectory() as root:
+            mine, other = os.path.join(root, "cache", "m", "mine", "1.0"), os.path.join(root, "marketplaces", "m", "other")
+            self.make(mine, "mine")
+            self.make(other, "other", ("two",))
+            self.make(os.path.join(root, "marketplaces", "m", "local"), "local", ("three",))
+            self.put(os.path.join(mine, "drafts", "x", "SKILL.md"), "---\nname: draft\ndescription: Old.\n---\n")
+            self.put(os.path.join(root, "installed_plugins.json"), {"version": 2, "plugins": {
+                "mine@m": [{"scope": "user", "installPath": mine}], "local@m": [{"installPath": os.path.join(root, "gone")}]}})
+            self.assertEqual({s["name"] for s in stackbook.collect([root])}, {"one", "three"})
+            self.assertEqual([p["name"] for p in stackbook.collect_plugins([root])], ["local", "mine"])
+
+    def test_lists_parts_by_name_and_never_copies_values(self):
+        import json
+        with tempfile.TemporaryDirectory() as root:
+            d = os.path.join(root, "p")
+            self.make(d, "p", ())
+            self.put(os.path.join(d, "commands", "go.md"), "x")
+            self.put(os.path.join(d, "hooks", "hooks.json"), {"hooks": {"Stop": [{"command": "echo SECRET1"}]}})
+            self.put(os.path.join(d, ".mcp.json"), {"mcpServers": {"mail": {"env": {"KEY": "SECRET2"}}}})
+            got = stackbook.collect_plugins([root])
+            self.assertEqual((got[0]["commands"], got[0]["hooks"], got[0]["mcp"]), (["go"], ["Stop"], ["mail"]))
+            self.assertNotIn("SECRET", json.dumps(got))
 
 
 class PluginNameTest(unittest.TestCase):

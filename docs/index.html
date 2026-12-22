@@ -538,6 +538,11 @@
     #comm-plugin-list .job-btn { padding-block: 5px; }
     #comm-plugin-list .job-btn-left { gap: 10px; }
     #comm-plugin-list .job-btn > span:last-child, #comm-plugin-list .skill-ico { flex: none; }
+    .plugin-parts { display: grid; gap: 8px; margin: 0; }
+    .plugin-parts > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .plugin-parts dt { padding-top: 3px; font-size: var(--text-xs); color: var(--ink-secondary); }
+    .plugin-parts dd { margin: 0; min-width: 0; }
+    @media (max-width: 560px) { .plugin-parts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
     .plugin-names { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
     .plugin-names li { max-width: 100%; padding: 3px 8px; border-radius: 7px; background: var(--surface-control); color: var(--ink-secondary); font: 12px var(--font-mono); overflow-wrap: anywhere; }
     .plugin-panel-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -2196,8 +2201,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=2c3ffc8ab7">
-  <script defer src="anatomy-interactions.js?v=8a207c7706"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=01abf86ef9">
+  <script defer src="anatomy-interactions.js?v=da03f4c107"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -3132,6 +3137,7 @@
          4. STATE, LANGUAGE & LEGACY PROFILE MIGRATION
          ---------------------------------------------------------------------- */
       let PERSONAL_SKILLS = [];
+      let PERSONAL_PLUGINS = [];
 
       function normalizeSavedProfile(raw) {
         if (!raw || typeof raw !== 'object') return null;
@@ -3340,25 +3346,36 @@
         return { score: clamped, matchPct, reasons };
       }
 
-      function findPersonalMatch(commSkill) {
-        const byDirect = PERSONAL_SKILLS.find((p) => {
-          const pn = p.name.toLowerCase();
-          const wrap = (x) => '-' + x.split(/[-_:.\s]+/).filter(Boolean).join('-') + '-';
-          const pw = wrap(pn);
-          return (commSkill.matchNames || []).some((m) => pn === m || (pn.length >= 3 && wrap(m).startsWith(pw)) || (m.length >= 3 && pw.startsWith(wrap(m))));
-        });
-        if (byDirect) return byDirect;
+      const MATCH_STOP = new Set(['this', 'skill', 'skills', 'should', 'used', 'when', 'user', 'users', 'asks', 'with', 'from', 'that', 'your', 'into', 'also', 'have', 'will', 'using', 'best', 'practices', 'practice', 'router', 'guide', 'helper', 'tools', 'tool', 'agent', 'agents', 'expert', 'specialist', 'workflow', 'workflows']);
+      const wrapName = (x) => '-' + x.split(/[-_:.\s]+/).filter(Boolean).join('-') + '-';
+      const matchWords = (skill) => new Set(fold(skill.name + ' ' + skill.what).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !MATCH_STOP.has(w)));
+      // Results are kept until the personal list changes (it is always replaced, never edited in place).
+      let matchCache = { list: null, personal: [], results: new WeakMap() };
 
-        const MATCH_STOP = new Set(['this', 'skill', 'skills', 'should', 'used', 'when', 'user', 'users', 'asks', 'with', 'from', 'that', 'your', 'into', 'also', 'have', 'will', 'using', 'best', 'practices', 'practice', 'router', 'guide', 'helper', 'tools', 'tool', 'agent', 'agents', 'expert', 'specialist', 'workflow', 'workflows']);
-        const cWords = new Set(fold(commSkill.name + ' ' + commSkill.what).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !MATCH_STOP.has(w)));
+      function findPersonalMatch(commSkill) {
+        if (matchCache.list !== PERSONAL_SKILLS) {
+          matchCache = {
+            list: PERSONAL_SKILLS,
+            personal: PERSONAL_SKILLS.map((p) => ({ p, name: p.name.toLowerCase(), wrapped: wrapName(p.name.toLowerCase()), words: matchWords(p) })),
+            results: new WeakMap()
+          };
+        }
+        if (!matchCache.results.has(commSkill)) matchCache.results.set(commSkill, computePersonalMatch(commSkill, matchCache.personal));
+        return matchCache.results.get(commSkill);
+      }
+
+      function computePersonalMatch(commSkill, personal) {
+        const names = (commSkill.matchNames || []).map((m) => [m, wrapName(m)]);
+        const direct = personal.find(({ name, wrapped }) => names.some(([m, mw]) => name === m || (name.length >= 3 && mw.startsWith(wrapped)) || (m.length >= 3 && wrapped.startsWith(mw))));
+        if (direct) return direct.p;
+
+        const cWords = matchWords(commSkill);
         let best = null;
         let bestScore = 0;
-        for (const p of PERSONAL_SKILLS) {
-          const pWords = new Set(fold(p.name + ' ' + p.what).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !MATCH_STOP.has(w)));
+        for (const { p, words } of personal) {
           let shared = 0;
-          cWords.forEach((w) => { if (pWords.has(w)) shared++; });
-          const union = new Set([...cWords, ...pWords]).size || 1;
-          const jaccard = shared / union;
+          cWords.forEach((w) => { if (words.has(w)) shared++; });
+          const jaccard = shared / ((cWords.size + words.size - shared) || 1);
           if (shared >= 2 && jaccard >= 0.24 && jaccard > bestScore) {
             bestScore = jaccard;
             best = p;
@@ -4008,7 +4025,7 @@
          8. PERSONAL VIEW RENDERERS
          ---------------------------------------------------------------------- */
       function renderPersonalMetrics() {
-        const plugins = new Set(PERSONAL_SKILLS.map((s) => s.plugin)).size;
+        const plugins = new Set([...PERSONAL_SKILLS.map((s) => s.plugin), ...PERSONAL_PLUGINS.map((p) => p.name)]).size;
         const jobs = new Set(PERSONAL_SKILLS.map((s) => s.job)).size;
         const overlaps = PERSONAL_SKILLS.filter((s) => (s.overlaps || []).length > 0).length;
         document.getElementById('tab-personal-count').textContent = PERSONAL_SKILLS.length || '';
@@ -4144,17 +4161,35 @@
           b.setAttribute('aria-pressed', String(b.dataset.pgroup === state.pGroup));
         });
         const pluginCounts = tally(PERSONAL_SKILLS, 'plugin');
+        // Plugins that only add commands, hooks or MCP servers have no skills but still belong here.
+        for (const p of PERSONAL_PLUGINS) if (!pluginCounts.some(([name]) => name === p.name)) pluginCounts.push([p.name, 0]);
         // A plugin shows its brand logo when we know it, otherwise the icon of its biggest job.
-        const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0][0] };
+        const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0]?.[0] || guessJob(p, PERSONAL_PLUGINS.find((x) => x.name === p)?.description || '', '') };
         if (byPlugin) fillList('personal-job-list', PERSONAL_SKILLS.length, pluginCounts, state.pPlugin, pluginLabel, pluginIcon, pickPlugin);
         else fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (job) => ({ job }), (j) => { state.pJob = j; });
 
         const panel = document.getElementById('personal-plugin-panel');
+        const info = PERSONAL_PLUGINS.find((p) => p.name === state.pPlugin);
+        const hookLabel = (h) => ({
+          UserPromptSubmit: words('mỗi khi bạn gửi tin nhắn', 'every time you send a message'),
+          SessionStart: words('khi mở phiên mới', 'when a session starts'),
+          PreToolUse: words('trước khi AI dùng công cụ', 'before the AI uses a tool'),
+          PostToolUse: words('sau khi AI dùng công cụ', 'after the AI uses a tool'),
+          Stop: words('khi AI trả lời xong', 'when the AI finishes')
+        })[h] || h;
+        const parts = !info ? [] : [
+          [words('Lệnh', 'Commands'), info.commands.map((c) => '/' + c)],
+          [words('Tự chạy', 'Runs on its own'), info.hooks.map(hookLabel)],
+          [words('Kết nối app (MCP)', 'App connections (MCP)'), info.mcp],
+          ['Agent', info.agents]
+        ].filter(([, list]) => list.length);
         panel.innerHTML = !state.pPlugin ? '' :
-          '<div class="plugin-panel"><div class="plugin-panel-head"><div><h3>' + esc(pluginLabel(state.pPlugin)) + '</h3>' +
-            '<p>' + inPlugin.length + words(' skill bên trong', ' skills inside') + '</p></div>' +
+          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + renderSkillIcon(pluginIcon(state.pPlugin), 36) + '<div><h3>' + esc(pluginLabel(state.pPlugin)) + '</h3>' +
+            '<p>' + inPlugin.length + ' skill' + (info && info.version ? ' · v' + esc(info.version) : '') + '</p></div></div>' +
             '<button type="button" class="btn btn-sm" data-close>' + words('Xem tất cả', 'Show all') + '</button></div>' +
-            '<div class="plugin-jobs">' + jobCounts.map(([j, n]) => '<button type="button" class="chip" aria-pressed="' + (state.pJob === j) + '" data-job="' + esc(j) + '">' + esc(jobLabel(j)) + ' ' + n + '</button>').join('') + '</div></div>';
+            (info && info.description ? '<p>' + esc(info.description) + '</p>' : '') +
+            (parts.length ? '<dl class="plugin-parts">' + parts.map(([label, list]) => '<div><dt>' + label + '</dt><dd><ul class="plugin-names">' + list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></dd></div>').join('') + '</dl>' : '') +
+            (jobCounts.length ? '<div class="plugin-jobs">' + jobCounts.map(([j, n]) => '<button type="button" class="chip" aria-pressed="' + (state.pJob === j) + '" data-job="' + esc(j) + '">' + esc(jobLabel(j)) + ' ' + n + '</button>').join('') + '</div>' : '') + '</div>';
         panel.querySelector('[data-close]')?.addEventListener('click', () => { pickPlugin(null); renderPersonalCatalog(); });
         panel.querySelectorAll('[data-job]').forEach((b) => b.addEventListener('click', () => { state.pJob = state.pJob === b.dataset.job ? null : b.dataset.job; renderPersonalCatalog(); }));
 
@@ -4210,7 +4245,7 @@
           html += '</div>';
         }
         const container = document.getElementById('personal-cards');
-        container.innerHTML = html ||
+        container.innerHTML = html || (state.pPlugin && !inPlugin.length ? '<p>' + words('Plugin này không có skill, chỉ có các phần ở trên.', 'This plugin has no skills, only the parts above.') + '</p>' : '') ||
           '<div class="metric-card" style="text-align:center; padding:32px; color:var(--ink-secondary); display:grid; gap:12px; justify-items:center;">' +
             '<span>' + esc(t('noMatchPersonal')) + '</span>' +
             '<button type="button" class="btn btn-sm" id="personal-empty-reset">' + esc(t('resetFilters')) + '</button>' +
@@ -4674,6 +4709,14 @@
           overlaps: Array.isArray(item.overlaps) ? item.overlaps : []
         };
       }
+      const PLUGIN_PARTS = ['commands', 'agents', 'hooks', 'mcp'];
+      function normalizePlugins(list) {
+        const names = (v) => Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+        return (Array.isArray(list) ? list : []).filter((p) => p && typeof p.name === 'string' && p.name).map((p) => ({
+          name: p.name, version: String(p.version || ''), description: String(p.description || ''),
+          ...Object.fromEntries(PLUGIN_PARTS.map((k) => [k, names(p[k])]))
+        }));
+      }
       // Same id: the new file wins. Same name under another id: flag both as look-alikes.
       function mergePersonal(current, added) {
         const all = [...new Map([...current, ...added].map((s) => [s.id, s])).values()];
@@ -4682,6 +4725,7 @@
       }
       function unloadHandbook() {
         PERSONAL_SKILLS = [];
+        PERSONAL_PLUGINS = [];
         state.importedFile = null;
         try { localStorage.removeItem('stackbook_personal_v1'); } catch (_) {}
         handleDb('put', null);
@@ -4703,16 +4747,19 @@
         if (!/\.json$/i.test(file.name)) return reportError();
         reader.onerror = reportError;
         reader.onload = () => {
-          let parsed;
+          let parsed, plugins = [];
           try { parsed = JSON.parse(reader.result); } catch (_) { return reportError(); }
+          // Version 2 files are { skills, plugins }; older ones are a plain list of skills.
+          if (parsed && Array.isArray(parsed.skills)) { plugins = normalizePlugins(parsed.plugins); parsed = parsed.skills; }
           if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item => item && typeof item.name === "string" && item.name.trim())) {
             const added = parsed.map(normalizePersonal), before = PERSONAL_SKILLS.length;
             merge = merge && before > 0;
             PERSONAL_SKILLS = merge ? mergePersonal(PERSONAL_SKILLS, added) : added;
+            PERSONAL_PLUGINS = merge ? [...new Map([...PERSONAL_PLUGINS, ...plugins].map((p) => [p.name, p])).values()] : plugins;
             state.pPlugin = state.pJob = null;
             usingSample=false;
             state.importedFile = { name: merge ? state.importedFile.name.replace(/ \+.*/, '') + ' + ' + file.name : file.name, merged: merge, count: PERSONAL_SKILLS.length, found: true, at: Date.now() };
-            try { localStorage.setItem('stackbook_personal_v1', JSON.stringify({ file: state.importedFile, skills: PERSONAL_SKILLS })); } catch (_) {}
+            try { localStorage.setItem('stackbook_personal_v1', JSON.stringify({ file: state.importedFile, skills: PERSONAL_SKILLS, plugins: PERSONAL_PLUGINS })); } catch (_) {}
             renderImportedBanner();
             renderAll();
             showToast(merge ? words('Đã thêm ', 'Added ') + (PERSONAL_SKILLS.length - before) + words(' skill mới · tổng ', ' new skills · total ') + PERSONAL_SKILLS.length : words('Đã nạp ', 'Imported ') + PERSONAL_SKILLS.length + ' skills · ' + t('privacy'));
@@ -5584,6 +5631,7 @@
         const savedImport = JSON.parse(localStorage.getItem('stackbook_personal_v1') || 'null');
         if (savedImport && Array.isArray(savedImport.skills) && savedImport.skills.length) {
           PERSONAL_SKILLS = savedImport.skills.map(normalizePersonal);
+          PERSONAL_PLUGINS = normalizePlugins(savedImport.plugins);
           usingSample = false;
           state.importedFile = savedImport.file;
         }

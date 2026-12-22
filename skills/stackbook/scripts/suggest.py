@@ -37,7 +37,7 @@ def load_skills(notes=None):
         added, removed = sorted(now - before), before - now
         if added or removed:
             try:
-                stackbook.write_page(skills, HANDBOOK)  # keep the handbook in step, uninstalls included
+                stackbook.write_page(skills, HANDBOOK, stackbook.collect_plugins(roots))  # keep the handbook in step, uninstalls included
             except OSError:
                 return skills
             if added:

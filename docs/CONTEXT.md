@@ -69,14 +69,14 @@ python3 skills/stackbook/scripts/stackbook.py -o ~/.stackbook/stackbook.json
 ```
 
 How it works:
-1. **Scan:** finds every SKILL.md under the given roots and reads the frontmatter `name` and `description`. The plugin name comes from the nearest `.claude-plugin/plugin.json`; if there is none, the plugin is "personal". Duplicates are removed by (plugin, name).
+1. **Scan:** follows `~/.claude/plugins/installed_plugins.json` so only installed plugins count (not everything in a marketplace), skips draft folders, then finds every active SKILL.md under the given roots and reads the frontmatter `name` and `description`. The plugin name comes from the nearest `.claude-plugin/plugin.json`; if there is none, the plugin is "personal". Duplicates are removed by (plugin, name).
 2. **Split the description:** "what it does" is the text before "Use when..."; "when to use" is the "Use when..." part.
 3. **Job grouping:** a keyword map (Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). It matches against the name plus "what it does". The first match wins.
 4. **Look-alikes:** two skills are flagged as look-alikes when either is true:
    - Word-overlap (Jaccard) of their descriptions is at least 0.22.
    - Their names share a stem of 5+ letters that is not on a generic-word list (e.g. "brainstorm" and "brainstorming").
    - Each skill shows at most 3 look-alikes. Two skills from the same plugin only count when they are in the same job.
-5. **Personal:** The script saves the skill array in `~/.stackbook/stackbook.json`. A local `open.html` redirect opens the site with gzip-compressed, base64url-encoded data in the URL fragment. The browser imports the list, switches to Personal and clears the fragment.
+5. **Personal:** The script saves `{version: 2, skills, plugins}` in `~/.stackbook/stackbook.json`. `plugins` holds names only (commands, agents, hook events, MCP servers), never their settings, which can contain keys. The site still accepts the older plain array. A local `open.html` redirect opens the site with gzip-compressed, base64url-encoded data in the URL fragment. The browser imports the list, switches to Personal and clears the fragment.
 6. **Manual import:** Use `--no-open` in a cloud sandbox and send the JSON file to the user. Without a shell, the agent can supply an array of objects containing `name`, `description` and `job`.
 
 On a test machine with about 290 skills: 9 jobs, about half flagged with look-alikes.
@@ -103,5 +103,5 @@ On a test machine with about 290 skills: 9 jobs, about half flagged with look-al
 ## 9. Files
 
 - `stackbook.py`: the generator.
-- `stackbook.json`: the skill list the website imports (`-o x.html` still builds the old single-file page).
+- `stackbook.json`: the skills and plugins the website imports (`-o x.html` still builds the old single-file page).
 - `logo/d.svg`: the chosen logo.

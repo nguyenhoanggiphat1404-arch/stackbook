@@ -54,6 +54,93 @@ def read_skill(path):
     return meta
 
 
+MANIFESTS = (".claude-plugin", ".codex-plugin")
+
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def installed_dirs(root):
+    """Folders to scan under `root`. In ~/.claude/plugins only installed plugins count: `marketplaces/`
+    also holds every plugin the user could install, so follow installed_plugins.json when it is there."""
+    root = os.path.expanduser(root)
+    record = read_json(os.path.join(root, "installed_plugins.json"))
+    if not isinstance(record, dict) or not isinstance(record.get("plugins"), dict):
+        return [root]
+    dirs, missing = [os.path.join(root, "synced")], set()
+    for key, entries in record["plugins"].items():
+        for e in entries if isinstance(entries, list) else [entries]:
+            path = e.get("installPath") if isinstance(e, dict) else None
+            if path and os.path.isdir(path):
+                dirs.append(path)
+            else:
+                missing.add(key.split("@")[0])
+    if missing:  # plugins from a local marketplace run from its folder, not from the recorded path
+        known = read_json(os.path.join(root, "known_marketplaces.json"))
+        places = [m.get("installLocation") for m in known.values() if isinstance(m, dict)] if isinstance(known, dict) else []
+        for place in [os.path.join(root, "marketplaces")] + [p for p in places if p]:
+            for m in glob.glob(os.path.join(place, "**", ".claude-plugin", "plugin.json"), recursive=True):
+                if (read_json(m) or {}).get("name") in missing:
+                    dirs.append(os.path.dirname(os.path.dirname(m)))
+    return list(dict.fromkeys(d for d in dirs if os.path.isdir(d)))
+
+
+def plugin_root(path):
+    """The plugin folder a file sits in, or None."""
+    d = os.path.dirname(path)
+    while d and os.path.dirname(d) != d:
+        if any(os.path.exists(os.path.join(d, m, "plugin.json")) for m in MANIFESTS):
+            return d
+        d = os.path.dirname(d)
+    return None
+
+
+def is_active(path):
+    """A plugin loads its root SKILL.md, skills/ and the folders its manifest lists. Other folders are drafts."""
+    d = plugin_root(path)
+    if not d:
+        return True
+    extra = next((m for m in (read_json(os.path.join(d, x, "plugin.json")) for x in MANIFESTS) if isinstance(m, dict)), {}).get("skills") or []
+    folders = ["skills"] + [e for e in ([extra] if isinstance(extra, str) else extra) if isinstance(e, str)]
+    rel = os.path.relpath(path, d)
+    return rel == "SKILL.md" or any(rel.startswith(os.path.normpath(f) + os.sep) for f in folders) or any(os.path.normpath(f) == "." for f in folders)
+
+
+def collect_plugins(roots):
+    """What each installed plugin adds besides skills: commands, agents, hook events and MCP servers.
+    Names only: MCP and hook settings can hold keys and tokens, so their values are never copied."""
+    out = {}
+    for root in (d for r in roots for d in installed_dirs(r)):
+        for kind in MANIFESTS:
+            for path in sorted(glob.glob(os.path.join(root, "**", kind, "plugin.json"), recursive=True)):
+                d, meta = os.path.dirname(os.path.dirname(path)), read_json(path)
+                name = meta.get("name") if isinstance(meta, dict) else None
+                if not SAFE_NAME.fullmatch(str(name or "")) or name in out:
+                    continue
+
+                def part(field, default, key):
+                    """The keys of an inline object, or of the JSON file the manifest points to."""
+                    v = meta.get(field)
+                    if not isinstance(v, dict):
+                        f = os.path.realpath(os.path.join(d, v if isinstance(v, str) else default))
+                        v = read_json(f) if f.startswith(os.path.realpath(d) + os.sep) else None
+                    v = v.get(key, v) if isinstance(v, dict) else {}
+                    return sorted(str(k)[:60] for k in v) if isinstance(v, dict) else []
+
+                def files(folder):
+                    return sorted(os.path.splitext(f)[0][:60] for f in os.listdir(os.path.join(d, folder)) if f.endswith(".md")) if os.path.isdir(os.path.join(d, folder)) else []
+
+                out[name] = {"name": name, "version": str(meta.get("version") or "")[:20], "description": str(meta.get("description") or "")[:300],
+                             "commands": files("commands"), "agents": files("agents"),
+                             "hooks": part("hooks", os.path.join("hooks", "hooks.json"), "hooks"), "mcp": part("mcpServers", ".mcp.json", "mcpServers")}
+    return [out[n] for n in sorted(out)]
+
+
 def plugin_name(path):
     d = os.path.dirname(path)
     # Stop at the filesystem root: dirname("/") == "/" and dirname("C:\\") == "C:\\".
@@ -106,9 +193,9 @@ def job_of(s):
 
 def collect(roots):
     seen, skills = set(), []
-    for root in roots:
-        for path in glob.glob(os.path.join(os.path.expanduser(root), "**", "SKILL.md"), recursive=True):
-            meta = read_skill(path)
+    for root in (d for r in roots for d in installed_dirs(r)):
+        for path in glob.glob(os.path.join(root, "**", "SKILL.md"), recursive=True):
+            meta = read_skill(path) if is_active(path) else None
             if not meta:
                 continue
             plug = plugin_name(path)
@@ -234,14 +321,14 @@ def popup_demo(skills):
                    f'<span>&middot; {html.escape(s["what"][:90])}</span></div></div>' for s in picks[:3])
 
 
-def write_page(skills, out):
-    """Write the skill list to `out` (creating its folder): JSON for the StackBook website, or the HTML page if `out` ends in .html."""
+def write_page(skills, out, plugins=()):
+    """Write the skills and plugins to `out` (creating its folder): JSON for the StackBook website, or the HTML page if `out` ends in .html."""
     out = os.path.expanduser(out)
     if os.path.dirname(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
     if not out.lower().endswith((".html", ".htm")):
         with open(out, "w", encoding="utf-8") as f:
-            json.dump(skills, f, ensure_ascii=False)
+            json.dump({"version": 2, "skills": skills, "plugins": list(plugins)}, f, ensure_ascii=False)
         return
     data = json.dumps(skills).replace("</", "<\\/")
     with open(out, "w", encoding="utf-8") as f:
@@ -277,7 +364,7 @@ DEFAULT_ROOTS = [  # personal + project skill folders of the common agents (Agen
     "~/.config/agents/skills", "~/.gemini/skills", "~/.gemini/extensions", "~/.copilot/skills",
     "~/.cursor/skills", "~/.codeium/windsurf/skills", "~/.cline/skills", "~/.config/opencode/skills",
     "~/.kiro/skills", "~/.kilocode/skills", "~/.factory/skills", "~/.junie/skills", "~/.openhands/skills",
-    "~/.config/crush/skills",
+    "~/.config/crush/skills", "/mnt/skills/public", "/mnt/skills/user",  # the last two: chats on claude.ai
     ".claude/skills", ".agents/skills", ".codex/skills", ".github/skills", ".gemini/skills", ".cursor/skills",
     ".windsurf/skills", ".cline/skills", ".opencode/skills", ".kiro/skills",
 ]
@@ -294,12 +381,16 @@ if __name__ == "__main__":
     if not skills:
         raise SystemExit("No SKILL.md files found. Pass the folder that holds your skills, e.g. python3 stackbook.py ~/my-skills")
     assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
-    write_page(skills, a.out)
+    plugins = collect_plugins(roots)
+    write_page(skills, a.out, plugins)
     jobs = {}
     for s in skills:
         jobs[s["job"]] = jobs.get(s["job"], 0) + 1
     top = ", ".join(f"{j} {n}" for j, n in sorted(jobs.items(), key=lambda x: -x[1])[:3])
-    print(f"{len(skills)} skills, {sum(1 for s in skills if s['overlaps'])} with look-alikes. Biggest jobs: {top} -> {a.out}")
+    single = sum(1 for s in skills if s["plugin"] == "personal")
+    has = lambda k: sum(1 for p in plugins if p[k])
+    print(f"{len(plugins)} plugins ({has('commands')} with commands, {has('hooks')} with hooks, {has('mcp')} with MCP), {single} single skills.")
+    print(f"{len(skills)} skills in total, {sum(1 for s in skills if s['overlaps'])} with look-alikes. Biggest jobs: {top} -> {a.out}")
     if not a.no_open:
         out = os.path.abspath(os.path.expanduser(a.out))
         if out.lower().endswith((".html", ".htm")):

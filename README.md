@@ -32,7 +32,7 @@ A small hook does the quick filter on every prompt, with keywords in English and
 
 ## The handbook
 
-Type `/stackbook` or say "show my skills". On desktop, StackBook scans your skill folders, saves `~/.stackbook/stackbook.json`, and opens the [Personal tab](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) with everything already loaded and grouped by job. Your agent replies in two lines. There's nothing to drag around.
+Type `/stackbook` or say "show my skills". On desktop, StackBook finds every plugin you installed and every single skill, saves `~/.stackbook/stackbook.json`, and opens the [Personal tab](https://nguyenhoanggiphat1404-arch.github.io/stackbook/) with everything already loaded, grouped by job or by plugin. A plugin also shows its commands, what runs on its own, and the apps it connects to. Only names are read, never keys or settings. Your agent replies in two lines. There's nothing to drag around.
 
 Your skills travel in the part of the link after `#`, which browsers never send to a server. The page reads them, then clears the link.
 

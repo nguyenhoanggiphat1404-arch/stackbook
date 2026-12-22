@@ -1,6 +1,6 @@
 ---
 name: stackbook
-description: Builds StackBook, a handbook of every installed skill grouped by job, with look-alikes flagged. Use for "what skills do I have", "show my skills", "which skill does X", cleaning up skills, or /stackbook.
+description: Builds StackBook, a handbook of every installed skill and plugin, sorted by job, with look-alikes flagged. Use for "what skills do I have", "show my skills", "which skill does X", cleaning up skills, or /stackbook.
 ---
 
 # StackBook
@@ -14,12 +14,12 @@ Build the handbook and give it to the user.
    This also opens the StackBook website in the browser with the skills already loaded. In a cloud sandbox the user cannot see (claude.ai, a web or phone chat), add `--no-open`.
    With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.
 2. If it prints "No SKILL.md files found", go to the fallback below.
-3. Reply in at most 3 short lines, nothing more: the numbers the script printed (skills, look-alikes, biggest jobs), then one line: "StackBook is open in your browser." (or, after `--no-open`: "Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/"). No file list, no table.
-4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file.
+3. Reply in at most 3 short lines, nothing more: the numbers the script printed (plugins, single skills, total, look-alikes, biggest jobs), then one line: "StackBook is open in your browser." (or, after `--no-open`: "Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/"). No file list, no table.
+4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file. First compare it with your own list of available skills: add any the file misses to its `skills` array (`name`, `description`, and `plugin` when the listed name has a `plugin:` prefix).
 
 ## Fallback without a shell
 
-Build `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name`, `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.
+Build `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name` (without the `plugin:` prefix), `plugin` (that prefix, or "personal" when there is none), `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.
 
 ## Turning the popup off or on
 
