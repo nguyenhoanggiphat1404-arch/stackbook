@@ -1996,6 +1996,27 @@
     .lab-actions,.lab-picked,.lab-line,.lab-switch{display:flex;align-items:center;gap:12px}
     .lab-line{justify-content:space-between;flex-wrap:wrap}
     .lab-heading{margin-bottom:var(--space-8)}
+    #lab-intro strong{display:inline-block;position:relative}
+    #lab-intro strong:last-child{color:var(--lab)}
+    @media(prefers-reduced-motion:no-preference){
+      #lab-intro strong::after{
+        content:"";position:absolute;inset:auto 0 -.18em;height:2px;
+        background:linear-gradient(90deg,transparent,var(--lab));border-radius:2px;
+        animation:labTrace 5.6s linear infinite
+      }
+      #lab-intro strong:last-child::after{animation-delay:.85s;animation-fill-mode:backwards}
+      #lab-intro strong:last-child{animation:labLift 5.6s ease-in-out .85s infinite}
+      @keyframes labTrace{
+        0%{clip-path:inset(0 100% 0 0);opacity:0}
+        5%{opacity:.8}
+        11%{clip-path:inset(0 0 0 0);opacity:.8}
+        19%,100%{clip-path:inset(0 0 0 100%);opacity:0}
+      }
+      @keyframes labLift{
+        0%,23%,100%{transform:translateY(0)}
+        10%{transform:translateY(-2px)}
+      }
+    }
     .lab-heading .preset-chip[aria-expanded=true],#lab-upload:hover{background:var(--lab-wash);border-color:var(--lab);color:var(--lab)}
     .lab-note{color:var(--ink-secondary);font-size:15px;margin:0;line-height:1.55}
     .lab-mono{font:500 11px/1.6 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--lab)}
@@ -2504,7 +2525,7 @@
         <div class="hero-head">
           <div class="eyebrow"><span class="eyebrow-dot"></span><span>Anatomy / SKILL.md</span></div>
           <h1 id="lab-title" tabindex="-1"></h1>
-          <p class="hero-tagline" id="lab-intro"></p>
+          <p class="hero-tagline" id="lab-intro" lang="en">Turn <strong>README.md</strong> to <strong>WATCHME.mp4</strong></p>
         </div>
         <div class="hero-focal">
           <div class="search-wrap">
@@ -5787,7 +5808,6 @@
         if(state.section!=='anatomy'){lastLabView='';return}
         document.getElementById('brand-context').textContent='Anatomy';
         lab('title').textContent='Anatomy';
-        lab('intro').textContent=v('Xem cách skill hoạt động và đối chiếu từng phần với SKILL.md.','See how a skill works and trace each part to SKILL.md.');
         lab('pick').textContent=v('Chọn skill','Choose skill');
         lab('paste').textContent=v('Dán nội dung','Paste text');
         lab('upload-label').textContent=v('Mở SKILL.md','Open SKILL.md');
