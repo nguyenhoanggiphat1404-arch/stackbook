@@ -1580,4 +1580,10 @@
 @keyframes offer80{from{transform:rotate(0)}70%{transform:rotate(calc(1.15 * var(--tilt)))}}
 
 
+.cart80{animation:cart80 2.6s ease-in-out infinite alternate}
+@keyframes cart80{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.pole80{animation:balance80 2.6s ease-in-out infinite alternate;animation-delay:inherit;transform-origin:0 0}
+@keyframes balance80{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){.cart80,.pole80,.offer80{animation:none}}
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}

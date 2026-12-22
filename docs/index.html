@@ -528,6 +528,10 @@
       transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
     }
     #personal-cards .skill-foot { margin-top: auto; }
+    .group-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 11px; background: var(--surface-control); }
+    .group-switch button { min-height: 34px; border: 0; border-radius: 8px; background: none; color: var(--ink-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
+    .group-switch button[aria-pressed="true"] { background: var(--personal-soft); color: var(--personal); }
+    .group-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .plugin-panel { display: grid; gap: 12px; padding: 16px 18px; margin: 14px 0 22px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-card); }
     .plugin-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -2159,8 +2163,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=3cb01e60db">
-  <script defer src="anatomy-interactions.js?v=0f33b486b0"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=61157de338">
+  <script defer src="anatomy-interactions.js?v=745d2aecae"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -2335,7 +2339,10 @@
 
         <div class="catalog-layout">
           <aside class="sidebar">
-            <div class="side-title" id="p-jobs-title"></div>
+            <div class="group-switch" role="group" aria-labelledby="p-jobs-title">
+              <span class="sr-only" id="p-jobs-title"></span>
+              <button type="button" data-pgroup="job"></button><button type="button" data-pgroup="plugin">Plugin</button>
+            </div>
             <div id="personal-job-list" class="job-list"></div>
             <hr class="side-div" />
             <label class="toggle-row">
@@ -2343,9 +2350,6 @@
               <input id="personal-only-overlaps" type="checkbox" />
             </label>
             <button id="personal-reset" class="btn btn-sm" style="width:100%; margin-top:8px;" type="button"></button>
-            <hr class="side-div" />
-            <div class="side-title">Plugin</div>
-            <div id="personal-plugin-list" class="job-list"></div>
           </aside>
 
           <div>
@@ -3118,6 +3122,7 @@
         pQuery: '',
         pJob: null,
         pPlugin: null,
+        pGroup: 'job',
         pOnlyOverlaps: false,
         pSort: 'relevance',
         pView: 'grid',
@@ -4064,9 +4069,15 @@
             '<button type="button" class="job-btn" aria-pressed="' + ((active || '') === k) + '" data-key="' + esc(k) + '"><span>' + esc(k ? label(k) : t('allLabel')) + '</span><span>' + n + '</span></button>').join('');
           el.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => { pick(b.dataset.key || null); renderPersonalCatalog(); }));
         };
-        const pickPlugin = (p) => { state.pPlugin = p; state.pJob = null; };
-        fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (j) => { state.pJob = j; });
-        fillList('personal-plugin-list', PERSONAL_SKILLS.length, tally(PERSONAL_SKILLS, 'plugin'), state.pPlugin, pluginLabel, pickPlugin);
+        const pickPlugin = (p) => { state.pPlugin = p; state.pJob = null; if (p) state.pGroup = 'plugin'; };
+        const byPlugin = state.pGroup === 'plugin';
+        document.querySelectorAll('[data-pgroup]').forEach((b) => {
+          if (b.dataset.pgroup === 'job') b.textContent = words('Đầu việc', 'Job');
+          b.setAttribute('aria-pressed', String(b.dataset.pgroup === state.pGroup));
+        });
+        const pluginCounts = tally(PERSONAL_SKILLS, 'plugin');
+        if (byPlugin) fillList('personal-job-list', PERSONAL_SKILLS.length, pluginCounts, state.pPlugin, pluginLabel, pickPlugin);
+        else fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (j) => { state.pJob = j; });
 
         const panel = document.getElementById('personal-plugin-panel');
         panel.innerHTML = !state.pPlugin ? '' :
@@ -4088,16 +4099,18 @@
         document.getElementById('personal-summary').innerHTML = '<strong>' + visibleCount + '</strong> ' + esc(t('skillsShown')) + (q ? ' · “' + esc(q) + '”' : '');
 
         let html = '';
-        for (const j of jobs) {
+        // Plugin view splits the cards by plugin; inside one plugin they split by job again.
+        const [groupKey, groups, groupLabel] = byPlugin && !state.pPlugin ? ['plugin', pluginCounts.map(([p]) => p), pluginLabel] : ['job', jobs, jobLabel];
+        for (const j of groups) {
           if (state.pJob && j !== state.pJob) continue;
-          const group = filtered.filter((x) => x.s.job === j);
+          const group = filtered.filter((x) => x.s[groupKey] === j);
           if (!group.length) continue;
 
           if (state.pSort === 'name') group.sort((a, b) => a.s.name.localeCompare(b.s.name));
           else if (state.pSort === 'overlaps') group.sort((a, b) => (b.s.overlaps || []).length - (a.s.overlaps || []).length || b.score - a.score);
           else group.sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name));
 
-          html += '<div class="group-head"><h3>' + esc(jobLabel(j)) + '</h3><span>' + group.length + '</span></div>';
+          html += '<div class="group-head"><h3>' + esc(groupLabel(j)) + '</h3><span>' + group.length + '</span></div>';
           html += '<div class="cards-grid ' + (state.pView === 'list' ? 'list-mode' : '') + '">';
           for (const { s } of group) {
             const ov = s.overlaps || [];
@@ -4837,6 +4850,11 @@
           renderPersonalCatalog();
         });
       });
+      document.querySelectorAll('[data-pgroup]').forEach((b) => b.addEventListener('click', () => {
+        state.pGroup = b.dataset.pgroup;
+        state.pJob = state.pPlugin = null;
+        renderPersonalCatalog();
+      }));
       document.getElementById('personal-reset').addEventListener('click', () => {
         state.pQuery = '';
         state.pJob = null;
