@@ -1,4 +1,4 @@
-import os, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "stackbook", "scripts"))
 import stackbook
 
@@ -182,6 +182,20 @@ class PlatformFilesTest(unittest.TestCase):
         r = subprocess.run([sys.executable, os.path.join(root, "scripts", "build_platforms.py"), "--check"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class WebSearchTest(unittest.TestCase):
+    def test_search_finds_the_right_skill(self):
+        html = open(os.path.join(os.path.dirname(__file__), "..", "docs", "index.html"), encoding="utf-8").read()
+        cut = lambda a, b: html[html.index(a):html.index(b, html.index(a))]
+        js = (cut("const fold = ", "\n") + "\n" + cut("const STOP_WORDS", "const DOMAIN_ACRONYMS") + "const JOB_VI = {};\n"
+              + cut("const SEARCH_SYNONYMS", "// A plugin fits when") + """
+const list = [['write-query', 'Write optimized SQL.'], ['content-audit', 'Audit social data and content.'], ['brainstorming', 'Explore ideas.'],
+  ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.']].map(([name, what]) => ({ name, what }));
+console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'xyzzy'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
+        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], []])
 
 
 if __name__ == "__main__":

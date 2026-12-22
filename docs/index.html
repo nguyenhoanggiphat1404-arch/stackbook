@@ -438,6 +438,27 @@
     .search-input:hover { border-color: var(--border-strong); }
     .search-input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
     .search-kbd { position: absolute; right: 16px; pointer-events: none; }
+    .hero-focal { position: relative; z-index: 20; }
+    .suggest { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: min(64dvh, 480px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface-card); box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
+    .suggest[hidden] { display: none; }
+    .suggest-col { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 4px 8px; }
+    .suggest-col + .suggest-col { border-left: 1px solid var(--border-subtle); }
+    .suggest-col.is-personal { --tone: var(--personal); }
+    .suggest-col.is-community { --tone: var(--community); }
+    .suggest-title { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: var(--text-xs); font-weight: 600; color: var(--ink-secondary); }
+    .suggest-title .eyebrow-dot { background: var(--tone); }
+    .suggest-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+    .suggest-row:hover, .suggest-row[aria-selected=true], .suggest-all:hover, .suggest-all[aria-selected=true] { background: var(--surface-putty); }
+    .suggest-text { display: grid; flex: 1; min-width: 0; }
+    .suggest-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .suggest-text strong { font-size: 14px; font-weight: 600; }
+    .suggest-text span, .suggest-none { font-size: 12.5px; color: var(--ink-secondary); }
+    .suggest-none { margin: 0; padding: 8px; }
+    .suggest-all { width: 100%; min-height: 40px; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--tone); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+    @media (max-width: 720px) {
+      .suggest { grid-template-columns: minmax(0, 1fr); }
+      .suggest-col + .suggest-col { border-left: 0; border-top: 1px solid var(--border-subtle); margin-top: 6px; padding-top: 8px; }
+    }
 
     .hero-utility-strip {
       display: flex;
@@ -2202,7 +2223,7 @@
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
   <link rel="stylesheet" href="anatomy-interactions.css?v=a7bd118558">
-  <script defer src="anatomy-interactions.js?v=cc6e99f924"></script>
+  <script defer src="anatomy-interactions.js?v=fdffd7435c"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -3272,6 +3293,106 @@
         return Number(pts.toFixed(2));
       }
 
+      /* Search. Each idea in the query ("viết SQL" -> sql) is scored once per skill: its name counts most, then
+         a synonym in the name, then the description. Left side: what people type, right side: words skills use. */
+      const SEARCH_SYNONYMS = Object.entries({
+        'sql|truy van|co so du lieu|database|query': 'sql query queries postgres bigquery database',
+        'bieu do|do thi|truc quan|chart|charts': 'chart charts viz visualization dataviz plot infographic',
+        'dashboard|bang dieu khien': 'dashboard', 'bao cao|report': 'report reporting reports',
+        'slide|slides|lam slide|thuyet trinh|deck|powerpoint|pptx': 'slide slides deck pptx powerpoint presentation',
+        'tai lieu|van ban|document': 'doc docs document documents docx documentation', 'word|docx': 'docx word',
+        'excel|bang tinh|spreadsheet|xlsx': 'xlsx spreadsheet excel sheets csv',
+        'dac ta|yeu cau|prd|spec': 'prd spec specs srs brd requirements requirement',
+        'kiem thu|test|testing': 'test tests testing tdd qa', 'sua loi|go loi|bug|debug': 'debug debugging bug bugs',
+        'lap trinh|code': 'code coding', 'review code|duyet code': 'review reviewer code',
+        'giao dien|frontend': 'ui frontend interface', 'thiet ke|design': 'design designer ui ux',
+        'chinh anh|sua anh': 'image photo edit editing', 'hinh anh|tao anh|tam hinh|image': 'image images photo picture',
+        'video|lam phim|dung phim|quay phim': 'video videos', 'long tieng|giong noi|am thanh|nhac|audio': 'audio voice voiceover music sound',
+        'giong van|van phong|viet lai': 'writing voice tone style rewrite', 'email|thu dien tu': 'email newsletter',
+        'mang xa hoi|bai dang|dang bai|social': 'social post posts caption', 'quang cao|ads': 'ads ad advertising',
+        'dich|dich thuat|translate': 'translate translation localization', 'on thi|hoc tap|study': 'study exam learning flashcard flashcards quiz',
+        'nghien cuu|research': 'research', 'so do|luu do|diagram': 'diagram diagrams flowchart mermaid bpmn uml',
+        'quy trinh|workflow': 'process workflow bpmn', 'ke hoach|len ke hoach|plan': 'plan plans planning roadmap',
+        'y tuong|len y tuong|brainstorm': 'brainstorm brainstorming ideation ideas idea', 'bao mat|security': 'security secure vulnerability',
+        'trien khai|deploy': 'deploy deployment', 'cuoc hop|bien ban|ghi chu hop|meeting': 'meeting meetings meet minutes notes',
+        'phan tich|analyze': 'analyze analysis analytics', 'du lieu|data': 'data dataset', 'khach hang|customer': 'customer customers client',
+        'tom tat|summary': 'summary summarize', 'trang web|website|web': 'web website landing', 'viet': 'write writer writing'
+      }).flatMap(([from, to]) => from.split('|').map((f) => [f, to.split(' ')])).sort((a, b) => b[0].length - a[0].length);
+      const SEARCH_SKIP = new Set([...STOP_WORDS, 'skill', 'skills', 'plugin', 'plugins', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
+      // Same cleanup with accents kept, so "họp" does not match "phù hợp".
+      const accented = (v) => ' ' + String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+      const plain = (v) => ' ' + fold(v).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+
+      function parseQuery(query) {
+        const q = plain(query), ideas = [];
+        let rest = q;
+        for (const [from, to] of SEARCH_SYNONYMS) {
+          if (from !== 'viet' && rest.includes(' ' + from + ' ')) { ideas.push({ word: from, also: to }); rest = rest.replace(' ' + from + ' ', '  '); }
+        }
+        const typed = accented(query).trim().split(' ').filter((w) => fold(w) !== w);
+        const left = rest.split(' ').filter(Boolean), last = q.trim().split(' ').pop();
+        const useful = left.filter((w) => !SEARCH_SKIP.has(w));
+        for (const w of useful.length || ideas.length ? useful : left) {
+          if (w.length < 2) continue;
+          // An unfinished last word still matches: "brain" finds brainstorming.
+          ideas.push({ word: w, also: w === 'viet' ? ['write', 'writer', 'writing'] : [], prefix: w.length > 2 || w === last, exact: typed.find((v) => fold(v) === w) });
+        }
+        return { q, ideas };
+      }
+
+      const searchText = new WeakMap();
+      function searchScore(skill, { q, ideas }) {
+        let x = searchText.get(skill);
+        if (!x || x.vi !== skill.whatVi) {
+          x = { vi: skill.whatVi, name: plain(skill.name), job: plain((skill.job || '') + ' ' + (JOB_VI[skill.job] || '')),
+            body: plain([skill.what, skill.whatVi, skill.description, skill.when, skill.plugin, skill.author, ...(skill.roles || []), ...(skill.keywords || [])].join(' ')),
+            raw: accented([skill.what, skill.whatVi, skill.description].join(' ')) };
+          searchText.set(skill, x);
+        }
+        let pts = 0, found = 0;
+        for (const { word, also, prefix, exact } of ideas) {
+          const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.name.includes(' ' + w + ' ')).length;
+          const body = exact ? x.raw : x.body, from = ' ' + (exact || word);
+          const n = x.name.includes(whole) ? 10 : prefix && x.name.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
+            : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
+            : x.job.includes(whole) ? 1.5 : 0;
+          if (n) found++;
+          pts += n;
+        }
+        if (!pts) return 0;
+        if (x.name === q) pts += 20;
+        else if (x.name.includes(q.trimEnd())) pts += 5;
+        return pts * (0.4 + 0.6 * found / ideas.length);
+      }
+
+      // Skill -> score, best first. Anything far below the best match is noise and is left out.
+      const searchMemo = new WeakMap();
+      function searchHits(list, query) {
+        const memo = searchMemo.get(list);
+        if (memo && memo.query === query) return memo.hits;
+        const parsed = parseQuery(query);
+        const rows = list.map((s) => [s, searchScore(s, parsed)]).filter((r) => r[1] > 0).sort((a, b) => b[1] - a[1]);
+        const hits = new Map(rows.filter((r) => r[1] >= rows[0][1] * 0.35));
+        searchMemo.set(list, { query, hits });
+        return hits;
+      }
+
+      // A plugin fits when its own name fits, or when several of its skills do.
+      function searchPlugins(kind, query) {
+        const parsed = parseQuery(query), hits = searchHits(kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, query);
+        const mine = new Set([...PERSONAL_SKILLS.map((s) => s.plugin), ...PERSONAL_PLUGINS.map((p) => p.name)].map((n) => n.toLowerCase()));
+        const plugins = kind === 'personal'
+          ? [...new Set([...PERSONAL_SKILLS.map((s) => s.plugin), ...PERSONAL_PLUGINS.map((p) => p.name)])].filter((n) => n !== 'personal')
+              .map((n) => ({ key: n, name: n, what: PERSONAL_PLUGINS.find((p) => p.name === n)?.description || '', list: PERSONAL_SKILLS.filter((s) => s.plugin === n) }))
+          : packsOf(COMMUNITY_SKILLS).filter((x) => x.list.length > 1).map((x) => ({ key: x.key, name: packName(x.key), what: '', list: x.list, stars: packStars(x) })).filter((x) => !mine.has(x.name.toLowerCase()));
+        const rows = plugins.map((x) => {
+          const fit = x.list.filter((s) => hits.has(s)).sort((a, b) => hits.get(b) - hits.get(a));
+          const own = searchScore({ name: x.name, what: x.what }, parsed);
+          return { ...x, kind, type: 'plugin', fit, score: own < 7 && fit.length < 2 ? 0 : own + fit.slice(0, 3).reduce((n, s) => n + hits.get(s), 0) / 3 };
+        }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || (b.stars || 0) - (a.stars || 0));
+        return rows.filter((x) => x.score >= rows[0].score * 0.4);
+      }
+
       /* ----------------------------------------------------------------------
          5. ALGORITHMIC RECOMMENDER ENGINE (ROLE + USE CASES + FREE TEXT + SCAN)
          ---------------------------------------------------------------------- */
@@ -4139,14 +4260,17 @@
         if (ib && chosen) ib.addEventListener('click', () => openDrawer('personal', chosen.id));
       }
 
+      const tally = (list, key) => {
+        const n = {};
+        for (const s of list) n[s[key]] = (n[s[key]] || 0) + 1;
+        return Object.entries(n).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
+      };
+      const pluginLabel = (p) => p === 'personal' ? words('Skill lẻ', 'Single skills') : p;
+      // A plugin shows its brand logo when we know it, otherwise the icon of its biggest job.
+      const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0]?.[0] || guessJob(p, PERSONAL_PLUGINS.find((x) => x.name === p)?.description || '', '') };
+
       function renderPersonalCatalog() {
         const inPlugin = PERSONAL_SKILLS.filter((s) => !state.pPlugin || s.plugin === state.pPlugin);
-        const tally = (list, key) => {
-          const n = {};
-          for (const s of list) n[s[key]] = (n[s[key]] || 0) + 1;
-          return Object.entries(n).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
-        };
-        const pluginLabel = (p) => p === 'personal' ? words('Skill lẻ', 'Single skills') : p;
         const jobCounts = tally(inPlugin, 'job'), jobs = jobCounts.map(([j]) => j);
         const fillList = (id, total, rows, active, label, icon, pick) => {
           const el = document.getElementById(id);
@@ -4163,8 +4287,6 @@
         const pluginCounts = tally(PERSONAL_SKILLS, 'plugin');
         // Plugins that only add commands, hooks or MCP servers have no skills but still belong here.
         for (const p of PERSONAL_PLUGINS) if (!pluginCounts.some(([name]) => name === p.name)) pluginCounts.push([p.name, 0]);
-        // A plugin shows its brand logo when we know it, otherwise the icon of its biggest job.
-        const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0]?.[0] || guessJob(p, PERSONAL_PLUGINS.find((x) => x.name === p)?.description || '', '') };
         if (byPlugin) fillList('personal-job-list', PERSONAL_SKILLS.length, pluginCounts, state.pPlugin, pluginLabel, pluginIcon, pickPlugin);
         else fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (job) => ({ job }), (j) => { state.pJob = j; });
 
@@ -4194,10 +4316,11 @@
         panel.querySelectorAll('[data-job]').forEach((b) => b.addEventListener('click', () => { state.pJob = state.pJob === b.dataset.job ? null : b.dataset.job; renderPersonalCatalog(); }));
 
         const q = state.pQuery.trim();
+        const hits = q ? searchHits(PERSONAL_SKILLS, q) : null;
         const filtered = inPlugin
           .filter((s) => (!state.pOnlyOverlaps || (s.overlaps || []).length > 0))
-          .map((s) => ({ s, score: scoreSkill(s, q) }))
-          .filter((x) => (q ? x.score > 0 : true));
+          .map((s) => ({ s, score: q ? hits.get(s) || 0 : 1 }))
+          .filter((x) => x.score > 0);
 
         const visibleCount = filtered.filter((x) => !state.pJob || x.s.job === state.pJob).length;
         document.getElementById('personal-hits').textContent = q ? visibleCount + ' / ' + PERSONAL_SKILLS.length : '';
@@ -4206,6 +4329,10 @@
         let html = '';
         // Plugin view splits the cards by plugin; inside one plugin they split by job again.
         const [groupKey, groups, groupLabel] = byPlugin && !state.pPlugin ? ['plugin', pluginCounts.map(([p]) => p), pluginLabel] : ['job', jobs, jobLabel];
+        if (q && !['name', 'overlaps'].includes(state.pSort)) {
+          const best = (g) => Math.max(0, ...filtered.filter((x) => x.s[groupKey] === g).map((x) => x.score));
+          groups.sort((a, b) => best(b) - best(a));
+        }
         for (const j of groups) {
           if (state.pJob && j !== state.pJob) continue;
           const group = filtered.filter((x) => x.s[groupKey] === j);
@@ -4489,8 +4616,8 @@
           (!facetQ || qHit(s));
         const coveredIds = new Set(analyzed.filter((x) => x.match).map((x) => x.c.id));
         const facetQ = state.cQuery.trim();
-        const qCache = new Map();
-        const qHit = (s) => { if (!qCache.has(s.id)) qCache.set(s.id, scoreSkill(s, facetQ) > 0); return qCache.get(s.id); };
+        const qHits = facetQ ? searchHits(COMMUNITY_SKILLS, facetQ) : null;
+        const qHit = (s) => qHits.has(s);
         const facetPool = (skip) => COMMUNITY_SKILLS.filter((s) => facetOk(s, skip));
         const pluginMode = state.cGroup === 'plugin';
         // While browsing plugins, filters count plugins; inside one plugin they count its skills.
@@ -4559,7 +4686,7 @@
 
         const q = state.cQuery.trim();
         let visible = analyzed
-          .map((item) => ({ ...item, qScore: q ? scoreSkill(item.c, q) : 1 }))
+          .map((item) => ({ ...item, qScore: q ? qHits.get(item.c) || 0 : 1 }))
           .filter(({ c, match, qScore }) => {
             if (state.cRole !== 'All' && !(c.roles || []).includes(state.cRole)) return false;
             if (state.cJob !== 'All' && c.job !== state.cJob) return false;
@@ -4985,15 +5112,19 @@
           ...COMMUNITY_SKILLS.map((s) => ({ kind: 'community', s }))
         ]
           .filter(item=>scope==='all'||scope===item.kind)
-          .map((item) => ({ ...item, score: scoreSkill(item.s, q) }))
-          .filter((x) => (q ? x.score > 0 : true))
+          .map((item) => ({ ...item, score: q ? searchHits(item.kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, q).get(item.s) || 0 : 1 }))
+          .concat(q ? ['personal', 'community'].filter((k) => scope === 'all' || scope === k).flatMap((k) => searchPlugins(k, q).slice(0, 3)) : [])
+          .filter((x) => x.score > 0)
           .sort((a, b) => b.score - a.score);
 
         if (paletteIdx >= combined.length) paletteIdx = 0;
         const list = document.getElementById('palette-list');
         document.getElementById('palette-count').textContent = combined.length + ' ' + t('paletteMatches');
-        list.innerHTML = combined.map((item, idx) =>
-          '<button type="button" class="palette-item" role="option" tabindex="-1" id="result-' + idx + '" aria-selected="' + (idx === paletteIdx) + '" data-pkind="' + item.kind + '" data-pid="' + esc(item.s.id) + '">' +
+        list.innerHTML = combined.map((item, idx) => item.type === 'plugin'
+          ? '<button type="button" class="palette-item" role="option" tabindex="-1" id="result-' + idx + '" aria-selected="false" data-pkind="' + item.kind + '" data-plugin-key="' + esc(item.key) + '"><span class="palette-left">' + hitIcon(item, 26) +
+              '<div><div style="font-weight:600; font-size:13.5px;">' + esc(item.name) + '</div><div style="font-size:12px; color:var(--ink-secondary);">' + esc(pluginHitText(item)) + '</div></div></span>' +
+              '<span class="badge-pill ' + (item.kind === 'personal' ? 'badge-personal' : 'badge-community') + '">Plugin</span></button>'
+          : '<button type="button" class="palette-item" role="option" tabindex="-1" id="result-' + idx + '" aria-selected="' + (idx === paletteIdx) + '" data-pkind="' + item.kind + '" data-pid="' + esc(item.s.id) + '">' +
             '<span class="palette-left">' +
               renderSkillIcon(item.s, 26) +
               '<div><div style="font-weight:600; font-size:13.5px;">' + esc(item.s.name) + '</div>' +
@@ -5009,6 +5140,7 @@
         list.querySelectorAll('.palette-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             closePalette();
+            if (btn.dataset.pluginKey) return openPlugin(btn.dataset.pkind, btn.dataset.pluginKey);
             switchSection(btn.dataset.pkind, { skipScroll: true });
             openDrawer(btn.dataset.pkind, btn.dataset.pid);
           });
@@ -5047,6 +5179,95 @@
       /* ----------------------------------------------------------------------
          12. WIRING CONTROLS & SHORTCUTS
          ---------------------------------------------------------------------- */
+      function openPlugin(kind, key) {
+        switchSection(kind, { skipScroll: true });
+        if (kind === 'personal') {
+          state.pQuery = pSearch.value = '';
+          Object.assign(state, { pPlugin: key, pJob: null, pGroup: 'plugin' });
+          renderPersonalCatalog();
+          document.getElementById('personal-catalog').scrollIntoView();
+        } else {
+          resetCommunityFilters();
+          pickPack(key);
+          window.scrollBy(0, document.getElementById('comm-group-switch').getBoundingClientRect().top - 90);
+        }
+      }
+      const hitIcon = (x, size) => x.type !== 'plugin' ? renderSkillIcon(x.s, size) : x.kind === 'personal' ? renderSkillIcon(pluginIcon(x.key), size) : packIcon(x, size);
+      const pluginHitText = (x) => x.fit.length ? x.fit.length + words(' skill khớp: ', x.fit.length > 1 ? ' matching skills: ' : ' matching skill: ') + x.fit.slice(0, 3).map((s) => s.name).join(', ') : x.list.length + ' skill';
+
+      // Suggestions while typing: plugins and skills you have next to Community ones you don't.
+      function setupSuggest(input, here) {
+        const box = document.createElement('div');
+        box.className = 'suggest';
+        box.id = input.id + '-suggest';
+        box.hidden = true;
+        box.setAttribute('role', 'listbox');
+        input.closest('.search-wrap').append(box);
+        input.autocomplete = 'off';
+        for (const [k, v] of [['role', 'combobox'], ['aria-autocomplete', 'list'], ['aria-controls', box.id], ['aria-expanded', 'false']]) input.setAttribute(k, v);
+        let at = -1;
+        const options = () => [...box.querySelectorAll('[role=option]')];
+        const mark = (i) => {
+          at = i;
+          options().forEach((o, n) => o.setAttribute('aria-selected', String(n === i)));
+          const on = options()[i];
+          if (on) { input.setAttribute('aria-activedescendant', on.id); on.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+        };
+        const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); mark(-1); };
+        const show = () => {
+          const q = input.value.trim();
+          if (!q) return close();
+          let n = 0;
+          const row = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" id="' + box.id + '-' + n++ + '" class="suggest-row" data-kind="' + x.kind + '" data-type="' + x.type + '" data-key="' + esc(x.type === 'plugin' ? x.key : x.s.id) + '">' +
+            hitIcon(x, 30) + '<span class="suggest-text"><strong>' + esc(x.type === 'plugin' ? x.name : x.s.name) + '</strong><span>' + esc(x.type === 'plugin' ? pluginHitText(x) : skillWhat(x.s)) + '</span></span>' +
+            (x.type === 'plugin' ? '<span class="badge-pill">Plugin</span>' : '') + '</button>';
+          const column = (kind) => {
+            const list = kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, hits = searchHits(list, q), names = new Set();
+            // Between equal matches the more starred repo wins; skills you already have are in the other column.
+            const rank = (s) => hits.get(s) + (kind === 'community' ? Math.log10(Math.max(1, s.stars || 1)) * 0.4 : 0);
+            const skills = [...hits.keys()].filter((s) => kind === 'personal' || !findPersonalMatch(s)).sort((a, b) => rank(b) - rank(a))
+              .filter((s) => !names.has(s.name) && names.add(s.name));
+            const plugins = searchPlugins(kind, q).slice(0, 2);
+            const rows = [...plugins, ...skills.slice(0, 5 - plugins.length).map((s) => ({ kind, type: 'skill', s }))];
+            const title = kind === 'personal' ? words('Của bạn', 'Yours') : PERSONAL_SKILLS.length ? words('Community · chưa cài', 'Community · not installed') : 'Community';
+            return '<div class="suggest-col is-' + kind + '" role="group" aria-label="' + title + '"><div class="suggest-title"><span class="eyebrow-dot"></span>' + title + '</div>' +
+              (rows.map(row).join('') || '<p class="suggest-none">' + (list.length ? words('Không có gì khớp.', 'Nothing matches.') : words('Chưa có sổ tay. Gõ /stackbook để tạo.', 'No handbook yet. Type /stackbook to make one.')) + '</p>') +
+              (hits.size ? '<button type="button" role="option" tabindex="-1" aria-selected="false" id="' + box.id + '-' + n++ + '" class="suggest-all" data-kind="' + kind + '" data-type="all">' + words('Xem ' + hits.size + ' skill khớp', 'See ' + hits.size + ' matching skill' + (hits.size > 1 ? 's' : '')) + ' →</button>' : '') + '</div>';
+          };
+          box.setAttribute('aria-label', words('Gợi ý', 'Suggestions'));
+          box.innerHTML = [here, here === 'personal' ? 'community' : 'personal'].map(column).join('');
+          box.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+          mark(-1);
+        };
+        input.addEventListener('input', show);
+        input.addEventListener('click', () => { if (box.hidden) show(); });
+        input.addEventListener('keydown', (e) => {
+          const all = options();
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (box.hidden) show();
+            else if (all.length) mark((at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + all.length) % all.length);
+            e.preventDefault();
+          } else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); close(); }
+          else if (e.key === 'Enter' && !e.isComposing && !box.hidden) { e.preventDefault(); (all[at] || box.querySelector('.is-' + here + ' .suggest-all') || all[0])?.click(); }
+        });
+        input.addEventListener('blur', close);
+        box.addEventListener('mousedown', (e) => e.preventDefault());
+        box.addEventListener('click', (e) => {
+          const b = e.target.closest('[role=option]');
+          if (!b) return;
+          const { kind, type, key } = b.dataset, q = input.value;
+          close();
+          if (type === 'skill') openDrawer(kind, key);
+          else if (type === 'plugin') openPlugin(kind, key);
+          else {
+            if (kind !== here) switchSection(kind, { skipScroll: true });
+            if (kind === 'personal') { document.getElementById('personal-reset').click(); state.pQuery = pSearch.value = q; renderPersonalCatalog(); document.getElementById('personal-catalog').scrollIntoView(); }
+            else { resetCommunityFilters(); state.cQuery = cSearch.value = q; state.cGroup = 'skill'; state.cLimit = 60; renderCommunity(); window.scrollBy(0, document.getElementById('comm-group-switch').getBoundingClientRect().top - 90); }
+          }
+        });
+      }
+
       const pSearch = document.getElementById('personal-search');
       pSearch.addEventListener('input', () => { state.pQuery = pSearch.value; renderPersonalCatalog(); });
       document.getElementById('personal-only-overlaps').addEventListener('change', (e) => {
@@ -5086,6 +5307,8 @@
 
       const cSearch = document.getElementById('community-search');
       cSearch.addEventListener('input', () => { state.cQuery = cSearch.value; state.cLimit = 60; renderCommunity(); });
+      setupSuggest(pSearch, 'personal');
+      setupSuggest(cSearch, 'community');
       document.getElementById('comm-sort').addEventListener('change', (e) => {
         state.cSort = e.target.value;
         renderCommunity();

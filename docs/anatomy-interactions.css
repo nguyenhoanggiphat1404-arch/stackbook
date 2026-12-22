@@ -1602,4 +1602,13 @@
 
 
 
+@media (prefers-reduced-motion:no-preference){
+.swell86{animation:swell86 3.4s ease-in-out infinite alternate}
+.oar86{transform-origin:102px 72px;animation:oar86 2.7s ease-in-out infinite}
+@keyframes swell86{from{transform:translateX(-6px);opacity:.48}to{transform:translateX(8px);opacity:1}}
+@keyframes oar86{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(14deg) translateY(4px)}}
+}
+
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
