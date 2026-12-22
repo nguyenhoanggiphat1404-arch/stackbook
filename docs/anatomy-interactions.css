@@ -1532,4 +1532,40 @@
 @media(prefers-reduced-motion:reduce){.sb63voice>g{animation:none}}
 
 
+
+
+
+
+
+
+
+
+
+
+
+.sb68waves>g{transform-box:fill-box;transform-origin:center;animation:sb68sound 1.6s ease-in-out infinite}
+@keyframes sb68sound{50%{transform:scaleY(.58)}}
+@media(prefers-reduced-motion:reduce){.sb68waves>g{animation:none}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
