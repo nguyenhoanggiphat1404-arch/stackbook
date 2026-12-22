@@ -948,7 +948,7 @@ add('google-ads-api-mcp-setup',/Google Ads MCP Server/,({s,t})=>{
  return [t('Kết nối trợ lý AI với Google Ads để hỏi về tài khoản','Connect an AI assistant to Google Ads'),t('Bấm đầu nối trong khung trò chuyện rồi hỏi thử. Lần tra đầu trả về mã tài khoản. Muốn biết tên, trợ lý phải tra tiếp.','Tap the connector and ask the assistant. The first lookup returns IDs. A second query gets the account name.'),
  '<div class="ad7-chat"><small>✦　'+t('Trợ lý của bạn','Your assistant')+'</small>'+(m?'<p>✓ Google Ads</p>':'')+(m>=2?'<p>'+t('Bạn có quyền xem tài khoản 123 456 7890.','You can access account 123 456 7890.')+'</p>':'')+(m===3?'<p>'+t('Tên tài khoản là Tiệm Mây.','The account is May Store.')+'</p>':'')+button('next',[t('⊕ Kết nối Google Ads mẫu','⊕ Connect demo Google Ads'),t('Tôi xem được tài khoản nào?','Which accounts can I access?'),t('Tài khoản đó tên gì?','What is its name?'),t('Ngắt kết nối','Disconnect')][m])+'</div>',[/Install and Verify/,/list_accessible_customers/,/customer IDs only/,/search_search/][m],()=>s.mode=(m+1)%4];
 });
-add('ios-app-growth-developer',/iOS Universal Links/,({s,t})=>{
+add('google-ads-ios-app-promotion-developer',/iOS Universal Links/,({s,t})=>{
  const m=s.mode;
  return [t('Mở đúng sản phẩm trong ứng dụng khi khách bấm liên kết','Open a product directly in the iPhone app'),t('Chạm vào liên kết trong tin nhắn, rồi đặt hàng thử để xem ứng dụng ghi nhận lượt mua.','Tap the link in the message, then try a purchase to see the app record it.'),
  '<div class="ad7-iphone"><small>09:41　　　　▮▮▮</small>'+(m?'<h3>'+t('Tiệm Mây','May Store')+'</h3><div class="ad7-tote">M</div><b>'+t('Túi vải xanh','Blue tote')+'</b>':'<p>'+t('Mẫu túi bạn thích đã có hàng rồi!','Your favorite bag is back!')+'</p>')+button('next',['may.example/tui-xanh ↗',t('Mua thử','Try purchase'),t('✓ Đã ghi nhận 1 lượt mua · ↺','✓ 1 purchase recorded · ↺')][m])+'</div>',m===2?/Conversion Tracking/:/Deep Linking/,()=>s.mode=(m+1)%3];
@@ -9583,6 +9583,35 @@ draw('multi-stakeholder-thread-management',/Per-Stakeholder Context/i,'Cùng m�
 }
 
 }
+// On a phone, zoom past the empty sides of a drawing so its text stays readable.
+function fitDrawing(stage,s){
+ const box=stage.querySelector('.draw37');
+ if(!box||innerWidth>600)return;
+ box.classList.add('ai-measure'); // entrance animations would give wrong edges
+ const area=box.getBoundingClientRect();
+ let [left,right]=s.span||[1,0];
+ for(const el of box.querySelectorAll('svg :is(path,rect,circle,ellipse,polygon,polyline,line,text,image)')){
+  const r=el.getBoundingClientRect();
+  if(!r.width&&!r.height)continue;
+  left=Math.min(left,(r.left-area.left)/area.width);right=Math.max(right,(r.right-area.left)/area.width);
+ }
+ box.classList.remove('ai-measure');
+ if(left>=right)return;
+ // Keep the widest view seen so far: the picture never jumps back and forth between taps.
+ s.span=[left,right];
+ left=Math.max(0,left-.02);right=Math.min(1,right+.02);
+ const zoom=Math.min(1.6,1/(right-left)),shift=Math.max(0,Math.min(zoom-1,(left+right)/2*zoom-.5));
+ box.style.cssText='width:'+zoom*100+'%;max-width:none;margin:0 0 0 '+-shift*100+'%';
+}
+// Light up the first thing to tap, until the reader taps something.
+function tapCue(stage,s){
+ if(s.touched)return;
+ const el=[...stage.querySelectorAll('[data-act]:not(:disabled):not([aria-pressed=true]):not(.lit)')][0];
+ if(!el)return;
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,glow='drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #7ce9fe)';
+ const cue=el.animate(calm?[{filter:glow},{filter:glow}]:[{filter:'none'},{filter:glow,offset:.5},{filter:'none'}],{duration:1500,delay:calm?0:600,iterations:calm?Infinity:4,easing:'ease-in-out'});
+ stage.addEventListener('pointerdown',()=>{s.touched=true;cue.cancel()},{once:true});
+}
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=sceneForDocument(d);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
@@ -9593,10 +9622,12 @@ window.interactiveAnatomy=(root,d,t,esc,listing)=>{
   if(line<0)return false;
   root.innerHTML='<section class="ai-scene"><small>'+t('MINH HỌA TƯƠNG TÁC','INTERACTIVE EXAMPLE')+'</small><h2>'+title+'</h2><p>'+desc+'</p><div class="ai-stage">'+html+'</div><details><summary>SKILL.md · '+t('Dòng ','Line ')+(line+1)+'</summary><pre>'+esc(d.lines[line])+'</pre></details></section>';
   const stage=root.querySelector('.ai-stage');
+  fitDrawing(stage,s);
+  tapCue(stage,s);
   if(mount){mount(stage);return true}
   stage.onclick=e=>{
    const b=e.target.closest('[data-act]');if(!b)return;
-   const key=b.dataset.act;
+   const key=b.dataset.act;s.touched=true;
    if(act)act(key);else s[key]=!s[key];
    render();root.querySelector('[data-act="'+key+'"]')?.focus({preventScroll:true});
   };

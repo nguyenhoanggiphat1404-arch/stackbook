@@ -1612,3 +1612,10 @@
 
 
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
+/* Phones: give the drawing the full width instead of four nested paddings. */
+.ai-measure *{animation:none!important;transition:none!important}
+@media(max-width:600px){
+#lab-overview:has(>.ai-scene){padding:0}
+.ai-scene{padding:20px 12px}
+.ai-stage{padding:22px 8px}
+}

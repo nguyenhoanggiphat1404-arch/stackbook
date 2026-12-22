@@ -676,14 +676,14 @@ function mountReader(root,d,model,v,esc,translate){
  });
  const objects=sourceObjects(d,v);
  if(translate)for(const o of objects){
-  o.title=translate(o.title,'Bảng ở dòng '+o.n);
+  o.title=translate(o.title,o.title);
   for(const a of o.items){
    if(a.cells){
-    a.head=a.head.map((h,k)=>translate(h,'Cột '+(k+1)));
-    a.cells=a.cells.map((c,k)=>!c?'':translate(c,k?'Xem dòng '+a.n+' trong SKILL.md':'Mục ở dòng '+a.n));
+    a.head=a.head.map(h=>translate(h,h));
+    a.cells=a.cells.map(c=>!c?'':translate(c,c));
    }
-   if(a.label&&!['files','colors'].includes(o.kind))a.label=translate(a.label,'Mục ở dòng '+a.n);
-   if(a.value)a.value=translate(a.value,'Xem chi tiết tại dòng '+a.n+' trong SKILL.md.');
+   if(a.label&&!['files','colors'].includes(o.kind))a.label=translate(a.label,a.label);
+   if(a.value)a.value=translate(a.value,a.value);
   }
  }
  root.innerHTML='<div class="ex-top"><small>'+v('Đọc theo tài liệu gốc','From the original instructions')+'</small><h2>'+esc(title||d.name||'SKILL.md')+'</h2></div><div class="ex-work ex-read"><div><h3>'+ (parallel?v('Các phần trong tệp','Inside the file'):v('Thứ tự trong hướng dẫn','Instruction order'))+'</h3>'+outlineMap(excerpts,d,parallel,v,esc,translate)+'</div><div class="ex-panel" aria-live="polite"></div></div>';
@@ -691,9 +691,9 @@ function mountReader(root,d,model,v,esc,translate){
  function reveal(i){
   const a=excerpts[i];
   const body=a.text.split('\n').slice(1).map(clean).filter(l=>l&&!l.startsWith('|')&&!l.startsWith('http')).join(' ');
-  const explanation=a.note||(translate?translate(short(body,260),''):short(body,260));
+  const explanation=a.note||(translate?translate(short(body,260),short(body,260)):short(body,260));
   const bullets=(a.rules.length?a.rules:a.text.split('\n').slice(1).filter(l=>/^(?:[-*] |\d+[.)] )/.test(l))).slice(0,4)
-   .map(l=>short(clean(l),a.rules.length?140:130)).map(l=>translate?translate(l,''):l).filter(Boolean);
+   .map(l=>short(clean(l),a.rules.length?140:130)).map(l=>translate?translate(l,l):l).filter(Boolean);
   btn.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
   panel.innerHTML='<h3>'+esc(a.label)+'</h3>'+(explanation?'<p>'+esc(explanation)+'</p>':'')+
    (bullets.length?(a.rules.length?'<div class="ex-rules"><small>'+v('Điều kiện','Conditions')+'</small>'+bullets.map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>':'<ul>'+bullets.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'):'')+
@@ -832,9 +832,9 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
   for(const a of model.nodes){
    if(a.label!==name){
     const full=d.sections.find(([line])=>line===a.line)?.[1];
-    a.label=translate(a.label,'')||translate(full,'')||'Mục ở dòng '+a.line;
+    a.label=translate(a.label,'')||translate(full,'')||a.label;
    }
-   if(a.note)a.note=translate(a.note,a.icon==='input'?(remote.useVi||summary):'')||'Chưa có bản dịch cho đoạn này. Xem dòng '+a.line+' trong SKILL.md.';
+   if(a.note)a.note=translate(a.note,a.icon==='input'?(remote.useVi||summary):'')||a.note;
   }
  }
  if(!model.nodes.length){root.replaceChildren();return}

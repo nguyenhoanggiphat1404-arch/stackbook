@@ -6360,14 +6360,14 @@
 "url": "https://github.com/google/skills"
 },
 {
-"path": "google/skills/ios-app-growth-developer",
-"name": "ios-app-growth-developer",
+"path": "google/skills/google-ads-ios-app-promotion-developer",
+"name": "google-ads-ios-app-promotion-developer",
 "repo": "google/skills",
 "description": "Routes and executes native iOS deep linking, URL routing, and Google Analytics for Firebase (GA4F) conversion tracking tasks in Swift and Objective-C. Use when implementing iOS Universal Links or custom URL schemes, validating or generating Apple App Site Association (AASA) files, configuring Associated Domains, matching URLs against routing patterns, verifying deep links on the iOS Simulator,",
 "installs": 0,
 "official": true,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/google/skills --skill ios-app-growth-developer",
+"install": "npx skills add https://github.com/google/skills --skill google-ads-ios-app-promotion-developer",
 "url": "https://github.com/google/skills"
 },
 {
