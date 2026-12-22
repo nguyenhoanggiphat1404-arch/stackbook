@@ -1519,4 +1519,17 @@
 
 
 
+
+
+
+.clock63{transform-origin:110px 110px;transform:rotate(var(--turn));animation:clock63 .55s ease-out}@keyframes clock63{from{transform:rotate(calc(var(--turn) - 30deg))}}
+
+
+
+
+.sb63voice>g{transform-box:fill-box;transform-origin:center;animation:sb63voice var(--pace) ease-in-out infinite}
+@keyframes sb63voice{50%{transform:scaleY(.28)}}
+@media(prefers-reduced-motion:reduce){.sb63voice>g{animation:none}}
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}
