@@ -1585,5 +1585,10 @@
 .pole80{animation:balance80 2.6s ease-in-out infinite alternate;animation-delay:inherit;transform-origin:0 0}
 @keyframes balance80{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
 @media(prefers-reduced-motion:reduce){.cart80,.pole80,.offer80{animation:none}}
+.voice86{animation:voice86 .7s ease-in-out infinite alternate}
+@keyframes voice86{from{transform:scaleY(.28)}to{transform:scaleY(1.12)}}
+.run86{animation:run86 3.2s linear infinite}
+@keyframes run86{0%{transform:translateX(0)}90%,100%{transform:translateX(378px)}}
+@media(prefers-reduced-motion:reduce){.voice86,.run86{animation:none}}
 
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}

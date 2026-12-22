@@ -532,6 +532,15 @@
     #personal-job-list .job-btn-left { gap: 10px; }
     #personal-job-list .skill-ico, #personal-job-list .job-btn > span:last-child { flex: none; }
     .group-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 11px; background: var(--surface-control); }
+    #community-cards .skill-foot { margin-top: auto; }
+    #comm-group-switch { width: 180px; flex: none; }
+    #comm-group-switch button[aria-pressed="true"] { background: var(--community-soft); color: var(--community); }
+    #comm-plugin-list .job-btn { padding-block: 5px; }
+    #comm-plugin-list .job-btn-left { gap: 10px; }
+    #comm-plugin-list .job-btn > span:last-child, #comm-plugin-list .skill-ico { flex: none; }
+    .plugin-names { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+    .plugin-names li { max-width: 100%; padding: 3px 8px; border-radius: 7px; background: var(--surface-control); color: var(--ink-secondary); font: 12px var(--font-mono); overflow-wrap: anywhere; }
+    .plugin-panel-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
     .group-switch button { min-height: 34px; border: 0; border-radius: 8px; background: none; color: var(--ink-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
     .group-switch button[aria-pressed="true"] { background: var(--personal-soft); color: var(--personal); }
     .group-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2187,8 +2196,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=61157de338">
-  <script defer src="anatomy-interactions.js?v=745d2aecae"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=2c3ffc8ab7">
+  <script defer src="anatomy-interactions.js?v=8a207c7706"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -2483,6 +2492,11 @@
 
         <div class="comm-layout">
           <aside class="comm-sidebar is-mobile-collapsed" id="comm-sidebar" aria-label="Filter community skills">
+            <div id="comm-plugin-group" hidden>
+              <div class="side-title">Plugin</div>
+              <div class="comm-filter-list" id="comm-plugin-list"></div>
+              <hr class="side-div" />
+            </div>
             <div class="comm-sidebar-group">
               <span class="comm-sidebar-title" id="c-roles-title"></span>
               <div class="comm-filter-list" id="comm-role-chips"></div>
@@ -2512,12 +2526,16 @@
 
           <div>
             <div class="toolbar">
+              <div class="group-switch" id="comm-group-switch" role="group" aria-label="Skill / Plugin">
+                <button type="button" data-cgroup="skill">Skill</button><button type="button" data-cgroup="plugin">Plugin</button>
+              </div>
               <div id="community-summary" class="comm-summary-inline"></div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-sm" id="comm-filter-toggle" aria-expanded="false" aria-controls="comm-sidebar"></button>
                 <select id="comm-sort" class="toolbar-select" aria-label="Sort community skills"></select>
               </div>
             </div>
+            <div id="comm-plugin-panel"></div>
             <div id="community-cards" class="cards-grid"></div>
           </div>
         </div>
@@ -3155,6 +3173,9 @@
         cQuery: '',
         cRole: 'All',
         cJob: 'All',
+        cGroup: 'skill',
+        cPlugin: 'All',
+        cPluginsOpen: false,
         cPlatform: 'All',
         cScan: 'all',
         cSort: 'stars',
@@ -3420,6 +3441,8 @@
         "flashcards": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M7 12h6"/><path d="M7 15.5h4"/></svg>',
         "search-doc": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>',
         "clipboard-spec": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+        "bolt": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg>',
+        "puzzle": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4Z"/></svg>',
         "play-frame": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>',
         "bot": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><path d="M9 13v2"/><path d="M15 13v2"/><path d="M2 14h2"/><path d="M20 14h2"/></svg>',
         "user": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -3455,6 +3478,11 @@
         "stackbook": { kind: "stackbook" },
         "skill-popup": { kind: "stackbook" },
         "learn": { kind: "mono", key: "khue-van-cac", tone: "tone-emerald" },
+        // Plugins without a logo of their own
+        "product-management": { kind: "glyph", key: "metric-tree", tone: "tone-emerald" },
+        "superpowers": { kind: "glyph", key: "bolt", tone: "tone-amber" },
+        "cowork-plugin-management": { kind: "glyph", key: "puzzle", tone: "tone-cobalt" },
+        "design": { kind: "glyph", key: "swatch-book", tone: "tone-orange" },
         // Community (25)
         "sql-linter": { kind: "brand", key: "postgresql" },
         "powerbi-dax-coach": { kind: "brand", key: "powerbi" },
@@ -4285,6 +4313,28 @@
         return first.concat(rest);
       }
 
+      // A "plugin" in Community is the GitHub repo a skill ships in, or its aitmpl.com folder.
+      const packOf = (c) => c.repo || 'aitmpl / ' + c.author;
+      function packsOf(list) {
+        const m = new Map();
+        for (const c of list) { const k = packOf(c); if (!m.has(k)) m.set(k, { key: k, list: [] }); m.get(k).list.push(c); }
+        return [...m.values()];
+      }
+      function packIcon(pack, size) {
+        const n = {};
+        for (const c of pack.list) n[c.job] = (n[c.job] || 0) + 1;
+        return renderSkillIcon({ plugin: pack.key, repo: pack.list[0].repo, job: Object.entries(n).sort((a, b) => b[1] - a[1])[0][0] }, size);
+      }
+      function pickPack(key) {
+        state.cPlugin = key;
+        state.cGroup = 'plugin';
+        state.cLimit = 60;
+        renderCommunity();
+        const bar = document.getElementById('comm-group-switch');
+        if (bar.getBoundingClientRect().top < 70) { window.scrollBy(0, bar.getBoundingClientRect().top - 90); }
+      }
+      const packInstall = (pack) => pack.list[0].repo ? pack.list[0].install.replace(/ --skill .*/, '') : '';
+
       function renderCommunity() {
         const sample=state.lang==='vi'?' · Dữ liệu mẫu':' · Sample data';
         for(const k of ['c','p']) document.getElementById(k+'-eyebrow').textContent=t(k+'Eyebrow')+(k==='p'&&usingSample?sample:'');
@@ -4366,6 +4416,7 @@
         const facetOk = (s, skip) =>
           (skip === 'role' || state.cRole === 'All' || (s.roles || []).includes(state.cRole)) &&
           (skip === 'job' || state.cJob === 'All' || s.job === state.cJob) &&
+          (skip === 'plugin' || state.cPlugin === 'All' || packOf(s) === state.cPlugin) &&
           (skip === 'plat' || state.cPlatform === 'All' || (s.platforms || []).includes(state.cPlatform)) &&
           (state.cScan === 'all' || s.scan === state.cScan) &&
           (!state.cHideCovered || !coveredIds.has(s.id)) &&
@@ -4398,6 +4449,21 @@
           b.addEventListener('click', () => { state.cJob = b.dataset.cjob; renderCommunity(); });
         });
 
+        // GitHub repos first (biggest on top), then the aitmpl.com folders; 15 rows until "show more".
+        const pluginMode = state.cGroup === 'plugin';
+        document.querySelectorAll('[data-cgroup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cgroup === state.cGroup)));
+        document.getElementById('comm-plugin-group').hidden = !pluginMode;
+        if (pluginMode) {
+          const pool = facetPool('plugin'), all = packsOf(pool).sort((a, b) => !!b.list[0].repo - !!a.list[0].repo || b.list.length - a.list.length);
+          const top = state.cPluginsOpen ? all : all.filter((x, i) => i < 15 || x.key === state.cPlugin);
+          const row = (key, n, icon) => '<button type="button" class="job-btn" data-cplugin="' + esc(key) + '" aria-pressed="' + (state.cPlugin === key) + '"><span class="job-btn-left">' + icon + '<span>' + esc(key === 'All' ? t('allLabel') : key) + '</span></span><span>' + n + '</span></button>';
+          const box = document.getElementById('comm-plugin-list');
+          box.innerHTML = row('All', pool.length, renderSkillIcon({ job: 'All' }, 22)) + top.map((x) => row(x.key, x.list.length, packIcon(x, 22))).join('') +
+            (all.length > 15 ? '<button type="button" class="link-btn" data-cmore>' + (state.cPluginsOpen ? words('Thu gọn', 'Show less') : words('Xem thêm ', 'Show ') + (all.length - top.length) + words(' plugin', ' more')) + '</button>' : '');
+          box.querySelectorAll('[data-cplugin]').forEach((b) => b.addEventListener('click', () => pickPack(b.dataset.cplugin)));
+          box.querySelector('[data-cmore]')?.addEventListener('click', () => { state.cPluginsOpen = !state.cPluginsOpen; renderCommunity(); });
+        }
+
         const plats = ['All', 'Claude Code', 'Claude Desktop', 'Cursor', 'Codex', 'Antigravity']
           .filter((p) => p === 'All' || p === state.cPlatform || platPool.some((s) => (s.platforms || []).includes(p)));
         document.getElementById('comm-platform-chips').innerHTML = plats.map((p) => {
@@ -4428,6 +4494,7 @@
           .filter(({ c, match, qScore }) => {
             if (state.cRole !== 'All' && !(c.roles || []).includes(state.cRole)) return false;
             if (state.cJob !== 'All' && c.job !== state.cJob) return false;
+            if (state.cPlugin !== 'All' && packOf(c) !== state.cPlugin) return false;
             if (state.cPlatform !== 'All' && !c.platforms.includes(state.cPlatform)) return false;
             if (state.cScan !== 'all' && c.scan !== state.cScan) return false;
             if (state.cHideCovered && match) return false;
@@ -4446,7 +4513,7 @@
           visible.sort((a, b) => (q ? b.qScore - a.qScore : 0) || b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
         }
 
-        const hasCommFilters = Boolean(q || state.cRole !== 'All' || state.cJob !== 'All' || state.cPlatform !== 'All' || state.cScan !== 'all' || state.cHideCovered);
+        const hasCommFilters = Boolean(q || state.cPlugin !== 'All' || state.cRole !== 'All' || state.cJob !== 'All' || state.cPlatform !== 'All' || state.cScan !== 'all' || state.cHideCovered);
         document.getElementById('community-summary').innerHTML =
           '<span><strong>' + visible.length + '</strong> ' + esc(t('skillsShown')) +
           (state.cSort === 'stars' && starDate ? ' · GitHub ★ ' + esc(starDate) : state.profile && state.cSort === 'recommended' ? ' · ' + esc(t('rankedSuffix')) : '') + '</span>' +
@@ -4457,7 +4524,7 @@
           clearBtn.addEventListener('click', () => {
             state.cQuery = '';
             state.cRole = 'All';
-            state.cJob = 'All';
+            state.cJob = 'All'; state.cPlugin = 'All';
             state.cPlatform = 'All';
             state.cScan = 'all';
             state.cHideCovered = false;
@@ -4468,8 +4535,28 @@
         }
 
         const grid = document.getElementById('community-cards');
+        const packs = pluginMode && state.cPlugin === 'All' ? packsOf(visible.map((x) => x.c)) : null;
+        const total = packs ? packs.length : visible.length;
         const shown = visible.slice(0, state.cLimit);
-        grid.innerHTML = shown.map(({ c, match, rec }) => {
+        if (packs) document.querySelector('#community-summary span').innerHTML = '<strong>' + packs.length + '</strong> plugin · ' + visible.length + ' skill';
+
+        const panel = document.getElementById('comm-plugin-panel');
+        const open = pluginMode && state.cPlugin !== 'All' ? packsOf(COMMUNITY_SKILLS).find((x) => x.key === state.cPlugin) : null;
+        panel.innerHTML = !open ? '' :
+          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + packIcon(open, 36) + '<div><h3>' + esc(open.key) + '</h3><p>' + open.list.length + words(' skill trong StackBook', ' skills in StackBook') + '</p></div></div>' +
+            '<div class="plugin-panel-actions">' + (packInstall(open) ? '<button type="button" class="btn btn-sm" data-pack-install>' + lineIcon('copy') + words('Copy lệnh cài cả bộ', 'Copy install for all') + '</button>' : '') +
+            '<button type="button" class="btn btn-sm" data-close>' + words('Tất cả plugin', 'All plugins') + '</button></div></div></div>';
+        panel.querySelector('[data-close]')?.addEventListener('click', () => pickPack('All'));
+        panel.querySelector('[data-pack-install]')?.addEventListener('click', (e) => copyAction(e.currentTarget, packInstall(open)));
+
+        grid.innerHTML = packs && packs.length ? packs.slice(0, state.cLimit).map((x) =>
+          '<article class="skill-card">' +
+            '<div class="skill-head"><div class="skill-id-wrap">' + packIcon(x, 36) +
+              '<div><button type="button" class="skill-name" data-pack="' + esc(x.key) + '">' + esc(x.key) + '</button>' + starLink(x.list[0]) +
+              '<div class="skill-plug">' + (x.list[0].bundle ? words('Bộ ', 'Bundle of ') + x.list[0].bundle : x.list.length) + ' skill</div></div></div></div>' +
+            '<ul class="plugin-names">' + x.list.slice(0, 4).map((c) => '<li>' + esc(c.name) + '</li>').join('') + (x.list.length > 4 ? '<li>+' + (x.list.length - 4) + '</li>' : '') + '</ul>' +
+            '<div class="skill-foot"><span></span><button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
+          '</article>').join('') : shown.map(({ c, match, rec }) => {
           const badge = false
             ? scanBadgeHtml(c.scan)
             : (state.profile && rec.matchPct >= 40 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '');
@@ -4509,12 +4596,13 @@
               const vi = state.lang === 'vi';
               const drops = [];
               const tryDrop = (key, label, patch) => {
-                const saved = { cRole: state.cRole, cJob: state.cJob, cPlatform: state.cPlatform, cScan: state.cScan };
+                const saved = { cPlugin: state.cPlugin, cRole: state.cRole, cJob: state.cJob, cPlatform: state.cPlatform, cScan: state.cScan };
                 Object.assign(state, patch);
                 const n = COMMUNITY_SKILLS.filter((s) => facetOk(s, '')).length;
                 Object.assign(state, saved);
                 if (n) drops.push('<button type="button" class="btn btn-sm" data-drop-filter="' + key + '">' + esc((vi ? 'Bỏ lọc ' : 'Remove ') + label) + ' (' + n + ')</button>');
               };
+              if (state.cPlugin !== 'All') tryDrop('cPlugin', state.cPlugin, { cPlugin: 'All' });
               if (state.cPlatform !== 'All') tryDrop('cPlatform', state.cPlatform, { cPlatform: 'All' });
               if (state.cJob !== 'All') tryDrop('cJob', jobLabel(state.cJob), { cJob: 'All' });
               if (state.cRole !== 'All') { const r = ROLES.find((x) => x.id === state.cRole); tryDrop('cRole', r ? r.short[state.lang] : state.cRole, { cRole: 'All' }); }
@@ -4524,8 +4612,9 @@
             '<button type="button" class="btn btn-sm" id="comm-empty-reset">' + esc(t('clearFilters')) + '</button>' +
           '</div>';
 
-        if (visible.length > shown.length) {
-          grid.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;display:flex;justify-content:center;padding:8px"><button type="button" class="btn btn-sm" id="comm-more">' + esc(t('showMore')) + ' (' + (visible.length - shown.length) + ')</button></div>');
+        grid.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => pickPack(b.dataset.pack)));
+        if (total > state.cLimit) {
+          grid.insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;display:flex;justify-content:center;padding:8px"><button type="button" class="btn btn-sm" id="comm-more">' + esc(t('showMore')) + ' (' + (total - state.cLimit) + ')</button></div>');
           document.getElementById('comm-more').addEventListener('click', () => { state.cLimit += 60; renderCommunity(); });
         }
 
@@ -4537,7 +4626,7 @@
           cEmptyBtn.addEventListener('click', () => {
             state.cQuery = '';
             state.cRole = 'All';
-            state.cJob = 'All';
+            state.cJob = 'All'; state.cPlugin = 'All';
             state.cPlatform = 'All';
             state.cScan = 'all';
             state.cHideCovered = false;
@@ -4921,7 +5010,7 @@
       function resetCommunityFilters() {
         state.cQuery = '';
         state.cRole = 'All';
-        state.cJob = 'All';
+        state.cJob = 'All'; state.cPlugin = 'All';
         state.cPlatform = 'All';
         state.cScan = 'all';
         state.cHideCovered = false;
@@ -4929,6 +5018,12 @@
         renderStaticI18n();
         renderCommunity();
       }
+      document.querySelectorAll('[data-cgroup]').forEach((b) => b.addEventListener('click', () => {
+        state.cGroup = b.dataset.cgroup;
+        state.cPlugin = 'All';
+        state.cLimit = 60;
+        renderCommunity();
+      }));
       document.getElementById('comm-sidebar-reset').addEventListener('click', resetCommunityFilters);
       document.getElementById('comm-filter-toggle').addEventListener('click', () => {
         state.cFiltersOpen = !state.cFiltersOpen;
