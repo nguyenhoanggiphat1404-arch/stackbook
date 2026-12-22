@@ -528,6 +528,9 @@
       transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
     }
     #personal-cards .skill-foot { margin-top: auto; }
+    #personal-job-list .job-btn { padding-block: 5px; }
+    #personal-job-list .job-btn-left { gap: 10px; }
+    #personal-job-list .skill-ico, #personal-job-list .job-btn > span:last-child { flex: none; }
     .group-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 11px; background: var(--surface-control); }
     .group-switch button { min-height: 34px; border: 0; border-radius: 8px; background: none; color: var(--ink-secondary); font: 600 13px var(--font-sans); cursor: pointer; }
     .group-switch button[aria-pressed="true"] { background: var(--personal-soft); color: var(--personal); }
@@ -3417,6 +3420,11 @@
         "flashcards": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><path d="M7 12h6"/><path d="M7 15.5h4"/></svg>',
         "search-doc": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>',
         "clipboard-spec": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+        "play-frame": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>',
+        "bot": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><path d="M9 13v2"/><path d="M15 13v2"/><path d="M2 14h2"/><path d="M20 14h2"/></svg>',
+        "user": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+        "grid": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+        "dots": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>',
         "no-skill": '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5 19 14-14"/></svg>'
       };
 
@@ -3490,6 +3498,22 @@
         for (const p of parts) if (BRAND_ORGS[p]) return 'https://github.com/' + BRAND_ORGS[p] + '.png?size=80';
         return '';
       }
+      const JOB_ICONS = {
+        'Data & charts': ['spreadsheet', 'tone-emerald'],
+        'Requirements & specs': ['clipboard-spec', 'tone-cobalt'],
+        'Docs & files': ['doc-text', 'tone-cobalt'],
+        'Design': ['layout-spark', 'tone-orange'],
+        'Code & git': ['regex-braces', 'tone-crimson'],
+        'Writing': ['feather-pen', 'tone-amber'],
+        'Social & content': ['megaphone-mail', 'tone-orange'],
+        'Research & planning': ['globe-research', 'tone-emerald'],
+        'Thinking & review': ['flashcards', 'tone-amber'],
+        'Build & agents': ['bot', 'tone-cobalt'],
+        'Personal & ops': ['user', 'tone-amber'],
+        'Video & audio': ['play-frame', 'tone-crimson'],
+        'Other': ['dots', 'tone-ink'],
+        'All': ['grid', 'tone-ink']
+      };
       function resolveSkillIconSpec(skill) {
         const name = String((skill && skill.name) || '').toLowerCase();
         if (SKILL_ICON_MAP[name]) return SKILL_ICON_MAP[name];
@@ -3502,12 +3526,7 @@
         if (name.includes('figma')) return { kind: 'brand', key: 'figma' };
         if (name.includes('chrome')) return { kind: 'brand', key: 'chrome' };
         if (name.includes('python')) return { kind: 'brand', key: 'python' };
-        if (job === 'Data & charts') return { kind: 'glyph', key: 'spreadsheet', tone: 'tone-emerald' };
-        if (job === 'Design') return { kind: 'glyph', key: 'layout-spark', tone: 'tone-orange' };
-        if (job === 'Build & agents') return { kind: 'mono', key: 'mcp', tone: 'tone-ink' };
-        if (job === 'Writing') return { kind: 'glyph', key: 'feather-pen', tone: 'tone-amber' };
-        if (job === 'Research & planning') return { kind: 'glyph', key: 'globe-research', tone: 'tone-emerald' };
-        if (job === 'Thinking & review') return { kind: 'glyph', key: 'flashcards', tone: 'tone-amber' };
+        if (JOB_ICONS[job]) return { kind: 'glyph', key: JOB_ICONS[job][0], tone: JOB_ICONS[job][1] };
         return { kind: 'glyph', key: 'doc-text', tone: 'tone-ink' };
       }
 
@@ -4082,12 +4101,12 @@
           for (const s of list) n[s[key]] = (n[s[key]] || 0) + 1;
           return Object.entries(n).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
         };
-        const pluginLabel = (p) => p === 'personal' ? words('Skill lẻ (không thuộc plugin)', 'Single skills (no plugin)') : p;
+        const pluginLabel = (p) => p === 'personal' ? words('Skill lẻ', 'Single skills') : p;
         const jobCounts = tally(inPlugin, 'job'), jobs = jobCounts.map(([j]) => j);
-        const fillList = (id, total, rows, active, label, pick) => {
+        const fillList = (id, total, rows, active, label, icon, pick) => {
           const el = document.getElementById(id);
           el.innerHTML = [['', total], ...rows].map(([k, n]) =>
-            '<button type="button" class="job-btn" aria-pressed="' + ((active || '') === k) + '" data-key="' + esc(k) + '"><span>' + esc(k ? label(k) : t('allLabel')) + '</span><span>' + n + '</span></button>').join('');
+            '<button type="button" class="job-btn" aria-pressed="' + ((active || '') === k) + '" data-key="' + esc(k) + '"><span class="job-btn-left">' + renderSkillIcon(k ? icon(k) : { job: 'All' }, 22) + '<span>' + esc(k ? label(k) : t('allLabel')) + '</span></span><span>' + n + '</span></button>').join('');
           el.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => { pick(b.dataset.key || null); renderPersonalCatalog(); }));
         };
         const pickPlugin = (p) => { state.pPlugin = p; state.pJob = null; if (p) state.pGroup = 'plugin'; };
@@ -4097,8 +4116,10 @@
           b.setAttribute('aria-pressed', String(b.dataset.pgroup === state.pGroup));
         });
         const pluginCounts = tally(PERSONAL_SKILLS, 'plugin');
-        if (byPlugin) fillList('personal-job-list', PERSONAL_SKILLS.length, pluginCounts, state.pPlugin, pluginLabel, pickPlugin);
-        else fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (j) => { state.pJob = j; });
+        // A plugin shows its brand logo when we know it, otherwise the icon of its biggest job.
+        const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0][0] };
+        if (byPlugin) fillList('personal-job-list', PERSONAL_SKILLS.length, pluginCounts, state.pPlugin, pluginLabel, pluginIcon, pickPlugin);
+        else fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (job) => ({ job }), (j) => { state.pJob = j; });
 
         const panel = document.getElementById('personal-plugin-panel');
         panel.innerHTML = !state.pPlugin ? '' :
