@@ -527,6 +527,16 @@
       flex: none;
       transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
     }
+    #personal-cards .skill-foot { margin-top: auto; }
+    .import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .plugin-panel { display: grid; gap: 12px; padding: 16px 18px; margin: 14px 0 22px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--surface-card); }
+    .plugin-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .plugin-panel h3 { margin: 0; font-size: var(--text-h3); overflow-wrap: anywhere; }
+    .plugin-panel p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--ink-secondary); }
+    .plugin-jobs { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.skill-plug { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+    button.skill-plug:hover { color: var(--personal); text-decoration: underline; text-underline-offset: 2px; }
+    button.skill-plug:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
     .drop-toggle-btn:hover, .drop-toggle-btn.is-dragover { border-color: var(--personal); color: var(--personal); background: var(--personal-soft); }
     .drop-toggle-btn[aria-expanded="true"] { border-color: var(--personal); color: var(--personal); }
     .drop-toggle-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -580,7 +590,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-card);
       display: grid;
-      grid-template-columns: 1.55fr repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       overflow: hidden;
     }
     .metric-card {
@@ -1559,7 +1569,7 @@
     }
     @media (max-width: 959px) {
       .wrap, .topbar-inner { padding: 0 var(--space-5); }
-      .catalog-layout, .comm-layout, .role-grid { grid-template-columns: 1fr; }
+      .catalog-layout, .comm-layout, .role-grid { grid-template-columns: minmax(0, 1fr); }
       .sidebar { position: static; padding: 0; }
       .comm-sidebar { position: static; max-height: none; overflow-y: visible; }
       .comm-sidebar.is-mobile-collapsed { display: none; }
@@ -1596,7 +1606,7 @@
       .popup-bar { grid-template-columns: 52px 1fr 20px; }
     }
     @media (max-width: 639px) {
-      .cards-grid, .cards-grid.is-three { grid-template-columns: 1fr; }
+      .cards-grid, .cards-grid.is-three { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1652,7 +1662,7 @@
       body:has(.backdrop:not(.hidden)){overflow:hidden}
       html{scrollbar-gutter:stable}
       .drawer-body,.drawer-title,.skill-card{overflow-wrap:anywhere}
-      .hero:has(input[type=search]:not(:placeholder-shown)) + :is(#popup-demo,#foryou-section){display:none}
+      .hero:has(input[type=search]:not(:placeholder-shown)) + #foryou-section{display:none}
     }
     @media(min-width:960px) and (prefers-reduced-motion:no-preference){
       @keyframes rise{from{opacity:0;translate:0 10px}}
@@ -2149,8 +2159,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=273af67f4d">
-  <script defer src="anatomy-interactions.js?v=0214015105"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=3cb01e60db">
+  <script defer src="anatomy-interactions.js?v=0f33b486b0"></script>
   <script defer src="anatomy-structure.js?v=purpose1"></script>
 </head>
 <body>
@@ -2282,10 +2292,14 @@
             <div class="quick-prompts" id="personal-quick-chips">
               <span class="chip-label" id="p-try-label"></span>
             </div>
+            <div class="import-actions">
             <button type="button" class="drop-toggle-btn" id="personal-drop-toggle" aria-expanded="false" aria-controls="personal-dropzone">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span id="p-drop-toggle-label"></span>
             </button>
+            <button type="button" class="drop-toggle-btn" id="personal-add"></button>
+            <button type="button" class="drop-toggle-btn" id="personal-unload"></button>
+            </div>
           </div>
 
           <div class="dropzone hidden" id="personal-dropzone" tabindex="0" role="button" aria-label="Drop your stackbook.json file here">
@@ -2304,11 +2318,52 @@
               <span class="privacy-text"></span>
             </span>
             <input id="dropzone-input" type="file" accept=".json" hidden />
+            <input id="merge-input" type="file" accept=".json" hidden />
           </div>
         </div>
 
         <div id="personal-metrics" class="metrics-strip"></div>
       </div>
+
+      <section class="section" id="personal-catalog">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker" id="p-cat-kicker"></div>
+            <h2 class="sec-title" id="p-cat-heading"></h2>
+          </div>
+        </div>
+
+        <div class="catalog-layout">
+          <aside class="sidebar">
+            <div class="side-title" id="p-jobs-title"></div>
+            <div id="personal-job-list" class="job-list"></div>
+            <hr class="side-div" />
+            <label class="toggle-row">
+              <span id="p-overlaps-label"></span>
+              <input id="personal-only-overlaps" type="checkbox" />
+            </label>
+            <button id="personal-reset" class="btn btn-sm" style="width:100%; margin-top:8px;" type="button"></button>
+            <hr class="side-div" />
+            <div class="side-title">Plugin</div>
+            <div id="personal-plugin-list" class="job-list"></div>
+          </aside>
+
+          <div>
+            <div class="toolbar">
+              <div id="personal-summary" style="font-size:var(--text-sm); color:var(--ink-secondary);"></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <select id="personal-sort" class="toolbar-select" aria-label="Sort personal skills"></select>
+                <div class="view-switch" role="group" aria-label="Card layout">
+                  <button class="view-btn" type="button" data-pview="grid" aria-pressed="true" id="p-view-grid">Grid</button>
+                  <button class="view-btn" type="button" data-pview="list" aria-pressed="false" id="p-view-list">List</button>
+                </div>
+              </div>
+            </div>
+            <div id="personal-plugin-panel"></div>
+            <div id="personal-cards"></div>
+          </div>
+        </div>
+      </section>
 
       <section class="section" id="popup-demo">
         <div class="sec-head">
@@ -2332,42 +2387,6 @@
               </div>
               <div id="popup-output"></div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="personal-catalog">
-        <div class="sec-head">
-          <div>
-            <div class="sec-kicker" id="p-cat-kicker"></div>
-            <h2 class="sec-title" id="p-cat-heading"></h2>
-          </div>
-        </div>
-
-        <div class="catalog-layout">
-          <aside class="sidebar">
-            <div class="side-title" id="p-jobs-title"></div>
-            <div id="personal-job-list" class="job-list"></div>
-            <hr class="side-div" />
-            <label class="toggle-row">
-              <span id="p-overlaps-label"></span>
-              <input id="personal-only-overlaps" type="checkbox" />
-            </label>
-            <button id="personal-reset" class="btn btn-sm" style="width:100%; margin-top:8px;" type="button"></button>
-          </aside>
-
-          <div>
-            <div class="toolbar">
-              <div id="personal-summary" style="font-size:var(--text-sm); color:var(--ink-secondary);"></div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <select id="personal-sort" class="toolbar-select" aria-label="Sort personal skills"></select>
-                <div class="view-switch" role="group" aria-label="Card layout">
-                  <button class="view-btn" type="button" data-pview="grid" aria-pressed="true" id="p-view-grid">Grid</button>
-                  <button class="view-btn" type="button" data-pview="list" aria-pressed="false" id="p-view-list">List</button>
-                </div>
-              </div>
-            </div>
-            <div id="personal-cards"></div>
           </div>
         </div>
       </section>
@@ -3098,6 +3117,7 @@
         theme: 'light',
         pQuery: '',
         pJob: null,
+        pPlugin: null,
         pOnlyOverlaps: false,
         pSort: 'relevance',
         pView: 'grid',
@@ -3606,8 +3626,8 @@
         if (imp.found) {
           const loadedTxt = (state.lang === 'vi' ? 'Đã nạp: ' : 'Loaded: ') + imp.name + ' (' + imp.count + ')';
           titleEl.textContent = loadedTxt;
-          subEl.innerHTML = esc(t('privacy')) + (imp.at ? ' · ' + esc(t('updatedAgo')) + ' ' + esc(timeAgo(imp.at)) : '') + ' · <button type="button" class="link-btn" data-refresh-import>' + esc(t('refreshImport')) + '</button>';
-          subEl.querySelector('[data-refresh-import]').addEventListener('click', (e) => { e.stopPropagation(); refreshHandbook(); });
+          subEl.innerHTML = esc(t('privacy')) + (imp.at ? ' · ' + esc(t('updatedAgo')) + ' ' + esc(timeAgo(imp.at)) : '') + (imp.merged ? '' : ' · <button type="button" class="link-btn" data-refresh-import>' + esc(t('refreshImport')) + '</button>');
+          subEl.querySelector('[data-refresh-import]')?.addEventListener('click', (e) => { e.stopPropagation(); refreshHandbook(); });
           if (pToggleLbl) pToggleLbl.textContent = loadedTxt;
           if (cToggleLbl) cToggleLbl.textContent = loadedTxt;
         } else {
@@ -3670,6 +3690,8 @@
         document.getElementById('p-cat-heading').innerHTML = t('pCatHeading');
         document.getElementById('p-jobs-title').textContent = t('jobsTitle');
         document.getElementById('p-overlaps-label').textContent = t('overlapsOnly');
+        document.getElementById('personal-add').textContent = isVi ? '+ Nạp thêm' : '+ Add file';
+        document.getElementById('personal-unload').textContent = isVi ? 'Gỡ tệp' : 'Unload';
         document.getElementById('personal-reset').textContent = t('resetFilters');
         document.getElementById('p-view-grid').textContent = t('gridLabel');
         document.getElementById('p-view-list').textContent = t('listLabel');
@@ -3913,35 +3935,14 @@
          8. PERSONAL VIEW RENDERERS
          ---------------------------------------------------------------------- */
       function renderPersonalMetrics() {
-        const total = PERSONAL_SKILLS.length || 1;
         const plugins = new Set(PERSONAL_SKILLS.map((s) => s.plugin)).size;
         const jobs = new Set(PERSONAL_SKILLS.map((s) => s.job)).size;
         const overlaps = PERSONAL_SKILLS.filter((s) => (s.overlaps || []).length > 0).length;
-        const safeCount = 0;
-        const reviewCount = 0;
-        const unscannedCount = 0;
         document.getElementById('tab-personal-count').textContent = PERSONAL_SKILLS.length || '';
         document.getElementById('tab-community-count').textContent = COMMUNITY_SKILLS.length;
 
-        const pct = (n) => Math.round((n / total) * 100);
-        const legendParts = [];
-        if (safeCount) legendParts.push('<span><i class="ctx-dot" style="background:var(--personal);"></i>' + safeCount + ' ' + esc(t('metricSafe')) + '</span>');
-        if (reviewCount) legendParts.push('<span><i class="ctx-dot" style="background:var(--state-review);"></i>' + reviewCount + ' ' + esc(t('metricReview')) + '</span>');
-        if (unscannedCount) legendParts.push('<span><i class="ctx-dot" style="background:var(--ink-muted);"></i>' + unscannedCount + ' ' + esc(t('metricUnscanned')) + '</span>');
-        if (overlaps) legendParts.push('<span><i class="ctx-dot" style="background:var(--community);"></i>' + overlaps + ' ' + esc(t('metricOverlapsShort')) + '</span>');
-
-        const meterCard =
-          '<div class="metric-card">' +
-            '<div><div class="metric-val">' + PERSONAL_SKILLS.length + '</div><div class="metric-lbl">' + esc(t('metricSkills')) + '</div></div>' +
-            '<div class="ctx-track" aria-hidden="true">' +
-              (safeCount ? '<span class="ctx-seg is-safe" style="width:' + pct(safeCount) + '%;"></span>' : '') +
-              (reviewCount ? '<span class="ctx-seg is-review" style="width:' + pct(reviewCount) + '%;"></span>' : '') +
-              (unscannedCount ? '<span class="ctx-seg is-unscanned" style="width:' + pct(unscannedCount) + '%;"></span>' : '') +
-            '</div>' +
-            '<div class="ctx-legend">' + legendParts.join('') + '</div>' +
-          '</div>';
-
-        const barCards = [
+        document.getElementById('personal-metrics').innerHTML = [
+          { v: PERSONAL_SKILLS.length, l: t('metricSkills') },
           { v: plugins, l: t('metricPlugins') },
           { v: jobs, l: t('metricJobs') },
           { v: overlaps, l: t('metricOverlaps') }
@@ -3951,8 +3952,6 @@
             '<div class="metric-lbl">' + esc(m.l) + '</div>' +
           '</div>'
         ).join('');
-
-        document.getElementById('personal-metrics').innerHTML = meterCard + barCards;
       }
 
       const SCENARIOS = [
@@ -4051,20 +4050,35 @@
       }
 
       function renderPersonalCatalog() {
-        const jobs = [...new Set(PERSONAL_SKILLS.map((s) => s.job))];
-        const jobList = document.getElementById('personal-job-list');
-        jobList.innerHTML = ['All', ...jobs].map((j) => {
-          const count = j === 'All' ? PERSONAL_SKILLS.length : PERSONAL_SKILLS.filter((s) => s.job === j).length;
-          const active = (j === 'All' && !state.pJob) || state.pJob === j;
-          const label = j === 'All' ? t('allLabel') : jobLabel(j);
-          return '<button type="button" class="job-btn" aria-pressed="' + active + '" data-pjob="' + esc(j) + '"><span>' + esc(label) + '</span><span>' + count + '</span></button>';
-        }).join('');
-        jobList.querySelectorAll('[data-pjob]').forEach((b) => {
-          b.addEventListener('click', () => { state.pJob = b.dataset.pjob === 'All' ? null : b.dataset.pjob; renderPersonalCatalog(); });
-        });
+        const inPlugin = PERSONAL_SKILLS.filter((s) => !state.pPlugin || s.plugin === state.pPlugin);
+        const tally = (list, key) => {
+          const n = {};
+          for (const s of list) n[s[key]] = (n[s[key]] || 0) + 1;
+          return Object.entries(n).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
+        };
+        const pluginLabel = (p) => p === 'personal' ? words('Skill lẻ (không thuộc plugin)', 'Single skills (no plugin)') : p;
+        const jobCounts = tally(inPlugin, 'job'), jobs = jobCounts.map(([j]) => j);
+        const fillList = (id, total, rows, active, label, pick) => {
+          const el = document.getElementById(id);
+          el.innerHTML = [['', total], ...rows].map(([k, n]) =>
+            '<button type="button" class="job-btn" aria-pressed="' + ((active || '') === k) + '" data-key="' + esc(k) + '"><span>' + esc(k ? label(k) : t('allLabel')) + '</span><span>' + n + '</span></button>').join('');
+          el.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => { pick(b.dataset.key || null); renderPersonalCatalog(); }));
+        };
+        const pickPlugin = (p) => { state.pPlugin = p; state.pJob = null; };
+        fillList('personal-job-list', inPlugin.length, jobCounts, state.pJob, jobLabel, (j) => { state.pJob = j; });
+        fillList('personal-plugin-list', PERSONAL_SKILLS.length, tally(PERSONAL_SKILLS, 'plugin'), state.pPlugin, pluginLabel, pickPlugin);
+
+        const panel = document.getElementById('personal-plugin-panel');
+        panel.innerHTML = !state.pPlugin ? '' :
+          '<div class="plugin-panel"><div class="plugin-panel-head"><div><h3>' + esc(pluginLabel(state.pPlugin)) + '</h3>' +
+            '<p>' + inPlugin.length + words(' skill bên trong', ' skills inside') + '</p></div>' +
+            '<button type="button" class="btn btn-sm" data-close>' + words('Xem tất cả', 'Show all') + '</button></div>' +
+            '<div class="plugin-jobs">' + jobCounts.map(([j, n]) => '<button type="button" class="chip" aria-pressed="' + (state.pJob === j) + '" data-job="' + esc(j) + '">' + esc(jobLabel(j)) + ' ' + n + '</button>').join('') + '</div></div>';
+        panel.querySelector('[data-close]')?.addEventListener('click', () => { pickPlugin(null); renderPersonalCatalog(); });
+        panel.querySelectorAll('[data-job]').forEach((b) => b.addEventListener('click', () => { state.pJob = state.pJob === b.dataset.job ? null : b.dataset.job; renderPersonalCatalog(); }));
 
         const q = state.pQuery.trim();
-        const filtered = PERSONAL_SKILLS
+        const filtered = inPlugin
           .filter((s) => (!state.pOnlyOverlaps || (s.overlaps || []).length > 0))
           .map((s) => ({ s, score: scoreSkill(s, q) }))
           .filter((x) => (q ? x.score > 0 : true));
@@ -4092,16 +4106,16 @@
             const headerBadge = (scanVal === 'review' || scanVal === 'unscanned') ? scanBadgeHtml(scanVal) : '';
             const metaLine = platIcons
               ? '<div class="skill-meta-line">' + platformLabels(s.platforms) + '</div>'
-              : '<div class="skill-meta-line">' + esc(jobLabel(s.job)) + '</div>';
+              : '';
             const footLeft = ov.length
-              ? '<button type="button" class="foot-link" data-open-personal="' + esc(ov[0]) + '">↔ ' + esc(displaySkillName(ov[0])) + (ov.length > 1 ? ' +' + (ov.length - 1) : '') + '</button>'
-              : '<span style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted);">' + esc(s.plugin) + '</span>';
+              ? '<button type="button" class="foot-link" data-open-personal="' + esc(ov[0]) + '">↔ ' + esc(ov[0].split(':').pop()) + (ov.length > 1 ? ' +' + (ov.length - 1) : '') + '</button>'
+              : '<span></span>';
             html +=
               '<article class="skill-card">' +
                 '<div class="skill-head">' +
                   '<div class="skill-id-wrap">' +
                     renderSkillIcon(s, 36) +
-                    '<div><button type="button" class="skill-name" data-open-personal="' + esc(s.id) + '">' + esc(s.name) + '</button><div class="skill-plug">' + esc(s.plugin) + '</div></div>' +
+                    '<div><button type="button" class="skill-name" data-open-personal="' + esc(s.id) + '">' + esc(s.name) + '</button><button type="button" class="skill-plug" data-plugin="' + esc(s.plugin) + '">' + esc(pluginLabel(s.plugin)) + '</button></div>' +
                   '</div>' +
                   (headerBadge ? '<div class="skill-badges">' + headerBadge + '</div>' : '') +
                 '</div>' +
@@ -4122,6 +4136,9 @@
         if (pEmptyBtn) pEmptyBtn.addEventListener('click', () => document.getElementById('personal-reset').click());
         container.querySelectorAll('[data-open-personal]').forEach((el) => {
           el.addEventListener('click', () => openDrawer('personal', el.dataset.openPersonal));
+        });
+        container.querySelectorAll('[data-plugin]').forEach((el) => {
+          el.addEventListener('click', () => { pickPlugin(el.dataset.plugin); renderPersonalCatalog(); document.getElementById('personal-catalog').scrollIntoView(); });
         });
       }
 
@@ -4498,7 +4515,38 @@
       /* ----------------------------------------------------------------------
          10. DRAG-AND-DROP STACKBOOK.JSON PARSER (IN-BROWSER ONLY)
          ---------------------------------------------------------------------- */
-      function parseImportedHandbook(file) {
+      function normalizePersonal(item) {
+        const plugin = item.plugin || 'personal', what = item.what || item.description || '', when = item.when || '';
+        return {
+          id: item.id || (plugin + ':' + item.name),
+          name: item.name,
+          plugin,
+          description: item.description || item.what || '',
+          what,
+          when,
+          job: guessJob(item.name, what, when, plugin),
+          platforms: Array.isArray(item.platforms) ? item.platforms : [],
+          scan: item.scan || 'unscanned',
+          overlaps: Array.isArray(item.overlaps) ? item.overlaps : []
+        };
+      }
+      // Same id: the new file wins. Same name under another id: flag both as look-alikes.
+      function mergePersonal(current, added) {
+        const all = [...new Map([...current, ...added].map((s) => [s.id, s])).values()];
+        const byName = Map.groupBy ? Map.groupBy(all, (s) => s.name) : all.reduce((m, s) => m.set(s.name, [...(m.get(s.name) || []), s]), new Map());
+        return all.map((s) => ({ ...s, overlaps: [...new Set([...byName.get(s.name).filter((o) => o !== s).map((o) => o.id), ...s.overlaps])].slice(0, 3) }));
+      }
+      function unloadHandbook() {
+        PERSONAL_SKILLS = [];
+        state.importedFile = null;
+        try { localStorage.removeItem('stackbook_personal_v1'); } catch (_) {}
+        handleDb('put', null);
+        document.getElementById('personal-reset').click();
+        renderImportedBanner();
+        renderAll();
+        window.scrollTo(0, 0);
+      }
+      function parseImportedHandbook(file, merge = false) {
         if (!file) return;
         const reader = new FileReader();
         const error = document.getElementById('setup-error');
@@ -4514,24 +4562,16 @@
           let parsed;
           try { parsed = JSON.parse(reader.result); } catch (_) { return reportError(); }
           if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item => item && typeof item.name === "string" && item.name.trim())) {
-            PERSONAL_SKILLS = parsed.map((item) => ({
-              id: item.id || ('personal:' + item.name),
-              name: item.name || 'unnamed',
-              plugin: item.plugin || 'personal',
-              description: item.description || item.what || '',
-              what: item.what || item.description || '',
-              when: item.when || '',
-              job: item.job || 'Other',
-              platforms: Array.isArray(item.platforms) ? item.platforms : [],
-              scan: item.scan || 'unscanned',
-              overlaps: item.overlaps || []
-            }));
+            const added = parsed.map(normalizePersonal), before = PERSONAL_SKILLS.length;
+            merge = merge && before > 0;
+            PERSONAL_SKILLS = merge ? mergePersonal(PERSONAL_SKILLS, added) : added;
+            state.pPlugin = state.pJob = null;
             usingSample=false;
-            state.importedFile = { name: file.name, count: PERSONAL_SKILLS.length, found: true, at: Date.now() };
+            state.importedFile = { name: merge ? state.importedFile.name.replace(/ \+.*/, '') + ' + ' + file.name : file.name, merged: merge, count: PERSONAL_SKILLS.length, found: true, at: Date.now() };
             try { localStorage.setItem('stackbook_personal_v1', JSON.stringify({ file: state.importedFile, skills: PERSONAL_SKILLS })); } catch (_) {}
             renderImportedBanner();
             renderAll();
-            showToast((state.lang === 'vi' ? 'Đã nạp ' : 'Imported ') + PERSONAL_SKILLS.length + ' skills · ' + t('privacy'));
+            showToast(merge ? words('Đã thêm ', 'Added ') + (PERSONAL_SKILLS.length - before) + words(' skill mới · tổng ', ' new skills · total ') + PERSONAL_SKILLS.length : words('Đã nạp ', 'Imported ') + PERSONAL_SKILLS.length + ' skills · ' + t('privacy'));
           } else {
             reportError();
           }
@@ -4541,6 +4581,10 @@
 
       const fileInput = document.getElementById('dropzone-input');
       fileInput.addEventListener('change', () => { parseImportedHandbook(fileInput.files[0]); fileInput.value = ''; });
+      const mergeInput = document.getElementById('merge-input');
+      mergeInput.addEventListener('change', () => { parseImportedHandbook(mergeInput.files[0], true); mergeInput.value = ''; });
+      document.getElementById('personal-add').addEventListener('click', () => mergeInput.click());
+      document.getElementById('personal-unload').addEventListener('click', unloadHandbook);
       ['personal-dropzone', 'community-dropzone'].forEach((id) => {
         const dz = document.getElementById(id);
         dz.addEventListener('click', () => pickHandbook());
@@ -4796,6 +4840,7 @@
       document.getElementById('personal-reset').addEventListener('click', () => {
         state.pQuery = '';
         state.pJob = null;
+        state.pPlugin = null;
         state.pOnlyOverlaps = false;
         pSearch.value = '';
         document.getElementById('personal-only-overlaps').checked = false;
@@ -5100,26 +5145,30 @@
       /* ----------------------------------------------------------------------
          13. LIVE CATALOG (aitmpl.com), SAVED IMPORT AND REFRESH
          ---------------------------------------------------------------------- */
+      // Keep in step with JOB_RULES in skills/stackbook/scripts/stackbook.py (a test compares them).
       const JOB_RULES = [
-        ['Data & charts', /\b(sql|data|analytic|chart|dashboard|excel|csv|pandas|database|bigquery|visuali[sz]|metric|kpi|statistic)/],
-        ['Requirements & specs', /\b(prd|spec|requirement|user stor|roadmap|product manag|backlog|acceptance)/],
-        ['Docs & files', /\b(pdf|docx|word doc|pptx|powerpoint|spreadsheet|xlsx|document|handoff)/],
-        ['Design', /\b(design|ui\b|ux\b|figma|css|tailwind|frontend|brand|typograph|canvas|art\b)/],
-        ['Code & git', /\b(git\b|github|code review|review|debug|bugs?\b|test|tdd|refactor|lint|commit|security|vulnerab|codebase|pull request|triage|issues?\b|react|next\.?js|typescript)/],
-        ['Writing', /\b(writ|copy|blog|content|newsletter|email|humaniz|proofread)/],
-        ['Social & content', /\b(social|marketing|linkedin|twitter|tiktok|instagram|seo|ads?\b|campaign|reddit)/],
-        ['Research & planning', /\b(research|paper|scien|literature|study|plan|bio|chem|genom|protein|grill|brainstorm|idea|decision|domain model|teach|learn)/],
-        ['Build & agents', /\b(agent|mcp|api|deploy|docker|kubernetes|backend|cli\b|automat|workflow|server|cloud|python|sandbox|sdk|firebase|android|ios\b|flutter|mobile|browser|playwright|scrap|crawl)/],
-        ['Personal & ops', /\b(career|travel|productiv|resume|job interview|finance|calendar|task|note)/],
-        ['Video & audio', /\b(video|audio|music|podcast|image|media|speech)/]
+        ['Data & charts', /\b(sql|data|analytic|analy[sz]e|chart|dashboard|excel|csv|pandas|database|bigquery|visuali[sz]|viz\b|metric|kpi|statistic)/g],
+        ['Requirements & specs', /\b(prd\b|srs\b|brd\b|urd\b|spec\b|specs\b|specification|requirement|user ?stor|use ?cases?\b|roadmap|product manag|backlog|acceptance|sprint|stakeholder|bpmn|erd\b|diagram|swimlane|user flow|jira|nghiep vu|dac ta|so do|quy trinh|yeu cau)/g],
+        ['Docs & files', /\b(pdf|docx?\b|docs\b|word doc|pptx|powerpoint|slides?\b|presentation|spreadsheet|xlsx|document|handoff|confluence|tai lieu)/g],
+        ['Design', /\b(design|ui\b|ux\b|figma|canva\b|css|tailwind|frontend|typograph|canvas|art\b|wireframe|mockup|prototype|thumbnail|flyer|graphics?\b)/g],
+        ['Code & git', /\b(git\b|github|code review|code\b|debug|bugs?\b|test|tdd|refactor|lint|commit|security|vulnerab|codebase|pull request|triage|issues?\b|react|next\.?js|typescript|worktree)/g],
+        ['Writing', /\b(writ|copy\b|copywrit|blog|newsletter|email|humaniz|proofread|caption writer|hook writer|script\b|storytelling|tone\b|voice builder)/g],
+        ['Social & content', /\b(social|marketing|linkedin|twitter|tiktok|instagram|facebook|pinterest|youtube|threads?\b|reels?\b|reddit|seo|ads?\b|campaign|content|hashtag|influencer|creator|audience|viral|trend|engagement|livestream|carousel|brand)/g],
+        ['Research & planning', /\b(research|paper|scien|literature|study|plans?\b|planning|bio|chem|genom|protein|grill|brainstorm|ideas?\b|ideation|decision|domain model|teach|learn|competit|strategy|argu|objection)/g],
+        ['Build & agents', /\b(agents?\b|mcp|api\b|deploy|docker|kubernetes|backend|cli\b|automat|workflow|server|cloud|python|sandbox|sdk|firebase|android|iphone|ios\b|flutter|mobile|browser|playwright|scrap|crawl|widget|plugin|skill (creator|popup)|writing skills)/g],
+        ['Personal & ops', /\b(career|travel|productiv|resume|job interview|finance|calendar|task|note|memory|morning)/g],
+        ['Video & audio', /\b(videos?\b|audio|music|podcast|images?\b|media\b|speech|voiceover|voice\b|remotion|animat|motion|captions\b|avatar|sound)/g]
       ];
-      // Score every rule instead of taking the first hit in the full description:
-      // the skill name counts most, then its first sentence, then the rest.
-      function guessJob(name, what, rest) {
-        const parts = [[fold(name.replace(/-/g, ' ')), 3], [fold(what), 2], [fold(rest), 0.5]];
+      // Score every rule instead of taking the first hit: the skill name counts most,
+      // then its first sentence, then the plugin it came in, then the rest.
+      function guessJob(name, what, rest, plugin = '') {
+        const parts = [[name, 3], [what, 2], [plugin === 'personal' ? '' : plugin, 1], [rest, 0.5]].map(([text, w]) => [fold(text).replace(/-/g, ' '), w]);
         let best = 'Other', top = 0;
         for (const [job, re] of JOB_RULES) {
-          const score = parts.reduce((n, [text, w]) => n + (re.test(text) ? w : 0), 0);
+          const score = parts.reduce((n, [text, w]) => {
+            const hits = new Set(text.match(re)).size;
+            return n + (hits ? w * (0.75 + Math.min(hits, 3) / 4) : 0);
+          }, 0);
           if (score > top) { top = score; best = job; }
         }
         return best;
@@ -5379,7 +5428,7 @@
       try {
         const savedImport = JSON.parse(localStorage.getItem('stackbook_personal_v1') || 'null');
         if (savedImport && Array.isArray(savedImport.skills) && savedImport.skills.length) {
-          PERSONAL_SKILLS = savedImport.skills;
+          PERSONAL_SKILLS = savedImport.skills.map(normalizePersonal);
           usingSample = false;
           state.importedFile = savedImport.file;
         }

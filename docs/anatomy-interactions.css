@@ -1568,4 +1568,16 @@
 
 
 
+
+.q80{animation:nextInQueue80 .65s cubic-bezier(.2,.8,.25,1) both}
+@keyframes nextInQueue80{from{transform:translateX(-52px);opacity:.3}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.q80{animation:none}}
+
+
+
+
+.offer80{transform-origin:240px 108px;transform:rotate(var(--tilt));animation:offer80 .8s ease-out}
+@keyframes offer80{from{transform:rotate(0)}70%{transform:rotate(calc(1.15 * var(--tilt)))}}
+
+
 @media(prefers-reduced-motion:reduce){.art36 *,.art36 *:before,.art36 *:after{animation:none!important;transition:none!important}}

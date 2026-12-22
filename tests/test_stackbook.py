@@ -40,6 +40,26 @@ class OpenInWebTest(unittest.TestCase):
             self.assertIn("location.replace", open(os.path.join(root, "open.html")).read())
 
 
+class JobTest(unittest.TestCase):
+    def job(self, name, what, plugin="personal"):
+        return stackbook.job_of({"name": name, "what": what, "when": "", "plugin": plugin})
+
+    def test_name_beats_a_passing_mention(self):
+        self.assertEqual(self.job("caption-writer", "Write social media captions."), "Writing")
+        self.assertEqual(self.job("pdf", "Read and merge files, with charts."), "Docs & files")
+
+    def test_vietnamese_and_plugin_fallback(self):
+        self.assertEqual(self.job("state", "S\u01a1 \u0111\u1ed3 tr\u1ea1ng th\u00e1i"), "Requirements & specs")
+        self.assertEqual(self.job("zzz", "Nothing to go on.", "social-media-skills"), "Social & content")
+
+    def test_same_rules_as_the_website(self):
+        import re
+        page = open(os.path.join(os.path.dirname(__file__), "..", "docs", "index.html"), encoding="utf-8").read()
+        block = page.split("const JOB_RULES = [")[1].split("];")[0]
+        web = re.findall(r"\['([^']+)', /(.+)/g\]", block)
+        self.assertEqual(web, [(job, rx.pattern) for job, rx in stackbook.JOB_RULES])
+
+
 class PluginNameTest(unittest.TestCase):
     def test_stops_at_windows_drive_root(self):
         import ntpath

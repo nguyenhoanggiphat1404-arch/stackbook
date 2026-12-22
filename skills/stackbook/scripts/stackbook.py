@@ -1,20 +1,24 @@
 """StackBook: build a local skill handbook website from installed SKILL.md files.
 
-Usage: python3 stackbook.py [root ...] [-o stackbook.html] [--no-open]
+Usage: python3 stackbook.py [root ...] [-o stackbook.json] [--no-open]
 With no roots, scans the usual skill folders of Claude Code, Codex and other agents.
 """
-import argparse, glob, html, json, os, re, webbrowser
+import argparse, glob, html, json, os, re, unicodedata, webbrowser
 
-JOBS = {  # first matching job wins, so order matters
-    "Docs & files": ["docx", "pdf", "xlsx", "pptx", "word document", "spreadsheet"],
-    "Social & content": ["instagram", "tiktok", "linkedin", "youtube", "caption", "social", "reel", "thread", "hashtag", "creator"],
-    "Video & audio": ["video", "remotion", "audio", "voice", "music", "podcast", "animation"],
-    "Design": ["design", "figma", "canva", "ui", "mockup", "wireframe", "brand", "thumbnail", "image"],
-    "Data & charts": ["data", "chart", "dashboard", "sql", "query", "visualiz", "metric", "statistic"],
-    "Requirements & specs": ["prd", "srs", "brd", "user story", "use case", "acceptance", "requirement", "api", "test", "spec", "bpmn", "diagram"],
-    "Research & planning": ["research", "brainstorm", "roadmap", "competitor", "strategy", "plan", "idea"],
-    "Writing": ["writ", "copy", "tone", "email", "newsletter", "story"],
-}
+# Keep in step with JOB_RULES in docs/index.html (a test compares them).
+JOB_RULES = [
+    ("Data & charts", re.compile(r"\b(sql|data|analytic|analy[sz]e|chart|dashboard|excel|csv|pandas|database|bigquery|visuali[sz]|viz\b|metric|kpi|statistic)")),
+    ("Requirements & specs", re.compile(r"\b(prd\b|srs\b|brd\b|urd\b|spec\b|specs\b|specification|requirement|user ?stor|use ?cases?\b|roadmap|product manag|backlog|acceptance|sprint|stakeholder|bpmn|erd\b|diagram|swimlane|user flow|jira|nghiep vu|dac ta|so do|quy trinh|yeu cau)")),
+    ("Docs & files", re.compile(r"\b(pdf|docx?\b|docs\b|word doc|pptx|powerpoint|slides?\b|presentation|spreadsheet|xlsx|document|handoff|confluence|tai lieu)")),
+    ("Design", re.compile(r"\b(design|ui\b|ux\b|figma|canva\b|css|tailwind|frontend|typograph|canvas|art\b|wireframe|mockup|prototype|thumbnail|flyer|graphics?\b)")),
+    ("Code & git", re.compile(r"\b(git\b|github|code review|code\b|debug|bugs?\b|test|tdd|refactor|lint|commit|security|vulnerab|codebase|pull request|triage|issues?\b|react|next\.?js|typescript|worktree)")),
+    ("Writing", re.compile(r"\b(writ|copy\b|copywrit|blog|newsletter|email|humaniz|proofread|caption writer|hook writer|script\b|storytelling|tone\b|voice builder)")),
+    ("Social & content", re.compile(r"\b(social|marketing|linkedin|twitter|tiktok|instagram|facebook|pinterest|youtube|threads?\b|reels?\b|reddit|seo|ads?\b|campaign|content|hashtag|influencer|creator|audience|viral|trend|engagement|livestream|carousel|brand)")),
+    ("Research & planning", re.compile(r"\b(research|paper|scien|literature|study|plans?\b|planning|bio|chem|genom|protein|grill|brainstorm|ideas?\b|ideation|decision|domain model|teach|learn|competit|strategy|argu|objection)")),
+    ("Build & agents", re.compile(r"\b(agents?\b|mcp|api\b|deploy|docker|kubernetes|backend|cli\b|automat|workflow|server|cloud|python|sandbox|sdk|firebase|android|iphone|ios\b|flutter|mobile|browser|playwright|scrap|crawl|widget|plugin|skill (creator|popup)|writing skills)")),
+    ("Personal & ops", re.compile(r"\b(career|travel|productiv|resume|job interview|finance|calendar|task|note|memory|morning)")),
+    ("Video & audio", re.compile(r"\b(videos?\b|audio|music|podcast|images?\b|media\b|speech|voiceover|voice\b|remotion|animat|motion|captions\b|avatar|sound)")),
+]
 STOP = set("a an and or the to of for in on with when use this that is are be it as by from your you any into its their them like such who what which user users skill skills claude".split())
 
 
@@ -43,7 +47,7 @@ def read_skill(path):
                 block.append(lines[i].strip())
                 i += 1
             v = " ".join(b for b in block if b)
-        meta[k.strip()] = v.strip('"').strip("'").replace("\\n", " ").replace('\\"', '"')
+        meta[k.strip()] = v.strip('"').strip("'").replace("\\n", " ").replace('\\"', '"').replace("''", "'")
     # names from other people's files reach Claude's context: allow plain names only
     if not SAFE_NAME.fullmatch(meta.get("name", "")) or not meta.get("description"):
         return None
@@ -81,12 +85,23 @@ def stems(name):
     return {w[:7] for w in words(name.replace("-", " ")) if len(w) >= 5 and w not in GENERIC}
 
 
+def fold(s):
+    """Lowercase without accents, so Vietnamese descriptions match plain keywords."""
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    return s.lower().replace("\u0111", "d").replace("-", " ")
+
+
 def job_of(s):
-    text = (s["name"].replace("-", " ") + " " + s["what"]).lower()
-    for job, keys in JOBS.items():
-        if any(k in text for k in keys):
-            return job
-    return "Other"
+    """Best-scoring job: the name counts most, then what it does, the plugin it came in, and when to use it."""
+    plugin = "" if s["plugin"] == "personal" else s["plugin"]
+    parts = [(fold(t), w) for t, w in ((s["name"], 3), (s["what"], 2), (plugin, 1), (s["when"], 0.5))]
+    best, top = "Other", 0
+    for job, rx in JOB_RULES:
+        hits = [(len(set(rx.findall(t))), w) for t, w in parts]
+        score = sum(w * (0.75 + min(n, 3) / 4) for n, w in hits if n)
+        if score > top:
+            best, top = job, score
+    return best
 
 
 def collect(roots):
