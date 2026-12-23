@@ -365,7 +365,7 @@ function exhibit(d,model,choice,v,esc,state={}){
    '<g style="transform:translate('+(active?'-32px,15px':'0px,0px')+')" class="ex-drawer" data-drawer="'+j+'" role="button" tabindex="0" aria-pressed="'+active+'" aria-label="'+esc(drawers[j])+'" data-task="'+order.indexOf(j)+'">'+
      (active?tray:'')+box(137,y,341,38,face,4,'#18283b')+path('M141 '+(y+2)+'h332',active?'#d1f8e6':'#64778e',1)+
      dot(152,y+19,4,j<stop?'#a2b4c8':active?'#0c7155':'#1e3044')+
-     txt(166,y+24,'0'+(j+1),12,c,650)+txt(198,y+24,drawers[j],14,c,600)+
+     txt(163,y+25,'0'+(j+1),14,c,650)+txt(195,y+25,drawers[j],16,c,600)+
      box(389,y+12,71,16,'#172537',4)+box(392,y+11,65,11,'#8998a8',3)+path('M396 '+(y+13)+'h57','#dbe3ec',1.5)+screw(399,y+17)+screw(450,y+17)+'</g>';
   }
   art+=g(path('M58 '+(104+stop*43)+'h28m-7-7 7 7-7 7',mint,3),3);
@@ -650,6 +650,7 @@ function mountReader(root,d,model,v,esc,translate){
    if(cabinet){
     const svg=picture.querySelector('svg');
     svg.setAttribute('role','group');
+    svg.setAttribute('viewBox','50 8 524 372');
     svg.setAttribute('aria-label',v('Chọn một ngăn kéo','Choose a drawer'));
     picture.querySelector('p').textContent=v('Bấm vào một ngăn để xem khi nào nên dùng cách đó.','Open a drawer to see when that approach fits.');
    }

@@ -31,7 +31,7 @@
       --surface-stage: #ededf0;
       --border-subtle: #d2d2d7;
       --border-strong: #aeaeb2;
-      --glass: rgba(255, 255, 255, 0.80);
+      --glass: rgba(255, 255, 255, 0.95);
 
       --ink: #1d1d1f;
       --ink-secondary: #5c5c61;
@@ -135,7 +135,7 @@
       --surface-stage: #161617;
       --border-subtle: #333336;
       --border-strong: #48484a;
-      --glass: rgba(18, 18, 18, 0.80);
+      --glass: rgba(18, 18, 18, 0.95);
 
       --ink: #f5f5f7;
       --ink-secondary: #98989d;
@@ -1790,6 +1790,15 @@
     #comm-filter-toggle[aria-expanded=true]:after{transform:translateY(3px) rotate(225deg)}
     .empty-state{display:grid;gap:12px;justify-items:center;grid-column:1/-1;padding:40px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface-card);color:var(--ink-secondary);text-align:center}
 
+    /* Same arrow for every fold in Anatomy; Safari draws its own as a heavy triangle. */
+    #view-anatomy summary{list-style:none}
+    #view-anatomy summary::-webkit-details-marker{display:none}
+    #view-anatomy summary::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .25s var(--glide)}
+    #view-anatomy details[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
+    #view-anatomy :is(.ai-scene>p,#lab-note){text-wrap:pretty}
+    #view-anatomy .ai-scene output{text-wrap:balance}
+    #view-anatomy .ai-scene pre{font:13px/1.65 var(--font-mono);margin:12px 0 0}
+
     .popup-win{border-color:var(--line)}
     .popup-opt-from{font-size:12px;font-weight:400;color:var(--ink-secondary)}
     .popup-opt{transition:background .2s,border-color .2s,transform .18s}
@@ -2337,22 +2346,22 @@
     /* One arrow for every select, light and dark */
     :is(.toolbar-select,#setup-agent,#lab-paths,#lab-section){appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;text-overflow:ellipsis}
 </style>
-  <link rel="stylesheet" href="anatomy-structure.css?v=motion2">
+  <link rel="stylesheet" href="anatomy-structure.css?v=b550afadb4">
   <link rel="stylesheet" href="anatomy-ecc.css">
   <link rel="stylesheet" href="anatomy-studio.css?v=studio9">
   <script defer src="anatomy-studio.js?v=purpose1"></script>
   <script defer src="anatomy-ecc.js?v=purpose1"></script>
   <script defer src="anatomy-language.js?v=vi13"></script>
-  <link rel="stylesheet" href="anatomy-freefall.css?v=1">
-  <script defer src="anatomy-freefall.js?v=1"></script>
+  <link rel="stylesheet" href="anatomy-freefall.css?v=2">
+  <script defer src="anatomy-freefall.js?v=2"></script>
   <link rel="stylesheet" href="anatomy-instant.css?v=1">
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=7d609fb5bb">
+  <link rel="stylesheet" href="anatomy-interactions.css?v=b9565ff189">
   <script defer src="anatomy-interactions.js?v=61b4ed84a2"></script>
-  <script defer src="anatomy-home.js?v=5249cf0ca1"></script>
-  <script defer src="anatomy-structure.js?v=1b31b8d642"></script>
+  <script defer src="anatomy-home.js?v=9aaff6bbe0"></script>
+  <script defer src="anatomy-structure.js?v=853e33437e"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->

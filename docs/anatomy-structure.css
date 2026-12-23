@@ -337,7 +337,7 @@
 @media(prefers-reduced-motion:reduce){.oc-pause{display:none}.oc-node span,.oc-links g{transition:none}}
 
 .ex-cabinet{max-width:1100px;margin-inline:auto}
-.ex-cabinet .ex-picture{background:transparent}
+.ex-cabinet .ex-picture{background:transparent;padding-inline:0}
 .ex-cabinet .ex-answer{border:0;padding:0;margin:0}
 .ex-cabinet .ex-drawer{cursor:pointer;outline:none}
 .ex-cabinet .ex-drawer:is(:hover,:focus-visible)>rect:first-of-type{stroke:var(--lab);stroke-width:3px}

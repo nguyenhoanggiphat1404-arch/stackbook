@@ -717,7 +717,7 @@
 .cn7-local small,.cn7-demo small{position:absolute;top:9px;left:10px;padding:3px 6px;background:#0e2035b0;border-radius:4px}
 .cn7-restore{border:10px solid #fff5df!important;box-shadow:0 6px 12px #07141e50}.cn7-hazy .cn7-flight{filter:blur(3px) grayscale(.75) contrast(.7)}.cn7-restore .cn7-flight{animation:cn7-in .6s both}
 .cn7-prompt{max-width:460px;margin:auto}.cn7-prompt .cn7-flight{height:214px;border-radius:12px;margin-bottom:10px}.cn7-dusk .cn7-flight:after{content:"";position:absolute;inset:0;background:linear-gradient(116deg,#ffd68c 3%,#f79c5560 40%,#37255396);mix-blend-mode:hard-light;animation:cn7-in .5s both}
-.cn7-edit{width:min(550px,100%);margin:auto;background:#101d2b;padding:20px;border-radius:16px}.cn7-edit button{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:12px;width:100%;margin:8px 0;opacity:.65}
+.cn7-edit{width:min(550px,100%);margin:auto;background:#101d2b;padding:20px;border-radius:16px}.cn7-edit button{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:12px;width:100%;margin:8px 0;opacity:.65}
 .cn7-edit button.cn7-on{opacity:1}.cn7-edit svg{height:64px;border-radius:5px}.cn7-edit span,.cn7-meter>div{display:flex;height:64px;gap:4px;align-items:center;justify-content:center}
 .cn7-edit i,.cn7-meter i{width:6px;background:#90e6cc;border-radius:6px}
 .cn7-shelf button{display:grid;gap:9px;place-items:center;width:142px}.cn7-shelf svg{height:70px}.cn7-shelf b{font:40px/70px system-ui;color:var(--peach)}
@@ -956,7 +956,7 @@
 @media(prefers-reduced-motion:reduce){.kb7 *,.kb7 *:before,.kb7 *:after{animation:none!important;transition:none!important}.kb7-gauges i:after,.kb7-clock i{transform:rotate(var(--a))}.kb7-plan [aria-pressed=true] i:before{transform:translateX(20px)}.kb7-track i{transform:translateX(-50%)}.kb7-door .kb7-step2 b{transform:rotateY(-76deg)}}
 
 /* Google API and workflow illustrations. Each control manipulates local example data. */
-.lk7{--foam:#8ff2d4;--salmon:#ffb18c;--night:#102337;--stock:#fff9ec;--ink:#19364a;display:grid;align-items:center;justify-items:center;min-height:278px;font-size:clamp(14px,1.3vw,17px)}
+.lk7{--foam:#8ff2d4;--salmon:#ffb18c;--night:#102337;--stock:#fff9ec;--ink:#19364a;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;min-height:278px;font-size:clamp(14px,1.3vw,17px)}
 .lk7 *{box-sizing:border-box;min-width:0}.lk7>*{max-width:100%}.lk7 :is(b,strong,small,i,output){display:block;color:inherit}.lk7 :is(header,aside){display:flex;align-items:center;justify-content:space-between;gap:12px}.lk7 :is(button,small){line-height:1.4}.lk7 button{max-width:100%;text-wrap:pretty}.lk7 button:focus-visible{outline:3px solid #ffbe75;outline-offset:4px}.lk7 b{font-weight:690}
 .lk7-release{position:relative;width:325px;display:grid;gap:24px}.lk7-release aside{justify-content:center;color:var(--foam);font-size:.9em}.lk7-release aside i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px #68edc522;animation:lk7-glow 2s infinite}
 .lk7 button.lk7-leaf{position:relative;display:grid;gap:5px;color:var(--ink);padding:22px 26px;text-align:left;background:var(--stock);border-radius:3px;border:0;box-shadow:5px -5px #b2cfda,10px -10px #6f8b9b,0 12px 30px #0004;animation:lk7-page .55s;transform-origin:left}.lk7-leaf b{font:600 25px Georgia;margin:4px 0 8px}.lk7-leaf strong{color:#006658;border-top:1px dashed #9ebfb5;padding-top:10px;margin-top:8px}
@@ -1110,7 +1110,7 @@
 @media(prefers-reduced-motion:reduce){.ig7 *{animation:none!important;transition:none!important}.ig7-agent button:not(.ig7-join0) i{left:45%;top:73px}}
 
 /* Local organization and access examples. */
-.gv7{display:grid;place-items:center;min-height:268px;font-size:clamp(14px,1.25vw,17px);--jade:#81efca;--sun:#ffc898;--ink:#17394a;--paper:#fff9eb}
+.gv7{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:268px;font-size:clamp(14px,1.25vw,17px);--jade:#81efca;--sun:#ffc898;--ink:#17394a;--paper:#fff9eb}
 .gv7 *{box-sizing:border-box;min-width:0}.gv7>*{max-width:100%}.gv7 :is(b,i,small,strong,output){display:block;color:inherit}.gv7 button{max-width:100%;font:inherit;line-height:1.4}.gv7 button:focus-visible{outline:3px solid #a7e8ff;outline-offset:4px}.gv7 output{font-size:.95em;line-height:1.5;animation:gv7-text .5s}
 .gv7-folder{width:370px}.gv7-folder>div{display:flex;gap:2px}.gv7 button.gv7-tab{padding:9px 22px;border-radius:10px 10px 0 0;border:0;background:#7a6148;color:#fff}.gv7-tab[aria-pressed=true]{background:#ebbd80;color:var(--ink);font-weight:bold}
 .gv7-folder section{padding:26px;background:#ebbd80;box-shadow:inset 0 -12px #dca96b,0 12px 18px #0003;border-radius:0 12px 12px 12px;color:#593914;display:grid;justify-items:center;text-align:center}.gv7-folder section span{font:52px Georgia}.gv7-folder section b{font-size:1.64em;animation:gv7-text .42s}
@@ -1699,3 +1699,5 @@
  .flutterMedia{animation:flutterMedia 3.4s ease-in-out infinite}
  @keyframes flutterMedia{50%{transform:translateY(-3px) scale(1.08)}}
 }
+/* Labels drawn inside wide pictures stay readable on phones. */
+@media(max-width:600px){.gc7 svg text[font-size="17"]{font-size:23px}.ai-stage .gn22 svg text{font-size:19px}}
