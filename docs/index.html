@@ -4933,7 +4933,7 @@
         // 12 rows until "show more".
         document.querySelectorAll('[data-cgroup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cgroup === state.cGroup)));
         document.getElementById('comm-plugin-group').hidden = !pluginMode;
-        document.querySelector('#comm-sort option[value="stars"]').textContent = pluginMode ? words('Hãng AI lớn trước', 'Big AI companies first') : t('sortStars');
+        document.querySelector('#comm-sort option[value="stars"]').textContent = pluginMode ? words('Nổi bật', 'Featured') : t('sortStars');
         if (pluginMode) {
           const pool = facetPool('plugin'), all = sortPacks(packsOf(pool));
           const top = state.cPluginsOpen ? all : all.filter((x, i) => i < 12 || x.key === state.cPlugin);
@@ -5846,7 +5846,7 @@
 
       // Styled menu over each sort <select>. The hidden select keeps the value, options and change event.
       const sortHints=()=>({
-        stars:['star',state.cGroup==='plugin'?words('Rồi đến repo nhiều sao','Then the most stars'):words('Tổng sao từ trước đến nay','All-time total')],
+        stars:['star',state.cGroup==='plugin'?words('Anthropic, OpenAI… rồi đến nhiều sao','Anthropic, OpenAI… then most stars'):words('Tổng sao từ trước đến nay','All-time total')],
         hot:['hot',words('Tăng sao nhanh nhất 7 ngày qua','Fastest growing in 7 days')],
         recommended:['worth',words('Theo hồ sơ của bạn','Based on your profile')],
         name:['az',words('Theo bảng chữ cái','Alphabetical')],
