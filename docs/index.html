@@ -1081,6 +1081,16 @@
     .repo-stars { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--radius-pill); background:color-mix(in srgb,#e7a319 14%,transparent); color:var(--ink); font:600 12px/1.5 var(--font-sans); font-variant-numeric:tabular-nums; text-decoration:none; white-space:nowrap; vertical-align:middle }
     .repo-stars > span { color:#8a5a00 }
     [data-theme="dark"] .repo-stars > span { color:#f0b429 }
+    .rising { margin:0 0 20px; padding:16px 18px 10px; border:1px solid var(--border-subtle); border-radius:var(--radius-card); background:var(--surface-card) }
+    .rising h3 { margin:0; font-size:16px }
+    .rising > p { margin:4px 0 8px; color:var(--ink-secondary); font-size:13px; line-height:1.5 }
+    .rising ol { margin:0; padding:0; list-style:none; columns:2; column-gap:28px }
+    .rising li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:2px 10px; align-items:center; padding:9px 0; border-top:1px solid var(--border-subtle); break-inside:avoid }
+    .rising li > b { color:var(--ink-secondary); font-variant-numeric:tabular-nums }
+    .rising li > a { min-height:24px; color:var(--ink); font-weight:600; text-decoration:none; overflow-wrap:anywhere }
+    .rising li > a:is(:hover,:focus-visible) { text-decoration:underline }
+    .rising li > small { grid-column:2/-1; color:var(--ink-secondary); font-size:13px; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    @media (max-width:900px) { .rising ol { columns:1 } }
     .repo-gain { display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--radius-pill); background:color-mix(in srgb,#1f8f6b 15%,transparent); color:var(--ink); font:600 12px/1.55 var(--font-sans); white-space:nowrap }
     .repo-stars:hover,.repo-stars:focus-visible { text-decoration:underline; background:color-mix(in srgb,#e7a319 26%,transparent) }
     .skill-badges { display: flex; gap: 4px; align-items: center; flex: none; }
@@ -2707,6 +2717,7 @@
               </div>
             </div>
             <div id="comm-plugin-panel"></div>
+            <section id="comm-rising" class="rising" hidden></section>
             <div id="community-cards" class="cards-grid"></div>
           </div>
         </div>
@@ -4673,6 +4684,18 @@
       // Stars gained over 7 days, shown only while sorting by it.
       const gainPill = (c) => state.cSort === 'hot' && c.gain > 0 ? '<span class="repo-gain" title="' + esc(words('Tăng khoảng ' + number(c.gain) + ' sao trong 7 ngày, tính đến ', 'Gained about ' + number(c.gain) + ' stars in 7 days, as of ') + starDate) + '">↑ ' + compact(c.gain) + '</span>' : '';
 
+      // Weekly board of fast-rising repos StackBook has not reviewed: GitHub links only, never an install button.
+      function renderRising(query) {
+        const box = document.getElementById('comm-rising');
+        box.hidden = state.cSort !== 'hot' || !!query || !rising.repos.length;
+        if (box.hidden) return;
+        box.innerHTML = '<h3>' + esc(words('Đột biến tuần này', 'Breaking out this week')) + '</h3><p>' +
+          esc(words('Repo skill mới nổi trên GitHub, chưa có trong StackBook và chưa được kiểm tra. Xem kỹ trước khi cài. Cập nhật ', 'Skill repos taking off on GitHub that StackBook has not listed or checked. Look before you install. Updated ') + rising.updatedAt.slice(0, 10)) + '</p><ol>' +
+          rising.repos.map((r, i) => '<li><b>' + (i + 1) + '</b><a href="https://github.com/' + esc(r.repo) + '" target="_blank" rel="noopener noreferrer" title="' + esc(r.repo) + '">' + esc(r.repo.split('/')[1]) + ' ↗</a>' +
+            '<span class="repo-gain" title="' + esc(number(r.stars) + words(' sao, tạo ngày ', ' stars, created ') + r.created + (r.sinceCreation ? words(' · tính trung bình từ ngày tạo', ' · averaged since creation') : '')) + '">↑ ' + compact(r.gain) + '</span>' +
+            '<small title="' + esc(r.about) + '">' + esc(r.about) + '</small></li>').join('') + '</ol>';
+      }
+
       // Give each leading repository one slot before showing its other skills.
       function rankRepos(rows, searching = false, key = 'stars') {
         const main = c => c.repo && c.repo.endsWith('/' + c.name.toLowerCase()) ? 1 : 0;
@@ -4974,6 +4997,7 @@
           });
         }
 
+        renderRising(q);
         const grid = document.getElementById('community-cards');
         const packs = pluginMode && state.cPlugin === 'All' ? packsOf(visible.map((x) => x.c)) : null;
         if (packs && ['stars', 'hot'].includes(state.cSort) && !q) sortPacks(packs);
@@ -6038,7 +6062,7 @@
 
       let AITMPL_ROWS = [];
       let GITHUB_SKILLS = [];
-      let repoStars = {}, weekGain = {}, starDate = '';
+      let repoStars = {}, weekGain = {}, starDate = '', rising = { repos: [], updatedAt: '' };
       const extraRepos = [
         ['ayghri/i-have-adhd', 'Keep coding agent replies short and put the next action first.', 'Đưa việc cần làm lên đầu và rút gọn câu trả lời của AI.'],
         ['UditAkhourii/adhd', 'Explore several approaches in parallel and compare them before choosing one.', 'Khám phá nhiều hướng giải quyết song song rồi so sánh để chọn phương án.']
@@ -6092,14 +6116,16 @@
 
       async function loadGithubCatalog() {
         try {
-          const [icons, res, snapshot] = await Promise.all([
+          const [icons, res, snapshot, trending] = await Promise.all([
             fetch('skill-icons/sources.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
             fetch('catalog-github.json', { cache: 'no-cache' }),
-            fetch('repo-stars.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+            fetch('repo-stars.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch('trending.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           repoIcons = icons || {};
           repoStars = snapshot?.stars || {};
           weekGain = snapshot?.weekGain || {};
+          rising = { updatedAt: String(trending?.updatedAt || ''), repos: (trending?.repos || []).filter((r) => /^[\w.-]+\/[\w.-]+$/.test(r.repo)) };
           starDate = snapshot?.updatedAt?.slice(0, 10) || '';
           if (!res.ok) return;
           const data = await res.json();

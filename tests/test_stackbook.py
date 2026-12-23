@@ -244,9 +244,23 @@ console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quả
         spec.loader.exec_module(mod)
         now = datetime.datetime(2026, 12, 24, tzinfo=datetime.timezone.utc)
         snap = lambda days, stars: {"at": (now - datetime.timedelta(days=days)).isoformat(), "stars": stars}
-        history = [snap(10, {"a/a": 0}), snap(7, {"a/a": 100}), snap(5, {"b/b": 50}), snap(2, {"c/c": 1})]
-        gains = mod.weekly(now, {"a/a": 130, "b/b": 100, "c/c": 9, "d/d": 5}, history)
-        self.assertEqual(gains, {"a/a": 30, "b/b": 70})
+        history = [snap(10, {"a/a": 0}), snap(7, {"a/a": 100}), snap(5, {"b/b": 50}), snap(2, {"c/c": 1}), snap(14, {"e/e": 0})]
+        gains = mod.weekly(now, {"a/a": 130, "b/b": 100, "c/c": 9, "d/d": 5, "e/e": 40}, history)
+        self.assertEqual(gains, {"a/a": 30, "b/b": 70, "e/e": 20})
+
+    def test_breakout_rank_does_not_inflate_young_repos(self):
+        import datetime
+        scripts = os.path.join(os.path.dirname(__file__), "..", "scripts")
+        sys.path.insert(0, scripts)
+        try:
+            import update_trending as mod
+        finally:
+            sys.path.remove(scripts)
+        now = datetime.datetime(2026, 12, 24, tzinfo=datetime.timezone.utc)
+        repo = lambda days, stars: {"created_at": (now - datetime.timedelta(days=days)).isoformat(), "stargazers_count": stars}
+        found = {"a/day-old": repo(1, 100), "b/two-weeks": repo(14, 300), "c/old": repo(400, 9000), "d/old-tracked": repo(400, 9000)}
+        history = [{"at": (now - datetime.timedelta(days=7)).isoformat(), "stars": {"d/old-tracked": 8800}}]
+        self.assertEqual(mod.rank(now, found, history), [(200, "d/old-tracked", False), (150, "b/two-weeks", True), (100, "a/day-old", True)])
 
 
 if __name__ == "__main__":

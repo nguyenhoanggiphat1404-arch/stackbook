@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-12-24T01:33:53.330708+07:00",
+  "repos": [
+    {
+      "repo": "lymvista/DeskDive",
+      "stars": 5772,
+      "gain": 4829,
+      "sinceCreation": true,
+      "created": "2026-12-15",
+      "about": "Native Rust alternative to OpenAI Skydive (~14-17 MB) for Linux, macOS & Windows. <6 ms capture, instant takeover, zero telemetry, DeepSeek/Ollama/any model + M"
+    },
+    {
+      "repo": "doorlessai/explainer-video",
+      "stars": 5752,
+      "gain": 2328,
+      "sinceCreation": true,
+      "created": "2026-12-06",
+      "about": "Recreate the visual styles of 100+ viral YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown & more) in pure Three.js & Canvas code — $0 AI vide"
+    },
+    {
+      "repo": "TiElixir/blender-anything",
+      "stars": 2069,
+      "gain": 2002,
+      "sinceCreation": true,
+      "created": "2026-12-16",
+      "about": "Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses."
+    },
+    {
+      "repo": "Misakago/langcore-live2d-studio",
+      "stars": 3976,
+      "gain": 1952,
+      "sinceCreation": true,
+      "created": "2026-12-09",
+      "about": "LangCore Live2D Studio · 语核酱公益站 · 开源 WebGL2 动画与本地面捕工作台"
+    },
+    {
+      "repo": "nexu-io/opengame",
+      "stars": 7536,
+      "gain": 1862,
+      "sinceCreation": true,
+      "created": "2026-11-25",
+      "about": "The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. P"
+    },
+    {
+      "repo": "nexu-io/opentv",
+      "stars": 2334,
+      "gain": 1799,
+      "sinceCreation": true,
+      "created": "2026-12-14",
+      "about": "🎬 Open-source Higgsfield & LibTV alternative — 200+ viral short drama & motion comic templates with 1-click remixable workflows. 🤖 Built for 20+ coding agents ("
+    },
+    {
+      "repo": "NVlabs/nanolize",
+      "stars": 2043,
+      "gain": 749,
+      "sinceCreation": true,
+      "created": "2026-12-04",
+      "about": "Start nano. Stay nano. https://discord.com/invite/dfVuTAB4GD"
+    },
+    {
+      "repo": "O2eg/prompt-and-agent-engineering",
+      "stars": 1376,
+      "gain": 749,
+      "sinceCreation": true,
+      "created": "2026-12-10",
+      "about": "A practical guide to prompt engineering and agentic software development, from writing and evaluating prompts to guiding coding agents with specs, project instr"
+    },
+    {
+      "repo": "maobao-ai/banana3-25d-parallax",
+      "stars": 1398,
+      "gain": 695,
+      "sinceCreation": true,
+      "created": "2026-12-09",
+      "about": "Turn ONE flat image into a 60fps 2.5D parallax reel with Nano Banana 3 native RGBA layers, Original Pixel Grafting (SSIM-verified), 6.3x multiprocess renderer &"
+    },
+    {
+      "repo": "A7s-AI/a7s-builder",
+      "stars": 831,
+      "gain": 637,
+      "sinceCreation": true,
+      "created": "2026-12-14",
+      "about": "Wish-driven coding for production-grade products — Agent-native full-stack builder for Cloudflare Workers, D1, R2, payments & A7s Analytics. (MIT)"
+    }
+  ]
+}

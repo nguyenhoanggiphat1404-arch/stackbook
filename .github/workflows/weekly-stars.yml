@@ -1,0 +1,39 @@
+name: Weekly stars
+
+on:
+  schedule:
+    # Sunday 17:07 UTC = midnight after Sunday in Vietnam. Not on the hour: GitHub delays busy slots.
+    - cron: "7 17 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: weekly-stars
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: python3 scripts/update_repo_stars.py
+      # GitHub search may be busy: last week's board then stays, and the star refresh still goes out.
+      - run: python3 scripts/update_trending.py
+        continue-on-error: true
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/repo-stars.json docs/trending.json scripts/data/star-history.json scripts/data/trending-history.json
+          git commit -m "Community: weekly star refresh"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      # Pushes made with the built-in token do not start a Pages build, so ask for one.
+      - name: Publish the site
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
