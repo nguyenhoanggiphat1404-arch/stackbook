@@ -2,6 +2,7 @@
 (()=>{
 const scenes=new Map();
 const add=(key,anchor,render)=>scenes.set(key,{anchor,render});
+window.addAnatomyScene=add;
 const button=(key,label,cls='')=>'<button type="button" class="'+cls+'" data-act="'+key+'">'+label+'</button>';
 const namedAction7=(key,label,body,cls='')=>button(key,body,cls).replace('<button ','<button aria-label="'+label+'" ');
 const select=(label,key,choices,value)=>'<label>'+label+' <select data-field="'+key+'">'+choices.map((x,i)=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
@@ -2435,7 +2436,17 @@ for (const [oldName,successor,titleVI,titleEN] of [
  add(oldName,renamed,({t})=>[t('Skill này đã được thay thế','This skill has been replaced'),t('Google đã chuyển hướng dẫn sang mục mới. Bạn có thể mở hình tương tác ở đó.','Google moved the instructions to a new entry. Open its interactive illustration below.'),'<a class="df7-next" href="#anatomy/'+encodeURIComponent('community:gh:google/skills/'+successor)+'">'+t(titleVI,titleEN)+' →</a>',renamed]);
 }
 
-const sceneForDocument=d=>{for(const suffix of ["@market","@alternate"]){const alt=scenes.get(d.name+suffix);if(alt&&d.lines.some(line=>alt.anchor.test(line)))return alt}return scenes.get(d.name)};
+const sceneForDocument=(d,listing)=>{
+ const local=listing?.localScene;
+ const source=listing?.remote?.id||(Array.isArray(local)?local[0]:local?.split("#")[0]);
+ if(d.name==="template-skill"&&d.body!=="# Insert instructions below")return;
+ const variants=source==="community:gh:elayadesign/skills"?["@elaya","@market","@alternate"]:["@market","@alternate"];
+ for(const suffix of variants){
+  const alt=scenes.get(d.name+suffix);
+  if(alt&&d.lines.some(line=>alt.anchor.test(line)))return alt;
+ }
+ return scenes.get(d.name);
+};
 {
 // Shared drawing tools. Every interaction below operates on fictional data in this page.
 const paint36=(name,ref,title,tip,draw)=>{
@@ -2693,7 +2704,11 @@ const mint37='#8de3c6',gold37='#ffc58a',blue37='#8dbffd',navy37='#142842',page37
  art37=(name,source,title,hint,render)=>paint36(name,source,title,hint,ctx=>{
  const {L,m,next,many}=ctx;
  const press=(x,y,w,h,label,inside,key='go')=>'<button data-act="'+key+'" type="button" aria-label="'+L(label)+'" style="left:'+x/4.8+'%;top:'+y/2.4+'%;width:'+w/4.8+'%;height:'+h/2.4+'%"><svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+inside+'</svg></button>';
- const [bg,controls,caption,act=2]=render({...ctx,press});
+ const [bg,buttons,caption,act=2]=render({...ctx,press});
+ // Indicate the selected object to screen readers and cue the next available choice.
+ const controls=act===ctx.choose
+  ? buttons.replace(/data-act="(\d+)"/g,(attr,key)=>attr+' aria-pressed="'+(Number(key)===m)+'"')
+  : buttons;
  return ['<div class="draw37"><svg aria-hidden="true" viewBox="0 0 480 240">'+bg+'</svg>'+controls+'</div>',Array.isArray(caption)?caption[m]:caption,typeof act==='number'?next(act):act]
 });
 
@@ -8580,6 +8595,151 @@ draw('supply-chain-optimization-walmart',/Payment cycle/i,'Đã giao hàng, khi 
  b(399,m?134:82,52,44,'Đổi ngày nhận tiền¦Change payday',M(coin86(26,22,22),'drop')),
  ['Lịch mẫu đánh dấu lúc cửa hàng nhận được tiền để nhập tiếp.¦The calendar marks when the shop can use the proceeds to restock.','Chờ thêm một tuần có thể làm chậm lần nhập hàng mới. Dùng lịch thanh toán thực tế khi tính.¦Another week can delay restocking. Use the actual payout schedule when planning.']]);
 
+// Media and interface design.
+const leafD=(x,y,c=sea)=>g86(x,y,fill86('M0 0Q-54-55 27-72Q52-25 0 0Z',c)+P('M-11 12L17-52M8-30L-6-39M2-18L22-30',ink,3)),
+ balloonD=(x,y,c=rose)=>g86(x,y,C(0,0,40,c)+fill86('M-35 19L-11 53H11L35 19Z',c)+P('M0-37Q-28-8 0 50M0-37Q28-8 0 50',paper,5)+P('M-8 53V67M8 53V67',sun)+R(-14,63,28,17,sun,3)),
+ clapD=(x,y)=>g86(x,y,R(0,14,100,69,ink)+R(0,12,100,16,paper)+P('M15 14l10 12m22-12l10 12m22-12l10 12',ink,6)+P('M0 5L95-12',paper,8)+play97(50,55,18));
+draw('youtube',/Command Router/i,'Bạn đang làm phần nào của video?¦Which part of a video needs work?','Chạm ảnh bìa, lời thoại hoặc lịch đăng.¦Tap the cover, script or calendar.',(m,t,b,n,choose)=>[
+ M(t(240,199,['Lên ý tưởng ảnh bìa¦Plan the cover','Soạn kịch bản¦Draft the script','Chọn ngày đăng¦Plan publication'][m],sea,22),'pop'),
+ n(3,i=>b(8+i*158,23,148,126,['Ảnh bìa¦Cover','Lời thoại¦Script','Lịch¦Calendar'][i],R(0,0,148,126,m===i?sea:'#294362')+[view97(0,23),page(34,12),R(22,18,104,93,paper)+R(22,18,104,27,rose)+T(74,90,'14',ink,37)][i],i)),
+ ['Mục tiêu là thu hút người xem. Skill chuyển sang phần chuẩn bị ảnh bìa.¦A cover request routes to thumbnail planning.','Với ý tưởng video, phần viết kịch bản giúp sắp xếp điều cần nói.¦A video idea routes to script development.','Với kế hoạch dài hạn, phần lịch đăng sắp nội dung theo thời gian.¦A longer plan routes to the upload calendar.'],choose]);
+draw('uizze-ui',/keyboard access, focus and overflow/i,'Dùng bàn phím có biết đang chọn gì?¦Can you see the keyboard focus?','Chạm phím Tab để đi qua biểu mẫu.¦Tap Tab to step through the form.',(m,t,b,n)=>[
+ browserD(162,11,300,216)+n(3,i=>R(187,57+i*54,250,43,i===m?'#225bc3':'#d8e1eb')+R(191,61+i*54,242,35,i===2?ink:paper)+t(312,85+i*54,['Họ tên¦Name','Địa chỉ thư¦Email','Gửi¦Submit'][i],i===2?sea:ink)),
+ b(16,73,126,89,'Tab',R(0,6,126,82,sky)+M(R(0,0,126,75,paper)+T(63,46,'Tab ⇥',ink,22),'stamp')),
+ ['Viền xanh chỉ ô sẽ nhận chữ khi bạn gõ.¦The blue border identifies the active field.','Lần bấm kế tiếp chuyển sang địa chỉ thư theo thứ tự đọc.¦The next press moves to email in reading order.','Đến nút gửi, viền vẫn nhìn rõ. Biểu mẫu này không gửi dữ liệu.¦Focus remains visible on Submit. This form sends nothing.'],3]);
+draw('extract-design-system',/accent colors/i,'Bảng màu của trang này gồm những màu gì?¦Which colors shape this page?','Chạm ống hút màu để lấy mẫu từ trang.¦Tap the eyedropper to sample the site.',(m,t,b,n)=>[
+ browserD(15,22,220,197)+R(31,69,188,93,ink)+leafD(118,150,sea)+R(32,175,183,29,rose)+n(3,i=>M(C(391,51+69*i,31,m?[ink,sea,rose][i]:'#3c536a')+(m?P('M382 '+(42+i*69)+'l18 17',paper,3):T(391,58+i*69,'?',sky,22)),'drop',80*i)),
+ b(236,45,113,125,'Lấy màu¦Sample colors',P('M13 104L72 45',paper,17)+P('M46 33L90 77M67 55L94 28',sky,18)+C(11,113,7,sea)),
+ ['Trang mẫu có nền đậm, lá xanh và nút màu san hô.¦The sample page uses a dark panel, green leaf and coral button.','Các màu lấy được trở thành giá trị dùng lại khi thiết kế trang mới.¦Sampled colors become reusable values for new pages.']]);
+draw('beat-sync-editing',/structural cuts on the beat/i,'Đổi cảnh đúng nhịp nhạc¦Cut on a beat','Chạm kéo để đưa điểm cắt về nhịp gần nhất.¦Tap the scissors to snap the cut to a beat.',(m,t,b,n)=>[
+ n(16,i=>R(32+27*i,161-(i%4?6:30),7,i%4?12:60,i%4?sky:sun))+R(28,60,m?224:180,55,sky)+R(m?252:208,60,m?196:240,55,sea)+t(113,94,'Cảnh biển¦Ocean')+t(354,94,'Cảnh đồi¦Hill')+'<g class="playD">'+P('M34 201v12',paper,6)+'</g>',
+ b(m?218:174,3,68,190,'Căn nhịp¦Snap cut',M(T(34,45,'✂',paper,38)+P('M34 52v131',m?paper:rose,5),'slide')),
+ ['Đường đỏ nằm giữa hai nhịp mạnh màu vàng.¦The red cut falls between two strong gold beats.','Cảnh mới bắt đầu đúng nhịp mạnh. Vạch trắng phía dưới mô tả thời gian chạy.¦The new shot now starts on a strong beat. The white tick follows playback.']]);
+draw('short-editing',/captions.emph/i,'Nhấn đúng chữ trong video dọc¦Emphasize the right caption word','Chạm dòng phụ đề khi nhân vật nói.¦Tap the subtitle on the portrait clip.',(m,t,b,n)=>[
+ R(143,6,194,228,paper,15)+R(150,13,180,111,'#496a8a')+person(240,51,sun)+n(4,i=>R(172+i*37,178-i*9,24,37+i*9,i===3&&m?rose:sky))+wave86(5,102,sky),
+ b(146,107,188,45,'Đánh dấu từ khóa¦Emphasize',R(0,0,188,45,ink)+t(65,29,'Tăng gấp¦Up by',paper,18)+M(t(139,29,'đôi¦2×',m?sun:paper,m?24:18),'pop')),
+ ['Dòng chữ nằm giữa người nói và biểu đồ bên dưới.¦The caption sits between the speaker and chart.','Tô đậm từ quan trọng đúng lúc để người xem nắm được mức tăng.¦Highlight the key word as it is spoken to clarify the increase.']]);
+draw('studio-script',/own voice/i,'Câu này nghe có giống bạn nói?¦Does this sound like you?','Chạm micro để đọc thử cách viết tự nhiên hơn.¦Tap the mic for a more conversational draft.',(m,t,b,n)=>[
+ R(161,24,301,191,paper)+M(t(311,82,m?'“Mình thử rồi.¦“I tried it.':'“Kết quả thử nghiệm¦“Test results show',ink,20)+t(311,117,m?'Nhanh hơn 2 phút.”¦Two minutes faster.”':'tiết kiệm 2 phút.”¦two minutes saved.”',ink,20),'slide')+wave86(243,172,'#3975a9'),
+ b(18,39,126,164,'Thử giọng kể¦Try another voice',R(35,0,55,93,m?sea:sun,30)+P('M17 64v5a46 46 0 0 0 92 0v-5M63 117v29m-28 1h56',paper,7)),
+ ['Bắt đầu từ kết quả đã có và cách người làm video thường nói.¦Start with a verified result and the creator’s own voice.','Giữ nguyên hai phút, đổi cách diễn đạt cho phù hợp với lời kể.¦Keep the two-minute result while rewriting it for speech.']]);
+draw('broll',/sunset shot/i,'Tìm cảnh hoàng hôn trong kho phim riêng¦Find a sunset in your own clips','Chạm kính lúp để tìm cảnh theo nội dung.¦Tap the lens to find a shot by subject.',(m,t,b,n)=>[
+ R(19,11,290,58,paper,28)+t(162,47,'Hoàng hôn¦Sunset',ink,21)+M(g86(m?165:7,107,view97(0,0)),'slide')+(m?t(240,220,'1 cảnh phù hợp¦One match',sea):mountain86(180,106)+cupD(366,116,sky)),
+ b(321,3,108,93,'Tìm cảnh¦Find footage',magnify86(46,39,sun)),
+ ['Thư viện đã ghi lại nội dung các đoạn phim của bạn.¦Your footage has been catalogued by subject.','Dùng nhãn để lấy đúng cảnh cho lời kể, giữ nguyên các tệp gốc.¦Tags surface matching footage for narration and preserve originals.']]);
+draw('youtube-transcript',/With timestamps/i,'Đọc lời thoại và tìm đúng giây¦Find the exact second in a transcript','Chạm dòng lời thoại để hiện mốc thời gian.¦Tap the transcript to show timestamps.',(m,t,b,n)=>[
+ view97(20,69)+P('M24 163h139',sky)+M(C(m?93:24,163,7,sea),'slide'),
+ b(187,31,283,174,'Hiện thời gian¦Show time',R(0,0,283,174,paper)+n(3,i=>M((m?T(38,44+i*47,'0:0'+i*3,'#225397'):'')+t(m?169:141,44+i*47,['Trời sắp tối.¦It’s getting dark.','Thuyền vào bờ.¦The boat docks.','Hẹn mai nhé.¦See you tomorrow.'][i]),'slide',i*65))),
+ ['Từng đoạn phụ đề được tách thành một dòng.¦Each caption becomes its own line.','Thêm mốc giây để tra được lúc thuyền vào bờ trong đoạn phim mẫu.¦Timestamps locate the line about docking in the sample video.']]);
+draw('diagram-animation',/numbers count up/i,'Biểu đồ hiện từng ý theo lời kể¦Reveal a chart one point at a time','Chạm cột để mở tiếp dữ liệu.¦Tap the chart to reveal the next point.',(m,t,b,n)=>[
+ P('M39 25V201H451',paper,3)+n(3,i=>t(126+117*i,229,['Tháng 1¦Jan','Tháng 2¦Feb','Tháng 3¦Mar'][i],sky)),
+ b(62,5,358,194,'Cột tiếp theo¦Next bar',n(3,i=>i<=m?M(R(24+i*117,135-44*i,80,59+44*i,i===m?sea:sky)+T(64+i*117,120-44*i,4+i*3,paper,22),'grow',60*i):R(24+i*117,186,80,8,'#426184'))),
+ ['Mở đầu bằng bốn đơn trong tháng đầu.¦Start with four orders in January.','Thêm tháng hai để thấy số đơn tăng từ bốn lên bảy.¦Reveal February to show the rise from four to seven.','Cột cuối cho thấy đà tăng tiếp tục đến mười đơn.¦The last bar completes the rise to ten orders.'],3]);
+draw('super-video-maker',/two-track rule/i,'Lời kể và hình ảnh bổ sung cho nhau¦Pair narration with visual evidence','Chạm bảng quay để ghép cảnh với lời.¦Tap the clapperboard to pair shot and script.',(m,t,b,n)=>[
+ R(18,18,258,204,paper)+t(148,54,'“Bình giữ ấm lâu.”¦“It stays warm.”',ink,20)+wave86(80,108,'#27709b')+P('M57 157h180',ink)+t(148,194,m?'Cảnh kiểm chứng¦Evidence shot':'Bản nháp lời kể¦Voice draft'),
+ b(295,21,167,197,'Ghép hình¦Pair visuals',m?M(R(0,0,167,197,'#30516e')+cupD(39,89,sun)+n(3,i=>P('M'+(52+i*17)+' 78q-10-12 0-24t0-23',paper,3))+T(85,178,'2 h · 60 °C',paper,18),'drop'):R(0,0,167,197,sky)+clapD(33,65)),
+ ['Lời kể đưa ra ý chính để chọn cảnh quay phù hợp.¦The narration gives the idea to illustrate.','Cảnh đo nhiệt độ minh họa bằng chứng cần quay. Số trên hình chỉ là dữ liệu dựng thử.¦A temperature reading shows what evidence to film. Values are mock data.']]);
+draw('cinematic-camera',/one world larger than the viewport/i,'Máy quay lùi lại để lộ khung cảnh¦Pull back to reveal the scene','Chạm khinh khí cầu để đổi góc nhìn.¦Tap the balloon to change the view.',(m,t,b,n)=>[
+ R(10,11,460,217,'#365d80')+M(m?cloud86(98,48)+cloud86(385,72)+mountain86(23,140)+mountain86(111,134,sky)+pine86(367,195)+pine86(419,183)+P('M10 220H470',sea,5):cloud86(67,133)+cloud86(367,152),'pop')+P('M25 55V25H55M425 25h30v30M25 181v30h30M425 211h30v-30',paper,3),
+ b(155,22,170,186,'Đổi góc máy¦Zoom',g86(85,76,'<g class="'+(m?'pullD':'pushD')+'">'+balloonD(0,0)+'</g>')),
+ ['Cảnh gần hướng sự chú ý vào khinh khí cầu.¦A close shot draws attention to the balloon.','Lùi máy trong cùng một cảnh để lộ núi và cây, giữ chủ thể ở giữa.¦Pull back in one continuous shot to reveal the landscape around the subject.']]);
+draw('firecrawl-build-interact',/content appears only after clicks/i,'Thông tin nằm sau nút mở rộng¦Reveal content behind a click','Chạm hàng thời gian mở cửa.¦Tap the opening hours row.',(m,t,b)=>[
+ browserD(23,11,434,216)+cupD(52,95,sky)+t(298,78,'Quán ven hồ¦Lakeside café',ink,23)+(m?M(T(296,190,'08:00 – 18:00',ink,20),'drop'):P('M198 185H385','#d4d6d9',6)),
+ b(155,96,277,52,'Giờ mở cửa¦Opening hours',R(0,0,277,52,m?sea:sky)+t(117,33,'Giờ mở cửa¦Opening hours',ink,18)+T(248,33,m?'−':'+',ink,25)),
+ ['Trang mẫu chỉ hiện tên mục khi mới mở.¦Only the heading is visible initially.','Mở đúng mục rồi đọc giờ vừa hiện ra, như người dùng thao tác trên trang.¦Open the section and read the newly visible hours.']]);
+draw('firecrawl-build-scrape',/single-page extraction/i,'Lấy nội dung chính từ một trang¦Extract the text of one page','Chạm bài viết để bỏ thanh điều hướng.¦Tap the article to extract its text.',(m,t,b,n)=>[
+ browserD(11,22,207,194)+R(21,54,30,150,ink)+n(5,i=>C(36,73+27*i,6,sky))+M(P('M227 121h34l-8-7',sea),'dash')+(m?M(R(277,36,183,164,paper)+t(369,79,'Chợ cuối tuần¦Weekend market',ink,18)+t(369,122,'Thứ bảy¦Saturday')+T(369,159,'8:00',ink,22),'slide'):R(277,36,183,164,'#284461')),
+ b(59,55,149,148,'Đọc bài¦Read content',R(0,0,149,148,m?sea:sun)+t(74,42,'Chợ cuối tuần¦Weekend market',ink,15)+t(74,83,'Thứ bảy¦Saturday')+T(74,118,'8:00')),
+ ['Bắt đầu từ một địa chỉ có sẵn với bài viết và thanh điều hướng.¦Start with one known page and its navigation.','Bản trích chỉ giữ nội dung bài để tiện đọc hoặc tóm tắt.¦The example keeps the article text for reading or summarizing.']]);
+draw('venice-image-generate',/pixel-sized models/i,'Cùng một ý tưởng, hai khổ ảnh¦One prompt, two image sizes','Chạm vào ảnh để đổi từ vuông sang ngang.¦Tap the image to switch aspect ratio.',(m,t,b,n)=>[
+ t(240,28,'“Khinh khí cầu trên núi”¦“A balloon over mountains”',paper,19)+T(240,227,m?'1024 × 512':'768 × 768',sky),
+ b(m?83:161,39,m?314:158,158,'Đổi khổ¦Resize',R(0,0,m?314:158,158,'#46789b')+mountain86(5,78,sea)+(m?M(mountain86(191,78,sky)+cloud86(224,48),'slide'):'')+g86(m?160:104,44,'<g transform="scale(.73)">'+balloonD(0,0)+'</g>')),
+ ['Với mô hình hỗ trợ kích thước theo điểm ảnh, chọn khung vuông để tạo hình.¦Choose square dimensions for a model with pixel size controls.','Khung ngang dành thêm chỗ cho phong cảnh theo cùng mô tả. Đây là hình vẽ minh họa.¦The same prompt has room for more landscape in this illustrated wide frame.']]);
+draw('venice-video',/video.queu/i,'Từ dự toán đến đoạn phim¦From estimate to video','Chạm tấm vé để lần lượt xem ba bước.¦Tap the ticket to advance through three stages.',(m,t,b,n)=>[
+ R(209,34,254,170,sky)+R(219,44,234,150,ink)+M([T(336,123,'$ ?',sun,32),n(3,i=>M(C(296+40*i,120,10,sky),'pop',i*180)),view97(263,80)+play97(337,120,18,sea)][m],'pop'),
+ b(16,55,169,130,'Xem bước sau¦Next stage',R(0,0,169,130,paper)+t(84,42,['Dự toán¦Estimate','Đang chờ¦Queued','Đã có phim¦Ready'][m],ink,18)+n(15,i=>R(23+i*8,72,2+i%4,36,ink,0))),
+ ['Ước tính phí trước khi tạo phim.¦Estimate the cost first.','Giữ mã công việc để kiểm tra tiến độ.¦Keep a job ID to check progress.','Khi xử lý xong mới lấy phim. Hình này không tạo yêu cầu tính phí.¦Retrieve the video when ready. This preview creates no paid job.'],3]);
+draw('venice-audio-speech',/Passed to Kokoro/i,'Một câu đọc nhanh hay chậm?¦One line at two speeds','Chạm tốc độ dưới dải âm.¦Tap the playback rate below the wave.',(m,t,b,n)=>[
+ t(240,38,'“Hẹn gặp bạn vào sáng mai.”¦“See you tomorrow morning.”',paper,21)+g86(m?166:91,104,'<g transform="scale('+(m?1.1:2.2)+' 1)">'+wave86(0,0,m?sea:sky)+'</g>'),
+ b(161,162,158,61,'Tốc độ đọc¦Speech rate',R(0,0,158,61,sky,31)+T(79,40,m?'2×':'1×',ink,26)),
+ ['Chuyển lời viết thành giọng đọc. Độ dài sóng âm biểu thị thời gian, không phát âm thanh.¦Text becomes speech. The silent waveform illustrates duration.','Ở tốc độ gấp đôi, cùng một câu cần ít thời gian hơn.¦At twice the speed the same line takes less time.']]);
+draw('venice-audio-music',/sound-effect and long-form/i,'Ghép tiếng mưa hay một đoạn nhạc?¦Rain effects or a melody?','Chạm mây hoặc nốt nhạc để chọn âm cần tạo.¦Tap the cloud or note to choose audio.',(m,t,b,n,choose)=>[
+ n(5,i=>P('M232 '+(82+17*i)+'h224',sky,1))+n(6,i=>M(C(252+i*36,m?87+i%4*17:116,6,m?sun:sea)+P('M'+(258+i*36)+' '+(m?87+i%4*17:116)+'v-'+(m?29:8+i%3*7),m?sun:sea),'drop',85*i))+t(345,206,m?'Nhạc nền¦Music bed':'Tiếng mưa¦Rain effect',paper,20),
+ b(15,25,88,182,'Mưa¦Rain',g86(36,61,cloud86(0,0))+n(3,i=>M(P('M'+(30+i*18)+' 88l-6 16',sky,5),'drop',i*70)),0)+b(110,25,88,182,'Nhạc¦Music',T(44,106,'♫',sun,64),1),
+ ['Chọn hiệu ứng cho cảnh mưa rồi chờ tệp âm thanh. Minh họa này không phát tiếng.¦Request an effect for a rainy scene and wait for the audio file. This illustration is silent.','Chọn nhạc để tạo phần giai điệu riêng rồi nhận tệp khi hoàn tất.¦Choose music to request a melody and retrieve it when ready.'],choose]);
+draw('venice-image-edit',/Transform one image with a text prompt/i,'Đổi màu cánh buồm trong ảnh¦Recolor the sail in a picture','Chạm đúng cánh buồm muốn đổi màu.¦Tap the sail to recolor it.',(m,t,b,n)=>[
+ R(44,12,392,213,sky)+C(358,62,35,sun)+cloud86(119,53)+R(44,168,392,57,'#295888')+fill86('M139 154H327L294 191H176Z',ink)+P('M234 36V152',ink,5)+fill86('M240 54L316 144H240Z',paper)+swell86(226,205,77),
+ b(144,39,86,107,'Đổi màu buồm¦Swap sail color',M(fill86('M83 1V105H1Z',m?rose:paper),'sweep')),
+ ['Bắt đầu bằng ảnh gốc và yêu cầu đổi cánh buồm trái thành màu đỏ.¦Start with a picture and a request for a red left sail.','So kết quả với ảnh gốc để kiểm tra thuyền và hậu cảnh vẫn được giữ.¦Compare with the original to check the hull and setting stayed intact.']]);
+draw('videodb@alternate',/Search results with timestamps and playable evidence/i,'Tìm đúng khoảnh khắc trong kho video¦Find the exact moment in a video','Chạm kính lúp để tìm cảnh có thuyền.¦Tap the lens to find a boat.',(m,t,b,n)=>[
+ n(3,i=>R(12+155*i,23,150,91,i===1&&m?sun:'#2c4f67'))+cupD(47,39,sea)+view97(168,28)+pine86(399,86)+P('M26 134H455',sky,4)+M(C(m?238:29,134,9,sun),'slide')+t(292,199,m?'00:24 · Thấy thuyền¦00:24 · Boat found':'Cảnh có thuyền¦Boat scene',paper,20),
+ b(61,142,113,96,'Tìm thuyền¦Find boat',magnify86(51,39,sea)),
+ ['Các đoạn phim đã được lập chỉ mục để tìm theo nội dung.¦Indexed footage is searchable by subject.','Kết quả có mốc thời gian để mở đúng cảnh và xem lại bằng mắt.¦The result includes a timestamp for visual verification.']]);
+draw('auto-dubbing',/one or more other languages/i,'Một video, nhiều bản lồng tiếng¦One video, multiple dubs','Chạm dải âm để tách hai bản ngôn ngữ.¦Tap the audio track to see two language versions.',(m,t,b,n)=>[
+ view97(22,42)+(m?n(2,i=>M(view97(282,11+i*117)+t(353,112+i*117,i?'Tiếng Nhật¦Japanese':'Tiếng Việt¦Vietnamese',paper),'slide',140*i)):'')+M(P(m?'M183 125L262 64M183 125L262 184':'M183 125H252',sky),'dash'),
+ b(14,132,163,92,'Lồng tiếng¦Dub audio',wave86(14,43,sea)),
+ ['Video có lời nói cần chuyển ngữ.¦The source has spoken dialogue to translate.','Mỗi ngôn ngữ có một tệp phim với lời dịch được đọc lại. Đây là minh họa không âm thanh.¦Each target gets a separate video with translated speech. This demo is silent.']]);
+draw('audit-website',/Re-audit/i,'Sửa xong, kiểm tra lại trang web¦Check the site again after fixes','Chạm liên kết bị đứt để xem kết quả kiểm tra lại.¦Tap the broken link to recheck.',(m,t,b,n)=>[
+ browserD(17,25,235,189)+P('M37 80h173m-173 18h112',ink,5)+M(C(364,103,49,m?sea:rose)+(m?check86(353,103):T(364,114,'!',ink,37)),'stamp')+t(363,184,m?'Đã kiểm tra lại¦Rechecked':'Liên kết lỗi¦Broken link',paper,18),
+ b(37,126,189,57,'Sửa và kiểm tra¦Repair and check',R(0,0,189,57,m?sea:rose)+t(95,35,'Xem hướng dẫn¦View guide')),
+ ['Bản kiểm tra mẫu phát hiện đường dẫn hướng dẫn bị hỏng.¦The example audit flags a broken guide link.','Sau khi sửa, kiểm tra lại để xác nhận trang đích đã mở được.¦After repair, verify that the destination opens.']]);
+draw('notion-doc',/Meta line/i,'Đầu tài liệu có đủ thông tin không?¦Can readers identify this document?','Chạm đầu trang để sắp lại tiêu đề.¦Tap the page header to lay it out.',(m,t,b,n)=>[
+ R(54,9,372,222,paper)+n(3,i=>P('M89 '+(161+i*23)+'h'+(i===2?181:290),'#99a9b7',6)),
+ b(68,16,344,128,'Sắp lại đầu trang¦Format header',M((m?R(19,4,35,34,sky)+T(36,30,'✓',ink,24):'')+t(172,m?73:60,'Kế hoạch tuần¦Weekly plan',ink,m?25:16)+t(172,m?108:85,'12/6 · Mai · Nhóm A¦12 June · Mai · Team A',ink,16),'drop')),
+ ['Tiêu đề và phần ngày tháng đang có cùng cỡ chữ.¦Title and details currently have equal emphasis.','Biểu tượng, tiêu đề nổi bật và dòng thông tin giúp nhận ra đúng tài liệu.¦An icon, prominent title and metadata help identify the document.']]);
+draw('comfyui-agent-skill-mie',/preflight workflow dependencies/i,'Đủ nguyên liệu để tạo ảnh chưa?¦Can this image recipe run?','Chạm mảnh còn thiếu để kiểm tra lại.¦Tap the missing piece to recheck.',(m,t,b,n)=>[
+ P('M107 64H185V120H326M110 173H185V119',m?sea:sky,5)+R(14,27,119,74,sea)+t(73,70,'Ảnh gốc¦Input image')+R(309,54,155,137,paper)+(m?M(C(418,95,22,sun)+mountain86(324,105),'grow'):lock(386,114,true)),
+ b(14,140,119,74,'Bổ sung mô hình¦Supply model',R(0,0,119,74,m?sea:sun)+t(59,44,m?'Mô hình¦Model':'Thiếu mẫu¦Missing model')),
+ ['Quy trình đã lưu cần cả ảnh và mô hình. Phần kiểm tra báo còn thiếu một thành phần.¦This saved workflow requires both a picture and a model. The preflight spots a missing piece.','Khi đủ thành phần mới có thể chạy quy trình. Đây là ảnh kết quả minh họa.¦Once all requirements are present the workflow can run. This result is illustrative.']]);
+draw('hyperframes-motion-reel',/SEC_PER_BEAT/i,'Chữ nhảy theo nhịp phim¦Type moves with the beat','Chạm chữ để đổi tốc độ.¦Tap the type to change tempo.',(m,t,b,n)=>[
+ n(8,i=>R(44+i*51,173,32,i%2?11:22,i%2?sky:sun))+T(240,222,m?'90 BPM':'120 BPM',paper),
+ b(19,15,442,144,'Đổi nhịp¦Change tempo',R(0,0,442,144,'#263b55')+'<g style="--pace:'+(m?'.66667s':'.5s')+'" class="pulseD">'+t(221,97,'NHỊP¦BEAT',sea,74)+'</g>'),
+ ['Ở 120 nhịp mỗi phút, chữ nhấn một lần mỗi nửa giây.¦At 120 beats per minute the type accents every half second.','Giảm còn 90 nhịp mỗi phút để mỗi lần nhấn cách nhau khoảng hai phần ba giây.¦At 90 beats per minute each accent is about two thirds of a second apart.']]);
+draw('pptx@elaya',/Do all structural work/i,'Đổi thứ tự trang trước khi sửa nội dung¦Reorder slides before editing','Chạm trang kết quả để đưa lên trước.¦Tap Results to bring it forward.',(m,t,b,n)=>[
+ M(g86(m?256:14,35,R(0,0,210,154,paper)+t(105,48,'Cách làm¦Method',ink,21)+n(3,i=>P('M32 '+(76+i*23)+'h'+(140-i*19),ink,6))),'slide')+T(118,218,'1',sky)+T(359,218,'2',sky),
+ b(m?14:256,35,210,154,'Kết quả¦Results',M(R(0,0,210,154,sea)+t(105,48,'Kết quả¦Results',ink,21)+n(4,i=>R(34+i*40,109-i*16,25,23+i*16,ink)),'drop')),
+ ['Bài mẫu đang kể cách làm trước khi cho thấy kết quả.¦The sample starts with the method and then the result.','Đưa kết quả lên trước, giữ nguyên biểu đồ. Chốt thứ tự rồi mới sửa từng trang.¦Lead with results while keeping the chart intact. Settle the order before editing slides.']]);
+draw('xlsx@elaya',/never hardcoded results/i,'Sửa một ô, tổng tiền đổi theo¦Change one cell to recalculate the total','Chạm số lượng trên bảng tính.¦Tap the quantity cell.',(m,t,b,n)=>[
+ R(26,27,428,182,paper)+n(3,i=>t(98+142*i,70,['Số lượng¦Quantity','Đơn giá¦Price','Tổng¦Total'][i],ink,20))+P('M27 96h426M169 30v173M312 30v173','#abb9bd',2)+T(240,161,'$6',ink,30)+M(T(380,161,m?'$18':'$12',ink,30),'pop'),
+ b(36,110,122,83,'Đổi số lượng¦Change quantity',R(0,0,122,83,sea)+T(61,53,m?'3':'2',ink,32)),
+ ['Công thức nhân số lượng với giá mỗi món. Hai món giá 6 đô thành 12 đô.¦The formula multiplies quantity by price. Two at $6 total $12.','Thêm một món thì tổng tự thành 18 đô. Có thể kiểm tra lại bằng cách chạm lần nữa.¦One more gives $18 automatically. Tap again to recheck.']]);
+draw('claude-api@elaya',/params, streaming, tool use/i,'Câu trả lời hiện dần như thế nào?¦How does a reply arrive in parts?','Chạm bong bóng để nhận phần tiếp theo.¦Tap the bubble for the next part.',(m,t,b,n)=>[
+ R(65,17,396,63,sky,29)+t(263,56,'Viết một lời chào ngắn nhé.¦Write a short greeting.',ink,20)+n(3,i=>C(205+i*34,207,8,i<=m?sea:ink)),
+ b(19,100,433,80,'Nhận thêm chữ¦Receive more',R(0,0,433,80,paper,27)+M(t(216,48,['Chào¦Hello','Chào bạn,¦Hello there,','Chào bạn, chúc một ngày vui!¦Hello there, have a nice day!'][m],ink,21),'slide')),
+ ['Ứng dụng hiển thị ngay phần đầu vừa nhận được.¦The app displays the first piece immediately.','Những chữ tiếp theo nối vào cùng một câu trả lời.¦More words are appended to the same response.','Khi nhận đủ, ứng dụng dừng chờ. Không gọi dịch vụ thật trong ví dụ.¦The app stops waiting once complete. No live service is used.'],3]);
+draw('mcp-builder@elaya',/descriptive tool names/i,'Tên nào giúp trợ lý chọn đúng công cụ?¦Which name helps an assistant pick a tool?','Chạm hộp dụng cụ để làm rõ nhãn.¦Tap the toolbox to clarify labels.',(m,t,b,n)=>[
+ t(240,39,'“Tìm đơn hôm qua”¦“Find yesterday’s order”',paper,22)+P('M188 142H283',sky,3)+M(R(283,72,187,53,m?sea:sky)+t(376,104,m?'Tìm đơn¦Find orders':'A')+R(283,153,187,53,sky)+t(376,185,m?'Tra kho¦Check stock':'B'),'slide'),
+ b(14,67,174,153,'Đặt tên¦Name tools',P('M52 54V21H122V54',sun,10)+R(4,47,166,98,sun)+P('M4 83H170',ink,5)+R(70,69,34,39,ink)+(m?check86(76,89,sea):T(87,96,'?',paper,22))),
+ ['Tên A và B không nói rõ dụng cụ nào làm được việc khách cần.¦Labels A and B leave the assistant guessing.','Tên mô tả hành động giúp chọn đúng công cụ tìm đơn. Vẫn cần kiểm tra kết quả.¦Action-based names point to order search. Verify the result as well.']]);
+draw('canvas-design@elaya',/MINIMAL TEXT/i,'Từ ý tưởng đến áp phích ít chữ¦Turn an idea into a minimal poster','Chạm mặt trời để sắp lại bố cục.¦Tap the sun to compose the poster.',(m,t,b,n)=>[
+ R(56,6,368,228,paper)+M(m?fill86('M56 190L270 69L424 202V234H56Z','#244461')+fill86('M56 158Q240 143 424 229V234H56Z','#2b736b')+t(160,211,'ĐỈNH¦PEAK',paper,27):t(239,189,'Mặt trời trên đỉnh núi¦Sun over peaks',ink,20),'grow'),
+ b(m?103:181,m?19:35,118,119,'Sắp bố cục¦Compose',M(C(59,59,m?48:34,'#dd613f'),'pop')),
+ ['Chọn chủ đề và hai yếu tố chính là hình tròn và đường chéo.¦Start with a theme, a circle and a diagonal.','Dùng hình khối, khoảng trống và một từ ngắn để kể lại ý tưởng.¦Shapes, negative space and one word carry the idea.']]);
+draw('theme-factory@elaya',/Ocean Depths/i,'Một trang trình bày, hai bảng màu¦One slide, two themes','Chạm bảng màu biển hoặc hoàng hôn.¦Tap the sea or sunset swatches.',(m,t,b,n,choose)=>[
+ M(R(18,17,270,205,m?'#6b374b':'#153e5b')+C(208,75,38,m?sun:sea)+fill86('M18 146Q87 100 168 157T288 136V222H18Z',m?'#c35442':'#196a80')+t(110,91,'Mùa hè¦Summer',paper,25),'sweep'),
+ n(2,i=>b(304,23+i*101,166,88,i?'Hoàng hôn¦Sunset':'Đại dương¦Ocean',R(0,0,166,88,i===m?paper:'#324964')+n(3,j=>C(42+41*j,27,17,(i?['#6b374b','#c35442',sun]:['#153e5b','#196a80',sea])[j]))+t(83,74,i?'Hoàng hôn¦Sunset':'Đại dương¦Ocean',i===m?ink:paper),i)),
+ ['Xem trước tông biển mát trên cùng bố cục.¦Preview a cool ocean palette on this layout.','Chọn tông ấm, rồi áp dụng nhất quán cho các trang sau khi xác nhận.¦Preview warmer tones and apply consistently after approval.'],choose]);
+draw('internal-comms@elaya',/FAQ responses/i,'Từ một câu hỏi đến mục giải đáp nội bộ¦Turn a question into an internal FAQ','Chạm phong bì để mở câu trả lời mẫu.¦Tap the envelope to open the answer.',(m,t,b)=>[
+ R(12,16,456,68,paper,32)+t(240,59,'“Xem lịch nghỉ ở đâu?”¦“Where is the holiday calendar?”',ink,21)+(m?M(R(175,109,293,112,sea)+t(321,152,'Mở trang Nhân sự¦Open the HR page',ink,20)+t(321,188,'→ Lịch nghỉ¦→ Holiday calendar'),'slide'):''),
+ b(m?18:170,103,141,117,'Xem giải đáp¦Open FAQ',envelope86(23,36,sun)+(m?check86(57,78):T(70,92,'?',ink,22))),
+ ['Nhận diện câu hỏi nhân viên thường gặp để chọn định dạng giải đáp.¦Recognize a frequent staff question to select the FAQ format.','Câu trả lời mẫu chỉ rõ nơi cần mở. Với tài liệu thật cần đối chiếu thông tin của công ty.¦The sample names the destination. Verify the company-specific answer.']]);
+draw('algorithmic-art@elaya',/seeded randomness/i,'Cùng một quy tắc, hai vườn sao¦One rule, two star fields','Chạm cụm sao để đổi rồi khôi phục mẫu.¦Tap the stars to change and restore the pattern.',(m,t,b,n)=>[
+ t(240,223,m?'Mẫu 2¦Seed 2':'Mẫu 1¦Seed 1',paper,18),
+ b(29,4,422,194,'Đổi mẫu¦Change seed',n(96,i=>{const a=i*2.4+m*Math.sin(i*.71),r=9*Math.sqrt(i);return M(C(211+2.18*r*Math.cos(a),97+r*Math.sin(a),2+i%4,[sky,sea,sun][i%3]),'pop',i*6)})),
+ ['Một quy tắc đặt từng chấm màu quanh tâm.¦A rule places colored dots around the center.','Đổi giá trị khởi tạo làm thay đổi vị trí. Chọn lại mẫu cũ để dựng đúng hình trước.¦Change the seed to reposition dots. Restore the first seed to reproduce the pattern.']]);
+draw('brand-guidelines@elaya',/Primary accent/i,'Dùng màu thương hiệu đúng chỗ¦Apply brand accent colors','Chạm biểu đồ để áp bảng màu.¦Tap the chart to apply the palette.',(m,t,b,n)=>[
+ R(34,15,412,210,'#faf9f5')+n(3,i=>C(99,63+i*57,23,['#d97757','#6a9bcc','#788c5d'][i]))+P('M162 39V203H414','#141413',3),
+ b(181,33,234,165,'Đổi màu biểu đồ¦Apply brand colors',n(3,i=>M(R(8+i*76,88-i*37,60,77+i*37,m?['#d97757','#6a9bcc','#788c5d'][i]:'#aaa9a4'),'grow',i*90))),
+ ['Bên trái là ba màu nhấn trong hướng dẫn của Anthropic.¦The left swatches are the three Anthropic accent colors.','Biểu đồ dùng đúng ba màu nhấn. Chiều cao các cột vẫn giữ nguyên.¦The bars use the accents without changing the underlying values.']]);
+draw('slack-gif-creator@elaya',/Emoji GIFs/i,'Biến từng khung thành biểu tượng động¦Turn frames into a moving emoji','Chạm quả bóng để ghép chuyển động.¦Tap a ball to animate the sequence.',(m,t,b,n)=>[
+ R(293,24,165,165,'#283b5d')+T(374,220,'128 × 128',paper,17)+(m?'<g class="bounceD">'+C(376,152,27,sun)+'</g>':P('M361 93l26 14-26 14Z',sky,5)),
+ b(11,52,268,114,'Ghép hình động¦Animate',n(3,i=>R(2+i*90,3,82,108,paper)+C(43+i*90,i===1?29:83,18,'#da7a40'))),
+ ['Ba khung hình cho thấy bóng ở thấp, lên cao rồi hạ xuống.¦Three frames show the ball low, high and low again.','Ghép thành vòng lặp trong khung vuông nhỏ để kiểm tra độ rõ trên Slack.¦Loop in a small square to preview legibility in Slack.']]);
+draw('web-artifacts-builder@elaya',/Bundle all code into a single HTML/i,'Gói cả ứng dụng vào một tệp¦Package an app into one file','Chạm các tệp để đóng gói.¦Tap the files to bundle them.',(m,t,b,n)=>[
+ M(P('M178 119H247l-11-10',sea),'dash')+(m?M(browserD(268,23,187,177)+R(281,71,161,64,ink)+T(361,112,'3 + 2 = 5',sea,23)+T(361,178,'HTML',ink,23),'pop'):P('M268 23H455V200H268Z',sky,3)),
+ b(12,23,158,195,'Gói ứng dụng¦Bundle app',n(3,i=>M(page(4+i*34,6+i*41,[sky,sun,sea][i]),'slide',i*110))),
+ ['Giao diện và logic của ứng dụng nằm trong nhiều tệp.¦The app’s interface and behavior span several files.','Đóng gói thành một tệp HTML rồi thử lại chức năng để kiểm tra kết quả.¦Bundle into one HTML file and test its behavior.']]);
+
 // Shopping illustrations. Coordinates use a 480 × 240 drawing.
 const mugA=(x,y,c=sea)=>g86(x,y,P('M42 8h10a12 12 0 0 1 0 24h-9',c,7)+R(0,0,50,47,c,10)+P('M6 7h38',ink,4)+C(25,27,7,paper)),
  shopA=(x,y,c)=>g86(x,y,R(4,24,140,96,paper)+R(14,45,120,64,ink)+Array.from({length:7},(_,i)=>R(21*i,2,21,35,i%2?paper:c,6)).join('')),
@@ -8754,7 +8914,7 @@ const parcelB=(x,y,w=76,c=sun)=>g86(x,y,'<g transform="scale('+w/76+')">'+R(0,0,
  starB=(x,y,c=sun)=>g86(x,y,fill86('M0-20L6-6L22-6L10 4L14 20L0 11L-14 20L-10 4L-22-6L-6-6Z',c)),
  vanB=(x,y,c=sea)=>g86(x,y,R(0,0,80,54,c)+fill86('M81 16H105L122 37V54H81Z',sky)+R(87,22,15,14,ink,2)+pin(24,54,13,paper)+pin(99,54,13,paper)),
  shopB=(x,y,c)=>g86(x,y,R(6,18,128,86,paper)+R(17,52,56,40,ink)+R(88,52,35,52,c)+C(96,79,3,ink)+Array.from({length:7},(_,i)=>R(20*i,0,20,43,i%2?sky:c,7)).join(''));
-draw('tiktok-shop-reviews',/encouraging reviews, responding/i,'Khách chấm hai sao vì sao?¦Why only two stars?','Chạm hàng sao để soạn phản hồi.¦Tap the stars to draft a response.',(m,t,b,n)=>[
+draw('tiktok-shop-reviews',/encouraging reviews, responding/i,'Vì sao khách chỉ chấm hai sao?¦Why only two stars?','Chạm hàng sao để soạn phản hồi.¦Tap the stars to draft a response.',(m,t,b,n)=>[
  person(57,63,sky)+R(108,22,331,98,paper,20)+t(273,99,'Hộp bị móp khi giao.¦The box arrived dented.',ink,19)+(m?M(R(23,138,342,83,sea,20)+t(194,171,'Xin lỗi bạn. Mình có thể¦Sorry to hear that. May we')+t(194,197,'gửi hộp thay thế được không?¦send a replacement box?')+person(423,158,sea),'slide'):''),
  b(148,28,251,46,'Soạn phản hồi¦Draft reply',n(5,i=>starB(25+i*50,22,i<2?'#e69325':'#c7cad2'))),
  ['Đọc lý do khách chưa hài lòng trước khi trả lời.¦Read the complaint behind the rating.','Bản nháp đề xuất cách xử lý cụ thể. Cửa hàng duyệt trước khi gửi.¦The draft offers a remedy for the seller to review.']]);
@@ -8770,11 +8930,11 @@ draw('etsy-review-strategy',/thank you cards/i,'Lời cảm ơn trong kiện hà
  R(93,125,295,97,sun)+R(213,126,54,96,paper,0)+(m?M(R(117,10,246,112,paper)+t(240,43,'Cảm ơn bạn!¦Thank you!',ink,24)+t(240,78,'Bạn thấy món đồ thế nào?¦How did you like it?')+P('M210 96h60',rose,4),'drop'):''),
  b(79,m?111:72,323,60,'Mở hộp¦Open box',R(0,4,323,48,'#d99060')+R(134,4,54,48,paper,1)+starB(161,27,rose)),
  ['Sau khi gói hàng, có thể kèm một tấm thiệp.¦Include a card when packing an order.','Mời khách chia sẻ trải nghiệm thật và để họ tự chọn có đánh giá hay không.¦Invite honest feedback and leave reviewing optional.']]);
-draw('Localization Testing',/currency validation checks/i,'Trang tiếng Việt đã dùng đúng tiền chưa?¦Does the currency match the locale?','Chạm giá để kiểm tra theo thị trường Việt Nam.¦Tap the price to check the Vietnamese market.',(m,t,b)=>[
+draw('Localization Testing',/currency validation checks/i,'Trang tiếng Việt hiển thị đúng đơn vị tiền chưa?¦Does the currency match the locale?','Chạm giá để kiểm tra theo thị trường Việt Nam.¦Tap the price to check the Vietnamese market.',(m,t,b)=>[
  R(24,23,432,193,paper)+shirtB(39,49,sea)+t(304,70,'Áo xanh · Việt Nam¦Green tee · Vietnam',ink,19)+M(t(305,186,m?'Đã khớp bảng giá¦Matches local price list':'Cần kiểm tra¦Needs checking'),'pop'),
  b(182,92,243,61,'Đối chiếu giá¦Check price',R(0,0,243,61,m?sea:rose)+T(121,39,m?'250.000 ₫':'$10',ink,26)),
  ['Ngôn ngữ đã đổi nhưng đơn vị tiền chưa khớp cấu hình mẫu.¦The language changed but currency still differs from the sample settings.','Đối chiếu giá niêm yết tại Việt Nam rồi kiểm tra thông tin vận chuyển.¦Compare with the Vietnamese price list, then check shipping information.']]);
-draw('shopify-dropshipping',/supplier integration/i,'Ai gửi hàng khi cửa hàng không giữ kho?¦Who ships without store inventory?','Chạm cửa hàng để chuyển đơn cho nhà cung cấp.¦Tap the shop to pass on the order.',(m,t,b)=>[
+draw('shopify-dropshipping',/supplier integration/i,'Ai giao hàng khi cửa hàng không có kho?¦Who ships without store inventory?','Chạm cửa hàng để chuyển đơn cho nhà cung cấp.¦Tap the shop to pass on the order.',(m,t,b)=>[
  R(19,77,111,88,sky)+R(39,104,71,61,ink)+parcelB(48,119,51)+home86(377,118)+t(75,56,'Nhà cung cấp¦Supplier',paper)+t(412,72,'Người mua¦Buyer',paper)+(m?M(P('M167 63L119 75M80 177Q240 239 413 177l-16-4',sea),'dash')+M(vanB(176,165),'slide'):''),
  b(169,31,144,115,'Chuyển đơn¦Route order',shopB(2,4,sun)+(m?check86(36,77,sea):T(47,83,'1',paper,22))),
  ['Cửa hàng nhận đơn, nhà cung cấp có sẵn hàng.¦The store receives the order. The supplier holds stock.','Nhà cung cấp giao thẳng đến người mua. Cửa hàng vẫn hỗ trợ khách.¦The supplier ships directly. The shop still provides support.']]);
@@ -8817,7 +8977,7 @@ draw('etsy-keyword-research',/long-tail keywords/i,'Khách tìm chiếc áo nào
 draw('etsy-pricing-strategy',/shipping cost integration/i,'Giảm giá thì còn bao nhiêu sau phí?¦What remains after a discount?','Chạm phiếu giảm 5 đô.¦Tap the five-dollar coupon.',(m,t,b,n)=>[
  R(13,17,244,206,paper)+n(3,i=>t(85,59+i*45,['Giá bán¦Price','Làm hàng¦Making','Giao hàng¦Delivery'][i])+T(200,59+i*45,[m?'$25':'$30','−$16','−$4'][i],ink,20))+P('M32 167H233',ink,2)+M(t(134,204,m?'Còn $5¦$5 left':'Còn $10¦$10 left',ink,22),'pop'),
  b(281,61,179,114,'Áp dụng phiếu¦Apply coupon',R(4,6,171,101,m?sea:sun)+C(4,56,13,ink)+C(175,56,13,ink)+T(89,67,'−$5',ink,32)+(m?check86(139,26):'')),
- ['Giá bán trừ chi phí làm và giao hàng còn 10 đô trước các phí khác.¦After making and delivery, 10 dollars remain before other fees.','Giảm 5 đô làm phần còn lại giảm một nửa trong ví dụ này.¦A five-dollar coupon halves the amount left here.']]);
+ ['Giá bán trừ chi phí làm và giao hàng còn 10 đô trước các phí khác.¦After making and delivery, 10 dollars remain before other fees.','Trong ví dụ này, bớt 5 đô cho khách thì cửa hàng chỉ còn lại một nửa.¦A five-dollar coupon halves the amount left here.']]);
 draw('Omnichannel E-Commerce',/Inventory synchronization across platforms/i,'Bán một nơi, cập nhật mọi nơi¦One sale updates all storefronts','Chạm một kiện hàng để bán thử.¦Tap a parcel to simulate a sale.',(m,t,b,n)=>[
  n(2,i=>shopB(14+i*311,19,i?sea:sun)+T(66+311*i,95,m?1:2,paper,23)+T(84+311*i,151,i?'Etsy':'Shopify',paper))+M(P('M200 181L86 168M280 181L394 168',sky,4),'dash'),
  b(157,126,166,96,'Bán một món¦Sell one',parcelB(11,21,64)+(m?M(check86(114,48,sea),'stamp'):parcelB(90,21,64))),
@@ -8830,7 +8990,7 @@ draw('shopify-international',/localized pricing/i,'Cùng một tiệm ở hai th
  R(213,28,251,189,paper)+shopB(268,48,m?sun:sea)+M(T(338,191,m?'$24 USD':'590.000 ₫',ink,22),'slide'),
  b(14,29,185,184,'Đổi thị trường¦Change market',C(92,92,83,sky)+P('M9 92H175M92 9Q14 92 92 175Q170 92 92 9',ink,3)+M(mark86(m?46:132,m?61:94,sun),'drop')+T(92,151,m?'US':'VN')),
  ['Gian hàng Việt Nam dùng giá bằng đồng theo bảng giá mẫu.¦The Vietnam storefront shows the sample price in dong.','Thị trường Mỹ có bảng giá riêng, cần kiểm tra cả nội dung và phí giao.¦The US market has separate pricing. Check copy and delivery too.']]);
-draw('tiktok-shop-analytics',/Content format performance comparison/i,'Video đông người xem có bán tốt hơn?¦Do more views mean more orders?','Chạm biểu đồ để đổi từ lượt xem sang đơn hàng.¦Tap the chart to switch from views to orders.',(m,t,b,n)=>[
+draw('tiktok-shop-analytics',/Content format performance comparison/i,'Video nhiều lượt xem có bán tốt hơn?¦Do more views mean more orders?','Chạm biểu đồ để đổi từ lượt xem sang đơn hàng.¦Tap the chart to switch from views to orders.',(m,t,b,n)=>[
  n(2,i=>play97(51,87+88*i,24,i?sun:sea)+T(92,94+88*i,i?'B':'A',paper,18))+t(245,31,m?'Số đơn¦Orders':'Lượt xem¦Views',paper,21),
  b(110,45,367,174,'Đổi chỉ số¦Switch metric',n(2,i=>M(R(4,9+i*88,(i===m?271:98),63,i?sun:sea)+T(i===m?315:140,48+i*88,(m?[4,11]:['2 200',800])[i],paper,18),'grow',i*120))),
  ['Video A được xem nhiều hơn hẳn trong ví dụ.¦Video A gets many more views in this example.','Video B đem về nhiều đơn hơn. So hiệu quả theo mục tiêu bán hàng.¦Video B brings in more orders. Compare formats against the sales goal.']]);
@@ -8841,7 +9001,7 @@ draw('tiktok-shop-inventory',/viral stock planning/i,'Nếu video lan nhanh thì
 draw('Walmart Price Tracker',/competitor price comparison/i,'Giá của bạn so với cửa hàng khác¦Your price versus another seller','Chạm đường giá để thêm giá đối thủ.¦Tap the price history to compare.',(m,t,b)=>[
  P('M34 27V180H450',paper,2)+t(113,218,'Bạn · $25¦You · $25',sky,20)+(m?M(t(341,218,'Tiệm khác · $21¦Other shop · $21',sun,20),'pop'):''),
  b(41,13,406,161,'So giá¦Compare prices',P('M5 61L101 50 193 34 289 64 390 64',sky,5)+C(390,64,8,sky)+(m?M(P('M5 47L101 72 193 76 289 108 390 135',sun,5)+C(390,135,8,sun),'sweep'):'')),
- ['Giá mặt hàng mẫu gần đây giữ ở 25 đô.¦The sample item has held at 25 dollars recently.','Tiệm khác đã giảm 4 đô so với giá bạn. Kiểm tra chi phí trước khi đổi giá.¦The competing price is four dollars lower. Check costs before changing yours.']]);
+ ['Giá mặt hàng mẫu gần đây giữ ở 25 đô.¦The sample item has held at 25 dollars recently.','Giá hiện tại của tiệm khác thấp hơn giá của bạn 4 đô. Kiểm tra chi phí trước khi đổi giá.¦The competing price is four dollars lower. Check costs before changing yours.']]);
 draw('cross-border-ecommerce',/8 weighted dimensions/i,'Nên thử bán ở thị trường nào trước?¦Which market to try first?','Chạm bản đồ để so điểm tổng hợp.¦Tap the map to compare overall scores.',(m,t,b,n)=>[
  t(240,217,m?'Ưu tiên khảo sát vùng B¦Investigate region B first':'8 tiêu chí cho mỗi vùng¦8 factors per region',sea,19),
  b(26,8,426,174,'So vùng¦Compare markets',fill86('M3 50L93 6L171 48L153 156L69 140Z','#406382')+fill86('M219 98L268 23L417 45L372 158L262 163Z',m?'#237c73':'#406382')+n(2,i=>M(mark86(93+221*i,61,i&&m?sea:sun)+t(93+i*221,124,m?['A · 6,2¦A · 6.2','B · 8,1¦B · 8.1'][i]:'AB'[i],paper,20),'drop',i*100))),
@@ -8854,7 +9014,7 @@ draw('etsy-seasonal-strategy',/listing refresh timing/i,'Chuẩn bị gì trư�
  P('M44 149H424',sky,5)+n(3,i=>C(73+163*i,149,10,i===2?sun:sky)+t(73+163*i,198,['Trước 4 tuần¦4 weeks before','Trước 2 tuần¦2 weeks before','Ngày lễ¦Holiday'][i],paper))+(m?M(parcelB(33,54),'drop',220)+M(page(195,25,sea),'slide'):''),
  b(334,18,134,113,'Lên lịch¦Schedule',R(14,40,106,72,rose)+R(6,29,122,23,sun)+P('M67 32V110M67 29C-4-7 53-9 67 29C83-9 139-7 67 29',paper,7)),
  ['Chọn dịp bán hàng trước để xác định hạn chuẩn bị.¦Choose the occasion to set a deadline.','Lịch mẫu dành thời gian chuẩn bị kho trước khi làm mới bài đăng.¦This sample calendar allows stocking up before refreshing listings.']]);
-draw('etsy-shipping-strategy',/free shipping vs markup/i,'Miễn phí giao thì tổng tiền có đổi?¦Does free shipping change the total?','Chạm xe để gộp phí vào giá bán.¦Tap the van to include delivery in the price.',(m,t,b)=>[
+draw('etsy-shipping-strategy',/free shipping vs markup/i,'Miễn phí giao hàng có làm đổi tổng tiền?¦Does free shipping change the total?','Chạm xe để gộp phí vào giá bán.¦Tap the van to include delivery in the price.',(m,t,b)=>[
  parcelB(36,55,101)+T(86,180,m?'$24':'$20',paper,23)+T(166,108,'+',sky,27)+T(346,108,'=',sky,27)+M(C(414,98,42,sun)+T(414,106,'$24',ink,24),'pop'),
  b(190,52,139,144,'Gộp phí¦Bundle shipping',vanB(7,9,m?sea:sun)+t(69,128,m?'Miễn phí¦Free':'$4',paper,20)),
  ['Giá 20 đô cộng 4 đô giao hàng.¦20 dollars for the item plus four for shipping.','Khi gộp phí vào giá, khách vẫn trả tổng cộng 24 đô trong ví dụ.¦With shipping included the customer still pays 24 dollars here.']]);
@@ -8885,7 +9045,7 @@ draw('tiktok-shop-promotions',/bundle deals/i,'Mua theo bộ có rẻ hơn?¦Is 
 draw('warehouse-optimization',/Calculate Safety Stock.*Reorder Points/i,'Cần đặt thêm hàng vào lúc nào?¦When should you reorder?','Chạm kiện hàng trên kệ để bán một món.¦Tap a parcel to sell one unit.',(m,t,b,n)=>[
  R(19,138,440,13,sky)+P('M316 57V160',rose,4)+t(315,39,'Mốc đặt thêm¦Reorder point',rose)+M(t(239,206,m?'Còn 4 · Đặt thêm¦4 left · Reorder':'Còn 5 · Chưa cần đặt¦5 left · Wait',m?sun:sea,21),'pop'),
  b(29,64,415,73,'Bán một món¦Sell a unit',n(m?4:5,i=>parcelB(5+i*71,14,63,i<2?sea:sun))),
- ['Dự kiến bán hai món trong lúc chờ hàng về và giữ thêm hai món dự phòng.¦Allow two sales during delivery and two spare units.','Khi kho còn bốn món, chạm mốc cần đặt thêm trong ví dụ.¦Four remaining units reach this example’s reorder point.']]);
+ ['Dự kiến bán hai món trong lúc chờ hàng về và giữ thêm hai món dự phòng.¦Allow two sales during delivery and two spare units.','Với mức dự phòng này, cửa hàng cần đặt thêm khi kho còn bốn món.¦Four remaining units reach this example’s reorder point.']]);
 draw('ecommerce-business-plan',/break-even, cash flow/i,'Bán bao nhiêu thì đủ bù chi phí?¦How many sales cover costs?','Chạm đường doanh thu để tìm điểm hòa vốn.¦Tap the revenue line to find break-even.',(m,t,b)=>[
  P('M42 14V191H455',paper,2)+P('M42 125L428 78',rose,4)+t(114,93,'Chi phí¦Costs',rose)+t(330,174,'Doanh thu¦Revenue',sea)+t(245,223,m?'Hòa vốn ở đơn thứ 10¦Break even at 10 orders':'Số đơn¦Orders',paper,18),
  b(43,9,400,183,'Tìm giao điểm¦Find crossing',P('M0 181L385 5',sea,5)+(m?M(P('M195 92V181',sun,3)+pin(195,92,14,sun)+T(195,64,'10',sun,23),'drop'):'')),
@@ -9253,7 +9413,7 @@ const bubbleSB=(x,y,w,c)=>g86(x,y,R(0,0,w,56,c,21)+fill86('M23 44L14 68L55 46Z',
  clockSB=(x,y,c,hour)=>g86(x,y,C(0,0,53,c)+P('M0-40V0L'+Math.sin(hour*Math.PI/6)*26+' '+(-Math.cos(hour*Math.PI/6)*26),ink,5)+C(0,0,6,ink)),
  flagSB=(x,y,c)=>g86(x,y,P('M0 0V-68',paper,4)+fill86('M2-68L49-52L2-38Z',c)),
  deskSB=(x,y,c)=>R(x,y,113,13,c)+P('M'+(x+13)+' '+(y+10)+'v29m87-29v29',c,5);
-draw('presentation-skills',/The Glance Test/i,'Ba giây có đủ hiểu trang chiếu?¦Can you read this slide in three seconds?','Chạm màn chiếu để rút gọn.¦Tap the screen to simplify.',(m,t,b,n)=>[
+draw('presentation-skills',/The Glance Test/i,'Ba giây có đủ để hiểu ý chính?¦Can you read this slide in three seconds?','Chạm màn chiếu để rút gọn.¦Tap the screen to simplify.',(m,t,b,n)=>[
  P('M183 159V186l-42 42m42-42 42 42',sky,7)+clockSB(402,103,sun,3)+t(402,193,'3 giây¦3 seconds',paper),
  b(18,17,307,146,'Rút gọn¦Simplify',R(0,0,307,146,paper)+(m?M(t(154,57,'Thời gian chờ¦Waiting time',ink,21)+t(154,103,'Giảm một nửa¦Cut in half',ink,29),'grow'):n(8,i=>P('M21 '+(20+15*i)+'h'+(260-54*(i%3)),ink,4)))),
  ['Nhiều dòng cạnh tranh sự chú ý. Thử tìm ý chính trong ba giây.¦Try finding the point among all these lines in three seconds.','Giữ một kết quả nổi bật và chuyển chi tiết vào ghi chú.¦Feature one result and keep details in speaker notes.']]);
@@ -9265,7 +9425,7 @@ draw('sales-presentations',/Problem-Solution-Proof Structure/i,'Kể câu chuy�
  n(m?2:4,i=>M(person(47+67*i,94,i?sky:sea),'slide',90*i))+(m?M(deskSB(190,144,sea)+person(246,81,sea),'drop'):'')+t(235,42,['Một quầy · 4 người đợi¦One lane · 4 waiting','Mở thêm một quầy¦Open a second lane','Đếm lại · Còn 2 người đợi¦Recount · 2 still waiting'][m],paper,22),
  b(324,55,148,151,'Xem tiếp¦Next',person(76,26,sun)+deskSB(19,89,sun)+(m===2?M(check86(65,68),'stamp'):'')),
  ['Nêu vấn đề của khách trước.¦Show the customer’s problem first.','Minh họa cách xử lý bằng chính tình huống đó.¦Demonstrate the proposed change in context.','Dùng số liệu để chứng minh kết quả. Các con số ở đây là ví dụ.¦Show evidence for the result. These figures are illustrative.'],3]);
-draw('timing-optimization',/Time Zone Management/i,'Thư đến vào giờ nào bên người nhận?¦What time is it for the recipient?','Chạm đồng hồ bên gửi để đổi giờ.¦Tap the sender clock to reschedule.',(m,t,b)=>[
+draw('timing-optimization',/Time Zone Management/i,'Người nhận sẽ thấy thư vào mấy giờ?¦What time is it for the recipient?','Chạm đồng hồ bên gửi để đổi giờ.¦Tap the sender clock to reschedule.',(m,t,b)=>[
  clockSB(381,104,m?sun:sky,m?10:2)+t(381,194,m?'Nhận · 10:00¦Receive · 10:00':'Nhận · 02:00¦Receive · 02:00',paper)+M(envelope86(192,75,m?sea:paper),'slide')+t(100,194,m?'Gửi · 17:00¦Send · 17:00':'Gửi · 09:00¦Send · 09:00',paper),
  b(39,43,122,122,'Hẹn giờ¦Schedule',clockSB(61,61,sun,m?5:9)),
  ['Hai nơi lệch bảy giờ trong ví dụ. Thư buổi sáng có thể đến lúc người nhận đang ngủ.¦With a seven-hour gap, your morning email may arrive while they sleep.','Chọn giờ thuận tiện theo giờ địa phương và sở thích người nhận.¦Use the recipient’s local time and preferences.']]);
@@ -9292,8 +9452,8 @@ draw('objection-recognition',/Recognize Before Responding/i,'Khách đang lo v�
 draw('performance-analytics',/Identifying Drop-Off Points/i,'Khách rời đi ở bước nào?¦Where do customers drop out?','Chạm biểu đồ để tìm đoạn mất nhiều khách nhất.¦Tap the chart to find the biggest loss.',(m,t,b,n)=>[
  n(3,i=>t(83+151*i,216,['Hỏi hàng¦Inquiry','Đặt lịch¦Booked','Đến hẹn¦Attended'][i],paper)),
  b(20,13,440,172,'So từng bước¦Compare stages',n(3,i=>M(R(14+151*i,[8,46,135][i],99,[161,123,34][i],m&&i===2?rose:sky)+T(63+i*151,[36,75,158][i],[20,15,4][i],ink,19),'grow',i*90))+(m?P('M278 45l75 74m-20-2 20 2-1-19',rose,4)+T(378,76,'−11',rose,24):'')),
- ['Đếm số khách đi qua mỗi bước.¦Count customers at each step.','Trong 15 người đặt lịch chỉ bốn người đến. Tìm nguyên nhân trước khi đổi cách nhắc hẹn.¦Only four of 15 showed up. Investigate before changing reminders.']]);
-draw('written-communication',/One Goal Per Message/i,'Một thư nên hỏi bao nhiêu việc?¦How many asks in one email?','Chạm bút để gạch các yêu cầu phụ.¦Tap the pencil to remove extra requests.',(m,t,b,n)=>[
+ ['Đếm số khách đi qua mỗi bước.¦Count customers at each step.','Trong 15 người đặt lịch, chỉ có bốn người đến. Tìm nguyên nhân trước khi đổi cách nhắc hẹn.¦Only four of 15 showed up. Investigate before changing reminders.']]);
+draw('written-communication',/One Goal Per Message/i,'Mỗi thư nên hỏi bao nhiêu việc?¦How many asks in one email?','Chạm bút để gạch các yêu cầu phụ.¦Tap the pencil to remove extra requests.',(m,t,b,n)=>[
  R(31,12,302,211,paper)+n(3,i=>t(178,61+i*58,['Hẹn thứ Ba nhé?¦Meet Tuesday?','Xin bảng giá?¦Share prices?','Gửi hồ sơ nhé?¦Send a profile?'][i],ink,20)+(m&&i?M(P('M69 '+(55+i*58)+'h225',rose,5),'sweep',100*i):'')),
  b(333,41,121,151,'Biên tập thư¦Edit email',M(P('M24 123L100 23',sun,22)+P('M15 138l9-15',paper,8)+P('M83 47l15 11',ink,5),'sway')),
  ['Ba câu hỏi khiến người nhận khó chọn việc trả lời trước.¦Three asks compete for a reply.','Giữ một câu hỏi cụ thể để khách dễ trả lời.¦Keep one specific request to make replying easy.']]);
@@ -9389,11 +9549,11 @@ draw('territory-account-launch',/Warm Before Cold/i,'Bắt đầu từ đâu ở
  t(234,219,m?'Đã có người giới thiệu¦An introduction is available':'Khảo sát khu vực¦Map the area',paper,20),
  b(26,8,427,178,'Xem quan hệ¦View connections',R(0,0,427,178,'#205355')+P('M2 128L170 117 226 0M287 178L247 69 426 94','#568a8e',11)+n(3,i=>home86(40+140*i,79,i===1&&m?sun:paper))+(m?M(mark86(213,24,rose),'drop'):'')),
  ['Tìm hiểu các cửa hàng phù hợp trong khu vực mẫu.¦Map potential fits in the sample region.','Ưu tiên tìm hiểu nơi có thể được giới thiệu trước.¦Prioritize places where someone can make an introduction.']]);
-draw('time-to-close-prediction',/Real-Time Prediction Updates/i,'Dự kiến khi nào xong thỏa thuận?¦When might the deal close?','Chạm cờ để cập nhật khi buổi họp bị hoãn.¦Tap the flag to reflect a meeting delay.',(m,t,b,n)=>[
+draw('time-to-close-prediction',/Real-Time Prediction Updates/i,'Khi nào hai bên có thể chốt thỏa thuận?¦When might the deal close?','Chạm cờ để cập nhật khi buổi họp bị hoãn.¦Tap the flag to reflect a meeting delay.',(m,t,b,n)=>[
  P('M30 131H433',sky,4)+n(4,i=>C(65+110*i,131,8,paper)+t(65+110*i,170,['Tuần 1¦Week 1','Tuần 2¦Week 2','Tuần 3¦Week 3','Tuần 4¦Week 4'][i],paper))+t(240,218,m?'Lịch họp bị lùi¦Meeting postponed':'Dự kiến ban đầu¦Initial estimate',sun,20),
  b(m?371:260,49,87,83,'Dời dự kiến¦Shift estimate',M(flagSB(24,79,m?sun:sea),'sway')),
  ['Ước tính từ các giao dịch tương tự và tiến độ hiện tại.¦Estimate from similar deals and current progress.','Khi lịch họp thay đổi, cập nhật dự báo. Đây chỉ là ước tính.¦Update the forecast after delays. The date remains uncertain.']]);
-draw('attachment-media-handling',/Pricing request.*Formal quote/i,'Đính kèm đúng tài liệu khách hỏi¦Match the attachment to the request','Chạm tài liệu để chọn bản báo giá.¦Tap the document to attach a quote.',(m,t,b)=>[
+draw('attachment-media-handling',/Pricing request.*Formal quote/i,'Đính kèm đúng tài liệu khách cần¦Match the attachment to the request','Chạm tài liệu để chọn bản báo giá.¦Tap the document to attach a quote.',(m,t,b)=>[
  bubbleSB(21,12,357,paper)+t(199,47,'“Mình cần giá để trình duyệt.”¦“I need a quote for approval.”')+envelope86(335,141,sky)+(m?M(P('M242 151H317',sea),'dash')+check86(375,183):''),
  b(29,94,235,133,'Đổi tài liệu¦Change document',M(page(0,15,m?sea:sun),'slide')+t(154,74,m?'Báo giá¦Quote':'Giới thiệu¦Brochure',paper,19)),
  ['Tờ giới thiệu chưa đáp ứng mục đích xin duyệt giá.¦A brochure does not meet an approval request.','Chọn báo giá phù hợp và nói rõ nội dung trước khi gửi.¦Choose the quote and explain what it contains before sending.']]);
@@ -9580,6 +9740,1377 @@ draw('multi-stakeholder-thread-management',/Per-Stakeholder Context/i,'Cùng m�
  R(85,80,310,109,'#335672',55)+M(t(240,142,['Kế toán hỏi tổng phí¦Finance asks about cost','Nhóm dùng hỏi cách học¦Users ask about training','Quản lý hỏi ngày triển khai¦Manager asks about timing'][m],paper,18),'pop'),
  n(3,i=>b([3,196,388][i],[92,1,92][i],86,83,['Kế toán¦Finance','Người dùng¦Users','Quản lý¦Manager'][i],person(43,20,m===i?sun:sky),i)),
  ['Lưu riêng câu hỏi của người phụ trách chi phí.¦Track the finance contact’s concern.','Người trực tiếp sử dụng cần kế hoạch hướng dẫn.¦The users need a training plan.','Người quản lý cần thời gian triển khai. Giữ câu trả lời nhất quán giữa các bên.¦Management needs a timeline. Keep facts consistent across discussions.'],choose]);
+
+// Illustrated business scenarios. All example records are fictional.
+const firmMA=(x,y,c=sky)=>g86(x,y,R(0,0,65,91,c,5)+Array.from({length:9},(_,i)=>R(8+i%3*18,10+Math.floor(i/3)*21,12,13,ink,2)).join('')+R(24,69,19,22,ink,2)),
+ graphMA=(x,y,c)=>g86(x,y,R(0,0,133,97,paper)+P('M12 72L40 58 70 66 121 19l-17 1',c,6)),
+ penMA=(x,y)=>g86(x,y,P('M8 58L58 8',sun,17)+P('M54 12L62 4',rose,17)+fill86('M2 52L-4 71L15 64Z',paper)),
+ pointMA=(x,y,c=sea)=>C(x,y,20,c)+C(x,y,9,ink);
+draw('abm-1-to-1',/Phase 2: Account Plan/i,'Một kế hoạch cho một cửa hàng¦A plan for one shop','Chạm tiệm để xem kế hoạch riêng.¦Tap the shop to see its plan.',(m,t,b)=>[
+ R(227,20,236,200,paper)+t(345,60,'Tiệm bánh Mai¦Mai Bakery',ink,22)+(m?M(t(345,111,'Quá tải buổi sáng¦Busy mornings')+t(345,164,'Thử nhận đặt trước¦Trial preorders'),'drop'):P('M258 111h165m-165 51h123',sky,6)),
+ b(21,44,163,150,'Xem nhu cầu¦Inspect needs',shopA(6,9,rose)+T(79,94,'MAI',paper,24)),
+ 'Tìm khó khăn của đúng cửa hàng rồi đề xuất một việc cụ thể để cùng thử.¦Identify this shop’s problem and propose a tailored trial.']);
+draw('abm-1-to-few',/Account Clustering/i,'Cùng nhu cầu, cùng một nhóm¦Group similar needs','Chạm dãy cửa hàng để phân nhóm.¦Tap the shops to sort them.',(m,t,b,n)=>[
+ m?t(117,194,'Bán tại chỗ¦In store',sea,19)+t(361,194,'Giao tận nhà¦Delivery',sky,19):t(240,198,'Bốn cửa hàng¦Four stores',paper,20),
+ b(11,32,458,127,'Nhóm lại¦Regroup',n(4,i=>M(firmMA((m?[30,128,265,361]:[30,265,128,361])[i],14,i<2?sea:sky),'slide',80*i))),
+ 'Mỗi nhóm có cùng cách bán nên có thể dùng chung một phần tài liệu.¦Shops using the same sales method can share parts of a guide.']);
+draw('abm-strategy',/Phase 1: Account Selection/i,'Dành thời gian cho nhóm nào?¦Which group needs more attention?','Chạm đỉnh tháp để xem mức hỗ trợ.¦Tap the peak to explore support.',(m,t,b,n)=>[
+ n(3,i=>firmMA(22+77*i,133,sky))+firmMA(59,92,sun)+firmMA(135,92,sun)+M(t(360,119,m?'Kế hoạch riêng¦Custom plan':'Theo nhóm¦Group plan',paper,19),'slide'),
+ b(83,4,95,101,'Chọn nhóm¦Select tier',firmMA(16,4,m?sea:sun)),
+ 'Xếp ưu tiên theo độ phù hợp và nguồn lực. Nhóm cần chăm sóc sâu có kế hoạch riêng.¦Match service levels to fit and capacity, reserving tailored plans for the top tier.']);
+draw('ui-ux-gtm',/Phase 2: Form Design/i,'Chỗ nào cần sửa trong đơn?¦Which form field needs attention?','Chạm ô địa chỉ để xem cách báo lỗi.¦Tap the address field to reveal guidance.',(m,t,b)=>[
+ R(49,16,382,209,paper)+t(147,54,'Địa chỉ nhận hàng¦Delivery address')+M(t(240,184,m?'Bổ sung tên đường¦Add the street name':'Không hợp lệ¦Invalid',ink,19),'drop'),
+ b(72,77,336,66,'Địa chỉ¦Address',R(0,0,336,66,m?rose:sky)+t(168,40,'Số 15¦No. 15',ink,20)),
+ 'Nêu rõ điều còn thiếu ngay cạnh ô cần sửa để khách hoàn thành đơn.¦Place a specific instruction next to the field so buyers can finish.']);
+draw('abm-1-to-many',/Phase 5: Feedback Loop/i,'Đo phản hồi trên nhiều cửa hàng¦Measure responses across stores','Chạm bản đồ để xem ai đã trả lời.¦Tap the map to reveal replies.',(m,t,b,n)=>[
+ R(12,23,290,191,'#204653')+P('M18 123L172 45 297 145M60 211L270 39','#467683',8)+T(385,130,m?'5 / 18':'?',sea,28),
+ b(20,32,277,173,'Phản hồi¦Replies',n(18,i=>M(C(22+46*(i%6),26+57*Math.floor(i/6),16,m&&i%4===0?sea:inkSA)+(m&&i%4===0?C(22+46*(i%6),26+57*Math.floor(i/6),6,ink):''),'pop',30*i))),
+ 'Đo mức phản hồi của cả nhóm để điều chỉnh nội dung lần sau.¦Review group responses to improve the next round.']);
+draw('crm-toolkit',/Data Hygiene/i,'Một công ty, hai hồ sơ?¦One company, two records?','Chạm tên trùng để gộp sau khi đối chiếu.¦Tap the duplicate after checking.',(m,t,b,n)=>[
+ firmMA(39,79,sun)+M(P('M116 126H190',sky),'dash')+t(320,217,m?'Một hồ sơ¦One record':'Hai hồ sơ¦Two records',paper),
+ b(196,19,251,171,'Gộp hồ sơ¦Merge records',n(m?1:2,i=>M(R(0,(m?49:0)+i*89,250,71,m?sea:paper)+T(125,(m?92:43)+89*i,'Café A · #41',ink,20),'slide',90*i))),
+ 'Kiểm tra mã công ty trước khi hợp nhất bản ghi trùng trong sổ khách hàng.¦Check company identifiers before merging duplicate customer records.']);
+draw('n8n-toolkit',/Phase 5: Test and Deploy/i,'Chạy thử luồng gửi hóa đơn¦Test an invoice flow','Chạm hóa đơn để thử đường đi.¦Tap the invoice to test its route.',(m,t,b)=>[
+ P('M109 118H375',sky,4)+pin(242,118,39,m?sea:sky)+envelope86(361,86,paper)+(m?M(check86(395,185,sea),'stamp'):t(406,191,'Chờ¦Waiting',paper)),
+ b(17,55,103,125,'Chạy thử¦Test',M(page(10,10,sun),'slide')),
+ 'Dùng hóa đơn giả để kiểm tra thư đầu ra trước khi sử dụng. Không gửi thư thật.¦Check the expected email using a mock invoice. Nothing is sent.']);
+draw('v0-lander',/Iterate Section by Section/i,'Sửa riêng phần đầu trang¦Refine a page one section at a time','Chạm phần đầu để thử bố cục khác.¦Tap the header to try another layout.',(m,t,b,n)=>[
+ R(56,14,368,212,paper)+n(3,i=>R(73+115*i,153,103,56,sky)),
+ b(70,27,340,109,'Đổi bố cục¦Change layout',R(0,0,340,109,ink)+M(t(m?96:170,53,'Cốc thủ công¦Handmade mugs',paper,20)+(m?mugA(249,31):P('M91 77H252',sky,5)),'slide')),
+ 'Thử thêm hình sản phẩm vào tiêu đề, giữ nguyên các phần đã duyệt.¦Try a product image beside the heading while preserving approved sections.']);
+draw('clay-toolkit',/Waterfall Strategy/i,'Đủ dữ liệu thì dừng tra cứu¦Stop when a field is filled','Chạm ô trống để tra danh mục mẫu.¦Tap the blank cell to check sample catalogs.',(m,t,b,n)=>[
+ n(3,i=>R(28,21+71*i,189,53,m&&i===1?sea:inkSA)+t(122,54+71*i,['Kho A · ?¦A · ?','Kho B · Gốm¦B · Pottery','Kho C¦C'][i],m&&i===1?ink:paper))+(m?M(P('M225 118H279',sea,5),'dash'):''),
+ b(285,80,174,79,'Điền ngành¦Fill category',R(0,0,174,79,paper)+t(87,48,m?'Gốm¦Pottery':'?',ink,22)),
+ 'Tra từng nguồn theo thứ tự. Khi kho B có câu trả lời, không cần hỏi kho C.¦Check sources in order. B has the answer, so skip C.']);
+draw('faq-seo',/Question Prioritization/i,'Câu nào khách hỏi nhiều nhất?¦What do shoppers ask most?','Chạm cột cao nhất để viết câu trả lời.¦Tap the tallest bar for an answer.',(m,t,b,n)=>[
+ n(2,i=>R(22+64*i,142-i*34,47,42+i*34,sky))+P('M18 188H220',paper)+t(335,68,'Giao trong bao lâu?¦How long is delivery?',paper,19)+(m?M(t(335,128,'Mẫu · Hai ngày¦Example · Two days',sea,20),'drop'):''),
+ b(148,25,71,160,'Câu hỏi giao hàng¦Delivery question',R(5,4,59,156,m?sea:sun)+T(34,39,'12',ink,20)),
+ 'Ưu tiên câu lặp lại nhiều lần và đặt câu trả lời ngắn ngay bên dưới.¦Prioritize frequent questions and lead with a short answer.']);
+draw('lemlist-setup',/Phase 5: Analytics/i,'Đã nhận thư và đã trả lời¦Delivered versus replied','Chạm chồng thư để đếm phản hồi.¦Tap the mail to count replies.',(m,t,b,n)=>[
+ t(240,214,m?'2 phản hồi¦2 replies':'6 thư đã tới¦6 delivered',paper,20),
+ b(38,19,402,161,'Đếm thư¦Count replies',n(6,i=>M(envelope86(15+i%3*138,8+79*Math.floor(i/3),m?i===2||i===4?sea:inkSA:paper),'drop',80*i))),
+ 'Trong báo cáo mẫu, sáu thư đến nơi và hai thư nhận phản hồi.¦The sample report separates six deliveries from two replies.']);
+draw('mcp-setup',/Least Privilege Access Control/i,'Đọc báo cáo có cần quyền sửa?¦Does reading require edit access?','Chạm ổ khóa để giới hạn quyền.¦Tap the lock to limit access.',(m,t,b)=>[
+ page(51,61,paper)+t(375,91,'Đọc ✓¦Read ✓',sea,22)+t(375,155,m?'Sửa ×¦Edit ×':'Sửa ✓¦Edit ✓',m?rose:sea,22),
+ b(174,53,119,133,'Giới hạn quyền¦Limit scope',M(lock(58,68,!!m),'stamp')),
+ 'Nếu trợ lý chỉ cần đọc, giữ quyền xem và bỏ quyền sửa trong kế hoạch kết nối.¦In a read-only connection plan, keep viewing and remove editing.']);
+draw('copywriting@market',/Phase 3: Headline Writing/i,'Viết tiêu đề nói rõ lợi ích¦Write a benefit-led headline','Chạm bút để thử tiêu đề mới.¦Tap the pencil to try a headline.',(m,t,b)=>[
+ R(13,27,452,185,paper)+M(t(240,89,m?'Chia ca cả tuần trong một lịch¦Plan a week of shifts in one place':'Lịch thông minh¦A smart calendar',ink,21),'sweep')+P('M45 137h278M45 165h165',sky,6),
+ b(349,106,97,91,'Viết lại¦Rewrite',penMA(13,9)),
+ 'Nêu công việc người đọc có thể làm được, dùng từ gần gũi.¦Describe what the reader can do in plain language.']);
+draw('vibe-coding',/Describe in Natural Language/i,'Từ lời mô tả đến bản dùng thử¦From plain words to a prototype','Chạm lời yêu cầu để thử dựng lịch.¦Tap the request for a calendar prototype.',(m,t,b)=>[
+ R(281,41,174,156,inkSA)+(m?M(daySA(309,65,'12',sea),'pop'):T(368,134,'?',paper,38)),
+ b(11,57,255,110,'Dựng lịch¦Prototype',talkSA(0,4,paper)+t(126,44,'“Làm lịch chọn ngày.”¦“Build a date picker.”',ink,18)),
+ 'Mô tả chức năng, kiểm tra bản đầu rồi chỉnh từng điểm chưa đúng.¦Describe the feature, test the first draft and refine it.']);
+draw('inbox-setup',/Mailbox Provider Selection/i,'Chọn nơi đặt hộp thư¦Choose a mailbox provider','Chạm hộp thư để xem bước so sánh.¦Tap the mailbox to compare.',(m,t,b,n)=>[
+ n(2,i=>R(240,28+i*103,220,79,i&&m?sea:paper)+t(350,76+103*i,i?'B · Đủ 5 hộp thư¦B · 5 mailboxes':'A · 2 hộp thư¦A · 2 mailboxes',ink,18)),
+ b(31,64,148,119,'So số lượng¦Compare capacity',M(envelope86(23,6,m?sea:sun),'drop')+t(72,107,'Cần 5 hộp¦Need 5',paper,19)),
+ 'Đối chiếu nhu cầu thư của nhóm với khả năng từng nhà cung cấp mẫu.¦Compare the team’s mailbox needs with sample providers.']);
+draw('account-selection',/Tier Assignment/i,'Cửa hàng nào nên hỗ trợ trước?¦Which shop should get priority?','Chạm bảng điểm để xếp thứ tự.¦Tap the scores to sort shops.',(m,t,b,n)=>[
+ t(240,39,'Mức độ phù hợp¦Fit score',paper,19),
+ b(11,47,458,182,'Xếp hạng¦Rank',n(3,i=>{const j=m?[1,2,0][i]:i;return M(firmMA(39+147*i,9,[sky,sea,sun][j])+T(71+147*i,140,[40,90,65][j],paper,23),'slide',i*115)})),
+ 'Dùng cùng tiêu chí cho ba cửa hàng, sau đó ưu tiên nơi khớp nhất.¦Apply one scoring model to three shops and review the strongest match first.']);
+draw('strategic-gifting',/Gift vs No Gift Decision/i,'Có nên gửi quà không?¦Should a gift be sent?','Chạm gói quà để kiểm tra quy định bên nhận.¦Tap the gift to check recipient policy.',(m,t,b)=>[
+ page(301,47)+t(340,196,m?'Không nhận quà¦No gifts accepted':'Quy định¦Policy',m?rose:paper,18),
+ b(34,43,181,145,'Đối chiếu¦Review',R(12,35,154,107,sky)+R(3,21,171,34,sea)+R(79,20,25,121,sun)+(m?M(P('M26 15L160 133M26 133L160 15',rose,10),'stamp'):'')),
+ 'Nếu bên nhận cấm quà, loại bước tặng quà khỏi kế hoạch.¦Remove gifting from the plan if the recipient declines gifts.']);
+draw('a-b-testing',/Experiment Design/i,'Hai cách gọi cùng một nút¦Two labels for one button','Chạm nút để thay đúng một yếu tố.¦Tap the button to change one variable.',(m,t,b)=>[
+ R(63,13,354,213,paper)+t(240,63,'Nhận lịch tuần¦Get the weekly planner',ink,22)+P('M113 90H367M113 112H277',sky,6),
+ b(115,140,250,64,'Đổi chữ¦Swap text',R(0,0,250,64,ink,29)+M(t(125,40,m?'Tải lịch miễn phí¦Download free planner':'Tiếp tục¦Continue',paper,18),'drop')),
+ 'Giữ nguyên màu và vị trí để thử riêng ảnh hưởng của câu chữ.¦Keep color and position fixed to isolate the effect of wording.']);
+draw('attribution',/Model Comparison and Selection/i,'Đơn hàng được tính cho kênh nào?¦Which channel gets credit?','Chạm đồng tiền để đổi cách ghi nhận.¦Tap the coin to switch models.',(m,t,b)=>[
+ page(35,89)+envelope86(195,97,sky)+cart86(326,93)+M(P('M127 130h57M294 130h43',sky),'dash')+t(240,221,m?'Lần chạm cuối · Thư¦Last touch · Email':'Lần chạm đầu · Bài viết¦First touch · Article',paper,18),
+ b(m?205:36,5,76,78,'Chuyển kênh¦Switch channels',M(coin86(38,39,26),'stamp')),
+ 'Cùng một đơn hàng nhưng quy tắc phân bổ khác nhau có thể ghi công cho kênh khác nhau.¦Different models can credit different channels for one sale.']);
+draw('gtm-metrics',/Cohort Trend Analysis/i,'Hai nhóm khách sau cùng một khoảng thời gian¦Compare groups at the same age','Chạm biểu đồ để căn theo tháng bắt đầu.¦Tap the chart to align start dates.',(m,t,b)=>[
+ t(240,215,m?'Tháng đầu → Tháng thứ ba¦First → third month':'Theo tháng trên lịch¦Calendar months',paper,19),
+ b(36,10,407,178,'Căn tháng¦Align months',P('M14 7V163H400',paper)+P('M26 141L162 103 298 80',sea,6)+M(P(m?'M26 119L162 72 298 23':'M117 119L253 72 389 23',sun,6),'sweep')),
+ 'Mỗi đường là doanh thu một nhóm khách. Căn theo tuổi nhóm để so sánh công bằng hơn.¦Align each group’s revenue by months since joining for a fairer comparison.']);
+draw('roi-calculator',/Build Scenario Models/i,'Mỗi lần tiết kiệm được mấy phút?¦How much time could this save?','Chạm từng đồng hồ để đổi giả định.¦Tap the clocks to change assumptions.',(m,t,b,n,choose)=>[
+ M(t(240,211,['10 phút¦10 minutes','20 phút¦20 minutes','30 phút¦30 minutes'][m],sea,23),'pop'),
+ n(3,i=>b(15+i*151,16,146,145,'+'+(i+1),timeSA(72,54,['8 -26','22 -18','27 -8'][i],i===m?sea:paper)+t(72,137,[ '1 phút¦1 min','2 phút¦2 min','3 phút¦3 min'][i],paper),i)),
+ 'Thử ba giả định cho 10 lần làm việc. Đây là thời gian ước tính trước khi quy ra chi phí.¦Try three assumptions across ten tasks before assigning any cost savings.',choose]);
+draw('brand-kit',/Phase 2: Color Palette/i,'Một màu cho cả bộ nhận diện¦Carry a brand color across materials','Chạm chấm màu để phối lại bộ mẫu.¦Tap a swatch to restyle the set.',(m,t,b,n,choose)=>[
+ M(page(21,22,[sea,rose,sky][m])+envelope86(170,43,[sea,rose,sky][m])+packA(367,53,[sea,rose,sky][m]),'drop'),
+ n(3,i=>b(94+103*i,147,80,85,['Xanh lá¦Mint','Đỏ¦Red','Xanh dương¦Blue'][i],C(40,43,34,[sea,rose,sky][i])+(m===i?check86(28,43):''),i)),
+ 'Xem cùng một màu trên tài liệu, thư và bao bì trước khi chốt bảng màu.¦Preview a palette across documents, envelopes and packaging.',choose]);
+draw('landing-pages',/Critical Fixes/i,'Nút đăng ký có dễ thấy?¦Can visitors spot signup?','Chạm nút để tăng độ tương phản.¦Tap the button to improve contrast.',(m,t,b)=>[
+ R(45,14,390,213,paper)+t(240,62,'Học làm bánh¦Learn to bake',ink,24)+P('M95 90H385M95 114H276','#98958f',6),
+ b(119,144,242,61,'Đổi tương phản¦Adjust contrast',M(R(0,0,242,61,m?ink:'#dde0df',31)+t(121,39,'Đăng ký học¦Join class',m?paper:'#77797a',20),'pop')),
+ 'Rà trang từ góc nhìn người mới và ưu tiên sửa nút chính khó nhận ra.¦Audit the page as a new visitor and prioritize a hard-to-see main action.']);
+draw('mql-nurture',/Nurture Track Design/i,'Gửi tài liệu nào cho người đã đăng ký?¦What should a subscriber learn next?','Chạm trang sách để tiến tới bài kế.¦Tap the guide to preview the next lesson.',(m,t,b)=>[
+ envelope86(35,87,sky)+P('M143 118H202',sky)+t(326,212,m?'Bài thực hành¦Practice task':'Kiến thức cơ bản¦Basics',paper,18),
+ b(217,20,226,168,'Đổi bài¦Next lesson',R(0,0,226,168,paper)+M(m?graphMA(48,43,inkSA):page(72,36,sun),'slide')),
+ 'Với người đã chọn nhận bài, đi từ khái niệm đến ví dụ thực tế theo nhu cầu.¦For opted-in readers, move from concepts to relevant practice.']);
+draw('cold-calling',/outcome bucketing/i,'Cuộc gọi kết thúc thế nào?¦How did the call end?','Chạm điện thoại để ghi kết quả mẫu.¦Tap the phone to log a sample outcome.',(m,t,b)=>[
+ R(199,48,250,145,paper)+t(324,87,'Nhật ký cuộc gọi¦Call log',ink,20)+M(t(324,147,m?'Khách hẹn gọi lại¦Callback requested':'Chưa phân loại¦Uncategorized'),'slide'),
+ b(37,24,107,195,'Ghi kết quả¦Log outcome',phone86(4,6)+T(52,108,m?'✓':'☎',sea,32)),
+ 'Ghi kết quả đúng với lời khách đã nói để nhóm hiểu chuyện gì đã xảy ra.¦Record the actual conversation outcome for the team.']);
+draw('support-toolkit',/Collaborative inbox/i,'Ai đang xử lý thư này?¦Who owns this support email?','Chạm thư trong hộp chung để giao việc.¦Tap the shared message to assign it.',(m,t,b,n)=>[
+ n(3,i=>person(98+i*144,142,m&&i===1?sea:sky))+(m?M(P('M240 83V115',sea,4),'dash'):P('M55 102H425',sky)),
+ b(181,10,118,80,'Phân công¦Assign',envelope86(10,6,m?sea:sun)),
+ 'Giao yêu cầu cho một người cụ thể để cả nhóm tránh trả lời trùng.¦Make ownership visible in the shared inbox to prevent duplicate responses.']);
+draw('attio-setup',/Lists and Views/i,'Chỉ xem các đơn đang mở¦Show only open deals','Chạm phễu để lọc danh sách mẫu.¦Tap the funnel to filter the list.',(m,t,b,n)=>[
+ n(m?2:3,i=>M(R(177,19+i*71,271,58,i===2?sea:paper)+t(312,55+i*71,i===2?'#3 · Hoàn tất¦#3 · Done':'#'+(i+1)+' · Đang mở¦#'+(i+1)+' · Open'),'slide',i*60)),
+ b(24,51,127,129,'Lọc¦Filter',fill86('M5 8H122L78 69V101L48 122V69Z',m?sea:sun)),
+ 'Lưu cách xem chỉ gồm giao dịch đang mở, hồ sơ đã xong vẫn còn nguyên.¦Save a filtered view without deleting closed records.']);
+draw('skills-lock',/Verify exact coverage/i,'Danh mục có thiếu tệp nào?¦Does the manifest cover every file?','Chạm kính lúp để đối chiếu từng tệp.¦Tap the lens to compare the files.',(m,t,b,n)=>[
+ n(3,i=>page(12+98*i,59,m&&i===2?rose:paper)+T(52+i*98,194,i+1,sky,22))+t(374,201,m?'Thiếu tệp 3¦File 3 missing':'Chưa so¦Unchecked',paper),
+ b(316,46,125,124,'Kiểm tra¦Verify',M(magnify86(55,51,m?rose:sky),'sway')),
+ 'So danh mục với tệp thực tế và đánh dấu chỗ thiếu để kiểm tra lại.¦Compare the recorded inventory with actual files and flag omissions.']);
+draw('podcast-gtm',/Content Repurposing/i,'Từ một cuộc phỏng vấn đến nhiều nội dung¦Reuse a recorded interview','Chạm sóng âm để tách ý cho bài viết và video.¦Tap the audio for article and video ideas.',(m,t,b)=>[
+ P('M197 119H240V59H287M240 119V189H287',sky)+(m?M(page(321,9,sun)+play97(360,178,42),'slide'):t(362,128,'Ý nổi bật?¦Key ideas?',paper)),
+ b(14,60,172,117,'Tách ý¦Find highlights',wave86(20,58,m?sea:sky)),
+ 'Chọn ý hay từ buổi trò chuyện rồi viết lại cho từng kênh.¦Adapt interview highlights for an article and a short clip.']);
+draw('field-marketing',/Executive dinner/i,'Sắp chỗ cho buổi trò chuyện nhỏ¦Plan a small discussion dinner','Chạm bàn để xem cách bố trí khách mời.¦Tap the table to arrange guests.',(m,t,b,n)=>[
+ m?n(8,i=>M(C(240+163*Math.cos(i*Math.PI/4),119+93*Math.sin(i*Math.PI/4),19,i%2?sky:sea),'drop',55*i)):'',
+ b(124,62,232,116,'Xếp khách¦Arrange guests',R(0,0,232,116,paper,57)+t(116,64,m?'8 người¦8 guests':'Bữa tối¦Dinner',ink,21)),
+ 'Chọn bữa tối nhóm nhỏ khi mục tiêu là để khách trao đổi với nhau.¦Choose a small dinner when the goal is peer discussion.']);
+draw('gtm-context',/Objectives .Next 90 Days/i,'Mục tiêu nào cho 90 ngày tới?¦What should the next 90 days achieve?','Chạm lá cờ để thêm mục tiêu cụ thể.¦Tap the flag to define a goal.',(m,t,b)=>[
+ mountain86(67,140,sky)+mountain86(149,113)+P('M201 111V16',paper)+M(t(348,183,m?'Mở 2 cửa hàng¦Open 2 stores':'Phát triển¦Grow',paper,20),'slide'),
+ b(192,10,150,95,'Đặt mục tiêu¦Set goal',M(fill86('M10 4L139 34L10 72Z',m?sea:sun),'sway')),
+ 'Ghi mục tiêu có thể kiểm tra để đội ngũ lập kế hoạch từ cùng một thông tin.¦Document a measurable objective so the team shares one plan.']);
+draw('icp-scoring',/Firmographic Fit/i,'Cửa hàng này phù hợp đến đâu?¦How closely does this store fit?','Chạm cửa hàng để so với tiêu chí mẫu.¦Tap the store to compare criteria.',(m,t,b,n)=>[
+ n(3,i=>R(216,20+i*71,234,55,inkSA)+t(307,54+i*71,['Ngành¦Industry','Quy mô¦Size','Khu vực¦Region'][i],paper)+(m?M(T(411,55+i*71,i===2?'?':'✓',i===2?sun:sea,24),'stamp',i*120):'')),
+ b(21,48,161,142,'So tiêu chí¦Assess fit',shopA(5,8,m?sea:sky)),
+ 'Ngành và quy mô phù hợp. Khu vực còn thiếu thông tin nên cần xác nhận.¦Industry and size match. The region still needs verification.']);
+draw('gtm-operations',/Operating Cadence/i,'Đặt nhịp rà soát cho cả nhóm¦Set a recurring team review','Chạm lịch để chọn ngày họp hằng tuần.¦Tap the calendar to plan weekly reviews.',(m,t,b)=>[
+ t(355,101,m?'Thứ Hai¦Monday':'Chưa hẹn¦Not set',paper,23)+(m?M(t(355,150,'Mỗi tuần¦Weekly',sea,19),'pop'):''),
+ b(20,12,236,211,'Đặt lịch¦Schedule',R(0,0,236,211,paper)+Array.from({length:28},(_,i)=>R(12+i%7*31,20+45*Math.floor(i/7),26,34,m&&!(i%7)?sea:sky,4)).join('')),
+ 'Chốt thời điểm để nhóm cùng rà tiến độ và xử lý công việc tồn đọng.¦Agree on a recurring time to review progress and blockers.']);
+draw('inbound-triage',/Exceptions and Escalation/i,'Yêu cầu nào cần chuyển gấp?¦Which request needs escalation?','Chạm thư báo lỗi để chuyển đội hỗ trợ.¦Tap the issue to route it to support.',(m,t,b,n)=>[
+ n(2,i=>envelope86(35+i*136,29,paper))+person(378,120,sea)+t(379,212,'Hỗ trợ¦Support',paper)+(m?M(P('M170 165H329',rose,5),'dash'):''),
+ b(24,111,133,107,'Báo lỗi¦Problem report',envelope86(12,21,rose)+C(100,25,20,sun)+T(100,33,'!',ink,22)),
+ 'Tách lỗi khẩn khỏi thư hỏi mua thông thường để chuyển đến đúng nhóm.¦Separate urgent issues from ordinary sales inquiries for appropriate handling.']);
+draw('social-selling',/Phase 4: Content-to-Conversation/i,'Từ bài viết đến cuộc trò chuyện¦From post to conversation','Chạm bình luận để xem câu hỏi tiếp nối.¦Tap the comment to continue the discussion.',(m,t,b)=>[
+ R(12,19,257,200,paper)+graphMA(74,28,inkSA)+(m?M(t(376,103,'“Bạn muốn xem¦“Would a chart',sea,18)+t(376,134,'biểu đồ nào?”¦example help?”',sea,18),'slide'):person(370,90,sky)),
+ b(25,134,230,72,'Bình luận¦Comment',R(0,0,230,72,sky,23)+t(115,43,'“Có ví dụ nữa không?”¦“More examples?”')),
+ 'Đọc điều người xem muốn biết và tiếp tục trao đổi về đúng chủ đề đó.¦Use the reader’s question to guide the discussion.']);
+draw('deal-desk',/Discount Authority/i,'Mức giảm này cần ai duyệt?¦Who reviews this discount?','Chạm phần trăm để thử mức khác.¦Tap the rate to try a different discount.',(m,t,b,n)=>[
+ n(2,i=>person(282+i*128,79,i===m?sea:sky)+t(282+i*128,184,i?'Quản lý¦Manager':'Người bán¦Seller',paper)+(i===m?M(check86(270+i*128,35,sea),'stamp'):'')),
+ b(15,72,170,89,'Đổi mức giảm¦Adjust discount',tagA(0,12,sun)+T(101,52,m?'15%':'5%',ink,28)),
+ 'Trong quy định mẫu, người bán có thể duyệt 5% còn 15% cần quản lý xem xét.¦This sample policy routes 5% to the seller and 15% to a manager.']);
+draw('tracking-plan',/Event Taxonomy/i,'Một thao tác nên ghi nhận là gì?¦What should this action be called?','Chạm giỏ hàng để đặt tên cho thao tác mẫu.¦Tap the cart to preview an event label.',(m,t,b)=>[
+ R(218,44,242,148,paper)+t(339,88,'Sổ sự kiện¦Event log',ink,21)+M(t(339,143,m?'Thêm vào giỏ¦Added to cart':'Trống¦Empty'),'slide'),
+ b(24,43,170,139,'Thêm món¦Add item',cart86(7,31)+(m?M(packA(56,39,sea),'drop'):T(83,77,'+',sky,28))),
+ 'Đặt tên thống nhất cho hành động trong kế hoạch đo lường. Ví dụ không theo dõi người thật.¦Use consistent action names in the plan. No real tracking occurs.']);
+draw('ai-sdr-setup',/Human-in-the-Loop/i,'AI viết nháp, ai kiểm tra?¦Who checks the AI draft?','Chạm bản nháp để đưa cho người duyệt.¦Tap the draft to request review.',(m,t,b)=>[
+ C(74,119,43,sky)+T(74,127,'AI',ink,25)+person(395,81,sea)+M(P('M120 120H354',sky),'dash')+t(240,216,m?'Chờ người duyệt¦Awaiting review':'Bản nháp¦Draft',paper),
+ b(m?263:128,57,100,123,'Chuyển duyệt¦Request review',M(page(9,12,m?sun:paper),'slide')),
+ 'Xác định rõ phần việc cần con người kiểm tra trước khi dùng nội dung do AI soạn.¦Decide what a human must review before using AI output.']);
+draw('vibe-marketing',/Visual Generation/i,'Một ý tưởng thành ảnh quảng bá¦Turn a concept into a campaign visual','Chạm bút để thử hình cho chiến dịch.¦Tap the pen to preview an image.',(m,t,b)=>[
+ t(240,33,'“Hè trên biển”¦“Summer at sea”',paper,20)+R(142,51,290,163,m?sky:paper)+(m?M(C(373,111,27,sun)+R(142,149,290,65,'#1d689d')+sail86(230,166),'drop'):''),
+ b(24,78,98,106,'Tạo hình mẫu¦Preview concept',penMA(14,17)),
+ 'Từ thông điệp đã chọn, thử hình minh họa rồi kiểm tra độ phù hợp trước khi đăng.¦Preview a visual based on the campaign message and review before posting.']);
+draw('vc-outreach',/Build the Line/i,'Kể tiến độ qua từng mốc¦Show progress over time','Chạm mốc đầu để mở các bản cập nhật.¦Tap the first milestone to reveal later updates.',(m,t,b,n)=>[
+ P('M61 119H426',sky,3)+t(74,172,'Ý tưởng¦Idea',paper)+(m?n(2,i=>M(pointMA(239+165*i,119)+t(239+165*i,172,i?'Ra mắt¦Launched':'Thử nghiệm¦Pilot',paper),'pop',140*i)):''),
+ b(38,80,73,78,'Tiến độ¦Progress',pointMA(36,39,sun)),
+ 'Gom các cột mốc có thật thành câu chuyện về tiến độ của dự án.¦Use documented milestones to tell the project’s progress story.']);
+draw('churn-prevention@alternate',/Phase 4: Champion Departure Protocol/i,'Nếu người phụ trách vừa nghỉ việc?¦When the main contact leaves','Chạm vị trí trống để xem cách bàn giao.¦Tap the empty seat to arrange a handoff.',(m,t,b,n)=>[
+ n(2,i=>person(78+321*i,90,sky))+P('M119 120H359',sky)+t(240,206,m?'Cần giới thiệu người mới¦Introduce the successor':'Thiếu đầu mối¦Missing contact',paper,20),
+ b(181,45,118,126,'Bàn giao¦Handoff',R(0,0,118,126,inkSA)+(m?M(person(59,40,sea),'drop'):T(59,76,'?',sun,35))),
+ 'Khi người phụ trách rời đi, xác định người thay thế và bàn giao mục tiêu sử dụng.¦Identify a new owner and pass along the customer’s goals.']);
+draw('review-platforms',/Responding to Reviews/i,'Phản hồi đánh giá công khai¦Reply to public reviews','Chạm đánh giá để đọc gợi ý trả lời.¦Tap the review for a reply draft.',(m,t,b)=>[
+ person(60,57,sun)+(m?M(R(62,141,400,71,sea,21)+t(261,183,'“Cảm ơn bạn. Chúng tôi sẽ kiểm tra.”¦“Thank you. We’ll check this.”'),'slide'):''),
+ b(112,11,350,114,'Xem phản hồi¦Preview reply',R(0,0,350,114,paper,15)+T(175,43,'★★★',ink,26)+t(175,85,'“Phần hướng dẫn khó đọc.”¦“The guide was hard to follow.”')),
+ 'Ghi nhận phản hồi cụ thể và đề xuất bước xử lý trước khi đăng.¦Acknowledge the specific issue and propose a next step before posting.']);
+draw('leadmagic-cli',/Check the credit balance/i,'Còn đủ lượt sử dụng không?¦Are enough credits left?','Chạm ví để so lượt còn lại với ước tính.¦Tap the wallet to check the estimate.',(m,t,b,n)=>[
+ t(345,77,'Cần 6 lượt¦Need 6 credits',paper,20)+M(t(345,145,m?'Thiếu 2 lượt¦2 short':'Chưa kiểm tra¦Unchecked',m?rose:paper,18),'pop'),
+ b(21,40,199,158,'Kiểm tra số dư¦Check balance',R(0,0,197,155,inkSA,23)+n(4,i=>coin86(41+i%2*64,43+60*Math.floor(i/2),23))+R(144,53,54,51,sun)+pin(169,78,10,ink)),
+ 'Đối chiếu số dư mẫu với dự trù trước khi làm việc. Hình này không dùng lượt thật.¦Compare a sample balance with estimated usage. No credits are spent.']);
+draw('leadmagic-mcp',/Do not infer missing facts/i,'Khi công cụ không có câu trả lời¦When a tool returns no result','Chạm kính lúp để kiểm tra ô còn trống.¦Tap the lens to inspect the blank.',(m,t,b)=>[
+ R(179,28,272,178,paper)+firmMA(198,71)+t(354,90,'Khu vực¦Region')+M(t(354,143,m?'Chưa rõ¦Unknown':'…',ink,21),'drop'),
+ b(32,44,131,143,'Kiểm tra¦Check',magnify86(50,56,m?sun:sky)),
+ 'Nếu kết quả thiếu dữ liệu, ghi rõ chưa biết thay vì suy đoán.¦Mark missing information as unknown rather than guessing.']);
+draw('re-engagement',/Phase 5: Sunset Policy/i,'Khi nào dừng gửi thư nhắc?¦When should reminders stop?','Chạm đồng hồ để thử thời gian tạm dừng.¦Tap the clock to preview a pause.',(m,t,b,n)=>[
+ n(3,i=>envelope86(15+105*i,64,m?inkSA:sky))+t(205,193,m?'Tạm ngừng liên hệ¦Pause contact':'Chưa có phản hồi¦No response yet',paper,19),
+ b(336,32,125,129,'Tạm ngừng¦Pause',timeSA(63,64,'-24 0',m?rose:paper)),
+ 'Đặt điểm dừng nếu người nhận không phản hồi. Tôn trọng yêu cầu ngừng liên hệ ngay.¦Set a stopping point for silence and honor opt-outs immediately.']);
+draw('reply-handling',/Positive.*Meeting Interest/i,'Thư nào cần chuyển sang hẹn lịch?¦Which reply needs scheduling?','Chạm thư để đọc và phân loại.¦Tap to open and classify.',(m,t,b)=>[
+ M(daySA(321,63,m?'?':'—',m?sea:sky),'drop')+(m?P('M267 121h37l-10-9',sea,4):''),
+ b(15,45,249,148,'Đọc thư¦Read reply',m?M(R(0,0,249,148,paper)+t(124,61,'“Hẹn chiều thứ Sáu¦“Could we meet',ink,20)+t(124,97,'được không?”¦Friday afternoon?”',ink,20),'slide'):envelope86(74,42,sun)),
+ 'Nhận ra mong muốn gặp mặt rồi hỏi giờ phù hợp trước khi đặt lịch.¦Recognize meeting interest and confirm a time before booking.']);
+draw('analytics-toolkit',/retention . funnel reports/i,'Bao nhiêu người quay lại?¦How many return?','Chạm nhóm người dùng để xem tuần sau.¦Tap the group to see the next week.',(m,t,b,n)=>[
+ t(240,211,m?'Tuần sau · 3 người¦Next week · 3 people':'Tuần đầu · 5 người¦Week one · 5 people',paper,21),
+ b(17,32,445,125,'Xem tuần kế¦Next week',n(5,i=>M(person(42+90*i,46,m&&i>2?inkSA:sea),'pop',80*i))),
+ 'Báo cáo giữ chân đối chiếu cùng một nhóm qua hai thời điểm.¦Retention reports compare the same group at different times.']);
+draw('hubspot-sequences',/reply rate, meeting rate/i,'Có phản hồi rồi có hẹn gặp không?¦Do replies become meetings?','Chạm lịch để tách số cuộc hẹn khỏi số thư.¦Tap the calendar to compare meetings and replies.',(m,t,b,n)=>[
+ n(3,i=>g86(20+(i%2)*123,37+88*Math.floor(i/2),envelope86(0,0,sky)))+t(146,223,'3 thư trả lời¦3 replies',paper),
+ b(284,29,169,195,'Đếm lịch¦Count meetings',daySA(26,15,m?'1':'?',sea)+t(84,180,m?'1 cuộc hẹn¦1 meeting':'Xem lịch¦View bookings',paper)),
+ 'Tách hai chỉ số trong báo cáo mẫu. Ba thư trả lời dẫn tới một cuộc hẹn.¦Distinguish replies from bookings. Three replies led to one meeting here.']);
+draw('leadmagic-toolkit',/QA Checklist/i,'Danh sách đã qua kiểm tra chưa?¦Has the sample list passed review?','Chạm phiếu kiểm để đánh dấu điểm cần rà.¦Tap the checklist to flag an issue.',(m,t,b,n)=>[
+ R(196,14,256,212,paper)+n(3,i=>R(217,42+59*i,31,31,m&&i===2?rose:sky)+(m&&i<2?check86(222,59):'')+t(344,63+i*59,['Kết nối¦Connection','Mẫu thử¦Sample','Độ đầy đủ¦Coverage'][i])),
+ b(22,51,142,135,'Rà phiếu¦Review checks',M(page(29,14,m?sea:sun),'stamp')),
+ 'Báo cáo minh họa còn thiếu kết quả. Ghi rõ hạn chế trước khi sử dụng.¦Document incomplete coverage in this illustrative review.']);
+draw('hubspot-setup',/Phase 4: Reporting/i,'Chọn số liệu theo công việc¦Pick reports by team','Chạm biểu đồ để đổi góc nhìn.¦Tap the graph to switch team views.',(m,t,b,n)=>[
+ person(62,82,sky)+t(354,90,m?'Bán hàng¦Sales':'Tiếp thị¦Marketing',paper,20)+t(354,151,m?'Tình trạng đơn¦Deal stages':'Lượt ghé trang¦Page visits',sky),
+ b(111,48,151,136,'Đổi báo cáo¦Change report',m?M(n(3,i=>R(8+45*i,15+22*i,37,110-22*i,sea)),'grow'):graphMA(7,18,inkSA)),
+ 'Lập báo cáo cho từng nhóm dựa trên câu hỏi họ cần trả lời.¦Match the report to the team’s question.']);
+draw('aeo-strategy',/Concise answers/i,'Đặt câu trả lời ở đâu?¦Where should the answer go?','Chạm dòng nổi bật để đưa lên đầu.¦Tap the answer to move it up.',(m,t,b,n)=>[
+ R(26,9,428,222,paper)+t(240,48,'Cửa hàng mở lúc nào?¦When does the shop open?',ink,20)+n(3,i=>P('M71 '+((m?150:78)+i*23)+'h'+(i===2?183:293),'#a1aabc',6)),
+ b(53,m?64:148,374,60,'Đưa câu trả lời lên đầu¦Lead with the answer',M(R(0,0,374,60,sea)+t(187,39,'Mở lúc 8 giờ sáng.¦We open at 8 am.',ink,21),'slide')),
+ 'Dùng câu hỏi thật làm tiêu đề, trả lời ngắn gọn rồi mới giải thích thêm.¦Use a question heading, answer briefly and then add detail.']);
+draw('pillar-pages',/Cluster Mapping/i,'Một bài chính dẫn tới nhiều hướng dẫn¦One guide connects related articles','Chạm sách để nối các bài cùng chủ đề.¦Tap the book to link related articles.',(m,t,b,n)=>[
+ n(3,i=>t(376,49+77*i,['Chọn hạt¦Select beans','Xay hạt¦Grind','Pha cà phê¦Brew'][i],paper,19)+(m?M(P('M165 121L300 '+(42+77*i),sky),'dash',90*i):'')),
+ b(22,42,148,149,'Nối bài¦Link articles',R(0,0,142,149,sea)+P('M18 3V146',ink,4)+t(79,81,'Cà phê¦Coffee',ink,20)),
+ 'Liên kết bài tổng quan về cà phê với từng bài chuyên sâu và ngược lại.¦Cross-link the main coffee guide and its supporting articles.']);
+draw('seo-strategy',/Phase 2: Content Architecture/i,'Người tìm kiếm cần trang nào?¦Match a search to a page','Chạm cụm tìm kiếm để đổi mục đích.¦Tap the search to switch intent.',(m,t,b)=>[
+ M(page(331,50,m?sun:sea),'slide')+t(370,189,m?'Bảng giá¦Pricing':'Hướng dẫn¦Guide',paper,19),
+ b(12,64,277,104,'Đổi truy vấn¦Switch search',R(0,12,277,79,paper,35)+t(123,58,m?'Máy xay giá bao nhiêu?¦How much is a grinder?':'Cách xay hạt?¦How to grind beans?')+pin(242,47,12,ink)+P('M250 56l10 10',ink,4)),
+ 'Lên kế hoạch nội dung theo nhu cầu tìm hiểu hoặc so giá.¦Plan content around learning or comparing prices.']);
+draw('design-system-gtm',/Brand Guardrails/i,'Nút nào lệch bộ nhận diện?¦Which button breaks the style?','Chạm nút giữa để áp dụng mẫu chuẩn.¦Tap the center button to apply the standard.',(m,t,b,n)=>[
+ n(2,i=>R(19+i*307,86,135,64,sea,31)+t(86+i*307,124,i?'Đăng ký¦Join':'Xem thêm¦More'))+(m?M(check86(229,193,sea),'stamp'):''),
+ b(172,86,135,64,'Đồng bộ kiểu¦Match style',R(0,0,135,64,m?sea:rose,m?31:3)+t(67,38,'Dùng thử¦Try')),
+ 'Kiểm tra màu sắc và hình dáng trên nhiều tài liệu rồi sửa chỗ khác chuẩn.¦Review color and shape across assets and correct inconsistent elements.']);
+draw('one-pager-builder',/Variant-Specific Templates/i,'Gói thông tin trong một trang¦Fit the essentials on one page','Chạm tập tài liệu để rút gọn.¦Tap the stack to condense it.',(m,t,b,n)=>[
+ t(344,122,m?'1 trang¦1 page':'3 tài liệu¦3 documents',paper,21),
+ b(31,10,210,218,'Tóm gọn¦Condense',m?M(R(1,2,209,212,paper)+n(4,i=>t(105,43+46*i,['Khó khăn¦Problem','Giải pháp¦Solution','Bằng chứng¦Evidence','Bước tiếp theo¦Next step'][i])),'sweep'):n(3,i=>page(22+i*42,21+i*39,[sea,sky,sun][i]))),
+ 'Giữ lại vấn đề, giải pháp, bằng chứng và một việc cụ thể người đọc có thể làm.¦Keep the problem, solution, proof and one action.']);
+draw('lead-magnets@alternate',/Phase 1: Magnet Ideation/i,'Tài liệu nào dùng được ngay?¦What can a reader use right away?','Chạm trang giấy để thử đổi định dạng.¦Tap the paper for another format.',(m,t,b,n)=>[
+ t(352,95,m?'Bảng kiểm¦Checklist':'Bài viết¦Article',paper,21)+t(352,153,'Mở cửa hàng¦Store launch',sky),
+ b(39,12,184,212,'Đổi định dạng¦Switch format',R(0,0,184,212,paper)+n(m?4:8,i=>P('M62 '+(31+i*(m?46:21))+'h99',ink,4)+(m?M(check86(18,30+i*46,inkSA),'stamp',75*i):''))),
+ 'Biến hướng dẫn dài thành bảng kiểm giúp người đọc chuẩn bị mở cửa hàng.¦Turn a launch article into a practical checklist.']);
+draw('yc-ecosystem',/YC Library/i,'Học khởi nghiệp hay tìm cộng sự?¦Learn or find a cofounder?','Chạm sách hoặc cặp người để chọn mục tiêu.¦Tap the book or partners to choose.',(m,t,b,n,choose)=>[
+ M(T(240,206,m?'YC Co-Founder Matching':'YC Library',sea,21),'slide'),
+ b(47,32,134,130,'Thư viện¦Library',page(26,16,m?paper:sun),0)+b(267,32,180,130,'Cộng sự¦Cofounder',person(47,40,m?sea:sky)+person(129,40,m?sea:sky),1),
+ ['Đọc bài viết và xem video trong thư viện của YC.¦Explore essays and videos in the YC Library.','Nếu cần người đồng sáng lập, tìm hiểu chương trình ghép cộng sự.¦Explore the cofounder matching program.',],choose]);
+draw('expansion-selling',/Expansion Triggers/i,'Khi nào nên cân nhắc nâng gói?¦When might an upgrade help?','Chạm thanh sử dụng để xem khi gần đầy.¦Tap usage to approach capacity.',(m,t,b,n)=>[
+ t(240,56,'Dung lượng đã dùng¦Storage used',paper,21)+T(240,203,m?'95%':'40%',m?sun:sea,25),
+ b(32,83,416,71,'Đổi mức sử dụng¦Change usage',R(0,0,416,71,inkSA,35)+M(R(8,8,m?380:160,55,m?sun:sea,28),'sweep')),
+ 'Gần chạm giới hạn là lúc hỏi khách về nhu cầu sắp tới trước khi đề nghị thêm dung lượng.¦Near the limit, ask about future needs before discussing more storage.']);
+draw('referral-programs',/Mechanics and Referral Flow/i,'Khi nào ghi nhận lượt giới thiệu?¦When does a referral count?','Chạm vé mời để thử lượt đăng ký.¦Tap the pass for a sample signup.',(m,t,b)=>[
+ person(64,92,sky)+person(409,92,m?sea:paper)+P('M108 121H373',sky)+t(240,212,m?'Đã đăng ký¦Registered':'Mới nhận lời mời¦Invitation received',paper,19),
+ b(154,65,171,106,'Vé giới thiệu¦Referral pass',R(0,0,171,106,sun)+C(0,53,12,ink)+C(171,53,12,ink)+M(T(85,62,m?'✓':'#164',ink,25),'stamp')),
+ 'Ví dụ chỉ ghi nhận giới thiệu khi người được mời tự đăng ký.¦This example counts a referral once the invitee chooses to sign up.']);
+draw('lead-finding',/Source Performance/i,'Nguồn nào cho nhiều công ty phù hợp hơn?¦Which source has more matches?','Chạm biểu đồ để so các nhóm mẫu.¦Tap the chart to compare sample groups.',(m,t,b,n)=>[
+ t(240,214,m?'B · 3 phù hợp¦B · 3 matches':'A · 1 phù hợp¦A · 1 match',paper,21),
+ b(36,31,405,135,'Đổi nguồn¦Compare sources',n(4,i=>M(firmMA(16+100*i,22,i<(m?3:1)?sea:inkSA),'drop',85*i))),
+ 'Đối chiếu số công ty phù hợp trong hai nguồn giả lập, mỗi nguồn có bốn công ty.¦Compare two fictional report sources with four companies each.']);
+draw('ai-prompts-toolkit',/score.*revise/i,'Đọc lại bản nháp theo tiêu chí¦Review a draft against a goal','Chạm bút để sửa điểm còn thiếu.¦Tap the pencil to fill in a missing detail.',(m,t,b)=>[
+ R(19,26,343,183,paper)+t(191,80,'Yêu cầu · Ghi rõ giờ¦Goal · Include time',ink,20)+P('M48 107H333',sky)+M(t(191,158,m?'Mở cửa lúc 9 giờ¦Doors open at 9 am':'Mở cửa buổi sáng¦Open in the morning',ink,20),'drop'),
+ b(372,67,97,117,'Sửa nháp¦Revise',penMA(12,21)),
+ 'So bản nháp với yêu cầu, sửa bằng chi tiết đã xác nhận rồi kiểm tra lại.¦Check the draft, revise with a confirmed detail and check again.']);
+draw('clay-loops-toolkit',/Cadence . Maintenance/i,'Lần kiểm tra tiếp theo là khi nào?¦When is the next review?','Chạm lịch để sang kỳ rà soát tiếp.¦Tap the calendar for the next review.',(m,t,b)=>[
+ M(P('M140 64C29 151 202 246 320 193S424 34 322 44l18 14',sky,5),'dash')+t(240,226,'Hằng tuần¦Weekly',paper),
+ b(166,39,148,140,'Sang kỳ mới¦Next review',M(daySA(14,18,m?'15':'08',sea),'slide')),
+ 'Đặt chu kỳ rà soát để phát hiện bảng dữ liệu cần cập nhật.¦Plan regular reviews to identify outdated tables.']);
+draw('outreach-sequences',/Manager approval gates/i,'Bản nháp nào cần duyệt?¦Which draft needs review?','Chạm cổng kiểm tra để chuyển cho quản lý.¦Tap the gate to request review.',(m,t,b)=>[
+ person(392,81,sky)+M(envelope86(m?247:36,82,sun),'slide')+t(245,210,m?'Chờ quản lý xem¦Awaiting review':'Chưa trình duyệt¦Not submitted',paper,20),
+ b(148,34,86,150,'Trình duyệt¦Submit for review',R(5,8,14,134,sky)+M(P(m?'M13 28L46 6':'M13 28V135',m?sea:rose,10),'stamp')),
+ 'Chuyển nội dung cần kiểm tra cho đúng người duyệt. Ví dụ không gửi tin ra ngoài.¦Route drafts for approval. No message leaves this example.']);
+draw('salesloft-cadences',/Team Configuration/i,'Ai phụ trách phần việc này?¦Who owns this task?','Chạm một thành viên để phân công.¦Tap a team member to assign the task.',(m,t,b,n,choose)=>[
+ M(page(m?306:88,16,sun),'drop'),
+ n(2,i=>b(56+i*220,124,142,110,i?'Nhóm 2¦Team 2':'Nhóm 1¦Team 1',person(70,19,i===m?sea:sky)+t(70,105,i?'Nhóm 2¦Team 2':'Nhóm 1¦Team 1',paper),i)),
+ 'Trong kế hoạch phối hợp, mỗi phần việc có người chịu trách nhiệm rõ ràng.¦Give each step a clear owner in the team plan.',choose]);
+draw('sequencing-toolkit',/Platform Selection/i,'Công cụ nào hợp với cả nhóm?¦Which tool suits the team?','Chạm kính lúp để xem từng phương án.¦Tap the lens to review each option.',(m,t,b,n)=>[
+ n(2,i=>R(33+i*222,36,192,124,i===m?sea:inkSA)+T(129+222*i,79,i?'B':'A',i===m?ink:paper,23)+t(129+222*i,126,i?'Cho cả nhóm¦Team access':'Một người¦Solo',i===m?ink:paper)),
+ b(m?304:83,135,101,99,'So công cụ¦Compare',magnify86(39,39,sun)),
+ 'So yêu cầu phối hợp với khả năng của từng công cụ trước khi chọn.¦Match team requirements against each tool’s capabilities.']);
+draw('event-analytics',/Event Governance/i,'Một thao tác, hai tên khác nhau?¦Two names for a single action?','Chạm hai nhãn để thống nhất cách gọi.¦Tap the labels to align names.',(m,t,b,n)=>[
+ cart86(24,74)+M(P('M161 105L224 65M161 105L224 167',sky),'dash'),
+ b(230,34,231,175,'Đồng bộ tên¦Align names',n(2,i=>M(R(0,i*102,231,63,m?sea:paper)+t(115,38+i*102,i&&!m?'Cho vào giỏ¦Put in basket':'Thêm vào giỏ¦Add to cart',ink,18),'slide',i*90))),
+ 'Thống nhất tên cho cùng một thao tác để báo cáo không chia thành hai nhóm.¦A shared label prevents reports from splitting a single event into two categories.']);
+draw('api-enrichment',/Source Priority and Freshness/i,'Dữ liệu nào còn mới?¦Which record is fresher?','Chạm ngày cập nhật để so hai nguồn.¦Tap the dates to compare sources.',(m,t,b,n)=>[
+ t(240,207,m?'Bản mới hơn · Ngày 21¦Newer record · Day 21':'Hai lần cập nhật¦Two updates',paper,20),
+ b(37,17,402,155,'So ngày¦Compare dates',n(2,i=>M(daySA(32+i*220,21,i?'21':'02',i&&m?sea:sky),'drop',110*i))+(m?check86(330,59):'')),
+ 'So ngày cập nhật trong cùng tháng và kiểm tra độ tin cậy của nguồn trước khi chọn.¦Compare dates within one month and verify source reliability before choosing.']);
+draw('n8n-automation',/Workflow Design/i,'Phiếu thiếu số lượng sẽ đi đâu?¦What happens if quantity is missing?','Chạm phiếu để thử nhánh kiểm tra.¦Tap the form to test the review path.',(m,t,b,n)=>[
+ n(2,i=>P('M157 118L295 '+(63+i*112),i===m?sea:inkSA,5)+t(372,70+i*112,i?'Kiểm tra lại¦Review':'Đủ dữ liệu¦Complete',i===m?sea:paper,18)),
+ b(16,40,144,162,'Đổi phiếu¦Switch form',R(0,0,144,162,paper)+t(72,55,'Số lượng¦Quantity')+T(72,118,m?'?':'4',ink,32)),
+ 'Trong sơ đồ mẫu, phiếu thiếu thông tin được tách ra cho người kiểm tra.¦Route incomplete sample forms to a human for review.']);
+draw('pseo-strategy',/Phase 5: Quality . Safety/i,'Trang nào còn thiếu nội dung riêng?¦Which page lacks unique content?','Chạm xấp trang để kiểm tra chất lượng.¦Tap the pages to check quality.',(m,t,b,n)=>[
+ t(240,208,m?'Trang trống cần bổ sung¦Fill the empty page':'Ba trang cùng bố cục¦Three similar layouts',paper,19),
+ b(31,21,416,149,'Rà trang¦Review pages',n(3,i=>M(i===1?R(168,21,80,100,m?rose:paper):page(24+144*i,21,m?sea:paper),'drop',120*i))),
+ 'Mỗi trang cần giá trị riêng cho người đọc. Giữ lại trang thiếu nội dung để sửa trước khi đăng.¦Hold back pages that lack distinct value for readers.']);
+draw('battlecard-builder',/Fact.*Impact.*Act/i,'Từ khác biệt đến câu hỏi cho khách¦Turn a difference into a buyer question','Chạm điểm khác nhau để thấy tác động.¦Tap the difference to see its effect.',(m,t,b,n)=>[
+ M(t(240,203,m?'Bạn cần mấy người dùng?¦How many users do you need?':'So giới hạn số chỗ¦Compare seat limits',paper,20),'drop'),
+ b(31,24,421,138,'So chỗ¦Compare seats',n(2,i=>R(8+213*i,1,191,135,i&&m?sea:sky)+T(103+i*213,44,i?'B':'A',ink,20)+n(i?3:1,j=>C(103+213*i+(j-i)*43,91,18,ink)))),
+ 'Bản so sánh mẫu nêu số chỗ, rồi dùng khác biệt này để kiểm tra nhu cầu thực.¦Use the sample seat limits to ask about actual team needs.']);
+draw('case-study-builder',/Approval and Distribution/i,'Khách đã duyệt câu chuyện chưa?¦Has the customer approved the story?','Chạm bản thảo để thử bước xác nhận.¦Tap the draft to preview approval.',(m,t,b)=>[
+ person(356,84,m?sea:sky)+t(355,195,m?'Đã đồng ý¦Approved':'Chờ duyệt¦Pending',paper,18),
+ b(37,22,182,202,'Xác nhận¦Confirm',R(0,0,182,202,paper)+graphMA(22,6,inkSA)+P('M29 120H153M29 140H103',ink)+(m?M(check86(113,171,inkSA),'stamp'):'')),
+ 'Trình bày vấn đề, giải pháp và kết quả có căn cứ rồi xin khách xác nhận trước khi chia sẻ.¦Document the problem, solution and verified outcomes. Seek approval before sharing.']);
+
+// Illustrated examples for the LeadMagic guide.
+const demoMB=(k,r,h,a,desc,picture)=>draw(k,r,h,a,(m,t,b,n)=>{
+ const tap=(x,y,w,h,svg)=>b(x,y,w,h,a,svg);
+ return [...picture(m,t,tap,n),desc.split('|')];
+}),
+boardMB=(x,y,w,h,c=paper)=>R(x,y,w,h,c)+P('M'+(x+w/2)+' '+(y+h)+'v29m-30 0h60',sky,6),
+stampMB=(x,y)=>M(C(x,y,24,sea)+check86(x-11,y),'stamp'),
+pathMB=d=>M(P(d,sea,4),'dash'),
+bubbleMB=(x,y,w,c)=>R(x,y,w,58,c,22)+P('M'+(x+40)+' '+(y+52)+'l-11 11',c,9),
+faceMB=(x,y,happy)=>C(x,y,36,happy?sea:sun)+C(x-12,y-7,4,ink)+C(x+12,y-7,4,ink)+P('M'+(x-13)+' '+(y+13)+'q13 '+(happy?13:-12)+' 26 0',ink),
+bellMB=(x,y,c)=>g86(x,y,fill86('M-42 25Q-31 15-31-7C-31-51 31-51 31-7Q31 15 42 25Z',c)+C(0,35,8,c));
+demoMB('pitch-deck-builder',/Persona Customization/i,'Cùng một bài, hai nhóm người nghe¦One deck, two audiences','Chạm khán giả để đổi trọng tâm.¦Tap the audience to refocus.','Người dùng muốn biết việc nào dễ hơn.¦Users ask what gets easier.|Người quản lý cần thấy kết quả đo được.¦Managers need measurable outcomes.',(m,t,b,n)=>[
+ boardMB(24,33,263,131)+M(t(156,86,m?'Mỗi đơn hàng¦Per order':'Đặt hàng¦Ordering',ink,21)+t(156,130,m?'10 → 5 phút¦10 → 5 min':'Một lần chạm¦One tap',ink,24),'slide'),
+ b(300,42,169,146,n(m?1:2,i=>person(m?84:47+i*75,28,i?sun:sky))+t(84,125,m?'Quản lý¦Manager':'Người dùng¦Users',paper))]);
+demoMB('building-saas',/Overbuilding before validation/i,'Thử ý tưởng trước khi mở rộng¦Validate before expanding','Chạm bản thử để nghe phản hồi.¦Tap the prototype for feedback.','Bắt đầu với một việc khách cần.¦Start with one customer need.|Thử xem khách có muốn trả tiền trước khi mở rộng.¦Check willingness to pay before expanding.',(m,t,b)=>[
+ person(386,108,sky)+M(bubbleMB(188,25,271,paper)+t(323,62,m?'Tôi muốn mua bản này.¦I’d pay for this.':'Có bản dùng thử không?¦Can I try it?'),'drop'),
+ b(26,68,137,150,R(4,2,129,146,sea)+R(15,16,107,91,ink)+play97(68,61,27)+t(68,132,'Bản thử¦Trial'))]);
+demoMB('founder-brand',/Posting company content only/i,'Người sáng lập kể gì ngoài tin ra mắt?¦What can a founder share beyond launch news?','Chạm tác giả để kể chuyện cá nhân.¦Tap the author for a personal angle.','Tin công ty giới thiệu tính năng.¦Company news announces a feature.|Người sáng lập chia sẻ bài học khi làm ra nó.¦The founder shares a lesson from building it.',(m,t,b)=>[
+ R(18,36,443,168,paper)+M(t(297,97,m?'Tôi đã học gì khi¦What I learned while':'Vừa ra mắt¦Just launched',ink,21)+t(297,137,m?'sửa nút đặt hàng?¦fixing checkout':'nút đặt hàng mới¦a new order button',ink,21),'drop'),
+ b(36,70,97,102,m?person(47,26,sky):home86(16,37,sea))]);
+demoMB('founder-sales',/First Meeting.*Discovery/i,'Hỏi trước khi giới thiệu sản phẩm¦Ask before demonstrating','Chạm người mua để nghe nhu cầu.¦Tap the buyer to hear their need.','Người sáng lập hỏi điều gì đang mất thời gian.¦The founder asks what takes time.|Từ câu trả lời, chọn đúng phần cần trình diễn.¦Use the answer to focus the demo.',(m,t,b)=>[
+ person(66,128,sea)+bubbleMB(25,30,302,paper)+t(176,66,'Việc nào tốn thời gian?¦What slows you down?',ink,20)+(m?M(bubbleMB(122,109,217,sun)+t(230,145,'Nhập đơn bằng tay¦Typing orders'),'slide'):''),
+ b(354,87,104,128,person(53,36,sky))]);
+demoMB('saas-outcomes',/Name Your End Goal/i,'Đích đến của công ty là gì?¦What is the company aiming for?','Chạm ngã rẽ để đổi mục tiêu.¦Tap the fork to switch goals.','Một hướng ưu tiên đội nhỏ tự chủ.¦One route prioritizes a small independent team.|Một hướng ưu tiên mở rộng quy mô. Mỗi hướng có đánh đổi.¦Another prioritizes scale. Each has tradeoffs.',(m,t,b,n)=>[
+ P('M64 120L265 53M64 120L265 179',sky)+n(4,i=>person(286+i*53,161,m?sea:sky))+person(356,37,m?sky:sea)+pathMB(m?'M64 120L265 179':'M64 120L265 53'),
+ b(22,80,89,83,C(44,41,39,sun)+T(44,51,m?'↘':'↗',ink,30))]);
+demoMB('customer-marketing',/Case Study Engine/i,'Từ lời khen đến câu chuyện khách hàng¦From praise to a customer story','Chạm lời khen để thêm bằng chứng.¦Tap the praise for supporting evidence.','Xin phép khách trước khi chia sẻ trải nghiệm.¦Ask before sharing a customer story.|Ví dụ kể rõ lúc đầu mất 10 phút, sau còn 5 phút.¦The example documents a drop from ten to five minutes.',(m,t,b)=>[
+ R(251,14,210,212,paper)+t(356,56,'Kết quả mẫu¦Sample result',ink,20)+(m?M(R(281,88,153,37,sky)+R(281,144,76,37,sea)+t(353,113,'10 phút¦10 min')+t(319,169,'5 phút¦5 min'),'grow'):T(353,142,'?',ink,42)),
+ b(13,69,215,86,bubbleMB(0,0,215,sun)+t(107,36,'Nhanh hơn nhiều!¦Much faster!',ink,19))]);
+demoMB('revops-tech-stack',/Consolidation Analysis/i,'Hai công cụ có làm trùng việc?¦Do two tools overlap?','Chạm vùng giao nhau để xem chức năng trùng.¦Tap the overlap for a shared feature.','Liệt kê chức năng trước khi gộp.¦List functions before consolidation.|Cả hai gửi thư nhưng chỉ một công cụ quản lý lịch.¦Both send mail. Only one manages calendars.',(m,t,b)=>[
+ C(165,116,110,'#345b83')+C(312,116,110,'#326861ad')+t(117,117,'Lịch¦Calendar',paper)+t(355,117,'Báo cáo¦Reports',paper),
+ b(187,72,104,88,m?M(envelope86(4,11,sun),'pop'):T(52,53,'?',paper,30))]);
+demoMB('content-marketing',/Content Audit and Gap Analysis/i,'Thư viện đang thiếu bài nào?¦What content is missing?','Chạm khoảng trống trên kệ để bổ sung.¦Tap the gap to fill it.','Đã có giới thiệu và bảng giá.¦An overview and price list exist.|Thêm hướng dẫn lựa chọn cho khách đang cân nhắc.¦Add a guide to help customers decide.',(m,t,b,n)=>[
+ R(22,176,436,14,sun)+n(2,i=>R(39+268*i,40,131,135,i?sea:sky)+t(104+268*i,115,i?'Bảng giá¦Pricing':'Giới thiệu¦Overview')),
+ b(178,33,124,143,m?M(R(0,0,124,142,paper)+t(62,81,'Cách chọn¦Guide'),'drop'):T(62,89,'+',paper,41))]);
+demoMB('lifecycle-drips',/Trigger: welcome email/i,'Khi nào gửi thư chào mừng?¦When to send a welcome?','Chạm dấu đăng ký để xem thư phù hợp.¦Tap sign-up to preview a welcome.','Khách mới xem trang, chưa chọn nhận thư.¦A visit alone does not opt anyone in.|Sau khi đồng ý đăng ký, khách có thể nhận thư hướng dẫn.¦After opting in, the visitor can receive a guide.',(m,t,b)=>[
+ R(23,34,193,173,paper)+person(119,68,sky)+(m?M(envelope86(309,78,sea)+t(356,180,'Chào mừng¦Welcome',paper,19),'slide'):''),
+ b(37,137,165,53,R(0,0,165,53,m?sea:sun)+t(82,33,m?'Đã đăng ký¦Subscribed':'Đăng ký¦Subscribe'))]);
+demoMB('co-marketing',/Joint webinar/i,'Hai đối tác cùng lên sóng¦Two partners share a stage','Chạm màn hình để cùng trình bày.¦Tap the screen to co-present.','Mỗi bên góp một góc nhìn.¦Each partner contributes a perspective.|Cùng kể một câu chuyện liên quan đến cả hai sản phẩm.¦Tell one story involving both products.',(m,t,b,n)=>[
+ n(2,i=>m?'':person(47+i*382,88,i?sky:sun)),
+ b(102,23,275,190,boardMB(0,0,275,148)+(m?M(person(77,43,sun)+person(197,43,sky),'drop'):play97(138,73,34)))]);
+
+demoMB('email-finding',/Phase 4: Verification/i,'Địa chỉ nào còn chờ xác nhận?¦Which email still needs review?','Chạm phong bì để rà trạng thái.¦Tap the envelope to review status.','Hai mục mẫu được kiểm tra riêng.¦Two sample records have separate checks.|Để riêng địa chỉ chưa xác nhận. Hình này không gửi thư.¦Hold unconfirmed entries. No email is sent.',(m,t,b,n)=>[
+ n(2,i=>T(132+223*i,197,m?(i?'?':'✓'):'…',m&&i?sun:sea,29)),
+ b(38,25,406,116,n(2,i=>M(envelope86(44+i*223,27,m?i?sun:sea:paper),'drop',i*100)))]);
+demoMB('list-building',/List Quality Scorecard/i,'Danh sách có dòng trùng không?¦Any duplicate rows?','Chạm danh sách để rà lại.¦Tap the list to review it.','Ba dòng mẫu chứa hai cửa hàng khác nhau.¦Three rows contain two different stores.|Đánh dấu bản lặp trước khi dùng danh sách.¦Flag the repeated entry before use.',(m,t,b,n)=>[
+ M(t(374,125,m?'Trùng mã 01¦Repeat 01':'3 dòng¦3 rows',m?rose:sky,19),'pop'),
+ b(28,18,246,200,n(3,i=>R(0,4+66*i,246,58,m&&i===2?rose:paper)+T(122,41+66*i,['01 · Mây','02 · Nắng','01 · Mây'][i])))]);
+demoMB('demo-scripts',/Reverse Demo/i,'Ai sẽ điều khiển buổi dùng thử?¦Who drives the demo?','Chạm con trỏ để trao quyền cho khách.¦Tap the pointer to hand over.', 'Người hướng dẫn giới thiệu thao tác.¦The host introduces the task.|Khách làm thử để phát hiện chỗ khó hiểu.¦Hands-on practice reveals confusing steps.',(m,t,b,n)=>[
+ n(2,i=>person(88+i*303,63,i===m?sea:sky)+t(88+i*303,166,i?'Khách¦Buyer':'Hướng dẫn¦Host',paper))+boardMB(166,29,147,105),
+ b(m?245:159,60,80,89,M(fill86('M7 6L18 73L37 56L61 78L72 66L50 43L72 37Z',m?sea:ink),'slide'))]);
+demoMB('meeting-prep',/Question Bank.*Discovery Calls/i,'Mang câu hỏi nào tới cuộc họp?¦Which question to bring?','Chạm sổ để mở phần chưa biết.¦Tap the notebook for an open question.','Ghi trước điều đã biết về công việc của khách.¦List what is known before meeting.|Đặt câu hỏi về tác động còn chưa rõ.¦Ask about the unknown impact.',(m,t,b)=>[
+ C(92,112,57,sun)+P('M92 70v42L63 92',ink,5),
+ b(176,13,284,207,R(0,0,284,207,paper)+t(143,51,'Giao hàng chậm¦Late deliveries',ink,21)+P('M19 76H262',sky)+M(t(141,143,m?'Ảnh hưởng đến ai?¦Who is affected?':'?',ink,20),'drop'))]);
+demoMB('instantly-sequences',/Unified Inbox/i,'Gom phản hồi về một hộp thư¦One inbox for replies','Chạm khay thư để gom phản hồi.¦Tap the tray to collect replies.','Mỗi hộp thư mẫu có một phản hồi.¦Each sample inbox has a reply.|Xem cùng một chỗ trước khi phân loại.¦Review in one place before sorting.',(m,t,b,n)=>[
+ n(3,i=>T(94+i*146,35,'ABC'[i],paper,20)+(m?'':envelope86(46+i*146,54,[sky,sun,sea][i]))),
+ b(60,60,360,161,P('M7 73L42 144H318L353 73',sky,9)+(m?n(3,i=>M(envelope86(34+i*96,67,[sky,sun,sea][i]),'drop',i*90)):t(180,136,'Gom thư¦Collect',paper)))]);
+demoMB('smartlead-workflows',/AI Reply Categorization/i,'Khách muốn dừng nhận thư¦A request to stop email','Chạm phản hồi để phân loại.¦Tap the reply to classify it.','Đọc đúng yêu cầu trong phản hồi mẫu.¦Read the sample request carefully.|Đánh dấu ngừng nhận thư và dừng liên hệ.¦Record the opt-out and end contact.',(m,t,b)=>[
+ envelope86(102,125,paper)+(m?M(P('M100 119l100 72',rose,8)+t(328,164,'Dừng gửi¦Stop sending',rose,22),'sweep'):''),
+ b(42,17,390,87,bubbleMB(0,0,390,sun)+t(195,36,'Vui lòng xóa tôi khỏi danh sách.¦Please remove me from this list.',ink,19))]);
+demoMB('paid-advertising',/Phase 5: Measurement/i,'Quảng cáo nào mang về nhiều đơn?¦Which ad brings more orders?','Chạm biểu đồ để đổi từ lượt bấm sang đơn.¦Tap the chart to compare orders instead of clicks.','Mẫu A có nhiều lượt bấm hơn.¦Ad A gets more clicks.|Mẫu B có nhiều đơn hơn với cùng mức chi giả định.¦Ad B has more orders at equal sample spend.',(m,t,b,n)=>[
+ t(240,39,m?'Đơn hàng¦Orders':'Lượt bấm¦Clicks',paper,22),
+ b(28,52,424,167,n(2,i=>M(R(0,7+i*80,i===m?300:150,62,i?sea:sky)+T(34,48+i*80,'AB'[i],ink,22)+T(354,48+i*80,(m?[4,8]:[120,60])[i],paper,24),'grow',i*120)))]);
+demoMB('proactive-alerts',/Alert Fatigue Prevention/i,'Mười lần báo cùng một việc?¦Ten alerts for one issue?','Chạm chuông để gom tin trùng.¦Tap a bell to group repeats.','Nhiều cảnh báo giống nhau dễ che lấp việc quan trọng.¦Repeated alerts can obscure other issues.|Gom cùng sự kiện vào một thông báo kèm số lần.¦Group one event with its count.',(m,t,b,n)=>[
+ t(240,222,m?'1 sự kiện · 10 lần¦1 event · 10 times':'10 thông báo¦10 alerts',paper,20),
+ b(20,6,440,185,m?M(bellMB(218,91,sun)+C(264,57,24,rose)+T(264,63,'10'),'stamp'):n(10,i=>bellMB(44+88*(i%5),46+88*Math.floor(i/5),sky)))]);
+demoMB('clay-automation',/Credit caps per row/i,'Mỗi dòng được dùng bao nhiêu lượt?¦How many credits per row?','Chạm đồng xu để thử vượt hạn mức.¦Tap the coin to test the cap.','Ví dụ đặt giới hạn năm lượt mỗi dòng.¦The sample cap is five per row.|Lượt thứ sáu nằm ngoài hạn mức, cần xem xét riêng.¦The sixth credit exceeds the cap and needs review.',(m,t,b,n)=>[
+ n(5,i=>coin86(44+i*64,112,26))+P('M351 43V180',rose,5)+t(188,193,'Đã dùng 5¦5 used',paper,20),
+ b(368,59,96,107,coin86(49,54,29)+(m?M(P('M16 21l64 65',rose,8),'sweep'):''))]);
+demoMB('crm-integration',/Define Source-of-Truth Rules/i,'Hai nơi ghi khác nhau, tin vào đâu?¦Which record takes priority?','Chạm sổ chính để đối chiếu.¦Tap the source record to compare.','Hai hệ thống lưu hai trạng thái khác nhau.¦Two systems hold conflicting values.|Lấy dữ liệu từ sổ được chọn làm nguồn chính.¦Use the designated source for this field.',(m,t,b)=>[
+ R(283,45,176,151,paper)+t(371,85,'Bản sao¦Copy')+M(t(371,143,m?'Đã giao¦Delivered':'Đang giao¦In transit',ink,20),'pop')+pathMB('M201 121H267l-10-8'),
+ b(19,43,176,152,R(0,0,176,152,sea)+t(88,42,'Sổ chính¦Master')+t(88,99,'Đã giao¦Delivered',ink,20))]);
+demoMB('ai-video-creation',/Workflow 5: Podcast/i,'Chọn đoạn hay từ cuộc trò chuyện dài¦Clip a podcast highlight','Chạm sóng âm giữa bản thu.¦Tap the middle waveform.','Tìm một đoạn có ý trọn vẹn.¦Find a self-contained moment.|Xem lại đoạn ngắn và phụ đề trước khi chia sẻ.¦Review the clip and captions before sharing.',(m,t,b,n)=>[
+ m?phone86(192,32):n(2,i=>wave86(23+306*i,123,sky)),
+ b(m?207:161,64,m?66:158,117,m?M(play97(33,39,24)+P('M7 85h52m-45 11h38',paper,4),'drop'):wave86(13,59,sun))]);
+demoMB('landing-page-copy',/Section 1: Hero/i,'Dòng đầu đã nêu lợi ích chưa?¦Does the headline convey a benefit?','Chạm tiêu đề để viết rõ hơn.¦Tap the headline to clarify it.','Lời giới thiệu chung chung chưa cho thấy công dụng.¦A vague opening hides the purpose.|Mô tả đúng việc người đọc muốn làm.¦Name the task the reader wants to do.',(m,t,b)=>[
+ R(20,18,440,202,paper)+R(20,18,440,31,sky)+C(45,33,6,ink)+R(160,145,160,49,ink)+t(240,176,'Thử đặt bàn¦Try booking',paper),
+ b(33,60,413,73,M(t(206,44,m?'Đặt bàn ngay trên điện thoại¦Book a table on your phone':'Giải pháp thông minh¦A smart solution',ink,23),'slide'))]);
+demoMB('conference-strategy',/Event Selection Matrix/i,'Hội nghị nào phù hợp với nhóm khách bạn cần gặp?¦Which event has the right audience?','Chạm khán phòng để so người tham dự.¦Tap the seats to compare audiences.','Hai buổi có cùng quy mô mẫu.¦Both events have the same sample size.|Màu xanh lá là nhóm phù hợp. Còn cần so chi phí và mục tiêu.¦Green shows audience fit. Check cost and goals too.',(m,t,b,n)=>[
+ n(2,i=>T(124+224*i,38,'AB'[i],paper,22)),
+ b(14,54,450,173,n(2,i=>n(6,j=>M(person(35+78*(j%3)+224*i,17+86*Math.floor(j/3),m&&j<(i?5:2)?sea:sky),'pop',65*j))))]);
+demoMB('gtm-recruiting',/Define the Search/i,'Đã rõ vị trí cần tuyển chưa?¦Is the role defined?','Chạm hồ sơ để mở bản mô tả.¦Tap the folder for a role brief.','Làm rõ công việc trước khi tìm người.¦Define the work before recruiting.|Ghi lại vai trò và phạm vi để nhóm thống nhất.¦Align the team on role and scope.',(m,t,b)=>[
+ m?M(R(209,26,252,187,paper)+t(335,87,'Hỗ trợ khách hàng¦Customer support',ink,20)+P('M231 112h202',sky)+t(335,158,'Phụ trách ca tối¦Evening shift'),'slide'):T(335,140,'?',sky,53),
+ b(25,66,147,109,folder86(3,3,sun))]);
+demoMB('hiring-by-role',/Same questions, same scorecard/i,'Cùng một vị trí, cùng bộ câu hỏi¦Same role, same questions','Chạm tờ câu hỏi để đối chiếu hai buổi.¦Tap the sheet to compare sessions.','Chuẩn bị cùng tiêu chí cho một vị trí.¦Define common criteria for one role.|Hai buổi dùng chung bộ câu hỏi và thang đánh giá.¦Both sessions use the same questions and rubric.',(m,t,b,n)=>[
+ n(2,i=>T(68+i*344,58,i?'02':'01',paper,21)+(m?M(page(28+i*344,78,sea),'slide',i*150):'')),
+ b(180,34,120,168,page(19,23,sun)+t(59,155,'Câu hỏi¦Questions',paper))]);
+demoMB('linkedin-algorithm',/Diagnose Before Changing/i,'Bài chữ hay bài ảnh có nhiều lượt xem hơn?¦Which post format holds attention?','Chạm các cột để tách theo định dạng.¦Tap bars to reveal formats.','Nhìn lại kết quả bài đăng trong cùng thời gian.¦Review posts over the same period.|Tách bài chữ và ảnh để tìm điểm khác biệt cần thử lại.¦Separate text and images for further testing.',(m,t,b,n)=>[
+ t(240,214,m?'Chữ và ảnh xen kẽ¦Text and image posts':'Lượt xem mẫu¦Example views',paper,20),
+ b(14,10,452,171,n(6,i=>M(R(7+i*74,i%2?9:79,64,i%2?155:85,m&&i%2?sea:sky)+T(39+i*74,142,m?i%2?'▣':'Aa':i+1,ink,20),'grow',i*65)))]);
+demoMB('churn-prediction',/Login frequency declining/i,'Khách có quay lại ít hơn trước?¦Are customers returning less?','Chạm lịch để xem tháng tiếp.¦Tap the calendar for next month.','Ngày xanh minh họa lần dùng sản phẩm.¦Green marks example usage days.|Tần suất giảm gợi ý nên tìm hiểu, chưa đủ kết luận khách sẽ rời đi.¦A decline warrants a check-in. Churn remains uncertain.',(m,t,b,n)=>[
+ M(t(362,110,m?'1 lần¦1 visit':'4 lần¦4 visits',m?sun:sea,29)+t(362,148,'trong 4 tuần¦in four weeks',paper),'pop'),
+ b(19,25,250,191,n(28,i=>R(i%7*35,Math.floor(i/7)*47,31,41,i%7===3&&(!m||i<7)?sea:'#36526d')))]);
+demoMB('sending-platforms',/Migration Plan/i,'Chuyển hộp thư có thiếu mục nào?¦Is anything missing after migration?','Chạm hộp thư cũ để so danh sách.¦Tap the old inbox to reconcile.','Lập danh sách trước khi chuyển nền tảng.¦List items before switching platforms.|Đối chiếu số mục trong ví dụ trước khi dùng hộp thư mới.¦Compare sample totals before using the new inbox.',(m,t,b,n)=>[
+ t(92,199,'Hộp cũ¦Old inbox',paper)+t(381,199,'Hộp mới¦New inbox',paper)+pathMB('M180 111h102l-13-8')+(m?n(3,i=>M(envelope86(331,38+i*32,sea),'slide',i*90)):P('M319 133v28h118v-28',sky,6)),
+ b(26,28,132,148,n(3,i=>envelope86(17,9+i*32,sky)))]);
+demoMB('signal-scoring',/Apply the weight/i,'Tín hiệu nào được tính nhiều điểm hơn?¦Which signal carries more weight?','Chạm lịch hẹn để cộng điểm mẫu.¦Tap the meeting for sample points.','Một yêu cầu tài liệu được tính 5 điểm trong ví dụ.¦A guide request adds five sample points.|Thêm lịch hẹn được 15 điểm nữa. Trọng số cần dựa trên kết quả thực tế.¦A meeting adds 15. Weights need evidence.',(m,t,b)=>[
+ page(30,49)+T(72,187,'+5',sky,23)+M(C(389,113,59,sea)+T(389,124,m?20:5,ink,34),'grow'),
+ b(154,41,128,156,R(2,7,124,104,m?sea:sun)+R(2,7,124,34,paper)+check86(52,76)+T(65,147,'+15',paper,23))]);
+demoMB('1p-tagging-pixels',/Phase 4: Consent Management/i,'Ai quyết định việc đo lượt xem?¦Who chooses whether to allow analytics?','Chạm công tắc trong hình.¦Tap the illustrated switch.','Đo lường tùy chọn đang tắt trong ví dụ.¦Optional analytics start off in this illustration.|Đổi lựa chọn chỉ làm đổi hình minh họa. Không có dữ liệu nào được thu.¦Only this drawing changes. No data is collected here.',(m,t,b,n)=>[
+ t(234,45,'Cho phép đo lượt xem?¦Allow analytics?',paper,22)+n(3,i=>M(R(310+i*44,m?147-i*41:170,34,m?34+41*i:11,m?sea:sky),'grow')),
+ b(31,81,204,119,R(0,0,204,75,m?sea:sky,37)+M(C(m?166:38,37,31,ink),'pop')+t(102,110,m?'Bật¦On':'Tắt¦Off',paper,19))]);
+demoMB('salesforce-setup',/Phase 2: Opportunity Pipeline/i,'Cơ hội bán hàng đang ở bước nào?¦Where is this deal?','Chạm hồ sơ để chuyển bước.¦Tap the record to advance.','Đang tìm hiểu vấn đề của khách.¦Explore the customer’s needs.|Khi đã rõ nhu cầu, chuyển hồ sơ sang bước trình diễn.¦Once needs are clear, move to a demo.',(m,t,b,n)=>[
+ n(2,i=>R(18+i*231,18,210,205,i===m?'#245461':'#334764')+t(123+i*231,58,i?'Trình diễn¦Demo':'Tìm hiểu¦Discovery',paper,20)),
+ b(58+m*231,77,127,129,M(page(24,10,sun),'slide'))]);
+demoMB('graphic-design-gtm',/Wrong dimensions/i,'Đổi khung ảnh có mất chi tiết?¦What gets cropped?','Chạm ảnh ngang để thử khung dọc.¦Tap the landscape image to try portrait.', 'Hai chủ thể ở hai cạnh của ảnh ngang.¦The wide image places subjects near each edge.|Đổi khung dọc cần sắp lại để vẫn thấy đủ cả hai.¦Rearrange the portrait to keep both visible.',(m,t,b)=>[
+ t(240,226,m?'Đã xếp lại¦Rearranged':'Ảnh ngang¦Landscape',sky,19),
+ b(m?170:48,9,m?140:384,184,R(0,0,m?140:384,184,'#275176')+M(sun86(m?83:304,46)+mountain86(m?13:26,94),'drop'))]);
+demoMB('webinar-strategy',/30 mins content/i,'Chừa bao nhiêu phút cho hỏi đáp?¦How much time for questions?','Chạm mặt đồng hồ để chia thời lượng.¦Tap the clock to split the session.','Ví dụ hội thảo dài 45 phút.¦A sample webinar runs 45 minutes.|Dành 30 phút trình bày và 15 phút trả lời.¦Allocate 30 minutes for content and 15 for questions.',(m,t,b)=>[
+ t(340,101,m?'30 phút trình bày¦30 min presentation':'45 phút¦45 min',sky,20)+(m?M(t(339,154,'15 phút hỏi đáp¦15 min questions',sun,20),'slide'):''),
+ b(18,25,189,189,C(94,94,89,sky)+(m?M(fill86('M94 94V5A89 89 0 0 1 171 139Z',sun),'grow'):'')+C(94,94,46,ink)+T(94,103,'45',paper,27))]);
+demoMB('buyer-psychology',/Apply the Transparency Effect/i,'Điều gì cần biết trước khi chọn?¦What should a buyer know upfront?','Chạm tấm rèm để thấy giới hạn.¦Tap the curtain for limitations.','Một ưu điểm chưa đủ để quyết định.¦A benefit is only part of the picture.|Nêu rõ giới hạn để người mua tự đánh giá.¦Show limitations so buyers can decide.',(m,t,b,n)=>[
+ R(24,32,433,179,paper)+t(239,87,'Giao tận nhà¦Home delivery',ink,24),
+ b(37,113,405,87,m?M(t(202,49,'Chỉ trong nội thành¦City limits only',ink,21),'drop'):n(9,i=>R(45*i,0,45,84,i%2?rose:'#c45e69',5)))]);
+demoMB('using-gtm-skills',/Route by deliverable/i,'Muốn làm gì thì chọn công cụ đó¦Pick a tool by the result','Chạm tài liệu để đổi mục tiêu.¦Tap the document to change goals.','Tóm tắt công ty cần thông tin nền.¦A company brief needs shared context.|Xác định khách hàng phù hợp cần tiêu chí phân nhóm.¦Targeting work needs segment criteria.',(m,t,b,n)=>[
+ pathMB('M180 127H270l-8-7')+(m?n(2,i=>person(324+74*i,92,i?sky:sea)):home86(328,114)),
+ b(11,40,165,158,page(42,3,m?sea:sun)+t(82,143,m?'Nhóm khách¦Customers':'Công ty¦Company',paper,19))]);
+demoMB('events-planning',/Event Format Selection/i,'Hội thảo hay bàn tròn?¦Webinar or roundtable?','Chạm sân khấu để đổi hình thức.¦Tap the venue to switch formats.','Hội thảo trực tuyến phù hợp chia sẻ kiến thức rộng.¦A webinar can teach a broad audience.|Bàn tròn phù hợp nhóm nhỏ muốn trao đổi sâu.¦A small table supports closer discussion.',(m,t,b,n)=>[
+ t(240,223,m?'Nhóm nhỏ¦Small group':'Trực tuyến¦Online',paper,20),
+ b(36,6,404,191,m?M(C(202,99,76,sun)+n(4,i=>C(202+108*Math.cos(i*Math.PI/2),97+82*Math.sin(i*Math.PI/2),15,sea)),'pop'):boardMB(67,12,270,139)+person(202,62,ink))]);
+demoMB('exiting-company',/Due Diligence Package/i,'Tài liệu bàn giao đã đủ chưa?¦Are handover records complete?','Chạm thư mục để xem mục còn thiếu.¦Tap the folder for missing records.','Kiểm kê hồ sơ công ty trước khi bàn giao.¦Inventory company records before handover.|Trong bộ mẫu vẫn thiếu sơ đồ hệ thống.¦The example is missing a system diagram.',(m,t,b,n)=>[
+ m?n(3,i=>M(R(201,16+i*73,263,65,i===2?rose:paper)+t(333,55+i*73,['Báo cáo · ✓¦Reports · ✓','Hợp đồng · ✓¦Contracts · ✓','Sơ đồ · ?¦Diagram · ?'][i],ink,19),'slide',i*90)):'',
+ b(21,64,148,117,folder86(4,7,sky)+T(74,86,'?',ink,27))]);
+demoMB('hiring-agencies',/Pilot Structure/i,'Đội thuê ngoài có đạt mục tiêu đợt thử nghiệm?¦Did the agency pilot meet its goal?','Chạm vạch đích để so kết quả.¦Tap the target to check results.','Thống nhất năm bản mẫu trước khi thử việc.¦Agree on five drafts for a pilot.|Bốn bản đã giao, còn thiếu một so với cam kết mẫu.¦Four were delivered. One is outstanding.',(m,t,b,n)=>[
+ n(5,i=>R(12+i*77,60,68,111,m&&i<4?sea:'#435570')+(m&&i<4?M(check86(35+77*i,115),'stamp',90*i):''))+t(240,211,m?'Đã giao 4 / 5¦Delivered 4 / 5':'Mục tiêu 5 bản¦Goal of 5 drafts',paper,19),
+ b(391,28,82,158,P('M14 10V149',sun,6)+fill86('M14 11L79 38L14 63Z',rose))]);
+demoMB('launch-planning',/Pre-Launch Timeline/i,'Lên lịch chuẩn bị từ ngày ra mắt¦Work back from launch day','Chạm tên lửa để mở lịch chuẩn bị.¦Tap the rocket to reveal preparation.','Đặt ngày ra mắt làm mốc.¦Use launch day as a reference.|Xác định người xem và thông điệp trước khi truyền thông.¦Identify the audience and message before promotion.',(m,t,b,n)=>[
+ P('M30 153H421',sky,4)+t(393,194,'Ra mắt¦Launch',paper)+(m?n(2,i=>M(C(88+i*142,153,10,sea)+t(84+i*142,114,i?'Thông điệp¦Message':'Người xem¦Audience',paper),'drop',160-i*160)):''),
+ b(342,7,106,143,M(fill86('M52 7Q84 32 73 78L96 111L54 97L11 111L33 78Q22 32 52 7Z',paper)+C(52,50,13,sky)+P('M53 106v25',sun,11),'sway'))]);
+demoMB('soc2-compliance',/Audit and Evidence Collection/i,'Minh chứng đã gắn đúng mục chưa?¦Is evidence linked to the check?','Chạm kẹp giấy để đính kèm tài liệu.¦Tap the clip to attach evidence.','Một mục kiểm tra đang thiếu minh chứng.¦A review item lacks supporting records.|Tài liệu đã được gắn để người phụ trách đánh giá.¦The record is attached for review.',(m,t,b)=>[
+ R(106,14,264,212,paper)+t(235,62,'Phiếu rà soát¦Review sheet',ink,20)+P('M137 88h185m-185 17h174',ink)+(m?M(page(227,110,sky),'slide'):''),
+ b(117,114,99,103,P('M54 13v49a10 10 0 0 1-20 0V25a18 18 0 0 1 36 0v41a26 26 0 0 1-52 0V32',m?'#16766a':ink,6))]);
+demoMB('campaign-governance',/Naming Convention/i,'Tên nào giúp tìm đúng chiến dịch?¦Which label identifies the campaign?','Chạm nhãn để chuẩn hóa tên.¦Tap the tag to standardize it.','Tên mơ hồ khiến các phiên bản dễ lẫn.¦A vague label mixes up versions.|Ghi tháng, nhóm, kênh, chủ đề và phiên bản trong tên mẫu.¦Record month, audience, channel, topic and version.',(m,t,b)=>[
+ P('M65 41L92 117',sun,6)+pin(62,40,20,sun),
+ b(31,65,439,123,fill86('M2 62L76 7H434V116H76Z',m?sea:paper)+C(61,63,11,ink)+M(t(257,67,m?'05 · Tiệm · Thư · Hè · 02¦05 · Retail · Email · Summer · 02':'Bản cuối mới¦Final latest',ink,19),'slide'))]);
+demoMB('gtm-tool-cost-model',/Cost Per Rep/i,'Chi phí công cụ mỗi người là bao nhiêu?¦What is the tool cost per person?','Chạm tổng phí để chia đều.¦Tap the total to distribute it.', 'Bốn người dùng chung công cụ giá 120 đô mỗi tháng.¦Four share a $120 monthly tool.|Chia đều trong ví dụ được 30 đô mỗi người.¦The example allocates $30 each.',(m,t,b,n)=>[
+ n(4,i=>person(191+80*i,72,sky)+(m?M(T(191+80*i,182,'$30',sea,21),'drop',90*i):'')),
+ b(7,53,137,136,C(68,68,63,sun)+T(68,77,'$120',ink,26))]);
+demoMB('lead-enrichment',/Quality Gate Report/i,'Hồ sơ công ty còn thiếu gì?¦What is missing in the company record?','Chạm ô trống để rà dữ liệu mẫu.¦Tap the gap to review sample records.','Bản mẫu chưa có thông tin ngành.¦The sample industry field is blank.|Đối chiếu dữ liệu do công ty cung cấp trước khi điền.¦Check the company’s own information first.',(m,t,b)=>[
+ home86(60,90,sky)+t(94,182,'Tiệm Mây¦Mây shop',paper)+R(181,33,273,173,paper)+t(316,81,'Ngành hoạt động¦Industry',ink,20),
+ b(204,106,223,75,M(R(0,0,223,75,m?sea:sun)+t(111,45,m?'Bán lẻ¦Retail':'?',ink,21),'drop'))]);
+demoMB('job-change-play',/Phase 5: CRM Hygiene/i,'Cập nhật nơi làm việc mới¦Update a workplace record','Chạm thẻ nhân viên để chuyển công ty.¦Tap the badge to change company.','Hồ sơ giả định còn ghi đơn vị cũ.¦The sample record still shows the former company.|Cập nhật khi được thông báo và ghi lại chỗ cần bàn giao.¦Record the reported move and flag the handover.',(m,t,b,n)=>[
+ n(2,i=>R(25+i*234,24,192,194,i===m?'#235362':'#33435d')+T(121+i*234,65,'AB'[i],paper,23))+(m?t(118,147,'Chờ bàn giao¦Handover due',sun):''),
+ b(57+m*234,82,129,119,M(R(0,0,129,119,paper)+person(64,34,ink),'slide'))]);
+demoMB('campaign-analytics',/Conversion .*Follow-Up/i,'Phản hồi có dẫn tới cuộc hẹn?¦Do replies turn into meetings?','Chạm thư để so với lịch hẹn.¦Tap the email to compare bookings.','Có mười phản hồi trong kỳ mẫu.¦There were ten replies in the sample period.|Hai phản hồi thành cuộc hẹn. Rà bước tiếp theo trước khi kết luận.¦Two became bookings. Review the follow-up step.',(m,t,b,n)=>[
+ R(269,42,192,146,paper)+R(269,42,192,38,sky)+t(363,67,'Lịch hẹn¦Meetings')+(m?n(2,i=>M(stampMB(327+i*75,130),'drop',90*i)):T(364,137,'?',ink,26))+pathMB('M175 118h76'),
+ b(28,53,132,123,envelope86(14,24,sun)+C(111,27,21,sea)+T(111,33,'10'))]);
+demoMB('marketing-strategy',/Channel Mix by Stage/i,'Nên tập trung vào bao nhiêu kênh?¦How many channels to focus on?','Chạm vòng tròn giữa để thu hẹp.¦Tap the hub to narrow the plan.','Mở quá nhiều kênh có thể làm phân tán nguồn lực.¦Many channels can stretch a small team.|Đội mẫu chọn thử một kênh trước rồi đo kết quả.¦The sample team tests one channel first.',(m,t,b)=>[
+ M(P(m?'M240 120L405 120':'M65 60L240 120L66 189M240 120L405 120',sky,4),'dash')+(!m?envelope86(21,26,sun)+play97(69,182,33):'')+page(359,70,sea),
+ b(179,61,121,122,C(60,60,58,paper)+T(60,73,m?1:3,ink,36))]);
+demoMB('ai-content-creation',/Pass 1: Substance/i,'Bản nháp AI có đúng số liệu?¦Are the AI draft figures accurate?','Chạm con số trong bài để đối chiếu.¦Tap the figure to check it.','Tài liệu gốc ghi 15 đơn.¦The source records 15 orders.|Sửa con số trước khi chỉnh giọng văn và hình thức.¦Correct the figure before polishing the wording.',(m,t,b)=>[
+ R(21,34,163,170,sky)+t(101,93,'Sổ đơn¦Orders')+T(101,151,'15',ink,31)+R(222,20,234,199,paper)+t(338,66,'Bản nháp AI¦AI draft',ink,21)+P('M245 170h177m-177 18h111',ink),
+ b(264,85,151,66,M(R(0,0,151,66,m?sea:rose)+t(75,41,m?'15 đơn¦15 orders':'51 đơn¦51 orders',ink,24),'stamp'))]);
+demoMB('event-driven-outreach',/Phase 3: Post-Event/i,'Sau hội thảo, khách đã xin tài liệu gì?¦What did the attendee request?','Chạm tấm thẻ để xem ghi chú.¦Tap the badge for notes.','Dùng ghi chú được phép lưu tại sự kiện.¦Use approved notes from the event.|Soạn đúng tài liệu người tham dự đã yêu cầu.¦Prepare only the requested material.',(m,t,b)=>[
+ P('M61 15l50 82 53-82',sky,10)+(m?M(page(294,26,sun)+t(334,180,'Bản trình bày¦Slides',paper,20),'drop'):''),
+ b(33,85,162,129,R(0,0,162,129,paper)+C(81,15,6,ink)+t(81,73,m?'Xin bản chiếu¦Slides please':'Khách mời¦Guest'))]);
+demoMB('competitive-intel',/Win.Loss Analysis/i,'Vì sao có đơn chốt được, có đơn bị mất?¦Compare wins and losses','Chạm hồ sơ để tìm lý do lặp lại.¦Tap the records to see recurring reasons.','Bắt đầu từ quyết định được ghi nhận.¦Start with recorded decisions.|Hai hồ sơ mẫu nhắc thời hạn giao, một hồ sơ nhắc giá.¦Two records cite delivery deadlines, one cites price.',(m,t,b,n)=>[
+ t(240,210,m?'2 lần nhắc giao hàng¦Delivery mentioned twice':'3 hồ sơ mẫu¦3 sample records',paper,20),
+ b(14,28,451,142,n(3,i=>M(R(i*151,0,142,138,m?i===1?sky:sun:paper)+t(i*151+71,79,m?i===1?'Giá¦Price':'Giao hàng¦Delivery':i?'Mất đơn¦Lost':'Có đơn¦Won',ink,18),'drop',i*80)))]);
+demoMB('investor-updates',/Monthly Update Structure/i,'Có gì thay đổi so với tháng trước?¦What changed since last month?','Chạm báo cáo để so hai tháng.¦Tap the report to compare months.','Tháng trước có 20 cửa hàng dùng thử.¦Twenty shops tried it last month.|Tháng này có thêm 5 so với tháng trước.¦This month has five more than last month.',(m,t,b)=>[
+ R(30,48,168,173,sky)+t(114,91,'Tháng 5¦May')+T(113,162,'20',ink,36),
+ b(232,16,209,213,M(R(0,0,209,207,paper)+t(104,47,'Tháng 6¦June')+T(104,120,m?25:'?',ink,36)+(m?T(104,175,'+5','#197056',25):''),'slide'))]);
+demoMB('partner-programs',/Complementary product ecosystems/i,'Hai sản phẩm có bổ sung cho nhau?¦Do these products complement each other?','Chạm hai mảnh để ghép thử.¦Tap the pieces to test a fit.','Một bên nhận đơn, bên kia giao hàng.¦One takes orders, the other delivers.|Hai công cụ giải quyết các phần nối tiếp trong cùng công việc.¦The tools serve adjacent steps in one task.',(m,t,b,n)=>[
+ t(241,201,m?'Từ đặt đến giao¦Order to delivery':'Tìm đối tác¦Find a partner',paper,20),
+ b(12,27,455,149,n(2,i=>{const x=m?54+i*174:i*278;return M(R(x,6,175,129,i?sky:sea)+C(x+(i?0:153),71,22,i&&!m?ink:sea)+t(x+87,78,i?'Giao hàng¦Delivery':'Nhận đơn¦Orders',ink,19),'slide')}))]);
+demoMB('solo-founder-gtm',/AI Agents as Org/i,'Một người làm nhiều việc ra sao?¦How can a solo founder share the work?','Chạm cuốn sổ để chia việc.¦Tap the notebook to split work.','Một người vừa soạn vừa duyệt bài.¦The founder drafts and reviews.|AI hỗ trợ soạn nháp, người sáng lập duyệt lại.¦AI drafts. The founder reviews.',(m,t,b)=>[
+ person(80,77,sky)+t(81,184,m?'Duyệt bài¦Review':'Soạn và duyệt¦Draft and review',paper)+(m?M(C(388,100,44,sea)+T(388,110,'AI',ink,26)+t(388,184,'Viết nháp¦Draft',paper),'pop'):''),
+ b(181,44,119,139,page(20,16,sun))]);
+demoMB('vendor-contracts',/Contract Management/i,'Khi nào cần xem lại hợp đồng?¦When to revisit the contract?','Chạm ngày gia hạn để đánh dấu lịch.¦Tap renewal to mark the calendar.','Ghi lại thời điểm gia hạn của hợp đồng mẫu.¦Record a sample renewal date.|Đặt lịch cho nhóm xem lại trước thời điểm đó.¦Schedule an earlier team review.',(m,t,b,n)=>[
+ R(25,25,188,182,paper)+t(119,76,'Hợp đồng¦Contract',ink,19)+P('M47 104h144m-144 17h101',ink)+n(3,i=>R(240+i*75,80,69,78,i===2?sun:sky)+T(274+i*75,127,18+i,ink,22))+(m?M(C(274,68,19,sea)+check86(264,68),'stamp'):''),
+ b(43,136,151,51,R(0,0,151,51,sun)+t(76,33,'Ngày 20¦Day 20'))]);
+demoMB('gtm-spend-management',/no login 90d/i,'Gói nào đang trả phí mà ít dùng?¦Which subscription sits idle?','Chạm hóa đơn để xem lịch sử dùng.¦Tap the invoice to check usage.', 'Kiểm kê các gói đang thanh toán.¦Inventory active subscriptions.|Đánh dấu gói lâu không dùng để chủ tài khoản xem lại.¦Flag the dormant plan for its owner.',(m,t,b,n)=>[
+ n(2,i=>T(93,79+100*i,'AB'[i],paper,25)+R(142,42+i*100,157,63,m&&i?rose:paper)+t(221,81+i*100,m?i?'90 ngày trước¦90 days ago':'Hôm nay¦Today':'Đang trả phí¦Paid')),
+ b(327,50,117,141,page(18,17,sun)+T(57,107,'$',ink,26))]);
+demoMB('cold-email-strategy',/Set capacity and governance/i,'Lời mời nào phải dừng lại?¦Which invitation must stop?','Chạm danh sách loại trừ.¦Tap the exclusion list.','Kiểm tra lựa chọn liên hệ trước khi chuẩn bị thư.¦Check contact preferences before drafting.|Gạt khỏi kế hoạch các yêu cầu từ chối. Không gửi thư thật.¦Exclude opt-outs. Nothing is sent.',(m,t,b,n)=>[
+ n(3,i=>envelope86(19,13+i*75,i===1&&m?rose:paper))+(m?M(P('M13 79l107 77',rose,7),'sweep'):''),
+ b(163,61,286,106,R(0,0,286,106,sun)+t(143,43,'Thư thứ 2¦Second letter',ink,20)+t(143,79,'Đã từ chối nhận thư¦Recipient opted out'))]);
+demoMB('ad-creative-strategy',/Creative Testing Methodology/i,'Thử thay một chi tiết quảng cáo¦Change one ad detail','Chạm ảnh phải để thử màu mới.¦Tap the right ad for a new color.','Hai bản bắt đầu giống nhau.¦Both versions begin alike.|Chỉ đổi nền để có thể so ảnh hưởng của màu.¦Vary only the background to compare its effect.',(m,t,b)=>[
+ R(20,17,211,165,sky)+mountain86(67,79,ink)+T(126,216,'A',paper,21)+T(356,216,'B',paper,21),
+ b(250,17,211,165,M(R(0,0,211,165,m?sun:sky),'sweep')+mountain86(47,62,ink))]);
+demoMB('content-distribution',/Content Atomization/i,'Một bài viết dùng được ở đâu nữa?¦Where else can one article go?','Chạm bài gốc để tách nội dung.¦Tap the article to repurpose it.','Chọn ý chính của bài.¦Choose the central idea.|Biến thành thư ngắn và đoạn phim cho hai kênh khác nhau.¦Adapt it into an email and a short clip.',(m,t,b)=>[
+ P('M136 124L248 61H320M136 124L248 180H320',sky)+(m?M(envelope86(335,20,sun)+play97(382,170,43,sea),'slide'):''),
+ b(20,42,121,158,page(21,6)+t(61,138,'Bài gốc¦Article',paper))]);
+demoMB('cs-playbooks',/Map the Customer Journey/i,'Đăng nhập đã là thành công chưa?¦Is signing in enough?','Chạm máy tính để hoàn thành việc đầu tiên.¦Tap the laptop to finish the first task.','Khách đã vào ứng dụng nhưng chưa làm báo cáo.¦The customer signed in but has no report.|Báo cáo đầu tiên đánh dấu kết quả khách thực sự cần.¦The first report delivers a useful outcome.',(m,t,b,n)=>[
+ t(240,218,m?'Đã tạo báo cáo¦Report created':'Đã đăng nhập¦Signed in',sea,20),
+ b(82,12,316,183,R(13,4,290,154,sky)+R(25,14,266,134,ink)+R(0,159,316,17,paper)+(m?n(4,i=>M(R(57+i*54,107-i*25,39,33+i*25,sea),'grow',50*i)):person(157,60,sky)))]);
+demoMB('qbr-planning',/outcomes achieved vs. goals/i,'Quý này đi được bao xa?¦How far did the team get this quarter?','Chạm vạch đích để so mục tiêu.¦Tap the finish line to compare.', 'Mục tiêu mẫu là 50 đơn.¦The sample target is 50 orders.|Đạt 40, còn 10 đơn. Dùng khoảng cách này để bàn kế hoạch quý tới.¦40 completed. Discuss the remaining gap of 10.',(m,t,b)=>[
+ R(30,101,375,36,'#36536e')+(m?M(R(30,101,300,36,sea)+T(303,128,40,ink,21),'grow'):'')+t(238,200,m?'Còn 10 đơn¦10 orders short':'Mục tiêu 50 đơn¦Target 50',paper,19),
+ b(366,14,94,148,P('M40 9V136',paper,5)+fill86('M42 10L89 29L42 47Z',sun))]);
+demoMB('equity-management',/Cap Table Management/i,'Sổ sở hữu đã cập nhật chưa?¦Is the ownership register current?','Chạm sổ để ghi nhận thay đổi mẫu.¦Tap the ledger to record a sample change.','Mười phần được chia cho hai nhóm.¦Ten units belong to two groups.|Đổi một phần từ xanh sang vàng. Tổng vẫn là mười.¦One blue unit changes to yellow. The total stays ten.',(m,t,b,n)=>[
+ n(10,i=>M(C(53+i%5*50,85+62*Math.floor(i/5),21,i<6-m?sky:sun),'pop',i*40)),
+ b(311,19,132,187,page(26,13,paper)+T(67,149,m?'5 + 5':'6 + 4',paper,21))]);
+demoMB('leadmagic-waterfall',/Credit Optimization/i,'Khi nào có thể dừng tra cứu?¦When can another lookup be skipped?','Chạm kết quả để xem lượt được giữ lại.¦Tap the result to see saved credits.','Ba nguồn mẫu đều tính lượt dùng.¦Each example source uses a credit.|Có kết quả phù hợp ở nguồn thứ hai thì giữ lại lượt thứ ba.¦A match at source two saves the third credit.',(m,t,b,n)=>[
+ n(3,i=>T(90+150*i,50,'ABC'[i],paper,20)+R(33+150*i,69,113,82,m&&i===2?'#415678':sky)+(m&&i===0?T(91,119,'×',ink,25):''))+t(242,208,m?'Còn 1 lượt¦1 left':'Có 3 lượt¦3 available',paper),
+ b(186,73,107,76,m?stampMB(54,38):T(54,46,'?',ink,24))]);
+demoMB('email-deliverability',/Bounce and Complaint Handling/i,'Thư trả lại hay có khiếu nại?¦Bounce or complaint?','Chạm thư để phân biệt hai trường hợp.¦Tap mail to compare both cases.','Thư không tới được hộp nhận. Đánh dấu lỗi.¦Delivery failed. Record the bounce.|Người nhận báo không muốn nhận thư. Ngừng gửi.¦A recipient objected. Stop sending.',(m,t,b)=>[
+ R(227,30,230,178,paper)+M(t(342,95,m?'Có khiếu nại¦Complaint':'Thư trả lại¦Bounce',ink,21)+t(342,147,m?'Ngừng gửi¦Stop sending':'Lưu lỗi¦Record issue'),'drop'),
+ b(35,48,159,132,envelope86(21,34,m?rose:sun)+C(123,32,22,paper)+T(123,39,m?'!':'↩',ink,24))]);
+demoMB('buyer-indecision',/Limit the Exploration/i,'Quá nhiều lựa chọn làm khách phân vân¦Too many choices?','Chạm kệ để giữ lại loại phù hợp.¦Tap the shelf to narrow options.','Tám loại khác nhau cần cân nhắc.¦Eight options compete for attention.|Dùng nhu cầu khách đã nêu để chọn hai loại đáng so.¦Use stated needs to shortlist two.',(m,t,b,n)=>[
+ R(16,165,448,16,sky)+t(240,221,m?'2 lựa chọn¦2 choices':'8 lựa chọn¦8 choices',paper,21),
+ b(27,30,427,136,n(m?2:8,i=>M(R(m?149+i*79:i*54,24+i%2*17,42,112-i%2*17,[sun,sea,sky,rose][i%4])+C(m?170+i*79:i*54+21,86,8,ink),'drop',50*i)))]);
+demoMB('sales-enablement@alternate',/Phase 2: Asset Creation by Persona/i,'Đưa đúng tài liệu cho từng vai trò¦Match material to the reader','Chạm người đọc để đổi vai.¦Tap the reader to switch roles.','Đội kỹ thuật cần hiểu cách kết nối.¦Technical teams need integration details.|Đội kinh doanh cần thấy ảnh hưởng lên kết quả.¦Sales teams need to see business impact.',(m,t,b,n)=>[
+ boardMB(210,33,250,149)+(m?n(4,i=>M(R(239+50*i,133-26*i,37,31+26*i,ink),'grow')):P('M244 103h180M334 64v81',ink,5)+C(334,103,25,sky)),
+ b(13,48,176,147,person(87,29,m?sea:sun)+t(88,136,m?'Kinh doanh¦Sales':'Kỹ thuật¦Engineering',paper,19))]);
+demoMB('multi-thread-orchestration',/Ghost Node Detection/i,'Ai còn thiếu trong cuộc họp?¦Which seat is missing?','Chạm ghế trống để xem vai trò.¦Tap the empty seat to see the role.','Nhóm sử dụng đã có mặt.¦The users are present.|Còn thiếu người duyệt. Xác nhận vai trò trước khi hẹn thêm.¦The approver is missing. Confirm the role before meeting.',(m,t,b,n)=>[
+ n(2,i=>person(73+i*143,59,sky))+R(21,132,433,31,paper)+t(235,205,m?'Cần người duyệt¦Approver needed':'Nhóm sử dụng¦User team',paper,20),
+ b(290,23,139,109,R(16,36,111,69,'#385674')+(m?M(person(71,31,sun),'drop'):T(72,83,'?',paper,27)))]);
+demoMB('social-media-strategy',/Social Media Sizing Guide/i,'Cùng bài đăng, khung hình khác nhau¦One post for different screens','Chạm khung ảnh để chuyển sang dọc.¦Tap to try a vertical post.','Ảnh ngang dành chỗ cho tiêu đề bên cạnh.¦A wide post puts text beside the subject.|Khung dọc chuyển chữ xuống dưới để giữ đủ hình.¦A vertical post stacks the label below the subject.',(m,t,b)=>[
+ t(240,223,m?'Dọc¦Portrait':'Ngang¦Landscape',sky,18),
+ b(m?158:39,12,m?164:403,184,R(0,0,m?164:403,184,paper)+M(view97(m?8:21,m?27:50)+t(m?82:277,m?146:97,'Mùa hè¦Summer',ink,25),'slide'))]);
+demoMB('content-syndication',/Organic Distribution Sequence/i,'Một tháng chia sẻ bài nghiên cứu¦One month of sharing a report','Chạm báo cáo để lên lịch xuất hiện.¦Tap the report to schedule releases.', 'Chọn nội dung phù hợp từng kênh.¦Match content to each channel.|Xếp các lần chia sẻ cách nhau để theo dõi phản hồi.¦Space releases to review responses.',(m,t,b,n)=>[
+ n(30,i=>R(178+46*(i%6),16+42*Math.floor(i/6),42,37,m&&i%8===0?sea:sky)+T(199+46*(i%6),41+42*Math.floor(i/6),i+1)),
+ b(15,47,140,157,M(page(30,5,m?sea:paper),'drop')+t(70,138,'Báo cáo¦Report',paper))]);
+demoMB('icp-targeting-tiers',/Tier Assignment/i,'Nhóm nhỏ hay doanh nghiệp lớn?¦Small team or large business?','Chạm tòa nhà để đổi quy mô mẫu.¦Tap the building to change size.','Ví dụ đầu là công ty nhỏ 20 người.¦The first company has 20 staff.|Với 800 người, cần tìm hiểu thêm quy trình quyết định.¦At 800 staff, explore how decisions are made.',(m,t,b,n)=>[
+ P('M20 185h210',paper,5)+t(340,111,m?'800 người¦800 staff':'20 người¦20 staff',sea,23)+t(340,156,m?'Doanh nghiệp lớn¦Enterprise':'Doanh nghiệp nhỏ¦Small business',paper),
+ b(36,10,173,172,m?M(R(13,7,147,165,sky)+n(12,i=>R(29+42*(i%3),23+37*Math.floor(i/3),26,24,ink)),'grow'):home86(53,119))]);
+demoMB('board-meeting-prep',/Agenda Design/i,'Cuộc họp còn thời gian thảo luận?¦Enough time to discuss?','Chạm báo cáo để thử phương án đọc trước cuộc họp.¦Tap the report to preview a pre-read.','Đọc toàn bộ báo cáo trong cuộc họp chiếm nhiều thời gian.¦Reading every page consumes meeting time.|Đọc trước giúp dành thời gian thảo luận quyết định.¦A pre-read leaves room for decisions.',(m,t,b,n)=>[
+ C(345,101,79,sky)+M(fill86(m?'M345 101V22A79 79 0 1 1 266 101Z':'M345 101V22A79 79 0 0 1 424 101Z',sea),'pop')+t(344,218,'Thời gian thảo luận¦Discussion time',sea),
+ b(47,39,146,147,n(3,i=>page(13+i*18,6+i*14,i===2?paper:sun))+(m?stampMB(112,109):''))]);
+
+// Fictional, on-page bookkeeping and planning exercises.
+const stampMC=(x,y)=>M(C(x,y,25,sea)+check86(x-11,y),'stamp'),
+ shelfMC=(x,y,c)=>R(x,y,128,14,c),
+ cloudMC=(x,y,c)=>g86(x,y,C(-35,6,31,c)+C(0,-8,44,c)+C(36,4,33,c)+R(-35,0,71,37,c)),
+ targetMC=(x,y)=>C(x,y,59,rose)+C(x,y,43,paper)+C(x,y,30,rose)+C(x,y,13,paper),
+ glassMC=(x,y)=>magnify86(x,y,sun),
+ slipMC=(x,y,c,s)=>R(x,y,148,48,c)+T(x+74,y+30,s),
+ bookMC=(x,y,c)=>g86(x,y,R(0,0,115,139,c)+P('M21 0V139M37 37h58M37 53h37',ink,5));
+draw('business-insurance',/Certificate of Insurance/i,'Khách hỏi giấy chứng nhận bảo hiểm¦A buyer asks for proof of insurance','Chạm bìa hồ sơ để tìm giấy cần đối chiếu.¦Tap the folder to find the certificate.',(m,t,b)=>[
+ person(393,79,sky)+t(393,178,'Khách hàng¦Buyer',paper)+M(arrowSC(218,116,114),'dash'),
+ b(19,9,193,216,'Xem hồ sơ¦Check folder',folder86(24,99,sun)+(m?M(page(56,9)+stampMC(119,93),'drop'):'')+t(95,178,m?'Đã tìm thấy¦Located':'Hồ sơ¦Records')),
+ ['Xác định giấy tờ khách yêu cầu.¦Identify the document the buyer requested.','Tìm giấy chứng nhận để người phụ trách kiểm tra phạm vi và hiệu lực.¦Locate the certificate for a coverage and validity review.']]);
+draw('content-led-growth',/derivative pieces/i,'Một bài dài có thể dùng lại thế nào?¦How can one article go further?','Chạm bài gốc để tách nội dung.¦Tap the article to repurpose it.',(m,t,b,n)=>[
+ m?n(3,i=>M(P('M132 123L267 '+(49+i*71),sky)+R(269,22+i*71,185,56,[sky,sea,sun][i])+t(361,57+i*71,['Đoạn phim¦Clip','Bản tin¦Newsletter','Bài đăng¦Post'][i]),'slide',i*140)):T(330,138,'?',sun,46),
+ b(18,39,128,164,'Tách ý¦Repurpose',page(24,7)+t(64,146,'Bài gốc¦Article',paper)),
+ ['Chọn một bài chứa nhiều ý hữu ích.¦Start with a rich article.','Chuyển mỗi ý sang định dạng phù hợp với kênh đăng.¦Adapt each idea to its destination channel.']]);
+draw('financial-modeling',/customers × average revenue/i,'Từ số khách đến doanh thu tháng¦From customer count to monthly revenue','Chạm nhóm khách để thêm một người.¦Tap the group to add a customer.',(m,t,b,n)=>[
+ T(244,113,'× $10 =',paper,25)+M(T(384,117,m?'$30':'$20',sea,38),'pop')+t(244,184,'Ví dụ · 10 đô mỗi khách mỗi tháng¦Example · $10 per customer each month',sky),
+ b(7,46,186,101,'Đổi số khách¦Change count',n(m?3:2,i=>M(person(31+i*61,29,sky),'drop',90*i))),
+ ['Hai khách cùng trả 10 đô tạo ra 20 đô doanh thu.¦Two customers paying $10 generate $20 revenue.','Thêm một khách làm doanh thu mẫu tăng thêm 10 đô.¦One more customer adds $10 in this model.']]);
+draw('hiring-contractors',/specific deliverables/i,'Giao việc gì cho cộng tác viên?¦What should a contractor deliver?','Chạm bản phác để làm rõ yêu cầu.¦Tap the sketch to clarify the assignment.',(m,t,b,n)=>[
+ person(79,79,sky)+arrowSC(119,114,67)+t(240,215,m?'Giao ba ảnh trước thứ Sáu¦Deliver three photos by Friday':'Làm ảnh sản phẩm¦Create product images',paper,19),
+ b(201,27,250,151,'Làm rõ đầu việc¦Specify scope',n(3,i=>M(R(4+i*83,16,77,116,m?paper:sky)+(m?C(42+i*83,69,24,[sky,sun,sea][i]):T(42+i*83,81,'?',ink,27)),'drop',i*100))),
+ ['Yêu cầu chung chưa nói rõ cần bao nhiêu ảnh.¦The request lacks a quantity.','Ghi rõ sản phẩm bàn giao và hạn hoàn thành.¦Specify deliverables and a deadline.']]);
+draw('legal-for-founders',/When to Hire a Lawyer/i,'Hồ sơ nào cần người chuyên môn xem?¦Which document needs expert review?','Chạm thẻ đánh dấu trong tập hồ sơ.¦Tap the document bookmark.',(m,t,b,n)=>[
+ n(3,i=>page(54+i*24,85-i*19,i===2?paper:sky))+person(383,64,sea)+t(385,160,'Luật sư¦Lawyer',paper)+(m?M(arrowSC(223,102,109),'dash'):'')+t(195,215,m?'Chờ rà soát¦Awaiting review':'Dự thảo điều khoản¦Draft terms',paper,18),
+ b(135,22,78,84,'Đánh dấu¦Flag for review',fill86('M16 7H62V73L39 58L16 73Z',m?sea:rose)),
+ ['Phân loại bản dự thảo và phần còn băn khoăn.¦Identify the draft and unresolved questions.','Đánh dấu phần cần luật sư kiểm tra trước khi dùng.¦Mark the item for professional review.']]);
+draw('pricing-psychology',/Testing Pricing/i,'Trả theo năm tương đương bao nhiêu mỗi tháng?¦What does a year cost per month?','Chạm dải lịch để đổi cách hiển thị giá.¦Tap the calendar to reframe the price.',(m,t,b,n)=>[
+ M(t(240,68,m?'10 đô mỗi tháng¦$10 per month':'120 đô mỗi năm¦$120 per year',sea,29),'pop')+t(240,208,'Cùng một gói, trả một lần mỗi năm¦Same plan billed once a year',paper,18),
+ b(23,90,434,86,'Đổi cách tính¦Reframe',n(12,i=>M(R(3+i*36,5,m?31:36,67,m?(i%2?sky:sun):sky,m?6:0)+T(18+i*36,46,i+1),'grow',50*i))),
+ ['Giá ghi cho cả năm.¦The price covers a year.','Chia đều 12 tháng giúp so sánh nhưng lịch thu tiền giữ nguyên.¦Dividing by twelve aids comparison without changing billing.']]);
+draw('linkedin-live-strategy',/Phase 5: Repurpose/i,'Buổi phát trực tiếp kết thúc rồi sao?¦What comes after a live show?','Chạm micro để chia lại nội dung.¦Tap the mic to reuse the recording.',(m,t,b,n)=>[
+ R(19,25,211,184,'#2b455d')+C(43,48,7,m?sea:rose)+t(128,54,m?'Đã ghi¦Recorded':'Trực tiếp¦Live',paper)+(m?M(wave86(287,73,sea)+play97(354,158,30,sun),'slide'):person(352,91,sky)),
+ b(67,76,114,120,'Tách bản ghi¦Split recording',micSC(57,54,sun)),
+ ['Chuẩn bị một cuộc trò chuyện trực tiếp.¦Plan a live conversation.','Biên tập bản ghi thành tập âm thanh và đoạn phim ngắn.¦Edit the recording into audio and short clips.']]);
+draw('leadmagic-job-change',/Classify the Job Change/i,'Đổi vai trò hay đổi nơi làm?¦A role change or a new company?','Chạm thẻ công tác mẫu để đổi tình huống.¦Tap the sample badge to change cases.',(m,t,b)=>[
+ home86(68,96,sky)+t(101,174,'Công ty A¦Company A',paper)+home86(345,96,sea)+t(377,174,'Công ty B¦Company B',paper)+t(240,220,m?'Chuyển công ty¦New employer':'Đổi vai trò nội bộ¦Changed role internally',sea,19),
+ b(147,23,188,125,'Xem thay đổi¦View change',P(m?'M96 80L182 99':'M96 80L5 99',sun,5)+M(R(44,6,100,110,paper)+person(94,42,sky),'stamp')),
+ ['Chức danh đổi nhưng nơi làm giữ nguyên.¦The title changes at the same employer.','Khi nơi làm thay đổi, cần xác nhận lại hồ sơ liên quan.¦A different employer calls for a record review.']]);
+draw('onboarding-sequences',/Define the Aha Moment/i,'Bao giờ người mới thấy ích lợi?¦When does a new user see value?','Chạm dữ liệu để tạo biểu đồ đầu tiên.¦Tap the data for a first chart.',(m,t,b,n)=>[
+ person(60,86,sea)+R(135,21,311,190,paper)+t(292,61,m?'Biểu đồ đầu tiên¦First chart':'Dữ liệu mẫu¦Sample data',ink,20),
+ b(172,75,237,123,'Vẽ biểu đồ¦Chart data',n(4,i=>M(R(8+i*57,m?81-24*i:36,46,m?34+i*24:46,sky)+T(31+i*57,m?104-24*i:65,i+1),'grow',i*90))),
+ ['Chọn kết quả đầu tiên người dùng muốn đạt.¦Choose a first outcome the user wants.','Hướng dẫn đến khi người dùng tự tạo được biểu đồ.¦Guide them to creating their own chart.']]);
+draw('domain-infrastructure',/Domain Inventory/i,'Tên miền nào sắp đến hạn?¦Which domain is due for renewal?','Chạm lịch để đối chiếu ngày gia hạn.¦Tap the calendar to compare renewal dates.',(m,t,b,n)=>[
+ n(2,i=>R(20,32+90*i,246,73,m&&!i?sun:paper)+T(143,76+i*90,['a.example','b.example'][i],ink,20))+t(238,228,m?'Ghi chú tên miền A¦Flag domain A':'Sổ theo dõi tên miền¦Domain inventory',paper),
+ b(300,28,148,158,'Xem lịch¦Check calendar',calendarSC(33,10,m?'14':'?')+t(74,132,m?'A · 14/5¦A · May 14':'Gia hạn¦Renewal',sky)),
+ ['Lưu ngày gia hạn trong danh sách quản lý.¦Keep renewal dates in the inventory.','Đánh dấu mục cần kiểm tra trước kỳ gia hạn.¦Flag the record for review before renewal.']]);
+draw('hiring-signal-play',/increases team size/i,'Tin tuyển dụng gợi ý điều gì?¦What does a vacancy suggest?','Chạm tin tuyển người để xem giả thuyết.¦Tap the posting to see a hypothesis.',(m,t,b,n)=>[
+ n(m?3:1,i=>M(person(275+72*i,89,i?sky:sea),'drop',i*100))+t(348,193,m?'Sắp mở rộng nhóm?¦A growing team?':'Nhóm hiện tại¦Current team',paper),
+ b(15,19,198,191,'Đọc tin¦Read vacancy',R(3,8,191,177,paper)+C(99,18,9,rose)+t(99,74,'Đang tuyển¦Hiring',ink,21)+t(99,117,'Trưởng nhóm¦Team lead')+t(99,141,'bán hàng¦for sales')),
+ ['Xem vai trò đang tuyển.¦Check which role is open.','Đây là tín hiệu có thể mở rộng, chưa xác nhận kế hoạch tuyển thêm.¦Expansion is possible but not confirmed.']]);
+draw('tool-selection-stack',/Stack by Stage/i,'Nhóm cần công cụ nào ở giai đoạn này?¦Which tools fit this stage?','Chạm nhóm để tăng quy mô.¦Tap the team to expand it.',(m,t,b,n)=>[
+ n(m?3:1,i=>M(R(209,156-61*i,248,53,[sea,sky,sun][i])+t(333,188-61*i,['Sổ khách hàng¦Customer records','Lịch chung¦Team calendar','Báo cáo¦Reports'][i]),'drop',i*140)),
+ b(15,42,176,159,'Quy mô nhóm¦Team size',n(m?2:1,i=>person(m?42+89*i:88,44,sea))+t(88,138,m?'Cả nhóm¦Team':'Một người¦Solo',paper)),
+ ['Bắt đầu từ nhu cầu cơ bản.¦Start with the core need.','Xem lại nhu cầu phối hợp khi quy mô thay đổi.¦Reassess coordination needs as the team grows.']]);
+draw('waterfall-enrichment',/Conditional Fallback Logic/i,'Khi nào cần mở nguồn thứ hai?¦When is a second source needed?','Chạm sổ đầu để thử tìm mục còn thiếu.¦Tap the first book to look up a missing field.',(m,t,b)=>[
+ bookMC(309,38,m?sea:'#55738e')+t(365,207,'Nguồn B¦Source B',paper)+(m?M(arrowSC(174,105,113),'dash')+T(367,142,'✓',ink,25):''),
+ b(31,25,137,195,'Kiểm tra A¦Check A',bookMC(10,13,sky)+T(79,118,m?'—':'?',ink,29)+t(68,182,'Nguồn A¦Source A',paper)),
+ ['Tra trường dữ liệu trong danh mục mẫu.¦Look for a field in the sample catalog.','Chỉ mở nguồn dự phòng khi mục đầu bị trống, rồi xác minh kết quả.¦If the field is empty, consult a fallback and verify.']]);
+draw('citation-harvesting',/Expert Commentary Database/i,'Lời trích dẫn này của ai?¦Who supplied this quote?','Chạm dấu ngoặc kép để xem nguồn.¦Tap the quotation marks to check attribution.',(m,t,b,n)=>[
+ R(30,15,420,210,paper)+t(241,52,'Bản tin¦News brief',ink,24)+n(3,i=>P('M153 '+(90+24*i)+'h'+(i===2?162:258),ink,5))+M(t(246,193,m?'Chuyên gia · Nhóm nghiên cứu¦Expert · Research team':'Chưa rõ nguồn¦Missing attribution'),'slide'),
+ b(39,60,102,98,'Nguồn trích dẫn¦Source',T(50,83,'“','#397878',95)),
+ ['Tách phần ý kiến cần dẫn nguồn.¦Identify the comment needing attribution.','Đối chiếu với kho phát biểu đã duyệt trước khi trích.¦Check the approved commentary collection before quoting.']]);
+draw('technical-seo-audit',/Trace discovery and crawling/i,'Trang sản phẩm có lối vào chưa?¦Can visitors reach the product page?','Chạm đường đứt đoạn để thử nối trang.¦Tap the gap to test the link.',(m,t,b)=>[
+ home86(42,77,sky)+t(75,175,'Trang chủ¦Home',paper)+page(357,56,sea)+t(397,186,'Sản phẩm¦Product',paper),
+ b(134,60,207,97,'Kiểm tra liên kết¦Check link',m?M(arrowSC(6,51,190,sea),'dash'):P('M7 51h56m69 0h67',sky,5)+T(99,59,'?',rose,26)),
+ ['Xem trang nào chưa được dẫn tới từ mục chính.¦Trace missing routes from the main section.','Đề xuất liên kết nội bộ rồi xác minh lại khả năng tìm thấy trang.¦Suggest an internal link and recheck discovery.']]);
+draw('growth-hacking-tactics',/Growth Loops vs Funnels/i,'Một người mời thêm một người¦One member invites another','Chạm lời mời để khép vòng giới thiệu.¦Tap the invitation to complete the loop.',(m,t,b)=>[
+ person(78,66,sky)+P('M114 70Q235 0 367 70',sky,4)+(m?person(405,66,sea)+M(P('M386 143Q240 264 94 147l14 29',sea,5),'dash'):T(405,95,'?',sky,30)),
+ b(169,49,141,110,'Xem lời mời¦View invitation',M(envelope86(23,21,sun),'sway')),
+ ['Người dùng chia sẻ lời mời.¦A member shares an invitation.','Người mới cũng có thể giới thiệu tiếp. Đo xem vòng này có thật sự lặp lại.¦New members can invite others. Measure whether the loop repeats.']]);
+draw('sla-management',/Escalation Paths/i,'Yêu cầu sắp quá hạn thì ai giúp?¦Who helps as a deadline approaches?','Chạm đồng hồ để thử tình huống sắp hết giờ.¦Tap the clock to advance time.',(m,t,b)=>[
+ person(79,72,sky)+person(400,72,m?sea:sky)+t(79,176,'Hỗ trợ¦Support',paper)+t(400,176,'Trưởng nhóm¦Team lead',paper)+(m?M(arrowSC(309,105,53,sun),'dash'):''),
+ b(167,38,144,145,'Tua thời gian¦Advance time',C(72,72,66,paper)+P(m?'M72 33V72L60 24':'M72 33V72L110 79',ink,6)+C(72,72,7,rose)),
+ ['Theo dõi thời gian phản hồi đã hẹn.¦Track the promised response time.','Nhờ cấp tiếp theo hỗ trợ khi gần hết thời hạn.¦Escalate as the deadline nears.']]);
+draw('paid-social-strategy',/Pipeline Measurement/i,'Sau lượt bấm có cuộc hẹn nào?¦Did clicks turn into meetings?','Chạm ảnh quảng cáo để xem bước sau.¦Tap the ad to inspect the next step.',(m,t,b,n)=>[
+ n(m?2:8,i=>M(m?calendarSC(244+i*115,63,12+i):person(242+i%4*63,39+99*Math.floor(i/4),sky),'drop',i*55))+t(346,217,m?'2 lịch hẹn¦2 meetings':'8 lượt bấm¦8 clicks',sea,19),
+ b(13,42,179,145,'Xem kết quả¦View results',view97(15,9)+t(89,122,'Quảng cáo¦Ad',paper)),
+ ['Ghi nhận số lượt ghé từ quảng cáo mẫu.¦Count visits from the sample ad.','Trong tám lượt có hai lượt đặt hẹn. Theo dõi cả kết quả sau lượt bấm.¦Two of eight visits led to bookings. Track outcomes beyond clicks.']]);
+draw('advisor-recruitment',/Identify Your Gaps/i,'Nhóm còn thiếu kinh nghiệm gì?¦Which expertise is missing?','Chạm chỗ trống để ghép cố vấn phù hợp.¦Tap the gap to match an advisor.',(m,t,b,n)=>[
+ n(2,i=>person(85+i*146,76,sky)+t(85+i*146,182,i?'Bán hàng¦Sales':'Sản phẩm¦Product',paper)),
+ b(293,39,174,162,'Tìm cố vấn¦Find advisor',m?M(person(87,37,sea)+t(87,143,'Mở thị trường¦New markets',sea),'drop'):C(87,58,42,'#476686')+T(87,67,'?',paper,31)),
+ ['Nhóm đã có kinh nghiệm sản phẩm và bán hàng.¦The team knows product and sales.','Tìm cố vấn từng mở thị trường để lấp khoảng trống cụ thể.¦Seek an advisor experienced in market expansion.']]);
+draw('co-founder-dynamics',/Roles and decision rights/i,'Ai có tiếng nói cuối cùng?¦Who has the final say?','Chạm mỗi người để xem phần phụ trách.¦Tap each founder to see their area.',(m,t,b,n,choose)=>[
+ M(R(145,67,189,108,paper)+t(239,128,m?'Chọn kênh bán¦Sales channels':'Chọn tính năng¦Feature choices',ink,19),'pop'),
+ n(2,i=>b(19+i*344,42,98,158,i?'Mai':'An',person(49,43,i===m?sea:sky)+T(49,138,i?'Mai':'An',paper,18),i)),
+ ['An chịu trách nhiệm quyết định sản phẩm.¦An owns product decisions.','Mai phụ trách kênh bán. Ghi rõ phân công để tránh chồng chéo.¦Mai owns sales channels. Clarify roles to avoid overlap.'],choose]);
+draw('engineer-to-founder',/Protect maker time/i,'Giữ giờ tập trung khi lịch họp dày lên¦Protect focus time as meetings grow','Chạm lịch để gom các cuộc họp.¦Tap the day to group meetings.',(m,t,b,n)=>[
+ t(240,49,'Lịch một ngày¦One day',paper,23)+t(240,200,m?'Bốn giờ tập trung liền mạch¦Four uninterrupted hours':'Lịch họp rải rác¦Scattered meetings',sea,19),
+ b(22,69,436,84,'Gom lịch họp¦Batch meetings',n(8,i=>M(R(3+i*54,6,52,70,(m?i<4:i%2)?sun:sea)+T(29+i*54,48,(9+i)+'h'),'slide',55*i))),
+ ['Màu cam là giờ họp, màu xanh là giờ làm sản phẩm.¦Orange marks meetings and green marks making time.','Gom cuộc họp để dành một khoảng dài cho công việc cần tập trung.¦Batch meetings to leave a long block for focused work.']]);
+draw('sales-team-building',/Ramp Plan/i,'Nhân viên mới làm gì trong 90 ngày?¦A new rep’s first 90 days','Chạm bậc thang để tiến một tháng.¦Tap the stairs to advance a month.',(m,t,b,n)=>[
+ M(person(103+128*m,117-47*m,sea),'drop')+t(325,25,['Quan sát¦Observe','Thực hành¦Practice','Tự phụ trách¦Own a deal'][m],paper),
+ b(37,83,405,148,'Tháng tiếp theo¦Next month',n(3,i=>R(3+i*128,98-i*47,123,48+i*47,i<=m?sky:'#445e7d')+T(64+i*128,129-i*47,[30,60,90][i]))),
+ ['Tháng đầu học quy trình cùng đồng đội.¦Learn with the team.','Tháng hai thử làm và nhận góp ý.¦Practice with feedback.','Tháng ba đánh giá khả năng tự xử lý công việc.¦Review readiness to work independently.'],3]);
+draw('startup-communities',/Communities must be led/i,'Tìm cộng đồng người sáng lập¦Find a founder community','Chạm người ở giữa để kết nối với nhóm.¦Tap the founder to join the group.',(m,t,b,n)=>[
+ n(4,i=>{const x=i%2?378:102,y=i<2?41:148;return (m?M(P('M240 116L'+x+' '+(y+19),sky),'dash'):'')+person(x,y,sky)}),
+ b(173,55,134,136,'Tham gia¦Join',C(67,64,62,ink)+M(person(67,36,m?sea:sun),'pop')),
+ ['Tìm nhóm có người sáng lập trực tiếp tham gia.¦Look for a founder-led group.','Trao đổi kinh nghiệm và đóng góp cho cộng đồng lâu dài.¦Share experience and contribute over time.']]);
+draw('cold-email-copywriting',/Subject line:/i,'Tiêu đề có nói đúng nội dung thư?¦Does the subject match the email?','Chạm tiêu đề để rút gọn bản nháp.¦Tap the subject to shorten the draft.',(m,t,b,n)=>[
+ R(37,15,406,209,paper)+envelope86(65,123,sky)+n(3,i=>P('M186 '+(130+i*23)+'h'+(i===2?144:213),ink,4)),
+ b(54,31,372,64,'Sửa tiêu đề¦Edit subject',M(R(0,0,372,64,m?sea:sun)+t(186,39,m?'lịch giao hàng¦delivery schedule':'Một số thông tin muốn trao đổi¦A few things to discuss',ink,19),'sweep')),
+ ['Tiêu đề chung khiến người đọc khó đoán chủ đề.¦A vague subject hides the topic.','Bản nháp mới nêu thẳng nội dung. Không gửi thư thật.¦The new draft names the topic. No message is sent.']]);
+draw('multi-channel-outreach',/If no reply to Email 1/i,'Đã có lời đáp, có cần nhắc nữa?¦Another reminder after a reply?','Chạm thư đến để nhận phản hồi mẫu.¦Tap the envelope to receive a reply.',(m,t,b)=>[
+ P('M74 121H413',sky,4)+C(397,121,37,ink)+(m?M(pauseSC(397,121,sun),'stamp'):micSC(397,112,sky))+t(382,206,m?'Dừng nhắc¦Pause':'Dự kiến gọi¦Call planned',paper)+t(103,206,m?'Đã trả lời¦Replied':'Chờ trả lời¦Awaiting reply',paper),
+ b(37,63,134,110,'Nhận thư¦Receive reply',envelope86(19,21,m?sea:sky)+(m?stampMC(105,79):'')),
+ ['Xem trạng thái hội thoại trước khi chuyển kênh.¦Check the conversation before switching channels.','Khi có phản hồi, dừng lời nhắc để xử lý câu trả lời.¦Pause follow-ups when a reply arrives.']]);
+draw('rb2b-outbound-triggers',/Measurement Framework/i,'Có bao nhiêu lượt dẫn đến cuộc hẹn?¦How many visits lead to meetings?','Chạm biểu đồ để xem số cuộc hẹn mẫu.¦Tap the chart to see meeting counts.',(m,t,b,n)=>[
+ t(240,40,m?'2 cuộc hẹn¦2 meetings':'20 lượt truy cập¦20 visits',paper,22),
+ b(34,59,412,151,'Xem tổng hợp¦See totals',n(20,i=>M(C(26+i%10*40,38+69*Math.floor(i/10),16,m?(i<2?sea:'#405777'):sky),'pop',25*i))),
+ ['Bắt đầu với tổng lượt truy cập giả định.¦Start with a fictional visit count.','Hai cuộc hẹn trong ví dụ. Chỉ hiển thị số liệu tổng hợp.¦Two meetings in this example. Only aggregate counts are shown.']]);
+draw('plg-strategy',/Model Selection/i,'Miễn phí giới hạn hay dùng thử có hạn?¦Free tier or timed trial?','Chạm ổ khóa để đổi mô hình.¦Tap the lock to switch models.',(m,t,b,n)=>[
+ n(4,i=>R(19+i*71,79,64,89,m||i<2?sea:'#46587a')+T(51+i*71,130,i+1,ink,22))+t(240,215,m?'Dùng đủ tính năng trong 7 ngày¦All features for seven days':'Luôn dùng được hai tính năng¦Two free features indefinitely',paper,19),
+ b(326,52,133,131,'Đổi giới hạn¦Switch limit',M(C(66,66,61,sky)+lock(66,65,!m),'pop')),
+ ['Ví dụ giới hạn tính năng miễn phí.¦The free tier limits features.','Dùng thử mở thêm chức năng trong thời gian đã báo trước.¦A trial unlocks more features for a stated period.']]);
+draw('funding-signal-play',/Signal Detection and Stacking/i,'Một tin gọi vốn cho biết được gì?¦What does a funding announcement tell us?','Chạm bản tin để tìm dấu hiệu bổ sung.¦Tap the news to add another signal.',(m,t,b,n)=>[
+ t(240,209,m?'Có thêm tin tuyển dụng¦A job ad adds context':'Vừa công bố gọi vốn¦Funding announced',sky,19)+(m?M(page(324,59,sea)+T(362,137,'+',ink,23),'slide'):T(365,128,'?',sun,36)),
+ b(54,18,216,160,'Đối chiếu tin¦Compare news',R(0,0,216,160,paper)+t(108,42,'Tin công ty¦News',ink,21)+n(3,i=>P('M27 '+(76+i*26)+'h159',sky,6))),
+ ['Ghi lại thông báo công khai của doanh nghiệp mẫu.¦Note the sample company’s public announcement.','Tin tuyển dụng bổ sung bối cảnh, chưa chứng minh nhu cầu mua.¦A vacancy adds context without proving purchase intent.']]);
+draw('product-launch-play',/Competitor Launch Response/i,'Ai vừa ra mắt sản phẩm?¦Who just launched?','Chạm lá cờ để đổi góc nhìn.¦Tap the flag to switch perspective.',(m,t,b)=>[
+ home86(63,117,sky)+home86(348,117,sea)+t(94,199,'Đối thủ¦Competitor',paper)+t(381,199,'Khách hàng¦Customer',paper)+t(235,142,m?'Nhu cầu mới?¦New need?':'Khác ở đâu?¦Difference?',sun),
+ b(m?337:53,16,87,81,'Đổi bên¦Switch party',M(flagC(39,66,sun),'drop')),
+ ['Khi đối thủ ra mắt, kiểm tra lại điểm khác biệt bằng bằng chứng.¦For a competitor launch, recheck evidence of differentiation.','Nếu khách ra mắt, tìm hiểu sáng kiến đó cần hỗ trợ gì.¦For a customer launch, clarify the new initiative’s needs.']]);
+draw('objection-handling',/Phase 2: AER Framework/i,'Khách ngại giá cao, nên hỏi gì?¦Explore a price concern','Chạm lời khách để đi từng bước.¦Tap the concern to step through.',(m,t,b)=>[
+ M(chatSC(54,127,388,sea,true)+t(248,161,['“Mình hiểu băn khoăn đó.”¦“I understand the concern.”','“Vướng chi phí hay thời điểm?”¦“Is it cost or timing?”','“Mình xem lại gói nhỏ hơn nhé?”¦“Shall we look at a smaller plan?”'][m],ink,18),'slide'),
+ b(29,24,314,71,'Tiếp tục¦Continue',chatSC(0,0,314,paper)+t(157,33,'“Giá cao quá.”¦“It costs too much.”',ink,19)),
+ ['Ghi nhận lo ngại trước.¦Acknowledge the concern.','Hỏi để hiểu điều gì cản trở.¦Explore the reason.','Nếu khách cần giảm chi phí, gợi ý lựa chọn phù hợp hơn.¦If cost is the issue, discuss a smaller plan.'],3]);
+draw('growth-experimentation',/Phase 4: Experiment Design/i,'Thử thay đổi có giúp tăng đăng ký?¦Did signups improve in the test?','Chạm cờ đích để xem kết quả mẫu.¦Tap the finish flag for sample results.',(m,t,b,n)=>[
+ n(2,i=>T(32,81+87*i,i?'B':'A',paper,22)+M(R(62,50+i*87,m?(i?250:200):20,44,i?sea:sky)+(m?T(124,78+87*i,i?'25/100':'20/100'):''),'grow'))+t(228,218,m?'Cần kiểm tra độ tin cậy¦Check reliability':'Chọn số đăng ký để đo¦Measure signups',paper,18),
+ b(359,47,105,131,'Xem kết quả¦Inspect results',P('M29 11V118',paper,4)+flagC(29,63,sun)),
+ ['Thử hai phiên bản và thống nhất cách đo trước.¦Set a metric before testing variants.','B hơn năm lượt trong mẫu. Chưa đủ để khẳng định hiệu quả.¦B leads by five in this sample. It is not yet conclusive.']]);
+draw('gtm-context-bootstrap',/Create the reusable pack/i,'Gom nguồn thành tài liệu dùng chung¦Assemble a shared briefing','Chạm thư mục để gom phần đã xác minh.¦Tap the folder to collect verified items.',(m,t,b,n)=>[
+ n(3,i=>M(page(26+i*(m?13:58),108-i*42,[sky,sun,sea][i]),'slide',60*i))+arrowSC(236,117,53),
+ b(298,41,163,157,'Gom tài liệu¦Collect records',folder86(11,20,sky)+(m?stampMC(81,88):'')+t(81,151,m?'Chờ duyệt¦Review':'Hồ sơ¦Brief',paper)),
+ ['Xác định nguồn thông tin khách hàng và sản phẩm.¦Identify customer and product sources.','Tập hợp dữ kiện để chủ dự án xác nhận trước khi dùng chung.¦Have the owner validate the assembled facts before sharing.']]);
+draw('positioning-messaging',/Positioning Statement/i,'Sản phẩm này giúp ai làm gì?¦Who benefits, and how?','Chạm bia để làm rõ lời giới thiệu.¦Tap the target to focus the message.',(m,t,b)=>[
+ M(t(236,190,m?'Giúp tiệm bánh nhận đơn trước giờ mở cửa¦Helps bakeries take orders before opening':'Công cụ cho mọi người¦A tool for everyone',paper,19),'slide'),
+ b(153,7,173,143,'Làm rõ¦Focus',targetMC(86,72)+M(P(m?'M86 72L155 14':'M21 48L71 5',sky,9),'drop')),
+ ['Lời giới thiệu chung chưa nêu người cần dùng.¦The general pitch leaves the audience unclear.','Nêu đúng nhóm khách và kết quả họ cần.¦Name the audience and the outcome they need.']]);
+draw('first-hires-playbook',/Phase 1: Role Definition/i,'Cần người đầu tiên để làm việc gì?¦What should the first hire own?','Chạm ghế trống để giao việc.¦Tap the empty seat to assign work.',(m,t,b,n)=>[
+ person(86,67,sky)+n(3,i=>M(envelope86(38+i*13+(m?247:0),119+i*18,sun),'slide',i*90))+t(91,35,'Nhà sáng lập¦Founder',paper),
+ b(265,14,194,124,'Giao hộp thư¦Assign inbox',m?person(97,43,sea):R(64,37,68,59,sky)+P('M54 96h86M67 97v19m60-19v19',paper,6)),
+ ['Người sáng lập đang tự trả lời mọi thư hỗ trợ.¦The founder handles every support request.','Xác định trách nhiệm hỗ trợ khách trước khi tìm ứng viên.¦Define support responsibilities before recruiting.']]);
+draw('fundraising-strategy',/building pitch deck/i,'Chuẩn bị gì cho buổi giới thiệu dự án?¦Prepare the project presentation','Chạm màn chiếu để lật trang.¦Tap the screen to turn a slide.',(m,t,b,n)=>[
+ P('M55 19h370M240 178v38m-21 0h42',sky,8)+T(405,218,(m+1)+'/3',paper),
+ b(63,23,354,157,'Trang kế¦Next slide',R(0,0,354,157,paper)+t(177,39,['Vấn đề¦Problem','Giải pháp¦Solution','Kết quả mẫu¦Sample results'][m],ink,20)+M([T(177,120,'?',ink,54),stampMC(177,91),n(3,i=>R(119+45*i,105-i*25,34,32+i*25,sky))][m],'slide')),
+ ['Nêu vấn đề dự án muốn giải quyết.¦Describe the problem.','Minh họa cách sản phẩm giải quyết vấn đề.¦Show how the product helps.','Chuẩn bị bằng chứng đã kiểm chứng cho phần kết quả.¦Prepare verified evidence of results.'],3]);
+draw('job-posting-strategy',/Job Boards and Channels by Role/i,'Đăng tin tuyển dụng ở đâu?¦Where should this vacancy appear?','Chạm tin tuyển dụng để đổi vị trí.¦Tap the notice to change roles.',(m,t,b,n)=>[
+ P('M143 22v196',sun,10)+M(arrowSC(249,118,54),'dash')+t(382,99,'Cộng đồng¦Community',paper)+t(382,138,m?'Thiết kế¦Design':'Kỹ thuật¦Engineering',sea,19),
+ b(25,46,219,143,'Đổi vị trí¦Change role',R(0,0,219,143,paper)+C(110,15,8,rose)+t(109,65,'Tuyển dụng¦Open role')+t(109,104,m?'Nhà thiết kế¦Designer':'Kỹ sư¦Engineer',ink,21)),
+ ['Chọn nơi kỹ sư thường tìm việc.¦Choose a place engineers use for jobs.','Đổi kênh khi nhóm ứng viên thay đổi.¦Adjust the channel to the intended applicants.']]);
+draw('security-assessments',/Phase 4: Security Questionnaires/i,'Câu nào còn thiếu tài liệu xác nhận?¦Which answer still needs evidence?','Chạm bảng câu hỏi để rà hồ sơ.¦Tap the questionnaire to review the records.',(m,t,b,n)=>[
+ folder86(288,56,sky)+t(358,186,m?'Thiếu mục 2¦Item 2 missing':'Tài liệu¦Evidence',paper),
+ b(36,10,194,218,'Rà tài liệu¦Check records',R(0,0,194,218,paper)+n(3,i=>M(R(15,18+i*66,165,49,m?(i===1?rose:sea):sky)+t(77,49+i*66,['Mục 1¦Item 1','Mục 2¦Item 2','Mục 3¦Item 3'][i])+T(147,49+i*66,m&&i!==1?'✓':'?'),'stamp',i*120))),
+ ['Đối chiếu từng câu trả lời với tài liệu đã duyệt.¦Match responses to approved records.','Chuyển mục chưa đủ bằng chứng cho người phụ trách.¦Refer the unsupported item for review.']]);
+draw('leadmagic-integrations',/Data Flow Pattern/i,'Dữ liệu chuyển sang ứng dụng khác đã đủ chưa?¦Is a record ready to transfer?','Chạm khớp nối để kiểm tra dữ liệu mẫu.¦Tap the connector to check the sample.',(m,t,b,n)=>[
+ page(24,64)+P('M106 112H368',sky,8)+R(363,53,98,127,sky)+n(3,i=>R(373,66+36*i,78,26,m?sea:ink))+t(237,208,m?'Đã kiểm tra¦Verified':'Chờ xác minh¦Pending',paper),
+ b(144,52,194,118,'Kiểm tra¦Verify',M(R(3,29,83,61,sun)+R(m?80:110,29,79,61,sea)+(m?stampMC(84,60):''),'slide')),
+ ['Kiểm tra thông tin bổ sung trước khi chuyển tiếp.¦Verify added fields before passing the record on.','Bản ghi mẫu đủ điều kiện chuyển. Không kết nối dịch vụ thật.¦The sample passes. No live services connect.']]);
+draw('developer-gtm',/Establish Developer Trust/i,'Cho người dùng thử ngay sản phẩm¦Let people try the tool first','Chạm nút phát để chạy ví dụ mẫu.¦Tap play to run the example.',(m,t,b,n)=>[
+ R(38,19,404,202,'#385874')+n(3,i=>C(61+i*22,40,6,[rose,sun,sea][i]))+R(51,60,378,148,ink)+M(m?n(4,i=>R(225+i*47,150-23*i,34,39+23*i,sea)):t(308,142,'Ví dụ biểu đồ¦Chart example',sky,19),'grow'),
+ b(74,81,108,110,'Thử vẽ¦Try chart',play97(54,55,41,sun)),
+ ['Đưa ví dụ dễ thử lên trước.¦Lead with a runnable example.','Kết quả hiển thị ngay giúp người dùng tự đánh giá.¦An immediate result helps people judge the tool.']]);
+draw('contact-verification',/Phase 4: Record Keeping/i,'Kết quả xác minh được ghi khi nào?¦When was a record checked?','Chạm dấu ngày để xem nhật ký mẫu.¦Tap the date stamp to see the log.',(m,t,b)=>[
+ bookMC(41,42,sky)+t(99,208,'Sổ kiểm tra¦Check log',paper)+(m?M(t(331,181,'Chưa rõ · Nguồn A¦Unknown · Source A',sun,19),'drop'):''),
+ b(216,33,226,115,'Mở nhật ký¦Open log',R(3,8,220,92,paper)+T(113,64,m?'2026-05-14':'#003',ink,23)),
+ ['Tra mã bản ghi giả định.¦Look up a fictional record.','Lưu ngày, nguồn và trạng thái, kể cả khi chưa xác minh được.¦Record date, source and status even for unknown results.']]);
+draw('earnings-signal-play',/Earnings Call Transcript Mining/i,'Doanh nghiệp nhấn mạnh điều gì trong quý?¦What did the company stress this quarter?','Chạm bản ghi để đánh dấu ý chính.¦Tap the transcript to highlight a priority.',(m,t,b,n)=>[
+ micSC(69,104,sea)+wave86(22,193,sky),
+ b(168,16,295,209,'Đọc bản ghi¦Review transcript',R(1,0,293,209,paper)+n(5,i=>P('M28 '+(31+35*i)+'h234','#b1a68d',4))+M(R(11,78,271,54,m?sun:paper)+t(146,111,'“Rút ngắn thời gian giao.”¦“Shorten delivery times.”',ink,18),'sweep')),
+ ['Đọc bản ghi công bố kết quả mẫu.¦Review the example earnings transcript.','Đánh dấu ưu tiên được nói rõ và giữ lại lời gốc để đối chiếu.¦Highlight stated priorities and keep the original quote.']]);
+draw('pipeline-management',/Phase 2: Stage Design/i,'Đã đủ thông tin để chuyển bước?¦Ready for the next stage?','Chạm thanh chắn để kiểm tra điều kiện.¦Tap the barrier to check the evidence.',(m,t,b)=>[
+ P('M33 153H452',paper,6)+M(page(m?342:56,43),'slide')+t(91,203,'Tìm hiểu¦Discovery',sky)+t(389,203,'Đề xuất¦Proposal',sea),
+ b(176,18,124,143,'Xác nhận điều kiện¦Check requirement',R(3,85,30,53,sky)+P(m?'M19 88L62 11':'M19 88H116',m?sea:rose,13)),
+ ['Chưa biết vấn đề ảnh hưởng ra sao.¦The impact is still unknown.','Chỉ chuyển khi đã ghi nhận ảnh hưởng theo tiêu chí mẫu.¦Advance once the impact is documented.']]);
+draw('revenue-forecasting',/Score forecast accuracy/i,'Dự báo lệch bao nhiêu so với thực tế?¦How far was the forecast off?','Chạm cột dự báo để xem kết quả.¦Tap the forecast to reveal actual revenue.',(m,t,b)=>[
+ P('M22 174H451',sky,4)+t(129,207,'Dự báo¦Forecast',paper)+t(335,207,'Thực tế¦Actual',paper)+(m?M(R(279,57,109,115,sea)+T(335,102,'$90',ink,23)+T(233,41,'−$10',sun,21),'grow'):''),
+ b(68,30,122,143,'Đối chiếu¦Compare',R(4,10,114,132,sky)+T(61,61,'$100',ink,23)),
+ ['Lưu con số dự báo trước khi kết thúc kỳ.¦Keep the forecast made before period end.','Kết quả mẫu thấp hơn dự báo 10 đô. Ghi sai lệch để đánh giá lại.¦Actuals fell $10 short. Record the gap for review.']]);
+draw('gtm-system-architecture',/Bowtie Architecture/i,'Ai tiếp tục hỗ trợ sau khi mua?¦Who takes over after a sale?','Chạm nút thắt tại thời điểm mua.¦Tap the central sale point.',(m,t,b)=>[
+ fill86('M25 33L239 114L25 197Z',sky)+fill86('M452 33L239 114L452 197Z',m?sea:'#58728a')+t(98,119,'Tiếp cận¦Reach')+t(390,119,'Hỗ trợ¦Support')+M(t(240,222,m?'Hướng dẫn và gia hạn¦Onboarding and renewal':'Tìm hiểu và lựa chọn¦Discovery and selection',paper,18),'slide'),
+ b(181,63,116,108,'Bàn giao¦Handoff',C(58,51,49,sun)+t(58,57,'Mua¦Sale',ink,19)),
+ ['Các nhóm phối hợp giúp khách lựa chọn.¦Teams help the buyer decide.','Lúc mua là điểm bàn giao sang nhóm hỗ trợ sử dụng.¦The sale begins a handoff to the adoption team.']]);
+draw('headless-support',/In-Product Self-Serve/i,'Tìm câu trả lời ngay trong ứng dụng¦Find help inside the app','Chạm dấu hỏi để mở hướng dẫn.¦Tap the question mark for help.',(m,t,b,n)=>[
+ R(25,17,430,208,paper)+R(25,17,430,39,sky)+t(130,42,'Tài khoản¦Account')+person(89,110,ink)+(m?M(R(147,74,219,116,sea)+t(255,119,'Muốn thay ảnh?¦Change photo?')+t(255,154,'Chạm ảnh hồ sơ¦Tap your avatar'),'drop'):''),
+ b(371,132,78,85,'Mở trợ giúp¦Show help',C(39,42,32,ink)+T(39,53,'?',paper,32)),
+ ['Khách cần trợ giúp tại màn hình đang dùng.¦The user needs help on this screen.','Hiển thị hướng dẫn liên quan trước khi chuyển cho nhân viên.¦Show a relevant guide before escalating.']]);
+draw('employment-compliance',/Employee Handbook/i,'Sổ tay nhân viên còn thiếu mục nào?¦Which handbook section is missing?','Chạm sổ để kiểm tra mục lục.¦Tap the book to review its contents.',(m,t,b,n)=>[
+ n(3,i=>t(314,54+i*70,['Giờ làm¦Hours','Nghỉ phép¦Leave','Hỗ trợ¦Support'][i],paper,19)+(m?M(i===1?T(425,124,'?',rose,24):check86(413,47+i*70,sea),'stamp',i*110):'')),
+ b(23,30,174,178,'Rà sổ tay¦Review handbook',bookMC(30,14,sun)),
+ ['So mục lục với danh sách nội bộ mẫu.¦Compare the contents to a sample internal list.','Đánh dấu phần nghỉ phép để nhóm nhân sự kiểm tra.¦Flag the leave section for HR review.']]);
+draw('founder-comp-playbook',/Value the Package/i,'Các phần của đề nghị tuyển dụng¦What makes up an offer?','Chạm phong bì để tách từng phần.¦Tap the envelope to unpack the offer.',(m,t,b,n)=>[
+ m?n(3,i=>M(R(219,19+i*72,234,54,[sky,sun,sea][i])+t(336,52+i*72,['Lương cố định¦Base pay','Thưởng có điều kiện¦Conditional bonus','Quyền lợi khác¦Other benefits'][i]),'slide',i*120)):T(319,142,'?',paper,48),
+ b(32,54,151,127,'Mở đề nghị¦Open offer',envelope86(27,28,sun)),
+ ['Một gói đề nghị có thể gồm nhiều phần.¦An offer may contain several elements.','Tách khoản cố định và khoản có điều kiện để dễ trao đổi.¦Separate fixed and conditional items for discussion.']]);
+draw('gtm-role-descriptions',/What success looks like/i,'Mô tả công việc bằng kết quả¦Write a role in terms of outcomes','Chạm dòng nhiệm vụ để làm rõ kết quả.¦Tap the task to specify an outcome.',(m,t,b)=>[
+ targetMC(93,112)+(m?M(P('M93 112l66-70',sun,8),'drop'):'')+t(308,54,m?'Kết quả tháng đầu¦First-month outcome':'Nhiệm vụ¦Task',paper,19),
+ b(172,78,289,102,'Viết lại¦Rewrite',R(0,0,289,102,m?sea:paper)+t(145,41,m?'Hoàn tất hướng dẫn¦Finish onboarding':'Hỗ trợ khách¦Support customers',ink,18)+t(145,75,m?'cho 5 cửa hàng¦for five stores':'mới đăng ký¦after signup')),
+ ['Nhiệm vụ chưa cho biết khi nào hoàn thành.¦The task lacks a completion criterion.','Thêm mốc thời gian và kết quả có thể kiểm tra.¦Set a timeframe and a measurable result.']]);
+draw('partnership-strategy',/Partner Type Selection/i,'Hai bên có thể hợp tác theo cách nào?¦How could two partners work together?','Chạm cầu nối giữa hai cửa hàng.¦Tap the bridge between stores.',(m,t,b)=>[
+ awningC(9,27,sky)+awningC(311,27,sun)+M(t(238,211,m?'Kết nối hai dịch vụ¦Integrate services':'Giới thiệu khách¦Refer customers',paper,21),'pop'),
+ b(164,51,141,99,'Đổi cách hợp tác¦Change partnership',m?P('M16 29H125M16 68H125',sea,8):arrowSC(12,50,116,sun)),
+ ['Một bên giới thiệu khách có nhu cầu.¦A partner refers interested customers.','Hai bên cùng tạo trải nghiệm liền mạch cho người dùng chung.¦Both partners connect services for shared users.']]);
+draw('transparency-selling',/Build Your Flaws Inventory/i,'Sản phẩm chưa làm được gì?¦What can’t this product do?','Chạm rèm để xem cả giới hạn.¦Tap the curtain to reveal limitations.',(m,t,b,n)=>[
+ R(32,28,417,184,paper)+t(237,85,'Dùng được trên máy tính¦Works on desktop',ink,20)+t(237,157,'Chưa có trên điện thoại¦Mobile unavailable',ink,19),
+ b(38,107,405,98,'Mở giới hạn¦Reveal limits',M(R(0,0,m?27:405,98,sky)+P('M14 20v57',ink,6),'sweep')),
+ ['Danh sách tính năng mới nêu mặt phù hợp.¦The feature list shows strengths.','Nêu sớm hạn chế để khách biết sản phẩm có phù hợp với họ.¦Share limitations early so buyers can judge fit.']]);
+draw('deliverability-monitoring',/Bounce Rate Analysis/i,'Bao nhiêu thư bị trả lại?¦How many emails bounced?','Chạm túi thư để mở báo cáo mẫu.¦Tap the mailbag to view the sample report.',(m,t,b,n)=>[
+ n(10,i=>R(212+i%5*47,45+58*Math.floor(i/5),39,44,m&&i===9?rose:sky))+t(328,193,m?'1 trên 10 thư¦1 in 10 emails':'10 thư mẫu¦10 sample emails',paper,19),
+ b(19,45,165,148,'Xem thống kê¦Check totals',R(6,43,153,97,sun)+P('M41 48V31a40 25 0 0 1 80 0v17',paper,6)+M(envelope86(35,m?32:59,m?rose:paper),'drop')),
+ ['Dùng số liệu tổng hợp để theo dõi lỗi gửi thư.¦Use aggregate delivery reports.','Một thư bị trả lại. Đánh dấu để kiểm tra nguyên nhân.¦One bounced. Flag the failure for review.']]);
+draw('support-tool-stack',/Platform Selection by Stage/i,'Khi nào cần hộp thư hỗ trợ chung?¦When does a shared inbox help?','Chạm hộp thư để chia việc cho nhóm.¦Tap the inbox to distribute requests.',(m,t,b,n)=>[
+ n(m?3:1,i=>M(person(270+(m?77*i:0),77,m?[sky,sea,sun][i]:sky)+T(270+(m?77*i:0),174,m?'1':'3',paper,20),'slide',60*i)),
+ b(21,22,176,198,'Chia việc¦Share workload',n(3,i=>envelope86(21+18*i,8+40*i,m?[sky,sea,sun][i]:sky))+R(8,128,163,55,paper)+t(89,161,'Hỗ trợ¦Support')),
+ ['Một người xử lý ba thư.¦One person handles three requests.','Khi có thêm người, hộp thư chung giúp phân công rõ ràng.¦A shared inbox helps assign work across a larger team.']]);
+draw('data-privacy-compliance@alternate',/Phase 3: Cookie Consent/i,'Bật hay tắt đo lượt xem?¦Allow or decline visit analytics?','Chạm công tắc tùy chọn trong trang mẫu.¦Tap the optional switch on the sample site.',(m,t,b,n)=>[
+ R(16,21,448,196,paper)+R(16,21,448,41,sky)+t(146,129,'Thống kê lượt xem¦Visit analytics',ink,20)+t(237,185,m?'Đã chọn bật¦Enabled by choice':'Đang tắt¦Off'),
+ b(292,78,150,84,'Đổi lựa chọn¦Toggle choice',R(3,7,144,70,m?sea:ink,35)+M(C(m?109:41,42,27,paper),'slide')),
+ ['Tùy chọn đo lượt xem đang tắt.¦Optional analytics starts off.','Có thể đổi ý ngay trên hình. Minh họa không thu thập dữ liệu.¦Change the choice at any time. No data is collected.']]);
+draw('saas-metrics-calculator',/Churn Metrics/i,'Tỷ lệ khách rời đi được tính thế nào?¦How is customer churn measured?','Chạm nhóm khách để xem cuối tháng.¦Tap the group to see month end.',(m,t,b,n)=>[
+ t(240,38,m?'Cuối tháng¦Month end':'Đầu tháng¦Month start',paper,21)+M(t(240,215,m?'1 / 5 = 20%':'5',sea,24),'pop'),
+ b(32,56,414,123,'Xem cuối kỳ¦View period end',n(5,i=>person(40+83*i,31,m&&i===4?rose:sky))+(m?P('M348 80l46-54',paper,5):'')),
+ ['Đầu tháng có năm khách.¦Start with five customers.','Một trong năm khách ban đầu rời đi, tức 20%.¦One of the original five leaves, or 20%.']]);
+draw('sales-navigator-prospecting',/Weekly 15-Minute Rhythm/i,'Lên lịch rà lại danh sách đã lưu¦Plan a weekly list review','Chạm lịch để đánh dấu buổi xem lại.¦Tap the calendar to set a review.',(m,t,b,n)=>[
+ n(3,i=>R(220,39+i*60,223,42,sky)+P('M246 '+(60+i*60)+'h133',ink,4)+(m?M(check86(402,61+i*60),'stamp',i*140):'')),
+ b(28,31,161,177,'Lên lịch¦Review slot',calendarSC(38,13,m?'15′':'?')+t(80,143,'Mỗi tuần¦Weekly',paper,19)),
+ ['Dành thời gian xem lại các nhóm đã lưu.¦Set aside time to revisit saved groups.','Rà lại mức phù hợp định kỳ. Chỉ dùng danh sách giả lập.¦Recheck relevance periodically with a fictional list.']]);
+draw('leadmagic-bulk-enrichment',/Process Results by Status/i,'Dòng nào cần kiểm tra lại?¦Which rows need another look?','Chạm chồng phiếu để tách theo trạng thái.¦Tap the pile to sort by status.',(m,t,b,n)=>[
+ t(98,212,'Đủ dữ liệu¦Complete',sea)+t(361,212,'Chờ kiểm tra¦Review',sun),
+ b(27,26,426,153,'Tách phiếu¦Sort records',n(4,i=>M(R(m?(i===2?272:4):118,4+37*i,147,32,m?(i===2?sun:sea):paper)+T((m?(i===2?272:4):118)+74,26+37*i,'#00'+(i+1)),'slide',i*90))),
+ ['Bốn dòng dữ liệu mẫu cùng một đợt xử lý.¦Four sample records in one batch.','Giữ lại dòng 003 còn thiếu để kiểm tra trước khi nhập.¦Hold incomplete row 003 for review before import.']]);
+draw('customer-research@alternate',/Reconstruct the buying timeline/i,'Điều gì khiến khách bắt đầu tìm mua?¦What triggered the search?','Chạm từng mốc để nghe lại câu chuyện.¦Tap a milestone to revisit the buyer’s story.',(m,t,b,n,choose)=>[
+ P('M67 157H414',sky,5)+M(chatSC(46,25,389,paper)+t(240,59,['“Đơn hàng hay bị sót.”¦“Orders kept slipping through.”','“Tôi thử hai ứng dụng.”¦“I tested two apps.”','“Cả nhóm chọn bản dễ học.”¦“We chose the easier one.”'][m],ink,19),'drop'),
+ n(3,i=>b(9+157*i,111,147,120,['Lý do¦Trigger','Thử¦Trial','Chọn¦Choice'][i],pin(73,46,23,m===i?sea:sky)+t(73,99,['Lý do¦Trigger','Thử¦Trial','Chọn¦Choice'][i],paper),i)),
+ ['Xác định sự việc mở đầu.¦Find the initial trigger.','Hỏi về lựa chọn đã thử.¦Ask what they tried.','Tìm lý do chốt từ lời khách.¦Identify the deciding factor.'],choose]);
+draw('win-loss-analysis',/Build a balanced sample/i,'Đừng chỉ hỏi người đã mua¦Include buyers and nonbuyers','Chạm bàn cân để thêm nhóm chưa mua.¦Tap the scale to include nonbuyers.',(m,t,b,n)=>[
+ person(90,34,sea)+(m?M(person(389,34,sun),'drop'):'')+t(91,204,'Đã mua¦Bought',sea)+t(382,204,'Chưa mua¦Did not buy',sun),
+ b(50,97,382,89,'Cân bằng mẫu¦Balance sample',fill86('M190 20L155 85H225Z',sky)+M(P(m?'M6 20H375':'M6 43L375 4',paper,7),'sway')),
+ ['Chỉ nghe khách đã mua dễ làm lệch nhận định.¦Hearing only buyers can bias findings.','Đối chiếu cả trường hợp chưa mua trước khi tìm nguyên nhân lặp lại.¦Include nonbuyers before drawing patterns.']]);
+draw('customer-onboarding',/Phase 2: Sales-to-CS Handoff/i,'Bàn giao mục tiêu của khách mới¦Hand over a new customer’s goal','Chạm hồ sơ để chuyển cho nhóm hướng dẫn.¦Tap the file to brief the onboarding team.',(m,t,b)=>[
+ person(60,53,sky)+person(420,53,sea)+t(67,147,'Bán hàng¦Sales',paper)+t(409,147,'Hướng dẫn¦Onboarding',paper)+t(239,215,'Mục tiêu · Nhập 10 đơn đầu¦Goal · Enter ten orders',sky,19),
+ b(m?202:115,31,156,129,'Bàn giao¦Hand off',M(folder86(7,14,sun)+(m?stampMC(81,85):''),'slide')),
+ ['Ghi rõ kết quả khách muốn đạt được.¦Record the customer’s desired outcome.','Nhóm tiếp nhận dùng mục tiêu để lên buổi hướng dẫn.¦The onboarding team plans around that goal.']]);
+draw('gtm-leadership',/Annual GTM Alignment/i,'Ba nhóm có cùng hướng đi?¦Are teams aligned?','Chạm la bàn để thống nhất hướng.¦Tap the compass to align the teams.',(m,t,b,n)=>[
+ n(3,i=>person(75+i*166,166,[sky,sun,sea][i])+M(P('M'+(75+i*166)+' 133L'+(m?240:75+166*i)+' 71',sky,4),'dash')),
+ b(179,3,123,116,'Căn hướng¦Align',C(61,56,50,paper)+M(fill86(m?'M61 12L77 85L61 73L45 85Z':'M104 56L33 37L46 56L33 75Z',rose),'pop')),
+ ['Mỗi nhóm đang theo đuổi ưu tiên riêng.¦Teams pursue separate priorities.','Thống nhất mục tiêu năm và cách đo tiến độ.¦Agree on an annual goal and how to measure progress.']]);
+draw('sales-coaching',/Call Coaching/i,'Nghe lại để sửa một điểm cụ thể¦Replay one coaching moment','Chạm sóng âm để chọn đoạn cần góp ý.¦Tap the waveform to pick a moment.',(m,t,b)=>[
+ M(P(m?'M297 26v116':'M175 26v116',sun,6),'drop')+t(236,191,m?'03:15 · Chưa hẹn ngày gặp¦03:15 · No date agreed':'01:20 · Hỏi rõ nhu cầu¦01:20 · Clear discovery',paper,19),
+ b(45,32,389,108,'Chọn đoạn¦Pick moment',wave86(18,54,sea)+wave86(162,54,sky)+C(346,54,18,sun)),
+ ['Ghi nhận điều làm tốt cùng thời điểm trong cuộc gọi mẫu.¦Note a strength with its timestamp.','Chọn một việc cụ thể để tập lại ở cuộc gọi tiếp.¦Pick one improvement to practice next.']]);
+draw('data-enrichment-strategy',/Data Hygiene Cadence/i,'Dữ liệu nào đã cũ?¦Which data is stale?','Chạm con dấu để rà ngày cập nhật.¦Tap the stamp to review freshness.',(m,t,b,n)=>[
+ n(3,i=>R(22,20+70*i,245,58,m&&i===1?sun:paper)+T(147,55+70*i,['05/2026','01/2024','06/2026'][i],ink,20)),
+ b(291,29,167,173,'Đối chiếu ngày¦Check dates',M(R(64,14,39,85,sky)+R(21,91,124,29,sun),'stamp')+t(83,154,m?'Xem lại 2024¦Review 2024':'Rà định kỳ¦Date review',paper)),
+ ['Đặt lịch xem lại thông tin trong danh mục.¦Schedule routine catalog checks.','Ưu tiên kiểm tra lại mục có ngày cập nhật cũ nhất.¦Revisit the oldest entry first.']]);
+draw('social-intent-monitoring',/Define Your Signal Taxonomy/i,'Một lượt thích có phải ý định mua?¦Does a like mean buying intent?','Chạm biểu tượng để xem ngữ cảnh khác.¦Tap the symbol to change context.',(m,t,b)=>[
+ M(chatSC(144,59,318,paper)+t(303,91,m?'“Có bản dùng thử không?”¦“Is a trial available?”':'“Bài viết hay!”¦“Interesting post!”',ink,18),'slide')+t(238,188,m?'Hỏi về trải nghiệm¦Interest in a trial':'Thích nội dung¦Interest in content',sea,21),
+ b(20,33,108,108,'So tín hiệu¦Compare signals',C(54,54,47,sky)+T(54,67,m?'?':'♥',ink,38)),
+ ['Một lời khen có thể chỉ dành cho bài viết.¦Praise may concern the post alone.','Câu hỏi cụ thể có thêm ngữ cảnh nhưng chưa phải cam kết mua.¦A specific question adds context without proving intent.']]);
+draw('team-management',/Phase 4: Delegation/i,'Ai sẽ phụ trách phần việc này?¦Who owns this task?','Chạm khối việc để bàn giao trách nhiệm.¦Tap the task block to delegate.',(m,t,b,n)=>[
+ n(2,i=>person(93+287*i,46,i?sea:sky)+t(93+287*i,219,i?'Đồng đội¦Teammate':'Quản lý¦Manager',paper))+arrowSC(177,138,117,sky),
+ b(m?311:22,112,143,81,'Bàn giao¦Delegate',M(R(2,17,137,58,sun)+n(3,i=>R(16+43*i,7,24,13,sun))+t(70,53,'Lịch nhóm¦Schedule'),'slide')),
+ ['Quản lý đang tự xếp lịch.¦The manager owns scheduling.','Thống nhất kết quả cần đạt và trao quyền xếp lịch cho đồng đội.¦Agree on the outcome and hand over scheduling.']]);
+draw('integration-partnerships',/customer overlap/i,'Hai ứng dụng có chung người dùng?¦Do both apps serve the same users?','Chạm hai vòng tròn để tìm phần giao.¦Tap the circles to reveal overlap.',(m,t,b,n)=>[
+ t(238,221,m?'2 người dùng cả hai¦2 use both apps':'Hai nhóm người dùng¦Two user groups',paper,19),
+ b(45,8,390,182,'Xem phần giao¦Find overlap',n(2,i=>M(C((m?136:98)+i*(m?118:194),91,85,i?'#8de3c6a0':'#8dbffda0')+T(86+i*218,98,i?'B':'A',ink,23),'pop'))+(m?T(195,98,'2',ink,24):'')),
+ ['So hai nhóm người dùng giả định.¦Compare two sample audiences.','Phần giao gợi ý nơi kết nối có thể hữu ích.¦The overlap suggests a useful integration opportunity.']]);
+draw('website-visitor-identification',/Privacy .* Consent/i,'Báo cáo lượt ghé cần chi tiết đến đâu?¦How detailed should a visit report be?','Chạm màn che để hiện số liệu tổng hợp.¦Tap the screen to show an aggregate.',(m,t,b,n)=>[
+ R(61,19,358,164,paper)+P('M239 182v32m-56 0h112',sky,12),
+ b(76,31,328,138,'Xem tổng số¦View total',m?M(t(164,79,'12 lượt ghé¦12 visits',ink,30),'pop'):n(12,i=>C(34+i%6*52,41+57*Math.floor(i/6),17,sky))),
+ ['Chọn mức thông tin tối thiểu cho mục đích báo cáo.¦Choose the minimum detail for the report.','Chỉ hiển thị tổng lượt ghé giả định. Không xác định danh tính.¦Only fictional totals appear. No identification occurs.']]);
+draw('cs-analytics-dashboards',/Customer Health Score/i,'Nhóm nào có thể cần hỗ trợ?¦Which team may need help?','Chạm biểu đồ để xem xu hướng khác.¦Tap the graph to switch teams.',(m,t,b,n)=>[
+ P('M44 23V171H440',sky,3)+t(242,210,m?'Nhóm B · Dùng ít dần¦Team B · Usage falling':'Nhóm A · Dùng đều¦Team A · Steady usage',paper,19),
+ b(59,25,366,142,'Đổi nhóm¦Switch team',n(6,i=>M(R(7+61*i,m?11+i*18:35,43,m?127-i*18:103,m?sun:sea),'grow',i*50))),
+ ['So mức sử dụng qua sáu kỳ.¦Compare six periods of activity.','Mức dùng giảm là lý do để hỏi thêm, chưa đủ kết luận khách sắp rời đi.¦A drop warrants a check-in, not a certain churn prediction.']]);
+draw('freemium-optimization',/Paywall Design/i,'Dùng miễn phí đến giới hạn nào?¦What is included for free?','Chạm dấu cộng để tạo thêm dự án.¦Tap plus to add a project.',(m,t,b,n)=>[
+ n(2,i=>folder86(20+i*149,57,sky)+T(90+i*149,139,i+1))+t(237,207,m?'Cần nâng cấp cho dự án thứ ba¦Upgrade needed for project three':'Gói mẫu miễn phí 2 dự án¦Sample plan · 2 free projects',paper,18),
+ b(335,47,124,128,'Thêm dự án¦Add project',C(62,64,55,sun)+M(m?lock(62,62,true):T(62,79,'+',ink,44),'pop')),
+ ['Đã dùng hai dự án miễn phí.¦Two free project slots are used.','Hiển thị giới hạn ngay khi người dùng cần thêm chỗ.¦Explain the cap when more space is requested.']]);
+draw('executive-compensation',/Board Approval Packet/i,'Hội đồng cần xem những gì?¦What goes to the board?','Chạm cặp hồ sơ để kiểm tra tài liệu.¦Tap the briefcase to review documents.',(m,t,b,n)=>[
+ m?n(3,i=>M(t(339,56+i*69,['Tóm tắt đề nghị¦Offer summary','Bảng kịch bản¦Scenarios','Mục cần duyệt¦Approval items'][i],paper,17)+check86(427,50+i*69,sea),'slide',90*i)):T(337,131,'?',sky,42),
+ b(13,36,190,163,'Kiểm tra hồ sơ¦Review packet',P('M62 48V19h61v29',sky,8)+R(3,44,183,114,sun)+P('M9 93h172',ink,4)+R(80,82,29,26,paper)),
+ ['Tập hợp tài liệu cho buổi xem xét.¦Assemble the review packet.','Tách bảng tình huống khỏi phần cần hội đồng phê duyệt.¦Separate illustrative scenarios from approval items.']]);
+draw('revenue-team-onboarding',/Certification Gates/i,'Đã sẵn sàng phụ trách khách hàng chưa?¦Ready to work with customers?','Chạm huy hiệu để thử lại bài thực hành.¦Tap the badge to retry the exercise.',(m,t,b,n)=>[
+ n(4,i=>R(22,13+i*56,247,47,i===2&&!m?sun:sea)+t(121,42+i*56,['Hiểu khách¦Customer fit','Ghi hồ sơ¦Records','Gọi thử¦Practice call','An toàn¦Safety'][i])+(i===2&&!m?T(233,42+i*56,'?'):check86(218,37+i*56))),
+ b(299,36,153,167,'Thử lại¦Retry',fill86('M49 79L21 160L76 133L132 160L106 79Z',rose)+M(C(76,64,60,m?sun:sky)+T(76,74,m?'4/4':'3/4',ink,26),'stamp')),
+ ['Còn thiếu phần cuộc gọi thử.¦The practice call remains.','Qua đủ bốn bài mẫu mới chuyển sang công việc thực tế.¦All four checks precede live work.']]);
+
+// Illustrations of editing and motion. Nothing is uploaded or generated remotely.
+const animVA=(key,body,delay=0)=>'<g class="'+key+'VA" style="animation-delay:'+delay+'ms">'+body+'</g>',
+ foxVA=(x,y,c=sun)=>g86(x,y,fill86('M-33-30L-13-17H13L33-30L29 8L0 29L-29 8Z',c)+fill86('M-27 4L0 14L27 4L0 29Z',paper)+C(-12,0,3,ink)+C(12,0,3,ink)+C(0,13,6,ink)),
+ lampVA=(x,y,c)=>g86(x,y,P('M0 0v55m-32 0h64',ink,9)+C(0,3,16,paper)+fill86('M-48 0L-25-54H25L48 0Z',c)),
+ cogVA=(x,y,c)=>g86(x,y,Array.from({length:8},(_,i)=>P('M0 0L'+36*Math.cos(i*.7854)+' '+36*Math.sin(i*.7854),c,12)).join('')+pin(0,0,28,c)),
+ wheelVA=(x,y,c)=>g86(x,y,animVA('spin',pin(0,0,21,c)+P('M0-15V15M-15 0H15',c,3))),
+ carVA=(x,y,c)=>g86(x,y,fill86('M0 0L25-42H88L116 0H143V27H0Z',c)+fill86('M18-5L32-33H78L100-5Z',ink)+wheelVA(30,29,paper)+wheelVA(111,29,paper));
+draw('muapi-youtube-shorts',/9:16 YouTube Shorts/i,'Chọn đoạn hay cho video dọc¦Pick a highlight for vertical video','Chạm đoạn thuyền buồm để tách cảnh.¦Tap the sailboat clip to extract it.',(m,t,b,n)=>[
+ R(11,63,286,107,inkSA)+n(14,i=>R(19+20*i,69,9,7,ink)+R(19+20*i,156,9,7,ink))+tree86(57,109)+sun86(247,115)+R(338,21,111,197,m?'#2c6892':inkSA,16)+(m?M(C(420,58,21,sun)+P('M339 126h109',sky,3)+sail86(396,130)+t(394,184,'Ra khơi¦Set sail',paper),'grow'):T(394,127,'9:16',paper,22)),
+ b(100,71,106,90,'Tách cảnh¦Extract clip',R(0,5,106,80,m?sea:sky)+sail86(55,61)),
+ 'Chọn đoạn có ý trọn vẹn, căn chủ thể vào khung dọc rồi thêm phụ đề.¦Choose a complete moment, center it in a vertical crop and add captions.']);
+draw('nano-banana-2',/in-image typography/i,'Gõ lời mô tả để làm áp phích¦Describe a poster in words','Chạm tờ giấy để thử bố cục.¦Tap the sheet to preview the composition.',(m,t,b)=>[
+ t(128,76,'“Đồi thông¦“Pine hills',paper,22)+t(128,112,'lúc bình minh.¦at sunrise.',paper,22)+t(128,148,'Tên là Đà Lạt.”¦Title it Da Lat.”',sea,21),
+ b(259,8,179,223,'Vẽ áp phích¦Preview poster',R(0,0,179,223,paper)+(m?M(R(8,8,163,207,'#e89976')+C(111,100,35,sun)+fill86('M8 105L92 159L171 114V215H8Z','#33736b')+pine86(48,168)+pine86(85,187)+t(89,51,'ĐÀ LẠT¦DA LAT',ink,25),'sweep'):penMA(58,78))),
+ 'Nêu rõ cảnh, bố cục và dòng chữ cần có trong ảnh. Đây là bản vẽ minh họa.¦Specify subject, layout and lettering. This is an illustrated preview.']);
+draw('image-edit',/Pick the right model/i,'Sửa chữ hay chỉ thay một vùng?¦Edit text or replace a region?','Chạm tên quán hoặc đèn trên biển hiệu.¦Tap the sign text or its lamp.',(m,t,b,n,choose)=>[
+ R(43,25,394,141,'#894b53')+P('M56 149H424',sun,5)+T(240,212,m?'Z-Image Turbo Inpaint':'GPT Image 2 Edit',paper,20),
+ b(60,50,231,78,'Sửa chữ¦Change text',R(0,0,231,78,paper)+t(115,48,m?'Tiệm trà¦Tea shop':'Trà Mai¦Mai Tea',ink,26),0)+b(301,35,122,114,'Đổi đèn¦Change lamp',M(C(61,57,36,m?sea:sun)+P('M61 1V22',ink,6),'pop'),1),
+ ['Chọn cách sửa chữ khi cần đổi tên trên ảnh.¦Choose a text-aware editor to rename the shop.','Khi chỉ thay đèn, chọn cách sửa trong vùng đã đánh dấu.¦For a lamp change, edit just the selected region.'],choose]);
+draw('nano-banana-edit',/swap background/i,'Đổi cảnh phía sau, giữ nguyên sản phẩm¦Change the backdrop, keep the product','Chạm nền ảnh để đổi mùa.¦Tap the background to switch seasons.',(m,t,b,n)=>[
+ '',b(47,11,385,215,'Đổi nền¦Change background',R(0,0,385,215,m?'#547890':'#754455',16)+M(m?mountain86(28,53)+pine86(310,111)+n(11,i=>C(25+i*33,21+i%3*14,4,paper)):C(286,73,43,sun)+pine86(47,108,rose)+pine86(90,114,sun),'drop')+R(0,145,385,70,m?paper:sun)+mugA(164,122,sea)),
+ 'Mô tả phần nền muốn thay và nói rõ chiếc cốc phải giữ nguyên màu, dáng và vị trí.¦Describe the new backdrop while preserving the mug’s color, shape and position.']);
+draw('flux-kontext',/precise local edits/i,'Chỉ thay chụp đèn bên phải¦Change just the right lampshade','Chạm chụp đèn bên phải để đổi màu.¦Tap the right lampshade to recolor it.',(m,t,b)=>[
+ R(35,15,410,210,'#a8b5bb')+R(35,167,410,58,'#996650')+lampVA(126,109,sky)+P('M218 166V51H268V166',paper,5)+tree86(243,114),
+ b(291,41,124,130,'Đổi màu đèn¦Recolor lamp',M(lampVA(62,68,m?rose:sky),'pop')),
+ 'Ảnh gốc cho biết căn phòng trông thế nào. Khoanh đúng chi tiết cần đổi để giữ phần còn lại.¦Use the original room as reference and specify only the target detail.']);
+draw('wan-2-7',/text-to-video with Wan/i,'Đưa chuyển động vào lời mô tả¦Describe the motion in a shot','Chạm chiếc xe để thử chuyển động.¦Tap the car to animate it.',(m,t,b,n)=>[
+ R(15,12,450,161,'#376383')+C(389,49,26,sun)+cloud86(75,38)+mountain86(291,62,inkSA)+R(15,143,450,32,'#273348')+n(9,i=>R(35+50*i,159,24,3,paper))+t(240,216,'“Xe lăn bánh dưới nắng.”¦“A car rolls along a sunny road.”',paper,20),
+ b(112,48,246,110,'Chạy xe¦Roll car',m?animVA('drift',carVA(50,52,rose)):carVA(50,52,rose).replaceAll('spinVA','')),
+ 'Chỉ rõ chủ thể, hành động và bối cảnh để hình dung đoạn phim từ mô tả.¦Specify subject, action and setting to storyboard a text-to-video request.']);
+draw('gpt-image-edit',/multilingual in-image text/i,'Dịch chữ ngay trên bao bì¦Translate a label in place','Chạm nhãn trà để thay ngôn ngữ.¦Tap the tea label to change language.',(m,t,b)=>[
+ R(131,10,218,220,'#397a70',15)+P('M144 27H336M144 211H336',sea,6)+C(240,70,26,sun)+P('M225 75Q244 43 256 75L224 68',ink,5),
+ b(151,109,178,76,'Đổi ngôn ngữ¦Switch language',R(0,0,178,76,paper)+M(t(89,46,m?'Trà xanh¦Green tea':'緑茶',ink,24),'sweep')),
+ 'Thay đúng dòng chữ gốc tiếng Nhật trên nhãn. Giữ nguyên biểu tượng và màu túi.¦Translate the Japanese label while retaining the mark and bag color.']);
+draw('seedance-v2',/synchronized in-pass audio/i,'Khớp nhịp âm thanh với hình¦Match the picture to a beat','Chạm trống để thấy điểm phát nhịp.¦Tap the drum to see the beat.',(m,t,b,n)=>[
+ n(3,i=>M(R(81+i*113,186,84,9,i===1?sun:sky),'grow',i*90))+t(240,223,'Nhịp trống minh họa¦Illustrated drumbeat',paper),
+ b(105,6,270,165,'Gõ trống¦Beat',R(63,79,147,73,rose)+R(45,63,183,31,paper,14)+P('M62 144h148',sun,8)+(m?animVA('hit',P('M33 23l27 25M135 1V37M236 21l-32 29',sun,7))+animVA('leap',C(135,55,13,sky)):C(135,27,13,sky))),
+ 'Phối chuyển động với thời điểm phát âm thanh. Ví dụ chỉ hiển thị nhịp, không phát tiếng.¦Align motion to audio cues. This visual demonstration is silent.']);
+draw('happyhorse-1-0',/multi-shot character consistency/i,'Cùng một chú cáo qua hai cảnh¦Keep a fox consistent across shots','Chạm cáo để chuyển cảnh.¦Tap the fox to change shots.',(m,t,b,n)=>[
+ R(36,12,408,218,m?'#223354':sky)+M(m?C(363,53,27,paper)+C(375,45,24,'#223354')+n(8,i=>C(51+i*34,31+i%3*19,3,paper)):C(96,59,30,sun)+cloud86(312,48),'drop')+R(36,164,408,66,m?inkSA:'#387d6b')+pine86(102,147)+pine86(372,160),
+ b(167,65,149,140,'Đổi cảnh¦Next shot','<g transform="scale(1.75)">'+foxVA(42,39)+'</g>'),
+ 'Cho dù chuyển từ ngày sang đêm, giữ tai, mũi và bộ lông nhất quán qua từng cảnh.¦The same ears, nose and coat carry through the day and night shots.']);
+draw('flux-2-klein',/guided composition/i,'Dùng bảng màu mẫu để thử ý tưởng¦Try a palette from a reference','Chạm dải màu để xem một phương án mới.¦Tap the swatches for a different concept.',(m,t,b,n)=>[
+ R(53,12,374,145,m?'#123666':'#bd6265')+M(C(290,65,36,m?sky:sun)+mountain86(106,76,m?sea:rose)+mountain86(188,58,m?inkSA:ink),'drop'),
+ b(100,164,279,74,'Đổi bảng màu¦Change palette',n(3,i=>R(7+i*91,9,81,52,(m?[inkSA,sky,sea]:[rose,sun,ink])[i]))),
+ 'Đưa ảnh màu mẫu vào ý tưởng để thử nhiều cách diễn đạt cùng một phong cảnh.¦Use a color reference to explore variations of the same landscape.']);
+draw('kling-3-0',/image-to-video/i,'Đưa ảnh thuyền buồm lên sóng¦Bring a sailing photo to life','Chạm thuyền để thử chuyển từ ảnh sang phim.¦Tap the boat to animate the photo.',(m,t,b,n)=>[
+ R(24,18,432,204,paper)+R(32,26,416,188,'#f1a576')+C(334,88,44,sun)+R(32,120,416,94,'#276594')+n(4,i=>m?swell86(67+74*i,154+i%2*33,55):P('M'+(67+74*i)+' '+(154+i%2*33)+'h55',sky)),
+ b(75,36,272,115,'Đi thuyền¦Sail',m?animVA('drift',M(sail86(126,84),'sway')):sail86(126,84)),
+ 'Dùng ảnh làm điểm xuất phát rồi mô tả hướng đi của thuyền và chuyển động của nước.¦Start from a photo and specify the boat’s motion and the water movement.']);
+draw('codex-pet',/anticipation, lift, peak/i,'Năm khung hình cho một cú nhảy¦Five frames make a jump','Chạm cáo để xem các khung ghép thành chuyển động.¦Tap the fox to play the jump.',(m,t,b,n)=>[
+ n(5,i=>R(17+i*90,151,83,76,inkSA)+g86(57+i*90,201-[0,15,29,10,0][i],'<g transform="scale(.6)">'+foxVA(0,0)+'</g>'))+P('M167 124h142',sky),
+ b(172,2,136,117,'Nhảy¦Jump',m?animVA('leap',foxVA(68,85)):foxVA(68,85)),
+ 'Từ ảnh tham chiếu, tạo các tư thế liên tiếp rồi đặt chúng vào cùng một hàng cho động tác nhảy.¦Use a reference to draw successive poses in a jump animation row.']);
+draw('runcomfy-cli',/Submit now, poll later/i,'Xem tiến độ bằng mã yêu cầu¦Check a job by its ticket','Chạm phiếu để xem từng trạng thái.¦Tap the ticket to check status.',(m,t,b)=>[
+ R(231,20,226,201,inkSA)+(m===2?M(view97(270,54),'pop'):m?animVA('spin',cogVA(343,91,sun)):timeSA(343,92,'15 14'))+t(344,184,['Đang chờ¦Queued','Đang tạo¦Generating','Có ảnh¦Image ready'][m],paper,21),
+ b(25,57,172,122,'Cập nhật¦Update',R(0,0,172,122,paper)+T(86,49,'#048',ink,25)+P('M18 83h136',ink,7)),
+ 'Giữ mã sau khi gửi yêu cầu, kiểm tra tiến độ rồi nhận kết quả. Đây là trạng thái mẫu.¦Keep the ticket, check progress and collect the result. These states are simulated.',3]);
+draw('video-inpainting',/remove an object/i,'Xóa vật thừa xuyên suốt đoạn phim¦Remove a distraction across frames','Chạm cột màu đỏ để làm sạch cả ba cảnh.¦Tap the red pole to clean all three frames.',(m,t,b,n)=>[
+ R(5,29,470,174,inkSA)+n(18,i=>R(12+i*26,37,13,10,paper,1)+R(12+i*26,184,13,10,paper,1)),
+ b(9,53,463,126,'Sửa cả đoạn¦Edit frames',n(3,i=>g86(5+i*154,1,R(0,0,144,124,sky)+C(96,34,18,sun)+R(0,74,144,50,'#1b5588')+sail86(37+34*i,86)+(m?M(P('M98 100h38',paper,3),'sweep',145*i):R(21,27,11,97,rose))))),
+ 'Chỉ rõ vật cần xóa rồi kiểm tra nền và chuyển động qua nhiều khung hình.¦Identify the unwanted object and inspect the background and motion across frames.']);
+draw('ffmpeg-captions-subtitles',/soft subtitle tracks/i,'Phụ đề nào có thể bật tắt?¦Which subtitles can be switched off?','Chạm biểu tượng phụ đề trong khung phim.¦Tap captions inside the player.',(m,t,b)=>[
+ R(46,14,388,210,'#29456a')+C(331,67,34,paper)+cloud86(132,64)+mountain86(80,91,sky)+mountain86(197,67,sea)+R(46,155,388,69,ink)+(m?M(R(115,110,252,38,ink)+t(241,136,'Trăng lên sau núi¦Moonrise in the hills',paper,18),'drop'):'')+play97(80,188,18)+P('M119 187H330',sky,4),
+ b(346,161,77,56,'Bật tắt phụ đề¦Toggle subtitles',R(0,0,77,56,m?sea:paper)+T(38,36,'CC',ink,20)),
+ 'Phụ đề lưu thành lớp riêng có thể ẩn đi mà không đổi hình ảnh trong video.¦A separate subtitle track can be hidden without changing the picture.']);
+draw('design-mobile-apps',/A .+review shot/i,'Kiểm tra phần bên dưới màn hình¦Review what falls below the screen','Chạm điện thoại để xem toàn bộ bản thiết kế.¦Tap the phone for the full design.',(m,t,b,n)=>[
+ M(t(315,110,m?'Toàn bộ trang¦Full page':'Khung điện thoại¦Phone view',paper,21)+t(315,151,m?'Đã thấy nút cuối¦Last button visible':'Còn phần bên dưới¦More below',sky),'slide'),
+ b(49,5,127,231,'Xem toàn trang¦Review whole page',phone86(9,1)+n(3,i=>R(22,29+i*46,70,38,[sun,sky,sea][i]))+(m?M(R(17,173,82,48,paper)+R(24,184,68,24,inkSA),'drop'):P('M57 190v24l-9-9m9 9l9-9',sea,4))),
+ 'Xem thử đúng kích thước điện thoại rồi kiểm tra cả những phần cần cuộn đến.¦Preview at phone height, then inspect the full scrolling design.']);
+draw('reddit-automation',/Disclose your affiliation/i,'Bình luận cần công khai điều gì?¦What should a reply disclose?','Chạm bản nháp để làm rõ mối liên hệ.¦Tap the draft to clarify affiliation.',(m,t,b)=>[
+ C(58,59,27,rose)+P('M52 91v90h34',sky,4)+t(261,63,'“Có công cụ nào giúp chia ca?”¦“Any tools for scheduling shifts?”',paper,19),
+ b(96,98,360,127,'Sửa bản nháp¦Revise draft',R(0,0,360,127,paper)+M(t(180,49,m?'“Mình làm ở nhóm phát triển¦“I work on the team':'“Hãy thử ứng dụng này.”¦“Try this app.”',ink,18)+(m?t(180,84,'ứng dụng này.”¦that built this app.”',ink,18):''),'slide')),
+ 'Khi nhắc đến sản phẩm mình tham gia làm, cần nói rõ liên hệ đó. Đây chỉ là bản nháp.¦Disclose involvement when mentioning your own product. This example stays a draft.']);
+draw('website-builder',/Build a preview/i,'Từ lời mô tả tới trang xem trước¦From a brief to a website preview','Chạm lời mô tả để xem bản nháp.¦Tap the brief to preview the page.',(m,t,b)=>[
+ R(223,23,242,191,paper)+R(223,23,242,29,sky)+C(242,38,6,ink)+(m?M(mugA(307,79,sun)+t(344,160,'Cốc vẽ tay¦Painted mugs',ink,22)+P('M279 182H408',ink,4),'drop'):T(344,140,'…',ink,24)),
+ b(18,63,186,118,'Xem trước¦Preview',R(0,0,186,118,inkSA,24)+t(93,49,'“Làm trang bán¦“Build a shop',paper,18)+t(93,83,'cốc vẽ tay.”¦for painted mugs.”',paper,18)),
+ 'Xem bản nháp trang bán hàng và duyệt nội dung trước khi công bố.¦Review a storefront draft before publishing.']);
+draw('kinetic-typography',/Choose split granularity/i,'Chữ xuất hiện từng từ một¦Reveal a headline word by word','Chạm câu để bật hoặc tắt hiệu ứng.¦Tap the phrase to toggle motion.',(m,t,b,n)=>[
+ n(3,i=>R(47+i*136,185,113,7,[rose,sun,sea][i])),
+ b(14,24,451,150,'Tạo nhịp chữ¦Stagger text',n(3,i=>{const word=t(87+i*137,95,['Chậm¦Slow','mà¦and','chắc¦sure'][i],[rose,sun,sea][i],33);return m?animVA('type',word,240*i):word})),
+ 'Chốt kiểu chữ và bố cục trước rồi tạo độ trễ giữa các từ để người xem đọc kịp.¦Set the type layout first and stagger words at a readable pace.']);
+draw('short-form-video',/9:16 safe areas/i,'Chữ có bị nút trên video che không?¦Will video controls obscure the title?','Chạm tiêu đề để đưa vào vùng dễ đọc.¦Tap the title to move it clear.',(m,t,b,n)=>[
+ R(177,8,126,224,inkSA)+C(245,74,27,sun)+R(177,114,126,118,'#225f86')+sail86(233,128)+n(3,i=>C(289,135+i*26,8,paper))+R(185,209,83,9,sky)+M(P(m?'M98 161H166':'M98 204H166',sun,4),'dash')+t(87,110,m?'Dễ đọc¦Clear':'Sát mép¦Too low',paper,17),
+ b(184,m?140:188,96,40,'Dời tiêu đề¦Move title',M(R(0,0,96,40,ink)+t(48,26,'Ra khơi¦Set sail',paper,18),'drop')),
+ 'Trong video dọc, đặt chữ tránh hàng nút bên phải và dải thông tin sát đáy.¦Place captions away from the side buttons and bottom overlay in a vertical video.']);
+draw('caption-animation',/Word timing from a transcript/i,'Đang đọc đến từ nào?¦Which word is being spoken?','Chạm sóng âm để đi từng nhịp.¦Tap the waveform to advance one word.',(m,t,b,n)=>[
+ n(3,i=>M(R(25+149*i,39,132,64,i===m?sun:inkSA)+t(91+i*149,81,['Mời¦Please','vào¦come','nhé¦in'][i],i===m?ink:paper,24),'pop',i*35))+C(90+m*149,115,6,sun),
+ b(28,126,424,102,'Từ tiếp theo¦Next word',n(3,i=>wave86(6+i*141,49,i===m?sun:sky))),
+ 'Tô sáng từng từ theo mốc thời gian trong bản chép lời. Hình không phát âm thanh.¦Highlight words at their transcript timestamps. This illustration is silent.',3]);
+draw('lower-thirds',/type hierarchy/i,'Đặt tên và vai trò trên khung hình¦Introduce the speaker on screen','Chạm người nói để hiện bảng tên.¦Tap the speaker to reveal a name strip.',(m,t,b)=>[
+ R(26,8,428,224,inkSA)+R(41,21,167,103,sky)+C(160,57,21,sun)+mountain86(49,43,sea)+R(27,189,426,42,'#55435b')+(m?M(R(56,138,225,77,ink)+R(56,138,9,77,sea)+T(152,172,'Mai',paper,28)+t(154,197,'Nhà thiết kế¦Designer',sky),'slide'):''),
+ b(284,25,137,176,'Bảng tên¦Name strip','<g transform="scale(2)">'+person(33,23,sun)+'</g>'),
+ 'Bản cũ minh họa tên lớn và vai trò nhỏ bên dưới, đặt lệch để tránh che mặt.¦This legacy example uses a large name and smaller role clear of the face.']);
+draw('reel-editor',/Wait for their yes before cutting/i,'Duyệt câu thừa trước khi cắt¦Approve cuts before editing','Chạm từ lặp lại để đánh dấu phần muốn bỏ.¦Tap the repeated word to mark it for removal.',(m,t,b,n)=>[
+ n(3,i=>R([8,245,361][i],50,110,64,inkSA)+t([63,300,416][i],90,['Mình¦I','sẽ¦will','hát¦sing'][i],paper,22))+P('M22 177H458',sky,4)+n(7,i=>R(36+i*61,157,34,40,m&&i===1?rose:sky,4))+t(240,226,m?'Chờ duyệt đoạn cắt¦Cut awaiting approval':'Bản chép lời gốc¦Raw transcript',paper),
+ b(128,29,103,91,'Từ lặp¦Repeated word',R(0,0,103,91,m?rose:sun)+t(51,54,'Mình¦I',ink,18)+(m?M(P('M19 45H84',ink,4),'sweep'):'')),
+ 'Đánh dấu đoạn lặp trong lời thoại, duyệt thay đổi rồi mới cắt và nghe lại chỗ nối.¦Mark repetitions in the transcript. Approve edits before cutting and checking joins.']);
+draw('map-animation',/pins, routes, highlights/i,'Vẽ hành trình lên bản đồ¦Trace a journey across the map','Chạm ghim đích để hiện tuyến đường.¦Tap the destination to reveal the route.',(m,t,b)=>[
+ R(9,9,462,222,'#234c60')+fill86('M9 54L71 26L141 59L277 46L297 107L407 143L365 217L212 201L123 229L9 156Z','#357460')+tree86(213,75)+tree86(283,124)+mark86(74,132,sun)+home86(338,161,paper)+(m?M(P('M74 164Q164 181 175 121T264 60 365 98',sun,6),'dash'):''),
+ b(312,10,115,108,'Tới đích¦Destination',M(mark86(55,54,rose),'drop')),
+ 'Đặt điểm đầu và cuối lên bản đồ minh họa rồi cho đường đi xuất hiện theo thời gian.¦Mark the endpoints on an illustrative map and animate the route.']);
+draw('ai-video-generation',/Image-to-Video with/i,'Từ hình tĩnh đến cối xay gió chuyển động¦Animate a still windmill','Chạm cánh quạt để tạo gió.¦Tap the blades to start the wind.',(m,t,b)=>[
+ R(19,11,442,218,sky)+C(97,62,31,sun)+cloud86(349,54)+fill86('M19 159Q118 127 288 175L461 111V229H19Z','#397968')+fill86('M187 210L218 87H261L290 210Z',paper)+R(223,164,35,46,ink),
+ b(155,9,170,171,'Quay cánh quạt¦Spin blades',(()=>{const blades=P('M22 22L148 148M22 148L148 22',ink,13)+C(85,85,20,sun);return m?animVA('spin',blades):blades})()),
+ 'Chọn tạo phim từ ảnh khi muốn giữ khung cảnh gốc và mô tả phần cần chuyển động.¦Choose image-to-video to retain the source scene and specify the motion.']);
+draw('ai-image-generation',/Text-to-Image with FLUX/i,'Từ vài từ khóa đến phong cảnh¦From a short prompt to a landscape','Chạm mặt trời để đổi cảnh ngày đêm.¦Tap the sun to change the time of day.',(m,t,b,n)=>[
+ R(41,14,398,154,m?'#334070':'#c98363')+mountain86(50,83,inkSA)+mountain86(285,79,sea)+R(41,134,398,35,'#256383')+M(t(240,213,m?'“Đêm trăng giữa núi”¦“Moonlight in the hills”':'“Hoàng hôn ở hồ”¦“Sunset on the lake”',paper,20),'drop')+n(3,i=>swell86(157+51*i,149,37)),
+ b(177,18,120,112,'Đổi mô tả¦Change prompt',M(C(60,55,39,m?paper:sun)+(m?C(76,43,32,'#334070'):''),'drop')),
+ 'Đổi chi tiết ánh sáng trong mô tả và đối chiếu với bản vẽ minh họa.¦Vary the lighting in the prompt and compare the illustrative result.']);
+draw('twitter-automation',/Post with Media/i,'Xem trước bài đăng có ảnh¦Preview a post with an image','Chạm biểu tượng ảnh để đính kèm.¦Tap the picture icon to attach media.',(m,t,b)=>[
+ R(54,9,372,221,paper)+C(91,45,21,sky)+t(240,51,'Chiều nay trên vịnh¦This afternoon at the bay',ink,18)+(m?M(view97(165,83),'slide'):P('M121 97H363M121 127H295',sky,6))+t(360,206,'Bản nháp¦Draft'),
+ b(73,155,76,64,'Đính kèm ảnh¦Attach image',R(0,0,76,64,inkSA)+C(52,18,10,sun)+fill86('M4 57L31 21L58 57Z',sea)),
+ 'Xem lại nội dung và ảnh trước khi đăng trên X. Đây là bản nháp cục bộ.¦Review the text and image for X. This preview stays local.']);
+draw('ai-avatar-video',/talking head videos/i,'Giọng nói khớp với nhân vật¦Match a voice to a character','Chạm sóng âm để xem nhân vật nói.¦Tap the waveform to animate the speaker.',(m,t,b)=>[
+ R(23,15,191,211,'#345677')+C(116,101,68,sun)+R(66,176,106,50,sea,20)+C(92,85,8,ink)+C(143,85,8,ink)+(m?animVA('talk',R(91,114,51,25,ink,14)):P('M94 122H140',ink,5))+t(341,70,'“Xin chào!”¦“Hello!”',paper,22),
+ b(244,80,201,121,'Minh họa khẩu hình¦Preview lip sync',m?wave86(33,64,sea):P('M29 62H174',sky,6)),
+ 'Kết hợp chân dung và lời đọc để khớp chuyển động miệng. Hình minh họa không phát tiếng.¦Combine a portrait and narration to synchronize lip movement. Silent preview.']);
+draw('web-search',/Web Search . Extraction/i,'Tìm trang rồi đọc phần liên quan¦Find a source and read the relevant text','Chạm kính lúp để lấy đoạn phù hợp.¦Tap the lens to extract the passage.',(m,t,b,n)=>[
+ n(3,i=>page(16+i*29,24+i*40,i===1?sea:paper))+M(R(269,41,195,149,inkSA)+t(366,91,'Giờ mở cửa?¦Opening time?',paper,19)+t(366,144,m?'8 giờ sáng¦8 am':'…',sea,24),'drop'),
+ b(136,55,124,123,'Đọc đoạn liên quan¦Read passage',magnify86(44,48,sun)),
+ 'Tìm trong các nguồn mẫu rồi đối chiếu câu trả lời với đoạn văn gốc.¦Search sample sources and compare the answer with the original passage.']);
+draw('infsh-cli',/Upscale a local image/i,'Phóng ảnh cục bộ lớn hơn¦Enlarge a local image','Chạm ảnh để thử tăng kích thước.¦Tap the image to increase its size.',(m,t,b)=>[
+ t(240,221,m?'Kích thước gấp đôi¦Double size':'Kích thước gốc¦Original size',paper,19),
+ b(m?92:166,m?19:67,m?296:148,m?160:80,'Đổi cỡ ảnh¦Resize picture',M('<g transform="scale('+(m?2:1)+')">'+view97(0,0)+'</g>','grow')),
+ 'Chọn ảnh đầu vào và công cụ tăng kích thước. Ví dụ chỉ minh họa tỷ lệ, không tạo chi tiết mới.¦Select a local image and an upscaler. This only demonstrates size, not generated detail.']);
+draw('agent-tools',/Filter by category/i,'Chọn công cụ theo mục đích¦Find tools by category','Chạm khung ảnh để lọc bộ công cụ.¦Tap the picture to filter available tools.',(m,t,b)=>[
+ m?M(check86(361,125,sea),'stamp'):play97(368,119,49,rose),
+ b(34,53,248,152,'Chọn nhóm ảnh¦Choose image tools',R(0,0,248,152,m?sea:inkSA)+C(184,41,23,sun)+mountain86(33,53,sky)+mountain86(102,44,ink)),
+ ['Chọn loại sản phẩm muốn tạo trước khi xem các công cụ phù hợp.¦Choose the type of output before reviewing matching tools.','Đã chọn nhóm tạo ảnh. Xem yêu cầu đầu vào của công cụ trước khi dùng.¦Image tools selected. Check the tool’s inputs before using it.']]);
+
+const demoVB=(k,r,h,a,desc,picture)=>draw(k,r,h,a,(m,t,b,n)=>[...picture(m,t,(x,y,w,h,s)=>b(x,y,w,h,a,s),n),desc.split('|')]),
+ carVB=(x,y,c)=>g86(x,y,R(0,18,112,33,c,12)+fill86('M16 19L32 0H80L96 19Z',c)+P('M37 6H74L84 16H30Z',ink,3)+pin(25,51,10,paper)+pin(88,51,10,paper)),
+ robotVB=(x,y,h)=>g86(x,y,C(0,0,76,'#335585')+R(-64,-46,128,98,sea,27)+P('M0-46V-76',sky,6)+C(0,-79,10,sun)+C(-30,-9,8,ink)+C(30,-9,8,ink)+P(h?'M-20 16Q0 45 20 16':'M-20 24H20',ink,5)),
+ filmVB=(x,y,n)=>g86(x,y,R(0,0,412,127,ink)+n(18,i=>R(7+i*22.6,6,13,9,paper,1)+R(7+i*22.6,111,13,9,paper,1))),
+ noteVB=(x,y,c)=>g86(x,y,P('M0 26V-23L31-32V13',c,7)+C(-8,26,12,c)+C(23,13,12,c));
+demoVB('python-executor',/Data Analysis with Visualization/i,'Từ hai con số tới biểu đồ¦From two figures to a chart','Chạm bảng số để vẽ thử.¦Tap the table to plot sales.','Ví dụ có hai lượng bán 100 và 150.¦The sample sales counts are 100 and 150.|Python biến số liệu thành hai cột dễ so trong hình minh họa.¦This illustrates how Python can chart both values.',(m,t,b,n)=>[
+ P('M219 37V193H456',paper,4)+(m?n(2,i=>M(R(243+i*101,91-i*50,87,100+i*50,i?sea:sky)+T(286+i*101,155,i?150:100,ink,21),'grow',i*130)):T(339,119,'?',sky,36)),
+ b(16,32,162,182,R(0,0,162,182,paper)+t(81,37,'Số đã bán¦Sales')+n(2,i=>R(13,54+60*i,136,52,i?sea:sky)+T(81,87+60*i,i?150:100,ink,22)))]);
+demoVB('landing-page-design',/Shows the OUTCOME/i,'Khách thấy gì khi mở trang?¦What do visitors see first?','Chạm hình bên phải để nêu bật kết quả.¦Tap the visual to show a result.','Một công cụ đặt vé chưa thể hiện niềm vui chuyến đi.¦A ticket tool alone misses the fun of the trip.|Đặt đích đến cạnh nút đặt vé để khách thấy lợi ích.¦Pair the booking action with its destination.',(m,t,b)=>[
+ R(20,20,440,201,paper)+R(20,20,440,29,sky)+t(130,102,'Ra biển thôi!¦Head to sea!',ink,22)+R(55,138,153,50,ink)+t(131,170,'Đặt vé¦Book now',paper),
+ b(239,64,207,138,R(0,0,207,138,sky)+(m?M(C(150,42,26,sun)+R(0,71,207,67,'#286699')+sail86(77,82)+swell86(92,113,60),'slide'):page(64,18)))]);
+demoVB('product-photography',/Scale Shot/i,'Chiếc loa này to cỡ nào?¦How big is this speaker?','Chạm loa để đặt cạnh vật quen thuộc.¦Tap the speaker for a size reference.', 'Không có mốc so, khó đoán kích thước.¦Size is hard to judge without context.|Thêm điện thoại cùng mặt phẳng giúp hình dung tỷ lệ.¦A nearby phone shows relative scale.',(m,t,b,n)=>[
+ P('M28 201H452',sky,4)+(m?M(phone86(327,24),'drop'):''),
+ b(84,54,199,151,R(2,9,193,138,sea,31)+R(15,21,166,111,ink,20)+n(2,i=>pin(59+78*i,77,34,sky))+C(99,138,4,ink))]);
+demoVB('app-store-screenshots',/The First 3 Rule/i,'Ba màn hình đầu kể gì về ứng dụng?¦What do the first three screens say?','Chạm bộ ảnh để xếp theo lợi ích.¦Tap the gallery to lead with value.','Ba màn hình chào giống nhau chưa cho thấy công dụng.¦Repeated welcome screens hide the app’s purpose.|Ví dụ bản đồ cho thấy tìm điểm, chỉ đường và lưu nơi thích.¦The map example shows search, directions and saved places.',(m,t,b,n)=>[
+ t(241,220,m?'Tìm · Đi · Lưu¦Find · Go · Save':'Ba màn hình chào¦Three welcome screens',paper,19),
+ b(25,7,431,185,n(3,i=>g86(14+151*i,3,phone86(0,0)+M(m?[mark86(48,82,sun),P('M20 131L35 90L61 116L77 47l-18 8',sea,5),T(48,111,'★',sun,52)][i]:T(48,105,'✦',sky,47),'pop',90*i))))]);
+demoVB('youtube-thumbnail-design',/Timestamp overlay/i,'Thời lượng video che mất chữ nào?¦Does the time badge cover the title?','Chạm tiêu đề để dời ra khỏi góc.¦Tap the title to move it clear.','Chữ sát góc dưới dễ bị thời lượng che.¦The duration badge covers the corner.|Dời chữ vào vùng trống để đọc trọn tiêu đề.¦Shift the title into clear space.',(m,t,b)=>[
+ '',
+ b(51,10,378,218,R(0,0,378,218,'#356591')+C(262,66,35,sun)+mountain86(23,115,sea)+mountain86(107,133,ink)+M(t(m?105:277,m?69:190,'Lên đỉnh¦Summit',paper,33),'slide')+R(297,171,74,38,ink)+T(334,196,'12:41',paper,19))]);
+demoVB('video-ad-specs',/^### TikTok/i,'Khung quảng cáo vừa điện thoại chưa?¦Does the ad fit a phone?','Chạm video để chuyển sang 9:16.¦Tap the ad for a vertical cut.', 'Khung ngang mẫu dành ít chỗ cho sản phẩm trên điện thoại.¦The wide cut leaves little room on a phone.|Sắp lại xe và tên trong khung dọc mẫu.¦Recompose the car and title for the vertical example.',(m,t,b)=>[
+ T(97,126,m?'9:16':'16:9',sky,28)+T(392,124,m?'1080 × 1920':'1920 × 1080',paper,19),
+ b(178,9,124,222,R(0,0,124,222,ink)+R(2,m?4:77,120,m?214:68,sky)+carVB(5,80,sun)+(m?M(t(62,46,'Đi xa¦Go far',ink,22),'drop'):''))]);
+demoVB('storyboard-creation',/Screen Direction/i,'Qua cảnh mới, xe có đổi hướng không?¦Does the car turn between shots?','Chạm mũi tên ở cảnh hai để sửa hướng.¦Tap shot two to fix continuity.','Xe đi hai hướng đối lập dễ gây cảm giác quay đầu.¦Opposing directions suggest a U-turn.|Giữ cùng hướng qua hai cảnh nếu xe đi tiếp.¦Keep direction consistent if the car continues.',(m,t,b)=>[
+ R(16,32,215,176,'#28435c')+carVB(68,95,sea)+P('M64 67h108l-13-12',paper,4)+T(65,191,'01',paper),
+ b(246,32,215,176,R(0,0,215,176,'#345769')+carVB(48,63,sea)+M(P(m?'M45 35h108l-13-12':'M153 35H45l13-12',m?sea:rose,5),'slide')+T(49,159,'02',paper))]);
+demoVB('character-design-sheet',/Expression Sheet/i,'Giữ nguyên nhân vật, đổi nét mặt¦Same character, new expression','Chạm robot để thử nét mặt vui.¦Tap the robot to try a smile.','Ghi lại màu, mắt và hình dáng gốc.¦Establish colors, eyes and silhouette.|Đổi nét miệng mà vẫn giữ các dấu hiệu nhận dạng.¦Change the mouth while preserving the design.',(m,t,b,n)=>[
+ n(3,i=>C(57+43*i,104,17,[sky,sun,sea][i]))+t(100,154,'Bảng màu¦Palette',paper),
+ b(219,18,203,207,M(robotVB(101,105,m),'pop'))]);
+demoVB('ffmpeg-analyse-video',/4. Extract Frames/i,'Xem lại phim theo từng mốc¦Inspect frames along a video','Chạm dải phim để lấy ảnh mẫu.¦Tap the film to sample frames.','Chọn khoảng lấy ảnh theo độ dài đoạn phim.¦Choose a sampling interval based on duration.|Hình minh họa lấy một khung mỗi hai giây để xem lại.¦This short example takes a frame every two seconds.',(m,t,b,n)=>[
+ m?n(3,i=>T(107+132*i,210,'00:0'+i*2,sky,20)):'',
+ b(34,41,412,127,filmVB(0,0,n)+(m?n(3,i=>M(R(9+132*i,21,128,85,sky)+C(38+156*i,84-19*i,17,sun),'drop',110*i)):play97(206,64,31)))]);
+demoVB('ad-creative-video',/Isolate one variable/i,'Hai video quảng cáo khác nhau ở đâu?¦What changes in the second ad?','Chạm câu mở đầu để thử cách khác.¦Tap the opening to vary it.','Giữ bố cục và cảnh quay cố định.¦Keep layout and footage fixed.|Chỉ đổi lời mở đầu để so phản ứng.¦Change only the opening line to compare reactions.',(m,t,b)=>[
+ R(29,15,422,209,'#345779')+carVB(183,104,sea)+t(240,205,'Xem hành trình¦See the trip',paper,19),
+ b(42,30,396,63,M(t(198,40,m?'Bạn chọn đường nào?¦Which road will you take?':'Đi xa cuối tuần này¦Get away this weekend',paper,24),'slide'))]);
+demoVB('technical-video-script',/One row per beat/i,'Lời kể có khớp hình đang chiếu?¦Does narration match the shot?','Chạm cảnh để chuyển nhịp.¦Tap the shot to advance.','Đặt lời kể cạnh đúng hình ảnh.¦Pair each visual with a spoken line.|Xem lại hai phần cùng lúc trước khi quay.¦Review both tracks together before filming.',(m,t,b)=>[
+ wave86(29,120,sea)+M(t(289,205,m?'“Đây là đường đi.”¦“Here is the route.”':'“Chọn điểm đến.”¦“Pick a destination.”',paper,21),'slide'),
+ b(202,18,223,143,R(0,0,223,143,'#296268')+(m?P('M30 115Q96 38 136 86T199 43',sun,6):'')+mark86(190,44,sky))]);
+demoVB('faster-whisper',/Only add.*word-timestamps/i,'Từ nào đang được đọc?¦Which word is playing?','Chạm sóng âm để chuyển mốc.¦Tap the waveform to advance.', 'Mốc đầu đánh dấu từ mở đầu.¦The first time marks the opening word.|Thời gian từng từ giúp phụ đề theo sát lời nói. Đây là ví dụ không có âm thanh.¦Word timing aligns captions in this silent illustration.',(m,t,b,n)=>[
+ n(2,i=>R(38+214*i,149,189,60,m===i?sea:paper)+t(132+214*i,189,i?'chào¦there':'Xin¦Hello',ink,25)),
+ b(71,11,340,121,n(2,i=>wave86(20+i*176,60,m===i?sea:'#516478')))]);
+demoVB('yt-dlp',/3. Audio Extraction/i,'Chỉ lấy âm thanh của video¦Extract only the sound','Chạm nốt nhạc để tách tiếng.¦Tap the note to separate audio.','Đoạn phim thuộc quyền sử dụng của bạn gồm hình và tiếng.¦Your own clip has pictures and sound.|Tệp âm thanh giữ phần tiếng để nghe riêng.¦An audio file keeps the sound by itself.',(m,t,b)=>[
+ view97(28,57)+(m?M(wave86(302,117,sea),'slide'):wave86(36,174,sky)),
+ b(m?211:183,66,93,105,M(noteVB(31,54,sun),'sway'))]);
+demoVB('testcase',/Build a coverage map/i,'Ô nhập số lượng cần thử những gì?¦What should a quantity test cover?','Chạm ô số lượng để thêm tình huống.¦Tap the quantity for extra cases.','Chỉ thử một số hợp lệ sẽ bỏ sót các trường hợp nhập sai.¦One valid case misses invalid entries.|Với yêu cầu từ 1 đến 9, thử ngay hai mép và ngoài khoảng.¦For a 1–9 range, test both edges and just outside.',(m,t,b,n)=>[
+ t(240,37,'Cho phép 1 đến 9¦Allowed range 1 to 9',paper,21)+(m?n(4,i=>M(R(62+i*92,167,79,52,i===0||i===3?rose:sea)+T(101+i*92,201,[0,1,9,10][i],ink,22),'drop',i*90)):''),
+ b(145,63,190,73,R(0,0,190,73,paper)+T(95,48,'5',ink,27)+P('M20 36h20m109 0h20m-10-10v20',ink,4))]);
+demoVB('docs-review',/Map documents onto the checklist/i,'Tài liệu đã giải thích đủ chưa?¦Does the guide cover every requirement?','Chạm tài liệu để so với danh sách.¦Tap the guide to check coverage.','Tách ba yêu cầu cần tìm trong hướng dẫn.¦List the three requirements first.|Đã tìm thấy hướng dẫn đặt và hủy. Mục đổi lịch còn thiếu.¦Booking and cancellation are covered. Rescheduling is missing.',(m,t,b,n)=>[
+ n(3,i=>R(24,19+i*73,247,58,paper)+t(123,54+i*73,['Đặt lịch¦Book','Đổi lịch¦Reschedule','Hủy lịch¦Cancel'][i])+(m?M(T(235,57+i*73,i===1?'?':'✓',ink,22),'stamp',i*100):'')),
+ b(313,52,132,134,page(7,2,sky)+magnify86(78,78,sun))]);
+demoVB('cel-conformance-testing',/Example Conformance Test/i,'Cùng một quy tắc có cho cùng kết quả?¦Does the same rule give the same result?','Chạm phép thử để đối chiếu hai nơi.¦Tap the test to compare systems.','Dùng cùng một đầu vào và kết quả kỳ vọng.¦Use identical input and expected output.|Hai nơi cùng xác nhận ba lớn hơn hai trong phép thử mẫu.¦Both agree that three exceeds two in this example.',(m,t,b,n)=>[
+ n(2,i=>R(19+314*i,60,125,99,sky)+T(81+314*i,94,'AB'[i])+(m?M(t(81+314*i,132,'Đúng¦True',ink,20),'stamp',120*i):'')),
+ b(164,68,151,85,R(0,0,151,85,sun)+T(75,51,'3 > 2',ink,25))]);
+demoVB('cel-debugging',/Type Mismatch/i,'Vì sao hai số không cộng được?¦Why can’t these values add up?','Chạm số trong ngoặc để chuyển chữ thành số.¦Tap the quoted text to turn it into a number.','“123” được lưu dưới dạng chữ.¦“123” is stored as text.|Chuyển chữ số sang giá trị số rồi kiểm tra lại.¦Convert to a number and check the result.',(m,t,b)=>[
+ T(169,128,'+',paper,28)+R(202,80,104,82,sky)+T(254,130,'456',ink,24)+T(335,130,'=',paper,27)+M(T(411,130,m?'579':'?',m?sea:rose,30),'pop'),
+ b(15,79,126,84,R(0,0,126,84,m?sky:sun)+T(63,51,m?'123':'“123”',ink,24))]);
+demoVB('cel-lib-doc-generator',/Colocation Rule/i,'Hướng dẫn nên đặt trong thư mục nào?¦Where should documentation live?','Chạm trang giấy để đưa về đúng chỗ.¦Tap the page to file it.','Hướng dẫn này mô tả công cụ con.¦This page describes a subpackage.|Đặt cạnh chính công cụ được mô tả để dễ tìm.¦Keep it beside the tool it describes.',(m,t,b)=>[
+ folder86(29,17,sun)+P('M102 127v48h180',sky,4)+folder86(299,117,sea)+t(370,91,'Công cụ con¦Subpackage',paper),
+ b(m?321:181,m?100:5,98,123,M(page(8,8,paper),'slide'))]);
+demoVB('cel-optimize',/Bound Subsumption/i,'Bỏ điều kiện thừa mà vẫn đúng¦Remove a redundant condition','Chạm điều kiện yếu hơn.¦Tap the weaker rule.','Nếu đã đủ 18 tuổi thì cũng trên 12.¦Anyone aged 18 or over is also over 12.|Giữ mốc 18 và kiểm tra quy tắc mới có cùng kết quả.¦Keep 18 and verify both rules agree.',(m,t,b)=>[
+ R(21,78,186,82,sea)+t(114,128,'Từ 18 tuổi¦18 or older',ink,21)+M(t(240,203,m?'Cùng kết quả¦Same result':'Hai điều kiện¦Two checks',paper,19),'pop'),
+ b(264,78,196,82,R(0,0,196,82,paper)+t(98,50,'Trên 12 tuổi¦Over 12',ink,21)+(m?M(P('M21 63L171 20',rose,5),'sweep'):''))]);
+demoVB('cel-testing',/Generate Test Input Fixtures/i,'Thử quy tắc miễn phí giao hàng¦Test the free shipping rule','Chạm giỏ để thử đúng mốc.¦Tap the cart to test the boundary.','Ví dụ miễn phí giao hàng cho đơn từ 100 đô. Đơn 99 đô vẫn mất phí.¦Orders of 100 or more ship free. At 99 delivery costs extra.|Đơn đúng 100 đô được miễn phí giao hàng theo quy tắc mẫu.¦At exactly 100 the sample rule allows free shipping.',(m,t,b)=>[
+ R(233,44,213,145,paper)+t(339,87,'Phí giao hàng¦Delivery fee',ink,20)+M(t(339,143,m?'Miễn phí¦Free':'Có phí¦Charged',ink,23),'pop'),
+ b(26,51,163,134,cart86(9,23)+T(83,72,m?'100':'99',sun,24))]);
+demoVB('cel-authoring',/Create, Evaluate, and Test/i,'Biến yêu cầu thành quy tắc kiểm tra¦Turn a request into a check','Chạm nhiệt kế để kiểm tra ngưỡng.¦Tap the thermometer to test a limit.','Yêu cầu mẫu là báo khi trên 30 độ.¦The example flags readings above 30.|31 độ vượt mốc nên hiện cảnh báo.¦31 exceeds the limit and triggers the example warning.',(m,t,b)=>[
+ R(183,45,262,152,paper)+t(313,94,'Nhiệt độ > 30°C¦Temperature > 30°C',ink,20)+M(t(313,151,m?'Cảnh báo¦Alert':'Bình thường¦Normal',ink,23),'slide'),
+ b(26,14,128,203,R(15,10,36,162,paper,17)+C(33,166,32,paper)+C(33,166,24,m?rose:sky)+R(23,m?21:61,20,m?138:98,m?rose:sky)+T(91,101,m?'31°C':'29°C',paper,21))]);
+demoVB('video-edit',/One edit direction/i,'Đổi nền mà vẫn giữ nguyên chiếc xe¦Change the backdrop, keep the car','Chạm phong cảnh phía sau.¦Tap the backdrop.','Giữ nguyên xe và góc máy.¦Keep the car and camera position.|Chỉ thay bối cảnh để dễ kiểm tra kết quả.¦Change only the scenery to simplify review.',(m,t,b,n)=>[
+ t(240,220,m?'Trong rừng¦Forest':'Ven biển¦Seaside',paper,19),
+ b(39,19,402,166,R(0,0,402,166,m?'#345754':'#4d90bf')+(m?n(5,i=>M(pine86(38+i*80,75,sea),'drop',70*i)):R(0,62,402,104,'#27638c')+sail86(98,72))+R(0,113,402,53,'#364356')+carVB(148,76,sun))]);
+demoVB('image-to-video',/Lead with motion verbs/i,'Làm thuyền chuyển động trong ảnh¦Animate a still seascape','Chạm buồm để bật hoặc dừng chuyển động.¦Tap the sail to toggle motion.','Khung hình gốc đứng yên.¦The initial frame is still.|Chỉ chọn một chuyển động chính để giữ nền ổn định.¦Keep the backdrop fixed while the boat moves.',(m,t,b)=>[
+ R(15,13,450,215,'#4a7699')+C(363,63,29,sun)+R(15,127,450,101,'#205486')+cloud86(94,61),
+ b(108,41,250,169,(m?'<g class="driftVB">':'<g>')+'<g transform="translate(125 108) scale(2)">'+sail86(0,0)+'</g></g>')]);
+demoVB('vertical-video',/16:9 clips are reframed/i,'Cắt dọc vẫn giữ nhân vật chính¦Reframe vertically around the subject','Chạm xe để đổi khung.¦Tap the car to reframe.', 'Trong bản ngang, xe nằm sát bên phải.¦The car starts near the right edge.|Khi chuyển sang dọc, dời khung theo xe trước khi xuất.¦Follow the car when switching to portrait before export.',(m,t,b)=>[
+ m?T(383,122,'9:16',sky,26):'',
+ b(m?179:35,6,m?123:410,224,R(0,0,m?123:410,222,'#346788')+(!m?mountain86(53,66):'')+R(0,152,m?123:410,70,'#353c4e')+M(carVB(m?5:284,113,sea),'slide'))]);
+demoVB('beat-sync-video-editing',/align with the music/i,'Đổi cảnh đúng nhịp nhạc¦Cut on the beat','Chạm dải phim để khớp nhịp.¦Tap the timeline to align the cuts.','Điểm chuyển cảnh chưa khớp với nhịp nhạc bên dưới.¦The cut misses the beat below.|Dời điểm cắt về đúng vạch nhịp rồi xem lại.¦Move the cut to the beat marker and review.',(m,t,b,n)=>[
+ n(3,i=>noteVB(80+142*i,178,sky))+M(P('M240 124V208',sun,5),'dash'),
+ b(33,9,414,127,filmVB(0,0,n)+R(6,23,m?199:252,81,sea)+R(m?210:263,23,m?194:141,81,rose)+P(m?'M207 18V121':'M260 18V121',sun,5))]);
+demoVB('runway-studio-skills',/Task management/i,'Video đã tạo xong chưa?¦Is the video ready?','Chạm phiếu công việc để kiểm tra.¦Tap the ticket for status.','Mỗi lần tạo có mã để theo dõi.¦Each generation gets a task ID.|Khi hoàn thành có thể xem kết quả tương ứng. Đây là ví dụ.¦When ready, review the matching output. This is illustrative.',(m,t,b,n)=>[
+ m?M(view97(277,66)+play97(350,106)+t(350,186,'Hoàn tất¦Ready',sea),'pop'):n(3,i=>M(C(312+i*41,116,14,sky),'pop',i*120)),
+ b(17,48,197,134,R(0,0,197,134,paper)+T(98,49,'#075',ink,21)+n(15,i=>R(21+i*10,74,i%3?4:8,36,ink,0)))]);
+demoVB('raw-video-processing',/Remove Silent Segments/i,'Cắt khoảng lặng rồi tăng tốc video¦Trim silence before speeding up','Chạm đoạn im trên sóng âm.¦Tap the silent gap.','Khoảng trống ở giữa kéo dài video.¦The silent gap adds time.|Cắt phần im trước, sau đó tăng tốc phần còn lại.¦First remove silence, then speed up what remains.',(m,t,b)=>[
+ t(240,206,m?'Đã cắt · Tăng tốc¦Trimmed · Faster':'Khoảng im¦Silence',paper,20),
+ b(10,37,460,113,M(wave86(m?84:14,55,sky)+wave86(m?238:310,55,sea),'slide')+P(m?'M218 55h18':'M149 55h155',sun,4))]);
+
+// n8n examples with local, fictional records.
+draw('n8n-loops',/Exit when .* page empty/i,'Lật đến khi hết danh sách¦Continue until the list ends','Chạm trang hiện tại để lấy trang kế.¦Tap the current page to fetch another.',(m,t,b,n)=>[
+ t(350,48,'Đã gom¦Collected',paper,20)+n(m?6:3,i=>M(boxC(274+i%3*74,94+64*Math.floor(i/3),i>2?sea:sky),'drop',95*i))+(m===2?stampMC(425,186):''),
+ b(34,18,171,205,'Lật trang¦Next page',M(R(0,0,171,205,paper)+t(85,39,['Trang 1¦Page 1','Trang 2¦Page 2','Hết trang¦End'][m],ink,20)+(m<2?n(3,i=>R(19,58+i*45,133,37,m?sea:sky)+T(85,83+i*45,'#'+(m*3+i+1))):T(85,132,'∅',ink,40)),'slide')),
+ ['Trang đầu có ba đơn.¦The first page has three orders.','Gộp thêm ba đơn từ trang kế.¦Collect three more from the next page.','Trang trống là dấu hiệu dừng. Tổng cộng sáu đơn.¦Stop on the empty page with six orders collected.'],3]);
+draw('n8n-agents@alternate',/Missing language model/i,'Trợ lý AI cần gì để hoạt động?¦What makes the AI assistant work?','Chạm đám mây để nối phần hiểu ngôn ngữ.¦Tap the cloud to connect the language model.',(m,t,b,n)=>[
+ M(P(m?'M146 104H204':'M149 104H163',m?sea:rose,5),'dash')+R(190,59,114,94,m?sea:sky,29)+C(222,92,7,ink)+C(272,92,7,ink)+P(m?'M225 119q22 21 44 0':'M227 124h40',ink,5)+P('M305 107L386 54M305 107L386 165',sky)+R(382,20,67,70,sun)+P('M400 22v65',ink,4)+magnify86(408,162,sky)+T(248,198,m?'✓':'?',m?sea:rose,30),
+ b(4,46,164,133,'Kết nối¦Connect',cloudMC(81,59,paper)+t(81,63,'Ngôn ngữ¦Language')+t(82,125,m?'Đã nối¦Connected':'Chưa nối¦Detached',paper)),
+ ['Có bộ nhớ và công cụ nhưng thiếu mô hình ngôn ngữ nên trợ lý chưa chạy được.¦Tools and memory alone cannot run the assistant.','Mô hình giúp trợ lý hiểu lời nhắn và chọn công cụ.¦The language model helps interpret the message and choose tools.']]);
+draw('n8n-debugging',/silent item loss/i,'Ba đơn hàng biến mất ở đâu?¦Where did three orders disappear?','Chạm kính lúp để lần theo số đơn.¦Tap the lens to trace order counts.',(m,t,b,n)=>[
+ P('M11 157H468',paper,6)+n(3,i=>M(boxC(46+i*75,110),'slide',i*60))+P('M254 32V139L292 101V32Z',m?rose:sky,6)+t(135,200,'Vào · 3 đơn¦In · 3 orders',sky,19)+t(375,200,'Ra · 0 đơn¦Out · 0 orders',rose,19)+(m?M(t(155,41,'Bộ lọc chặn cả ba¦Filter excluded all',sun,17),'drop'):''),
+ b(326,32,115,113,'Tìm chỗ mất¦Trace gap',magnify86(50,45,m?rose:sun)),
+ ['Quy trình báo xong nhưng không có đơn nào đi ra.¦The flow finished with no orders returning.','Tìm điểm số đơn giảm về không rồi kiểm tra điều kiện lọc ở đó.¦Locate where the count drops to zero and inspect that filter.']]);
+draw('n8n-code-nodes',/All items: aggregation/i,'Xử lý từng phiếu hay cộng cả tập?¦One slip at a time or a total?','Chạm dấu cộng để tính cả tập.¦Tap plus to combine all slips.',(m,t,b,n)=>[
+ n(3,i=>R(20,19+i*71,135,58,paper)+T(88,57+i*71,'$'+[12,7,6][i],ink,22))+M(m?R(309,59,154,120,sea)+T(386,132,'$25',ink,35):n(3,i=>T(379,56+i*72,'$'+[12,7,6][i],sky,20)),'pop'),
+ b(177,58,113,117,'Tính tổng¦Total',C(56,58,48,sun)+T(56,73,m?'=':'+',ink,45)),
+ ['Từng phiếu có một số tiền riêng.¦Each slip has its own amount.','Muốn cộng ba phiếu phải đưa cả tập vào cùng một lần tính.¦A total needs the three slips together.']]);
+draw('n8n-binary-data',/Email attachments/i,'Tách ảnh và tài liệu trong thư¦Separate mail attachments','Chạm thư để mở hai tệp đính kèm.¦Tap the envelope to unpack the attachments.',(m,t,b,n)=>[
+ m?M(view97(269,17),'slide')+M(page(304,119)+T(343,201,'PDF'),'drop'):T(342,134,'?',paper,42),
+ b(17,51,185,138,'Tách tệp¦Unpack',R(0,0,185,138,ink)+envelope86(41,35,sun)+C(140,35,22,sky)+T(140,42,'2',ink,21)),
+ ['Một thư chứa hai loại tệp.¦The email contains two file types.','Đọc đúng tệp đính kèm và đưa ảnh, tài liệu đến hai nơi xử lý riêng.¦Route each attachment by its file type.']]);
+draw('n8n-data-tables',/Dedup processed IDs/i,'Đơn này đã xử lý rồi chưa?¦Has this order been processed?','Chạm mã đơn để tra sổ.¦Tap the order number to check the log.',(m,t,b,n)=>[
+ R(214,15,231,211,paper)+t(329,52,'Đã xử lý¦Processed',ink,21)+n(3,i=>R(230,70+i*49,201,42,m&&i===1?sea:sky)+T(331,98+i*49,'#'+(70+i),ink,19))+(m?stampMC(397,139):''),
+ b(17,65,174,112,'Tra đơn 71¦Check order 71',boxC(87,40,sun)+T(87,104,'#71',paper,22)),
+ ['Lưu mã mỗi đơn đã hoàn tất vào bảng.¦Save completed order IDs in a table.','Đơn 71 đã có trong bảng. Bỏ qua để tránh làm hai lần.¦Order 71 is present. Skip the duplicate.']]);
+draw('n8n-expressions',/inline the expression/i,'Điền tên món vào đúng chỗ¦Insert the current item name','Chạm món hàng để đổi dòng dữ liệu.¦Tap the item to switch rows.',(m,t,b,n)=>[
+ R(210,17,247,206,paper)+t(333,57,'Phiếu đóng hàng¦Packing slip',ink,20)+P('M233 81h200',sky)+M(t(333,136,m?'1 × Sổ tay¦1 × Notebook':'1 × Cốc sứ¦1 × Mug',ink,23),'stamp')+P('M253 178h159',ink,3),
+ b(29,28,159,178,'Đổi mặt hàng¦Change product',m?bookMC(22,15,sun):mugC(71,74,sky)),
+ ['Tên trên phiếu lấy từ dòng đơn hàng đang xem.¦The slip reads from the current order.','Đổi đơn, cùng một chỗ trên phiếu tự điền tên món mới.¦A different row updates that field automatically.']]);
+draw('n8n-mcp-tooling',/Prefer .*write-capable/i,'Trợ lý được xem hay được sửa?¦Can the assistant view or edit?','Chạm khóa để so hai mức quyền mẫu.¦Tap the lock to compare sample permissions.',(m,t,b)=>[
+ page(71,45)+t(111,189,'Quy trình¦Workflow',paper,18)+P('M179 89h131',sky)+M(t(363,181,m?'Có thể sửa¦Can edit':'Chỉ xem¦View only',sky,18),'pop'),
+ b(300,28,137,123,'So quyền¦Compare permissions',C(68,61,54,m?sun:sea)+lock(68,59,!m)),
+ ['Chế độ chỉ xem giúp kiểm tra mà không ghi thay đổi.¦Read-only access allows inspection without edits.','Tách quyền sửa riêng và chỉ dùng khi được phép. Không đổi quyền thật.¦Keep editing separate and authorized. No permissions change.']]);
+draw('n8n-subworkflows@alternate',/Discover before build/i,'Dùng lại một cách tính cho hai quầy¦Two counters share one calculation','Chạm máy tính để dùng chung cách tính.¦Tap the calculator to share the calculation.',(m,t,b,n)=>[
+ n(2,i=>R(16,22+113*i,134,83,[sea,sky][i])+t(82,50+113*i,i?'Quầy B¦Counter B':'Quầy A¦Counter A')+T(82,86+i*113,i?'3 × $5':'2 × $5',ink,21)+M(P('M151 '+(61+113*i)+'L229 117',i&&!m?'#49607a':sky),'dash')+T(414,72+i*111,i?(m?'$15':'?'):'$10',paper,26)),
+ b(216,39,119,157,'Dùng chung¦Reuse',R(0,0,119,157,paper)+R(10,12,99,38,ink)+T(60,39,'×',sea,24)+n(9,i=>R(13+i%3*34,61+Math.floor(i/3)*30,25,21,m?sea:sky))),
+ ['Quầy A đã có phần tính tổng theo số lượng.¦Counter A already has a total calculator.','Quầy B dùng lại phần đó với số lượng của mình.¦Counter B reuses it with its own quantity.']]);
+draw('using-n8n-skills',/Invoke the relevant skill/i,'Công việc này cần hướng dẫn nào?¦Which guide fits the task?','Chạm gáy sổ để đổi nhiệm vụ.¦Tap the guide to change tasks.',(m,t,b,n)=>[
+ page(61,52)+t(100,193,m?'Tìm lỗi¦Trace error':'Xử lý tệp¦Handle files',paper,18)+arrowSC(162,109,63),
+ b(248,18,210,202,'Chọn hướng dẫn¦Pick a guide',n(3,i=>M(R(9+i*65,m===i?5:33,59,145,m===i?sun:sky)+T(38+i*65,m===i?76:104,['PDF','?','AI'][i],ink,18),'drop',80*i))+shelfMC(37,182,paper)),
+ ['Nhận diện việc cần làm rồi đọc hướng dẫn tệp.¦Identify the task and consult the file guide.','Khi cần lần theo lỗi, mở hướng dẫn chẩn đoán trước khi sửa.¦Consult the debugging guide before repairing the flow.']]);
+draw('n8n-error-handling@alternate',/Wire the error branch/i,'Đơn lỗi sẽ đi đâu?¦Where does a failed order go?','Chạm kiện hàng để thử tình huống lỗi.¦Tap the parcel to simulate an error.',(m,t,b,n)=>[
+ n(2,i=>M(P('M132 119Q258 118 272 '+(55+i*120)+'H321',m===i?(i?rose:sea):'#405773',6),'dash')+t(393,61+i*119,i?'Báo lỗi¦Alert':'Xong¦Done',m===i?paper:sky,20))+(m?M(T(249,199,'!',rose,35),'stamp'):''),
+ b(17,58,124,124,'Đổi kết quả¦Switch outcome',boxC(62,61,m?rose:sun)+T(62,116,m?'!':'✓',paper,21)),
+ ['Đơn hợp lệ đi theo đường hoàn tất.¦A valid order follows the completion path.','Đơn lỗi được tách ra và báo người phụ trách để tránh mất dấu.¦Route a failure to an alert so it stays visible.']]);
+draw('n8n-production-ops',/Scheduled export/i,'Có bản sao trước khi đổi quy trình?¦Is the workflow backed up?','Chạm ổ lưu để tạo một bản sao mẫu.¦Tap the drive to save a mock copy.',(m,t,b,n)=>[
+ page(44,54)+t(84,192,'Bản chính¦Original',paper)+M(arrowSC(159,111,103),'dash')+t(360,194,m?'Có bản sao¦Copy saved':'Ổ dự phòng¦Backup drive',sea),
+ b(275,25,169,148,'Sao lưu¦Back up',R(0,19,169,123,sky)+R(14,34,141,85,ink)+C(143,131,6,m?sea:paper)+(m?M(P('M42 56h82M42 74h67M42 92h54',sea,6),'drop'):'')),
+ ['Lên lịch sao lưu các quy trình quan trọng.¦Plan regular copies of critical workflows.','Giữ bản quy trình riêng, loại thông tin đăng nhập khỏi bản xuất.¦Keep the workflow export separate from credentials.']]);
+draw('n8n-node-configuration@alternate',/Always define fallback/i,'Nếu kiện hàng không khớp nhãn nào thì sao?¦What if no sorting label matches?','Chạm nhãn lạ để thêm đường dự phòng.¦Tap the unknown label to add a fallback.',(m,t,b,n)=>[
+ n(3,i=>P('M140 118L328 '+(48+i*71),i===2?(m?sea:'#344862'):sky,4)+R(324,18+i*71,144,57,i===2?(m?sea:sky):paper)+t(396,52+i*71,['Sách¦Books','Đồ chơi¦Toys',m?'Xem lại¦Review':'?'][i]))+(m?M(C(303,181,12,sea),'slide'):''),
+ b(21,62,128,111,'Thêm đường dự phòng¦Add fallback',boxC(64,52)+T(64,69,'?',ink,23)),
+ ['Nếu nhãn không thuộc hai nhóm, kiện hàng có thể bị bỏ sót.¦An unknown label may leave an item unrouted.','Đặt đường riêng cho kiện cần xem lại.¦Route unmatched items to a review area.']]);
+draw('n8n-workflow-lifecycle',/Validation is not enough/i,'Qua kiểm tra đã sẵn sàng chạy chưa?¦Is passing validation enough?','Chạm đường thử để chạy mẫu trước.¦Tap the track for a trial run.',(m,t,b,n)=>[
+ flagC(414,144,sun)+t(240,202,m?'Đã thử với dữ liệu mẫu¦Sample run complete':'Đã kiểm tra cấu trúc¦Structure checked',paper,19),
+ b(18,60,375,102,'Chạy mẫu¦Trial run',R(0,16,375,80,'#395771')+P('M18 57h335',sky,3)+M(C(m?329:47,57,32,sea)+check86(m?318:36,59),'slide')),
+ ['Đúng cấu trúc chưa chứng minh kết quả đúng.¦A valid structure alone does not prove the outcome.','So kết quả thử với mong đợi trước khi cho phép chạy thật.¦Compare sample output to expectations before activation.']]);
+draw('n8n-credentials-security',/No secrets in parameters/i,'Giữ thông tin đăng nhập ở đâu?¦Where should credentials live?','Chạm két để cất chìa khóa mẫu.¦Tap the safe to store the mock key.',(m,t,b,n)=>[
+ R(24,32,157,171,paper)+n(3,i=>P('M43 '+(64+i*23)+'h117',ink,4))+(m?t(101,160,'Thẻ #7¦Ref #7'):C(75,154,14,sun)+P('M87 154H141v13m-18-13v9',ink,6))+P('M195 116H269',sky),
+ b(282,25,177,185,'Cất chìa khóa¦Store key',R(0,0,177,185,sky)+R(13,13,151,159,ink)+M(C(88,91,56,m?sea:sun)+lock(88,91,m),'stamp')),
+ ['Tránh ghi bí mật vào các bước công việc.¦Keep secrets out of workflow steps.','Dùng kho thông tin đăng nhập. Quy trình chỉ giữ tham chiếu.¦The workflow keeps only a reference to the credential store.']]);
+draw('n8n-ai-seo-geo-automation',/Content ops/i,'AI soạn bài, ai duyệt trước khi đăng?¦Who reviews an AI draft?','Chạm bản thảo để chuyển sang bước duyệt.¦Tap the draft to request a review.',(m,t,b)=>[
+ C(66,95,38,sky)+T(66,103,'AI',ink,23)+P('M112 95H360',paper,4)+person(407,71,m?sea:sky)+t(239,209,m?'Đang chờ người duyệt¦Awaiting human review':'Bài nháp chưa đăng¦Unpublished draft',paper,19),
+ b(m?237:115,28,123,139,'Chuyển bài¦Route draft',M(page(19,20,sun),'slide')),
+ ['AI chuẩn bị bản nháp từ yêu cầu nội dung.¦AI prepares a draft from the brief.','Người biên tập kiểm tra trước khi xuất bản. Bài mẫu vẫn chưa đăng.¦An editor checks it before publishing. The sample stays unpublished.']]);
+
+// Public-facing examples use fictional marks and records only. They explain how to read a report.
+draw('medchem',/^# Medchem$/i,'Dấu cờ trên báo cáo hóa học nói gì?¦What does a flag on a chemistry report mean?','Chạm lá cờ để đọc ghi chú của mục được đánh dấu.¦Tap the flag to read the note on a highlighted entry.',(m,t,b,n)=>[
+ R(34,28,240,186,sky,13)+R(43,19,240,186,paper,13)+t(153,51,'Phiếu rà soát¦Review sheet',ink,19)+n(3,i=>R(59,68+i*42,205,35,i===1?sun:'#dce6f0',6)+T(86,92+i*42,'ABC'[i])+R(109,82+i*42,[111,72,102][i],6,ink,3))+
+ (m?M(R(296,55,171,132,rose,16)+t(381,92,'Mục B¦Entry B',ink,19)+P('M318 109H445',ink,1)+t(381,138,'Cần xem lại¦Needs review')+P('M296 126H272',rose,5),'slide'):t(381,133,'Có cờ ở mục B¦Flag on entry B',paper)),
+ b(209,82,62,64,'Xem cờ ở mục B¦Inspect flag on B',P('M14 10V57',ink,5)+M(fill86('M16 10 Q24 3 34 10 T55 10 V34 Q45 41 35 34 T16 34Z','#a33443'),'sway')),
+ ['Medchem đánh dấu mục cần chú ý khi xem nhiều chất cùng lúc.¦Medchem flags entries that deserve a closer look in a collection of compounds.','Lá cờ là lời nhắc xem xét. Riêng dấu này chưa đủ để kết luận.¦A flag calls for review. On its own it does not establish a conclusion.']]);
+
+draw('adaptyv',/^# Adaptyv$/i,'Theo dõi báo cáo từ phòng thí nghiệm từ xa¦Follow a lab report from afar','Chạm hộp thư để xem lúc báo cáo đến.¦Tap the mailbox to see the report arrive.',(m,t,b,n)=>[
+ fill86('M0 189Q55 140 172 175T480 161V232H0Z','#285161')+R(47,101,110,82,sky)+R(32,87,140,19,paper)+n(3,i=>R(60+i*34,117,21,25,ink,2))+R(89,155,25,28,ink,2)+P('M94 87V48L138 67H95',sun,5)+M(P('M151 78Q238 -4 351 78',m?sea:sky,4),'dash')+t(104,211,'Phòng thí nghiệm¦Laboratory',paper)+t(368,211,m?'Có thư mới¦New mail':'Đang chờ¦Waiting',paper),
+ b(283,43,170,143,'Xem hộp thư¦Check mailbox',R(76,97,19,43,sky)+R(12,42,145,73,m?sea:sun,18)+R(26,60,116,11,ink)+(m?M(envelope86(36,1,paper),'drop')+C(141,45,17,rose)+T(141,51,'1'):M(C(132,91,5,ink),'sway'))),
+ ['Bạn có thể theo dõi tình trạng báo cáo trên mạng.¦You can follow the status of a lab report online.','Trong ví dụ này, thông báo cho biết báo cáo đã sẵn sàng để đọc.¦In this example a notification tells you the report is ready to read.']]);
+
+const tileAtlas=(i,c)=>i===0?fill86('M0 -24L24 17H-24Z',c):i===1?C(0,0,22,c):i===2?fill86('M0 -26L26 0L0 26L-26 0Z',c):R(-20,-20,40,40,c,5);
+draw('datamol',/^###? 9\. Visualization/i,'Xem cả bộ hình phân tử trong một trang¦Browse molecule illustrations on one page','Chạm vào từng hình tượng trưng để xem bản phóng to.¦Tap any symbol to enlarge its illustration.',(m,t,b,n,choose)=>[
+ R(12,10,202,220,paper,14)+P('M113 23V217M24 120H202',ink,1)+C(344,111,86,sky)+C(344,111,79,ink)+P('M403 170L449 212',sky,19)+g86(344,111,'<g transform="scale(2.2)">'+M(tileAtlas(m,[rose,sun,sea,sky][m]),'pop')+'</g>')+T(340,224,'ABCD'[m],paper,20),
+ n(4,i=>b(19+i%2*100,16+Math.floor(i/2)*110,88,98,'Xem hình '+('ABCD'[i])+'¦Enlarge '+('ABCD'[i]),(m===i?R(1,0,86,98,ink,12):'')+g86(44,40,tileAtlas(i,[rose,'#edaa4b','#46c8a2','#5b96e4'][i]))+T(44,87,'ABCD'[i],m===i?paper:ink),i)),
+ 'Datamol xếp nhiều hình cạnh nhau để dễ đối chiếu. Các khối màu ở đây chỉ tượng trưng cho từng hình.¦Datamol lays out images side by side for comparison. These colored shapes stand in for the images.',choose]);
+
+draw('deepchem',/Model Evaluation/i,'Dự đoán lệch bao xa so với thực tế?¦How far off was the prediction?','Chạm đường nét đứt để hiện các điểm đã ghi nhận.¦Tap the dashed line to reveal the observations.',(m,t,b,n)=>[
+ P('M46 23V200H451',paper,2)+n(4,i=>P('M47 '+(40+i*40)+'H450','#375575',1))+t(137,227,'Dự đoán¦Prediction',sky)+(m?t(345,227,'Thực tế¦Observed',sun):''),
+ b(51,17,389,177,'So với thực tế¦Compare with observations',M(P('M18 120L104 80L190 94L276 30L362 48',sky,5),'dash')+n(5,i=>{const x=18+86*i,y=[120,80,94,30,48][i],z=[126,67,133,49,50][i];return C(x,y,7,sky)+(m?M(P('M'+x+' '+y+'V'+z,sun,3)+C(x,z,8,sun),'pop',80*i):'')})),
+ ['Đường xanh nối năm dự đoán giả định của một mô hình trong DeepChem.¦The blue line connects five fictional predictions from a model in DeepChem.','Khoảng cách giữa hai chấm là sai số. Điểm thứ ba lệch nhiều nhất.¦The gap between two dots shows the error. The third prediction missed by the most.']]);
+
+draw('rdkit',/9\. Molecular Visualization/i,'Nhìn rõ phần được tô trên hình phân tử¦See the highlighted part of a molecular drawing','Chạm bút dạ để tô một phần của hình tượng trưng.¦Tap the marker to highlight part of this symbolic drawing.',(m,t,b,n)=>[
+ R(22,12,308,213,paper,12)+P('M48 42H120M48 195H99',sky,6)+(m?M(P('M159 72L234 106L201 169',sun,41),'sweep'):'')+P('M85 124L159 72L234 106L201 169L85 124L130 160',ink,6)+n(5,i=>C([85,159,234,201,130][i],[124,72,106,169,160][i],11,i===0?rose:ink))+t(401,204,m?'Xóa nét tô¦Clear mark':'Tô sáng¦Highlight',paper),
+ b(344,33,107,145,'Bút đánh dấu¦Highlighter',M('<g transform="rotate(31 53 71)">'+R(34,7,39,92,sun,6)+R(34,76,39,12,'#e7883c',1)+fill86('M34 98H73L64 113H43Z',paper)+fill86('M43 113H64V131L43 125Z',sun)+'</g>','sway')),
+ ['RDKit có thể vẽ hình để người đọc thấy cách các phần nối với nhau.¦RDKit can draw the connections between parts of a molecule.','Nét vàng hướng mắt đến phần đang được nói tới. Hình gốc vẫn giữ nguyên.¦The yellow mark directs your eye to the part under discussion. The original drawing stays intact.']]);
+
+draw('pytdc',/Benchmark Evaluation/i,'Hai mô hình được chấm trên cùng một đề¦Two models, one common test','Chạm cúp để hiện điểm và thứ hạng minh họa.¦Tap the trophy to reveal example scores and ranks.',(m,t,b,n)=>[
+ R(30,203,420,9,sky)+n(2,i=>{const h=m?[86,123][i]:60,x=65+240*i;return M(R(x,203-h,110,h,i?sea:sky,6)+T(x+55,193,i?'B':'A',ink,22)+T(x+55,188-h,m?(i?'87 / 100':'76 / 100'):'?',paper,19),'grow',i*110)}),
+ b(177,31,126,156,'Xem điểm¦Reveal scores',M(P('M32 30H9Q6 76 52 77M93 30H116Q119 76 74 77',sun,8)+fill86('M26 12H100Q97 89 63 89Q31 89 26 12Z',sun)+R(57,83,12,29,sun)+R(36,105,54,10,sun)+R(24,116,78,22,paper,5)+T(63,59,m?'B':'?',ink,23),'sway')),
+ ['PyTDC cung cấp bộ đề chung để đối chiếu kết quả giữa các mô hình.¦PyTDC provides shared benchmarks for comparing models.','B hơn A 11 điểm trong bài này. Đổi bài kiểm tra có thể làm thứ hạng thay đổi.¦B leads A by 11 points on this test. A different test could change the ranking.']]);
+
+draw('cobrapy',/^### DictList Objects/i,'Một danh sách có hai cách tra cứu¦Two ways to find one record','Chạm thẻ đánh dấu để đổi giữa số thứ tự và mã mục.¦Tap the bookmark to switch between an entry number and its code.',(m,t,b,n)=>[
+ R(52,25,376,198,'#395881',15)+R(45,15,376,197,paper,15)+n(6,i=>C(61,36+i*30,5,ink)+P('M37 '+(36+i*30)+'h22',sky,5))+t(116,51,'Vị trí¦Position')+t(318,51,'Mã mục¦Code')+n(3,i=>R(83,66+45*i,307,39,i===1?sea:'#e3e9ea')+T(117,92+i*45,i+1)+R(162,81+i*45,[49,91,65][i],7,ink)+T(318,92+45*i,['Q','K','P'][i])),
+ b(m?272:79,97,89,66,'Đổi cách tra¦Switch lookup',M('<rect x="7" y="6" width="75" height="55" rx="11" fill="none" stroke="#2450a0" stroke-width="5"/>'+fill86('M57 0H78V25L67 18L57 25Z','#2450a0'),'stamp')),
+ ['COBRApy sắp xếp các mục trong mô hình thành danh sách. Mục tô xanh nằm ở vị trí thứ hai.¦COBRApy organizes model entries in lists. The highlighted item is second in this example.','Mã K vẫn trỏ đến cùng mục đó, kể cả khi thứ tự thay đổi.¦Code K identifies the same item even if the list order changes.']]);
+
+draw('torchdrug',/^### 3\. Knowledge Graph Reasoning/i,'Hai tài liệu có chung một tác giả¦Two papers share an author','Chạm hai bìa tài liệu để lần theo mối liên hệ.¦Tap either cover to trace the connection.',(m,t,b,n)=>[
+ M(P('M122 116Q167 76 229 105M252 105Q315 78 356 116',m?sea:sky,4),'dash')+C(240,102,56,'#345371')+
+ (m?M(person(240,76,sea)+t(240,188,'Tác giả An¦Author An',sea,18),'grow'):T(240,114,'?',paper,39)),
+ n(2,i=>b(15+i*335,54,115,128,'Xem liên kết '+('AB'[i])+'¦Trace link '+('AB'[i]),R(10,6,103,118,i?sky:sun,6)+R(18,108,95,10,paper,2)+R(18,6,5,100,ink,0)+T(65,66,'AB'[i],ink,32)+P('M41 87H88',ink,4),i?'right':'left')),
+ ['TorchDrug biểu diễn kiến thức bằng các điểm và đường nối. Hãy thử đọc sơ đồ với hai cuốn sách.¦TorchDrug represents knowledge with points and links. Here two books illustrate the idea.','Hai đường cùng dẫn tới An. An là tác giả của cả hai tài liệu.¦Both paths lead to An, the author of both papers.']]);
+
+draw('diffdock',/^## Confidence Score Interpretation/i,'Độ tin cậy của một dự đoán nói lên điều gì?¦What does confidence in a prediction mean?','Chạm mặt đồng hồ để đọc ý nghĩa của kim chỉ.¦Tap the dial to read what its needle means.',(m,t,b,n)=>[
+ t(239,222,m?'Vẫn cần đối chiếu¦Still needs checking':'Thang đo minh họa¦Illustrative scale',m?sun:paper,18),
+ b(67,13,346,183,'Đọc đồng hồ¦Read dial',P('M28 160A145 145 0 0 1 318 160','#375272',19)+P('M28 160A145 145 0 0 1 173 15',sky,19)+P('M173 15A145 145 0 0 1 318 160',sea,19)+n(9,i=>'<g transform="rotate('+(22.5*i-90)+' 173 160)">'+P('M173 7V22',ink,3)+'</g>')+M(fill86('M166 151L251 74L180 166Z',sun)+pin(173,160,15,sun),'tick')+(m?M(C(124,93,26,paper)+T(124,102,'?',ink,28),'pop'):'')),
+ ['Trong báo cáo của DiffDock, điểm này cho biết mô hình tin vào dự đoán của mình đến đâu.¦In a DiffDock report the score reflects the model’s confidence in its prediction.','Một dự đoán có thể được đánh giá cao mà vẫn sai. Đồng hồ này chỉ minh họa ý nghĩa của điểm.¦A confident prediction can still be wrong. The dial only illustrates what the score means.']]);
+
+draw('molfeat',/^## Core Concepts/i,'Từ hình dạng đến dãy số mô tả¦From a shape to numbers that describe it','Chạm khối màu để đổi hình và xem số cạnh thay đổi.¦Tap the shape to change it and count its sides.',(m,t,b,n)=>[
+ M(P('M183 112H255L243 100M255 112L243 124',sky,4),'dash')+R(275,30,180,168,paper,12)+t(366,64,'Đặc điểm¦Features',ink,18)+P('M293 78H437',ink,1)+t(334,110,'Số cạnh¦Sides')+t(334,161,'Số góc¦Corners')+n(2,i=>M(R(388,84+51*i,48,39,sea)+T(412,111+51*i,m?4:3,ink,22),'drop',i*105)),
+ b(17,34,148,161,'Đổi hình¦Swap shape',g86(74,81,'<g transform="scale(2.7)">'+M(tileAtlas(m?3:0,m?sky:sun),'stamp')+'</g>')),
+ ['Molfeat mô tả phân tử bằng các con số. Hãy hình dung cách mô tả một tam giác bằng số cạnh và số góc.¦Molfeat represents molecules with numbers. Imagine describing a triangle by its sides and corners.','Đổi thành hình vuông, cả hai số đều đổi từ 3 thành 4. Đây là ví dụ hình học.¦A square changes both counts from three to four. This is a geometry analogy.']]);
+
+draw('pylabrobot',/^### 6\. Visualization & Simulation/i,'Xem bản mô phỏng thiết bị trên màn hình¦See equipment in a virtual lab','Chạm màn hình để hiện mô hình minh họa.¦Tap the monitor to reveal a virtual preview.',(m,t,b,n)=>[
+ R(185,179,110,31,'#9ab4c9')+R(144,206,192,11,sky)+R(44,13,392,173,sky,15)+C(240,178,4,ink),
+ b(55,23,370,147,'Bật hoặc tắt bản xem trước¦Toggle preview',R(0,0,370,147,ink)+n(8,i=>P('M185 51L'+(17+48*i)+' 146','#345477',2))+n(4,i=>P('M0 '+(67+20*i)+'H370','#345477',1))+(m?M(fill86('M96 62L170 32L264 58L189 92Z',paper)+fill86('M96 62L189 92V126L96 96Z',sky)+fill86('M189 92L264 58V91L189 126Z','#567db6')+C(116,85,5,ink)+P('M130 90L170 103',ink,4),'grow')+t(309,30,'Bản ảo¦Virtual',sea):M(C(185,71,33,sky)+fill86('M177 55L201 71L177 87Z',ink),'sway'))),
+ ['PyLabRobot có chế độ xem mô phỏng.¦PyLabRobot includes a simulation view.','Khối màu nằm trong không gian ảo. Hình minh họa này không điều khiển thiết bị thật.¦The block is in a virtual scene. This illustration controls no real equipment.']]);
+
+draw('esm',/^# ESM: Evolutionary Scale Modeling/i,'Cùng một đối tượng, nhiều cách mô tả¦Several views of the same object','Chạm gáy sách để lật giữa hình dáng và lời mô tả.¦Tap the book spine to switch between a picture and words.',(m,t,b,n)=>[
+ R(36,32,408,190,sky,11)+R(43,20,192,188,paper)+R(244,20,192,188,paper)+t(126,58,'Ví dụ¦Example',ink,20)+M(fill86('M73 143Q88 80 161 91Q172 157 73 143Z',sea)+P('M62 159L151 100M103 131V106M114 123L141 124',ink,4),'sway')+t(347,58,m?'Diễn tả¦Description':'Đường nét¦Outline',ink,18)+
+ (m?M(t(345,110,'Lá xanh¦Green leaf',ink,21)+t(345,142,'Đầu nhọn¦Pointed tip',ink,17),'slide'):M(P('M293 143Q308 80 381 91Q392 157 293 143ZM282 159L371 100',ink,4),'sweep')),
+ b(208,14,61,202,'Lật trang¦Turn page',R(21,5,20,188,sky,2)+C(31,103,25,ink)+P(m?'M36 93L25 103L36 113':'M26 93L37 103L26 113',paper,4)),
+ ['ESM có thể biểu diễn protein theo nhiều cách. Hãy hình dung một chiếc lá và hình vẽ của nó.¦ESM can represent proteins in several ways. Think of a leaf and a drawing of its shape.','Dù là hình vẽ hay lời mô tả, cả hai đều nói về cùng chiếc lá.¦Both the drawing and the words refer to the very same leaf.']]);
+
+draw('opentrons-integration',/Protocol Structure and Metadata/i,'Nhìn nhãn để nhận ra tài liệu của rô-bốt¦Identify a robot’s document by its label','Chạm chiếc thẻ để lật xem ai viết tài liệu.¦Tap the tag to see who wrote the document.',(m,t,b,n)=>[
+ R(32,59,180,156,sky,14)+R(48,36,83,33,sky)+R(50,81,150,111,paper)+P('M69 105H174M69 126H158M69 147H144',ink,5)+C(182,73,9,ink)+P('M181 73Q251 2 280 99',sun,4),
+ b(243,46,216,144,'Lật nhãn¦Flip tag',M(fill86('M3 54L53 8H207V137H53L3 91Z',m?sea:sun)+C(23,73,8,ink)+t(126,50,m?'Người viết¦Author':'Tài liệu¦Document')+P('M62 64H190',ink,2)+t(126,105,m?'An':'B-24',ink,25),'stamp')),
+ ['Mỗi tài liệu Opentrons có phần giới thiệu ngắn. Đây là nhãn của tài liệu B-24 trong ví dụ.¦Opentrons documents include identifying details. This example is labeled B-24.','Lật nhãn để thấy tên người viết. Bạn có thể nhận ra tài liệu mà không cần đọc toàn bộ nội dung.¦The reverse shows the author. These details help identify a document at a glance.']]);
+
+// The two identical, unfilled starter documents contain no executable task.
+draw('template-skill',/^# Insert instructions below\s*$/i,'Đây là một tệp mẫu còn trống¦This is a blank starter file','Chạm vào từng chỗ trống để xem tác giả cần bổ sung gì.¦Tap a blank to see what the author still needs to fill in.',(m,t,b,n,choose)=>[
+ R(118,21,255,207,sky,12)+R(106,12,255,206,paper,12)+P('M126 78H342M126 141H342','#c1bfb5',2)+n(6,i=>C(119,41+i*30,4,ink)+P('M96 '+(41+i*30)+'h22',sky,4))+
+ M(P('M391 '+(46+m*63)+'h-27l11 -11m-11 11l11 11',sun,4),'slide'),
+ n(3,i=>{const labels=['Tên skill¦Skill name','Mô tả¦Description','Hướng dẫn¦Instructions'];return b(132,23+63*i,213,48,labels[i],R(0,0,213,48,m===i?sun:'#e8e5db')+t(78,30,labels[i])+P('M143 26h52',ink,2),i)}),
+ ['Tên trong tệp là tên tạm. Tác giả chưa đặt tên cho một công việc cụ thể.¦The name in this file is a placeholder for a future skill.','Chỗ này sẽ cho biết skill làm gì và lúc nào nên dùng.¦This space is for what the skill does and when to use it.','Phần hướng dẫn đang trống nên chưa có quy trình để minh họa.¦The instructions are empty, so there is no workflow to show yet.'],choose]);
+
+// Library illustrations. All cards, dates and identifiers are fictional.
+draw('chembl-database',/^# ChEMBL Database$/i,'ChEMBL tập hợp các ghi chép từ nhiều nghiên cứu¦ChEMBL brings research records together','Chạm vào ngăn tủ để xem từng phiếu đã được biên tập.¦Tap the drawer to leaf through curated records.',(m,t,b,n)=>[
+ t(104,37,'Nghiên cứu¦Studies',paper)+n(3,i=>R(24+i*55,63+(i%2)*15,49,116-(i%2)*15,[sky,sun,sea][i],4)+T(49+i*55,115,'ABC'[i],ink,21)+P('M'+(33+i*55)+' 151h31m-31 9h31',ink,3))+R(12,181,187,12,paper)+M(P('M199 118h59',sea,4),'dash'),
+ b(253,14,208,207,'Lật phiếu¦Next record',R(0,58,208,149,sky)+M(R(13,3,76,44,[sky,sun,sea][m])+T(51,27,'ABC'[m])+R(13,35,182,125,paper)+t(104,72,['Phiếu A¦Record A','Phiếu B¦Record B','Phiếu C¦Record C'][m],ink,22)+P('M35 91h134M35 105h95',ink,4),'drop')+R(0,122,208,85,sea)+R(37,139,134,47,ink)+T(104,169,'ChEMBL',paper,20)),
+ ['Mỗi phiếu trong kho đều có nguồn. Phiếu này đến từ nghiên cứu A.¦Each record has a source. This one is from study A.','Phiếu B tóm tắt thông tin từ nghiên cứu thứ hai.¦Card B summarises the second study.','Ba nguồn khác nhau cùng được biên tập thành các phiếu dễ tra cứu.¦Three sources, each curated into a record you can look up.'],3]);
+draw('clinpgx-database',/^### Data Sources and Integration/i,'ClinPGx cho biết chú thích dựa vào tài liệu nào¦See the sources behind a ClinPGx annotation','Chạm dấu chú thích trên trang để mở tài liệu gốc minh họa.¦Tap the footnote to reveal a sample source.',(m,t,b,n)=>[
+ R(25,17,233,201,paper)+T(100,57,'ClinPGx',ink,22)+n(3,i=>P('M49 '+(83+i*15)+'h'+[180,154,112][i],ink,4))+R(47,137,120,22,sun)+P('M54 148h104M50 178h161M50 193h100',ink,4)+(m?M(P('M252 145H287V107H303',sun,3),'sweep')+M(R(301,39,150,169,sea)+t(376,76,'Bài báo¦Article',ink,19)+P('M322 99h109m-109 15h86m-86 15h94',ink,4)+T(376,177,'04 / 2025',ink,17),'slide'):M(P('M282 56v95q0 24 24 24h97',sky,3),'dash')+t(372,108,'Nguồn nào?¦Which source?',paper,19)),
+ b(176,118,71,58,'Xem nguồn¦Show source',M(C(35,29,27,m?sea:sun)+T(35,36,'[1]',ink,20),'sway')),
+ ['Con số bên cạnh lời chú thích dẫn đến nguồn của nhận định đó.¦The number next to the note points to its source.','Ở đây, số 1 trỏ tới bài báo minh họa xuất bản tháng 4 năm 2025.¦Here, footnote 1 points to a sample article published in April 2025.']]);
+draw('alphafold-database',/^# AlphaFold Database$/i,'AlphaFold lưu mô hình dự đoán cùng thông tin đi kèm¦AlphaFold stores predictions with their details','Chạm thẻ treo để lật xem phiên bản của mô hình minh họa.¦Flip the hanging tag to see the sample model’s version.',(m,t,b,n)=>[
+ R(24,28,228,165,sky)+R(32,36,212,149,ink)+P('M139 194v19m-61 1h122',sky,8)+n(6,i=>P('M'+(52+i*35)+' 46v126M44 '+(53+i*22)+'h186',sky,.6))+M(n(6,i=>R(54+27*i,151-[26,63,94,76,50,29][i],20,[26,63,94,76,50,29][i],i===2?sun:sea,4)),'grow')+P('M249 48Q310 -5 357 58',paper,3),
+ b(269,31,198,188,'Lật thẻ mô hình¦Flip the model tag',M('<path d="M8 53L69 12H130L190 53V179H8Z" fill="'+(m?sea:paper)+'"/>'+C(99,32,10,ink)+t(99,84,m?'Phiên bản¦Version':'Loại hồ sơ¦Record type')+t(99,140,m?'02':'Dự đoán¦Prediction',ink,m?35:23),'stamp')),
+ ['Trong kho AlphaFold, mô hình là dự đoán của AI. Hình trên màn hình chỉ là ký hiệu minh họa.¦AlphaFold stores AI predictions. The screen here is a symbolic illustration.','Số phiên bản giúp phân biệt các lần cập nhật của cùng một mô hình.¦A version number distinguishes updates of the same model.']]);
+draw('gene-database',/Gene nomenclature and aliases/i,'Nhiều tên có thể chỉ cùng một hồ sơ trong NCBI Gene¦Different names can point to one NCBI Gene record','Chạm tên trên móc treo. Mã của hồ sơ có đổi theo không?¦Tap the hanging name. Does the record number change?',(m,t,b,n)=>[
+ R(109,14,262,208,paper,18)+R(151,27,178,36,ink)+T(240,51,'NCBI Gene',paper,19)+t(240,199,'Mã số 008¦ID 008',ink,22)+n(2,i=>P('M'+(140+200*i)+' 63v38',sky,6)),
+ b(91,77,298,85,'Đổi tên hiển thị¦Switch displayed name',M(R(1,4,296,80,m?sun:sea,13)+C(48,19,7,ink)+C(249,19,7,ink)+t(149,59,m?'Tên khác · B¦Alias · B':'Tên chính · A¦Main name · A',ink,23),'stamp')),
+ ['Hồ sơ minh họa mang tên chính A.¦This sample record has the main name A.','B cũng là tên của mục 008. Hai tên cùng chỉ một hồ sơ.¦B is another name for entry 008. Both names refer to one record.']]);
+draw('opentargets-database',/Multiple independent evidence sources/i,'Open Targets gom thông tin từ nhiều nguồn¦Open Targets brings together multiple sources','Chạm từng tập tài liệu để lần theo nguồn của bản tổng hợp.¦Tap a collection to trace its contribution to a summary.',(m,t,b,n,choose)=>[
+ n(3,i=>M(P('M151 '+(48+i*72)+'C236 '+(48+i*72)+' 207 '+(87+i*35)+' 288 '+(87+i*35),i===m?[sea,sun,rose][i]:sky,i===m?5:2),i===m?'dash':'pop'))+R(285,23,170,193,paper)+t(370,58,'Tổng hợp¦Summary',ink,20)+n(3,i=>R(299,73+35*i,141,27,i===m?[sea,sun,rose][i]:sky)+T(316,93+35*i,'ABC'[i])+P('M336 '+(87+35*i)+'h88',ink,3))+P('M304 192h75',ink,4),
+ n(3,i=>b(18,14+72*i,138,62,['Nguồn A¦Source A','Nguồn B¦Source B','Nguồn C¦Source C'][i],R(4,0,63,25,[sea,sun,rose][i])+R(4,11,130,50,[sea,sun,rose][i])+t(69,43,['Nguồn A¦Source A','Nguồn B¦Source B','Nguồn C¦Source C'][i],ink,17),i)),
+ ['Dòng đầu trong bản tổng hợp đến từ nguồn A.¦The first line in this summary comes from source A.','Dòng thứ hai có nguồn riêng là B.¦The second line has a separate source, B.','Cùng một bản tổng hợp vẫn lưu dấu của cả ba nguồn.¦One summary preserves the origins of all three lines.'],choose]);
+draw('gwas-database',/Studies\*\*: GWAS publications with metadata/i,'GWAS Catalog lập mục lục cho các nghiên cứu đã công bố¦GWAS Catalog indexes published studies','Chạm gáy tạp chí để xem tác giả và năm công bố.¦Tap a journal spine to see the author and publication year.',(m,t,b,n,choose)=>[
+ R(23,201,157,13,sky)+P('M201 20v192',sky,2)+t(341,38,'Mục lục¦Index',paper,22)+M(R(228,68,224,130,paper)+R(228,68,224,39,[sea,rose,sun][m])+t(340,95,['Tập I¦Vol. I','Tập II¦Vol. II','Tập III¦Vol. III'][m],ink,20)+T(340,144,['An Lê','Hà Trần','Minh Lý'][m],ink,23)+T(340,177,2021+2*m,ink,17),'slide'),
+ n(3,i=>b(27+i*51,21,47,178,['Tập một¦Volume one','Tập hai¦Volume two','Tập ba¦Volume three'][i],R(1,m===i?1:22,45,m===i?176:155,[sea,rose,sun][i],4)+P('M8 45h30M8 150h30m-30 9h30',ink,3)+T(23,106,['I','II','III'][i],ink,20),i)),
+ ['Tập I có bài của An Lê năm 2021. Các bài báo ở đây đều là ví dụ.¦Volume I lists a 2021 paper by An Lê. All papers here are fictional.','Mục lục giúp tìm lại bài của Hà Trần theo năm công bố.¦The index identifies Hà Trần’s paper by publication year.','Tên tác giả và năm giúp phân biệt các bài báo.¦Author and year help distinguish publications.'],choose]);
+draw('hmdb-database',/Chemical taxonomy and classification/i,'HMDB xếp hồ sơ theo từng cấp phân loại¦HMDB organises entries into a hierarchy','Chạm hộp nhỏ, sau đó chạm phiếu 02 để đóng lại.¦Tap the inner box, then card 02 to close it.',(m,t,b,n)=>[
+ R(34,14,412,210,sky,18)+t(240,46,'Nhóm lớn A¦Group A',ink,20)+(m?R(61,60,358,145,sun,12)+t(240,89,'Nhóm nhỏ A2¦Subgroup A2',ink,18):'')+(m===2?M(n(3,i=>i===1?'':R(86+i*106,101,96,89,i===1?sea:paper)+P('M'+(100+i*106)+' 158h65m-65 13h45',ink,4)+T(134+i*106,140,'0'+(i+1),ink,23)),'slide'):''),
+ m<2?b(100,68+40*m,280,126-43*m,'Mở hộp bên trong¦Open inner box',M(R(10,14,260,111-43*m,m?paper:sun)+R(0,2,280,26,m?sea:rose)+t(140,m?62:84,m?'Hồ sơ¦Records':'Nhóm nhỏ A2¦Subgroup A2',ink,21),'drop')):b(196,106,88,80,'Trở về nhóm lớn¦Return to main group',M(R(0,0,88,80,sea)+T(44,34,'02',ink,23)+P('M14 52h60M14 65h38',ink,4),'sway')),
+ ['Trong cách phân loại minh họa, nhóm A chứa nhóm nhỏ A2.¦In this example, group A contains subgroup A2.','Mỗi nhóm nhỏ tập hợp các hồ sơ cùng loại.¦Each subgroup collects similar entries.','Phiếu 02 thuộc nhóm nhỏ A2 và nhóm lớn A. Chạm phiếu để đóng hộp.¦Card 02 belongs to A2 within A. Tap the card to close the boxes.'],3]);
+draw('drugbank-database',/^# DrugBank Database$/i,'DrugBank liên kết các mã của cùng một hồ sơ thuốc¦DrugBank links identifiers for the same drug record','Chạm chìa khóa để xem mã của thư viện khác.¦Tap the key to see the matching ID in a different library.',(m,t,b,n)=>[
+ R(17,26,172,188,sky,22)+T(103,67,'DrugBank',ink,22)+R(39,84,128,81,paper)+T(103,136,'A-08',ink,29)+P('M47 184h111',ink,6)+C(193,121,20,sun)+C(193,121,12,ink)+M(P('M192 121H293Q331 121 331 84',sun,4),'dash')+(m?M(R(267,12,197,65,sea)+t(365,38,'Thư viện khác¦Other library')+T(365,65,'K-29',ink,21),'drop'):''),
+ b(229,80,238,96,'Đối chiếu mã¦Match identifiers',M(C(60,48,44,sun)+C(60,48,23,ink)+R(93,35,138,25,sun,4)+P('M187 56v26M220 56v14',sun,14),'sway')),
+ ['A-08 là mã giả định của một hồ sơ trong DrugBank.¦A-08 is a fictional ID for a record in DrugBank.','Thư viện kia gọi cùng mục đó là K-29. Đường nối cho thấy hai mã cùng chỉ một mục.¦The other library calls this item K-29. The link shows both codes refer to one record.']]);
+draw('ensembl-database',/^## Species and Assembly Information/i,'Ensembl có những bộ hồ sơ riêng cho từng loài¦Ensembl has distinct record sets for different species','Chạm hình con vật để xem tập hồ sơ tương ứng.¦Tap an animal to see its collection.',(m,t,b,n,choose)=>[
+ R(238,23,218,193,paper)+n(5,i=>C(252,50+i*34,7,ink)+P('M230 '+(50+i*34)+'h21',sky,5))+T(355,64,'Ensembl',ink,24)+M(n(3,i=>R(280+i*19,81+i*13,107,68,[sky,sea,sun][(m+i)%3]))+t(372,150,m?'Loài B¦Species B':'Loài A¦Species A',ink,20),'slide')+P('M280 193h118',ink,3),
+ b(28,18,157,94,'Loài A¦Species A',R(0,0,157,94,m?paper:sea,45)+M('<path d="M24 26Q83 16 103 46Q83 79 24 68L42 47Z" fill="'+ink+'"/><path d="M99 47L127 22V72Z" fill="'+ink+'"/>'+C(78,40,4,paper),'sway'),0)+b(28,127,157,94,'Loài B¦Species B',R(0,0,157,94,m?sun:paper,45)+M(C(92,33,17,ink)+C(98,30,3,paper)+'<path d="M108 32l17 7-17 5ZM32 26Q69 48 93 33Q104 80 58 73L27 68L50 56Z" fill="'+ink+'"/>','drop'),1),
+ ['Biểu tượng con cá đại diện cho bộ hồ sơ của loài A.¦The fish represents the record collection for species A.','Chim và cá có những bộ hồ sơ riêng, dù cùng nằm trong Ensembl.¦The bird and fish have separate collections in Ensembl.'],choose]);
+draw('uniprot-database',/^# UniProt Database$/i,'Hồ sơ UniProt đã được chuyên gia xem lại chưa?¦Has an expert reviewed this UniProt entry?','Chạm tờ giấy để chuyển giữa hai trạng thái biên tập.¦Tap the sheet to compare two review labels.',(m,t,b,n)=>[
+ P('M73 185H408',sky,4)+C(104,120,55,m?sea:sky)+person(104,104,ink)+T(104,214,'UniProt',paper,20)+M(P('M161 119h74',m?sea:sky,4),'dash'),
+ b(222,13,227,211,'Đổi hồ sơ¦Switch records',R(13,8,208,200,sky)+R(2,1,207,199,paper)+T(106,37,m?'Swiss-Prot':'TrEMBL',ink,23)+n(3,i=>P('M28 '+(57+16*i)+'h'+[150,115,153][i],ink,4))+M(R(16,106,181,78,m?sea:sun)+t(106,169,m?'Đã xem lại¦Reviewed':'Chưa xem lại¦Unreviewed',ink,18)+(m?P('M89 128l11 10 20-21',ink,6):n(3,i=>C(84+i*22,129,5,ink))),'stamp')),
+ ['TrEMBL chứa các hồ sơ chưa được chuyên gia xem lại.¦TrEMBL contains entries that have not been manually reviewed.','Nhãn Swiss-Prot cho biết hồ sơ này đã qua biên tập thủ công.¦The Swiss-Prot label indicates manual review.']]);
+draw('cosmic-database',/^### Versioning/i,'Phiên bản nào của COSMIC được trích dẫn?¦Which COSMIC edition does a citation refer to?','Chạm mốc năm để xem phiên bản được trích dẫn.¦Tap a year to see its edition in the citation.',(m,t,b,n,choose)=>[
+ R(35,15,410,117,paper)+T(74,82,'“',ink,62)+P('M106 40h287M106 55h199',ink,4)+M(R(103,70,307,45,[sea,sun,sky][m])+t(256,99,['COSMIC · Bản A · 2022¦COSMIC · Ed. A · 2022','COSMIC · Bản B · 2023¦COSMIC · Ed. B · 2023','COSMIC · Bản C · 2024¦COSMIC · Ed. C · 2024'][m],ink,20),'sweep')+P('M76 171H404',sky,4)+M(P('M'+(84+156*m)+' 135v32',[sea,sun,sky][m],5),'grow'),
+ n(3,i=>b(29+156*i,149,110,80,'Năm '+(i+2022)+'¦Year '+(i+2022),C(55,22,17,[sea,sun,sky][i])+C(55,22,i===m?5:12,ink)+T(55,67,i+2022,i===m?[sea,sun,sky][i]:paper,19),i)),
+ ['Các năm và phiên bản ở đây là ví dụ. Bài đầu trích bản A.¦The years and releases are illustrative. This paper cites edition A.','Bản B có thể khác bản A dù cùng tên kho.¦Edition B can differ from A despite the same database name.','Ghi cả phiên bản giúp người đọc tìm đúng dữ liệu đã được trích.¦Naming the edition helps readers find the data actually cited.'],choose]);
+draw('zinc-database',/^## Database Versions/i,'Mỗi lần phát hành ZINC có tên riêng¦Each ZINC release has its own name','Chạm cuộn phim để xem hai phiên bản của thư viện.¦Tap the reel to explore library editions.',(m,t,b,n)=>[
+ R(235,36,221,157,sky)+R(246,47,199,134,ink)+M(T(345,114,m?'ZINC22':'ZINC15',paper,35)+t(345,151,m?'Bản sau¦Later edition':'Bản trước¦Earlier edition',sun,18),'slide')+P('M345 195v18M280 215h130',sky,6)+M(P('M169 90l64-28M169 152l64 20',sun,3),'dash'),
+ b(18,36,169,169,'Đổi phiên bản¦Change edition',C(84,84,83,sky)+M(n(6,i=>C(84+52*Math.cos(i*Math.PI/3),84+52*Math.sin(i*Math.PI/3),17,i===m?sun:ink)),'tick')+C(84,84,22,ink)+C(84,84,8,paper)),
+ ['ZINC15 là một phiên bản cũ của kho dữ liệu ZINC.¦ZINC15 is an earlier release of the ZINC database.','ZINC22 ra đời sau ZINC15. Tên đầy đủ giúp nhận ra đúng bộ dữ liệu.¦ZINC22 followed ZINC15. The full name identifies the edition.']]);
+draw('pdb-database',/^# PDB Database$/i,'Mỗi mô hình 3D trong PDB có một hồ sơ riêng¦Every 3D model in PDB has its own record','Chạm khối trưng bày để xem biển tên và mã minh họa.¦Tap the sculpture to see a sample title and ID.',(m,t,b,n)=>[
+ R(26,175,194,22,paper)+R(38,196,170,24,sky,3)+(m?M(P('M185 92H272',sun,3),'dash')+M(R(268,38,190,162,paper)+T(363,73,'PDB',ink,22)+P('M291 86h143',ink,2)+t(363,123,'Khối gấp¦Folded form',ink,20)+t(363,159,'Mã · 004¦ID · 004',ink,17),'slide'):t(362,125,'Hồ sơ nào?¦Which record?',paper,22)),
+ b(27,12,193,161,'Xem biển tên¦Reveal the plaque',M('<path d="M21 114L92 9L174 61L119 150Z" fill="'+sky+'"/><path d="M21 114L92 9L82 83Z" fill="'+sea+'"/><path d="M21 114L82 83L119 150Z" fill="'+sun+'"/><path d="M119 150L82 83L174 61Z" fill="'+rose+'"/>','sway')),
+ ['Khối giấy tượng trưng cho một mô hình 3D được lưu trong thư viện.¦This paper sculpture stands in for a 3D model in the library.','Tựa đề mô tả mô hình. Mã số giúp phân biệt những mục trùng tên.¦The title describes the model. An ID distinguishes entries with the same title.']]);
+
+// These illustrations use invented marks and values to explain how to read different figures.
+draw('scanpy',/Creating Publication-Quality Plots/i,'Nhìn các nhóm tế bào trên bản đồ chấm¦Spot groups of cells on a dot map','Chạm một cụm chấm để xem nhóm đó có bao nhiêu điểm.¦Tap a cluster to see how many dots it holds.',(m,t,b,n,choose)=>{
+ const counts=[13,21,8],colors=[sea,sun,sky];
+ return [R(8,7,464,225,ink,22)+n(8,i=>P('M'+(45+56*i)+' 24v189','#263e56',1))+n(4,i=>P('M21 '+(44+47*i)+'h437','#263e56',1)),
+ n(3,i=>b(22+148*i,[70,16,64][i],138,157,['Cụm trái¦Left cluster','Cụm giữa¦Middle cluster','Cụm phải¦Right cluster'][i],
+ (m===i?M(C(69,65,62,colors[i])+C(69,65,59,ink),'pop'):'')+
+ n(counts[i],j=>M(C(69+10.3*Math.sqrt(j)*Math.cos(j*2.4),65+10.3*Math.sqrt(j)*Math.sin(j*2.4),m===i?6:4,colors[i]),'drop',j*17))+
+ t(69,150,m===i?counts[i]+' điểm¦'+counts[i]+' dots':'ABC'[i],colors[i]),i)),
+ 'Mỗi chấm tượng trưng cho một tế bào. Nhóm '+('ABC'[m])+' có '+counts[m]+' tế bào.¦Each dot represents one cell. Group '+('ABC'[m])+' contains '+counts[m]+' cells.',choose];
+});
+draw('deeptools',/^### Visualization/i,'Đọc mức tín hiệu qua màu sắc¦Read signal levels through color','Chạm một hàng trên bản đồ màu để xem cùng dãy số dưới dạng cột.¦Tap a heatmap row to see those values as bars.',(m,t,b,n,choose)=>{
+ const a=[[1,1,2,4,5,2],[4,3,1,1,2,3],[2,3,5,4,2,1],[5,2,1,2,3,5]],palette=[ink,'#263c63','#375c90',sky,sea,sun];
+ return [t(126,30,'Bản đồ màu¦Heatmap',paper)+t(365,30,'Hàng '+'ABCD'[m]+'¦Row '+'ABCD'[m],paper)+P('M274 203h176',paper,2)+
+ n(6,j=>M(R(280+j*28,201-a[m][j]*25,21,a[m][j]*25,palette[a[m][j]],4)+T(290+j*28,192-a[m][j]*25,a[m][j],paper,14),'grow',j*50)),
+ n(4,i=>b(22,44+i*42,214,41,'Hàng '+'ABCD'[i]+'¦Row '+'ABCD'[i],(m===i?R(0,0,214,41,paper):'')+T(16,26,'ABCD'[i],m===i?ink:paper)+n(6,j=>R(30+30*j,5,27,31,palette[a[i][j]],3)),i)),
+ 'Trong ví dụ này, ô xanh đậm là mức thấp nhất, ô vàng là mức cao nhất.¦Dark blue marks the lowest level in this example. Gold marks the highest.',choose];
+});
+draw('histolab',/^### 5\. Visualization/i,'Phóng to từng ô trong một ảnh lớn¦Zoom into a tile of a large image','Chạm một ô để xem hoa văn trong ô đó.¦Touch any tile to inspect its pattern.',(m,t,b,n,choose)=>{
+ const tile=(i,w)=>R(0,0,w,w,[sky,paper,sea,sun][i],5)+n(i+3,j=>C(w*(.5+.27*Math.cos(j*6.283/(i+3))),w*(.5+.27*Math.sin(j*6.283/(i+3))),w*.13,ink))+C(w/2,w/2,w*.104,rose);
+ return [P('M220 119h49m-10 -9l10 9-10 9',sky,4)+R(281,24,177,177,paper,14)+M('<g transform="translate(288 31)">'+tile(m,163)+'</g>','pop')+t(369,226,'Ô '+(m+1)+'¦Tile '+(m+1),paper),
+ n(4,i=>b(23+(i%2)*94,27+Math.floor(i/2)*94,91,91,'Ô '+(i+1)+'¦Tile '+(i+1),(m===i?R(0,0,91,91,rose):'')+'<g transform="translate(5 5)">'+tile(i,81)+'</g>',i)),
+ 'Ô '+(m+1)+' có '+(m+3)+' chấm quanh tâm. Phóng to giúp bạn nhìn rõ từng chấm.¦Tile '+(m+1)+' has '+(m+3)+' dots around its center. Zooming in reveals each dot.',choose];
+});
+draw('gtars',/^### 1\. Overlap Detection/i,'Hai dải dữ liệu có phần nào trùng nhau?¦Where do two data ranges overlap?','Chạm dải màu cam để dịch nó sang bên.¦Tap the orange strip to move it sideways.',(m,t,b,n)=>{
+ const start=[163,292,78][m],end=Math.min(start+155,243),w=end-start;
+ return [n(14,i=>P('M'+(29+32*i)+' 25v12',sky,2))+R(35,51,208,41,sea,20)+T(66,78,'A',ink,20)+(w>0?M(R(start,92,w,39,'#6d6374',2)+P('M'+start+' 131v42h'+w+'v-42',paper,2),'sweep'):'')+t(240,211,w>0?'Phần chung¦Shared span':'Hai dải tách rời¦No overlap',paper,19),
+ b(start,124,155,41,'Dịch dải B¦Move strip B',M(R(0,0,155,41,sun,20)+T(32,27,'B',ink,20)+P('M76 20h57m-9 -8l9 8-9 8M85 12l-9 8 9 8',ink,3),'slide')),
+ ['Hai dải cùng đi qua phần được đánh dấu.¦Both strips cross the marked area.','Giữa hai dải có một khoảng trống.¦There is a gap between the two strips.','Toàn bộ dải B nằm trong dải A.¦All of B sits inside A.'],3];
+});
+draw('pyopenms',/^# PyOpenMS/i,'Đọc các đỉnh trên biểu đồ phổ¦Read the peaks in a spectrum','Chạm từng cụm vạch để xem chiều cao của đỉnh lớn nhất trong cụm.¦Tap a group of lines to read its tallest peak.',(m,t,b,n,choose)=>{
+ const h=[[15,36,21,70,12,27,9],[25,9,66,120,49,27,9],[16,34,90,41,8,17,26]];
+ return [P('M23 21v184h437',paper,2)+n(3,i=>P('M34 '+(83+40*i)+'h418','#354969',1))+t(240,229,'Vị trí trên phổ¦Position on spectrum',paper),
+ n(3,i=>b(36+140*i,20,135,183,'Cụm '+(i+1)+'¦Group '+(i+1),n(7,j=>M(R(9+j*18,183-h[i][j],8,h[i][j],m===i&&h[i][j]===Math.max(...h[i])?sun:sky,3),'grow',j*33))+(i===m?M(T([67,67,49][i],171-Math.max(...h[i]),Math.max(...h[i]),sun,21),'drop'):''),i)),
+ 'Vạch càng cao, tín hiệu minh họa ở vị trí đó càng mạnh.¦Taller lines mean a stronger signal at that position in this fictional spectrum.',choose];
+});
+draw('scikit-bio',/^### 3\. Phylogenetic Trees/i,'Lần theo họ hàng trên cây phân nhánh¦Trace relatives on a branching tree','Chạm một lá để lần về điểm mà hai nhánh gặp nhau.¦Pick a leaf to trace a pair back to their fork.',(m,t,b,n,choose)=>{
+ const y=[36,91,149,204],fork=m<2?64:176,c=m<2?sea:sun;
+ return [P('M39 120H145M145 64v112M145 64h103M145 176h103M248 36v55M248 149v55',sky,4)+n(4,i=>P('M248 '+y[i]+'h104',sky,4))+M(P('M353 '+y[m]+'H248V'+fork+'H145',c,7),'dash')+C(248,fork,10,c)+C(39,120,10,paper)+t(66,151,'Gốc¦Root',paper),
+ n(4,i=>b(347,y[i]-25,94,50,'Lá '+'ABCD'[i]+'¦Leaf '+'ABCD'[i],R(1,3,90,44,m===i?paper:i<2?sea:sun,22)+T(47,31,'ABCD'[i],ink,18),i)),
+ m<2?'A và B có chung một điểm phân nhánh gần nhất.¦A and B meet at their nearest fork.':'C và D gặp nhau trước khi nối với nhánh còn lại.¦C and D meet before joining the other branch.',choose];
+});
+draw('flowio',/^### Inspecting FCS File Contents/i,'Một tệp có nhãn và các dòng số liệu¦Look inside a file of recorded events','Chạm mép tờ giấy để lật giữa nhãn tệp và bảng số liệu.¦Tap the sheet to flip between the file label and the table.',(m,t,b,n)=>[
+ R(43,43,157,146,sky,13)+R(43,24,88,36,sky)+T(110,92,'FCS',ink,24)+t(108,141,'3 dòng¦3 rows',ink)+t(108,163,'2 cột¦2 columns',ink),
+ b(187,15,249,209,'Lật tờ giấy¦Turn the sheet',M(R(0,0,249,209,paper,14)+(m?n(4,i=>R(16,16+44*i,213,37,i===0?sea:'#e4decb')+T(66,41+44*i,['A',31,17,26][i])+T(172,41+44*i,['B',12,43,19][i])):t(124,49,'Nhãn tệp¦File label',ink,21)+P('M29 69h190',ink,2)+t(124,110,'Bản ghi minh họa¦Sample recording')+T(124,158,'A  ·  B',ink,25))+P('M214 204v-30h30',sky,4),'stamp')),
+ ['Nhãn cho biết tên hai cột trong bản ghi mẫu.¦The label names the two columns in the sample recording.','Mỗi dòng ghi lại một sự kiện, mỗi cột chứa một giá trị.¦Each row represents an event with one value in each column.']]);
+draw('geniml',/^### 2\. BEDspace/i,'Nhãn nào ở gần các hồ sơ tương tự?¦Which labels sit near similar records?','Chạm một nhãn trên bản đồ để thấy các hồ sơ nằm quanh nó.¦Tap a map label to see the records around it.',(m,t,b,n,choose)=>{
+ const x=[98,248,387],y=[143,87,150],c=[sun,sea,sky];
+ return [n(3,i=>n(3,j=>C(x[i],y[i],72-j*20,'#203951')+C(x[i],y[i],70-j*20,ink)))+
+ n(3,i=>n(4,j=>{const a=x[i]+[42,-47,28,-31][j],d=y[i]+[-34,32,49,-45][j];return (m===i?M(P('M'+x[i]+' '+y[i]+'L'+a+' '+d,c[i],2),'dash'):'')+R(a-10,d-12,20,24,i===m?paper:'#63788e',3)+P('M'+(a-5)+' '+(d-3)+'h10m-10 6h6',ink,2)})),
+ n(3,i=>b(x[i]-40,y[i]-22,80,44,'Nhãn '+'ABC'[i]+'¦Tag '+'ABC'[i],R(0,0,80,44,c[i],13)+C(13,22,4,ink)+T(45,29,'ABC'[i],ink,20),i)),
+ 'Khoảng cách minh họa độ giống nhau giữa hồ sơ và nhãn. Hai mục càng gần nhau thì càng giống nhau.¦Distances illustrate similarity between records and labels. Closer items are more alike.',choose];
+});
+draw('neuropixels-analysis',/^### 7\. Generate Analysis Report/i,'Xem lại tín hiệu trong một bản ghi dài¦Revisit a stretch of a long recording','Chạm một đoạn trên băng ghi để phóng to đường tín hiệu ở dưới.¦Tap a section of the strip to enlarge its trace below.',(m,t,b,n,choose)=>{
+ const trace=(i,sx,sy,x,y)=>P('M'+x+' '+y+n(29,j=>'L'+(x+(j+1)*sx)+' '+(y+sy*([4,15,24].includes(j)?[3,-6,5][(i+j)%3]:Math.sin(j*(i+1))*.64))),[sea,sky,sun][i],2.5);
+ return [R(18,90,444,135,ink,14)+n(11,i=>P('M'+(40+i*40)+' 99v114','#274361',1))+P('M32 158h416','#36516a',1)+M(trace(m,14,8,36,158),'sweep')+P('M'+(95+m*144)+' 72v14',[sea,sky,sun][m],4),
+ n(3,i=>b(26+i*144,12,137,60,'Đoạn '+(i+1)+'¦Section '+(i+1),R(0,0,137,60,i===m?[sea,sky,sun][i]:ink)+R(3,3,131,54,ink)+trace(i,4.25,3,7,30),i)),
+ 'Đoạn '+(m+1)+' được phóng to ở dưới để bạn thấy rõ từng nhịp trong tín hiệu mẫu.¦Section '+(m+1)+' is enlarged below to show each pulse in the sample signal.',choose];
+});
+draw('pathml',/^### 3\. Graph Construction/i,'Nhìn các vùng lân cận trên cùng một ảnh¦See neighboring regions in an image','Chạm ảnh để bật hoặc tắt các đường nối giữa vùng kề nhau.¦Tap the image to reveal or hide links between neighbors.',(m,t,b,n)=>{
+ const a=[[65,54],[173,65],[292,42],[390,78],[94,161],[223,165],[342,159]];
+ return ['',
+ b(17,10,446,220,'Xem vùng kề nhau¦Show neighbors',R(0,0,446,220,paper,22)+n(7,i=>C(...a[i],i%2?43:40,[rose,sky,sea,sun][i%4])+C(...a[i],19,paper))+
+ (m?[[0,1],[1,2],[2,3],[0,4],[1,5],[2,5],[3,6],[5,6],[4,5]].map(([i,j],k)=>M(P('M'+a[i].join(' ')+'L'+a[j].join(' '),ink,4),'sweep',k*38)).join(''):'')+n(7,i=>C(...a[i],m?10:5,ink))),
+ ['Mỗi mảng màu đại diện cho một vùng trong ảnh minh họa.¦Each patch represents one region of the example image.','Các đường nối giúp nhận ra vùng nào ở cạnh nhau.¦The links show which regions are neighbors.']];
+});
+draw('pydeseq2',/^### Volcano Plot/i,'Đọc hai phía của biểu đồ núi lửa¦Read both sides of a volcano plot','Chạm mỗi sườn để xem phía nào biểu thị mức giảm hoặc tăng.¦Tap each slope to see which side shows a decrease or an increase.',(m,t,b,n,choose)=>[
+ P('M26 13v191h426M240 14v190',paper,2)+t(240,230,'Mức thay đổi¦Change',paper),
+ n(2,i=>b(34+211*i,14,200,182,i?'Phía tăng¦Increase side':'Phía giảm¦Decrease side',
+ n(38,j=>{const d=(37*j)%151;return M(C(i?8+d:192-d,169-0.005*d*d-((j*13)%39),m===i?5:4,m===i?i?sea:rose:'#627993'),'pop',j*9)})+
+ (m===i?t(i?58:142,34,i?'Tăng¦Higher':'Giảm¦Lower',i?sea:rose,20):''),i)),
+ ['Các chấm bên trái biểu thị giá trị giảm so với nhóm đối chiếu trong ví dụ.¦Dots on the left represent lower values than the example comparison group.','Các chấm bên phải biểu thị giá trị tăng. Càng xa đường giữa, mức thay đổi càng lớn.¦Dots on the right indicate increases. Greater distance from the center means greater change.'],choose]);
+draw('pysam',/Coordinate systems and indexing/i,'Tìm đúng đoạn trong một tệp lớn¦Find the right passage in a large file','Chạm một dấu trang bên phải để mở phần tương ứng trong tệp.¦Tap a tab on the right to jump to a section in the file.',(m,t,b,n,choose)=>{
+ const c=[sky,sun,sea];
+ return [R(35,12,354,215,'#385878',12)+R(44,18,336,200,paper)+R(60,18,4,200,'#dfd2b6')+t(214,53,'Phần '+(m+1)+'¦Section '+(m+1),ink,20)+M(n(5,i=>R(82,72+i*27,199+(m*47+i*21)%69,15,m===i?c[m]:'#d7d1bc',5)),'slide'),
+ n(3,i=>b(375,24+i*66,72,58,'Phần '+(i+1)+'¦Section '+(i+1),R(0,0,m===i?71:54,58,c[i],9)+T(m===i?35:27,37,i+1,ink,20),i)),
+ 'Giống như dấu trang, mục lục của tệp cho phép mở đúng vị trí cần xem.¦Like a bookmark, the file index lets you jump directly to a location.',choose];
+});
+draw('scvi-tools',/^### 3\. Multimodal/i,'Ghép hai góc nhìn về cùng một nhóm tế bào¦Pair two views of the same cells','Chạm cặp kính để xem hai lớp thông tin chồng lên nhau.¦Tap the glasses to see the two layers together.',(m,t,b,n)=>{
+ const pane=(x,c,shape)=>C(x,102,92,c)+C(x,102,86,ink)+n(5,i=>shape(x+[-40,22,0,44,-22][i],102+[-32,-44,0,19,44][i]));
+ const dot=(x,y)=>C(x,y,10,sea),ring=(x,y)=>C(x,y,20,sun)+C(x,y,15,ink);
+ return [t(240,230,m?'Hai lớp cùng lúc¦Both layers together':'Hai lớp tách rời¦Separate layers',paper,18),
+ b(18,3,444,198,'Đổi góc nhìn¦Change view',m?M(pane(222,paper,(x,y)=>ring(x,y)+dot(x,y)),'pop'):P('M202 103q20 -34 40 0',paper,6)+M(pane(110,sea,dot),'slide')+M(pane(334,sun,ring),'drop')),
+ ['Chấm và vòng tròn minh họa hai loại thông tin về cùng năm tế bào.¦Dots and rings illustrate different kinds of information about the same five cells.','Mỗi cặp chấm và vòng tròn giờ đại diện cho cùng một tế bào.¦Each dot and ring pair now describes the same cell.']];
+});
+draw('arboreto',/^## Output Interpretation/i,'Từ bảng liên hệ đến sơ đồ mạng¦From a list of links to a network','Chạm một dòng để theo dõi đường nối tương ứng trên sơ đồ.¦Tap a row to follow its link on the map.',(m,t,b,n,choose)=>{
+ const p=[[204,66],[403,52],[244,186],[422,177]],edges=[[0,1],[0,2],[1,2],[2,3]];
+ return [n(4,i=>{const [a,z]=edges[i],d='M'+p[a].join(' ')+'L'+p[z].join(' ');return m===i?M(P(d,sea,5),'dash'):P(d,'#516c8a',3)})+n(4,i=>C(...p[i],26,edges[m].includes(i)?sea:paper)+T(p[i][0],p[i][1]+7,'ABCD'[i],ink,20)),
+ n(4,i=>b(18,18+i*53,125,47,'Liên hệ '+(i+1)+'¦Link '+(i+1),R(0,0,125,47,i===m?sea:paper)+T(62,30,['A → B','A → C','B → C','C → D'][i],ink,18),i)),
+ 'Các đường nối minh họa những liên hệ dự đoán. Cần thêm bằng chứng để xác nhận chúng.¦The lines illustrate predicted connections. Confirming them requires further evidence.',choose];
+});
+
+// Fictional catalogue records. The drawings illustrate the paperwork, not the research.
+draw('bioservices',/^### 5\. Identifier Mapping/,'Một hồ sơ có hai mã ở hai thư viện¦One record, two library codes','Chạm vào mã ở kho A để tìm thẻ tương ứng trong kho B.¦Tap a code in library A to trace its match in library B.',(m,t,b,n,choose)=>{
+ const dest=[2,0,1][m],colors=[sun,sea,sky],link='M154 '+(69+58*m)+' C245 '+(69+58*m)+' 235 '+(69+58*dest)+' 326 '+(69+58*dest);
+ return [t(91,28,'Kho A¦Library A',paper)+t(389,28,'Kho B¦Library B',paper)+P(link,'#365171',6)+M(P(link,colors[m],3),'dash')+
+ n(3,i=>R(326,46+58*i,126,46,i===dest?colors[m]:paper)+C(344,69+58*i,6,ink)+T(390,75+58*i,'B–'+[18,62,49][i])+P('M435 '+(58+58*i)+'v22m6 0v-22',ink,2)),
+ n(3,i=>b(28,46+58*i,126,46,'A–'+(21+i),R(0,0,126,46,m===i?colors[i]:paper)+R(10,9,10,28,colors[i],3)+T(63,29,'A–'+(21+i))+C(108,23,6,ink),i)),
+ 'Hai mã được nối với nhau cùng chỉ một hồ sơ mẫu.¦The two linked codes identify the same sample record.',choose];
+});
+draw('biomni',/^# Save conversation history and results/,'Lưu cuộc trò chuyện với AI thành báo cáo¦Save an AI conversation as a report','Chạm vào tờ giấy để gộp câu hỏi và lời đáp vào cùng một tệp.¦Tap the paper to collect the question and reply in a single file.',(m,t,b,n)=>[
+ R(18,30,174,66,sky,23)+P('M44 80l-7 24 31-20',sky,6)+t(105,69,'Câu hỏi của bạn¦Your question')+
+ M(R(71,129,166,66,sea,23)+P('M195 183l20 20-2-24',sea,6)+t(154,168,'Lời đáp của AI¦AI reply'),'drop')+
+ M(P('M225 79Q270 79 270 111L259 100M270 111L281 100',m?sea:sun,4),'sway'),
+ b(303,14,155,209,'Báo cáo PDF¦PDF report',R(3,4,146,199,paper)+R(19,20,55,28,rose)+T(46,40,'PDF')+(m?n(2,i=>M(R(19,66+i*62,112,26,i?sea:sky)+P('M21 '+(104+i*62)+'h101m-101 10h72',ink,3),'slide',i*180)):M(C(76,123,31,sun)+P('M76 108v30m-15-15h30',ink,4),'sway'))),
+ ['Lời hỏi và lời đáp còn nằm trong cuộc trò chuyện.¦The question and answer are still in the chat.','Tệp PDF giữ cả hai theo đúng thứ tự để bạn đọc lại.¦The PDF keeps both messages in order for later reading.']]);
+draw('dnanexus-integration',/organizing files and records/,'Xếp tệp trên đám mây theo dự án¦Organize cloud files by project','Chạm vào bìa hồ sơ để xem các tệp của dự án bên trong.¦Tap the project folder to see the files it holds.',(m,t,b,n)=>[
+ C(116,123,73,sky)+C(210,93,86,sky)+C(326,118,80,sky)+R(46,105,381,91,sky,45)+C(390,146,50,sky)+t(220,48,'Kho trực tuyến¦Cloud storage')+
+ (m?n(3,i=>M(R(125+i*79,69,67,62,paper,6)+R(132+i*79,76,53,9,[sun,sea,rose][i])+T(158+i*79,113,'0'+(i+1)),'drop',110*i)):M(P('M195 94l12-12 12 12M207 83v17',ink,4),'sway')),
+ b(108,109,265,118,'Dự án A¦Project A',R(6,0,90,38,sun)+R(6,16,253,93,sun)+R(22,26,221,61,paper)+R(6,m?52:38,253,m?57:71,sun)+t(133,87,'Dự án A¦Project A',ink,20)),
+ ['Mỗi dự án có một nơi lưu tài liệu riêng.¦Every project has its own file space.','Ba tệp mẫu cùng thuộc dự án A.¦All three sample files belong to project A.']]);
+draw('gget',/Locate genes by name or description/,'Tìm hồ sơ theo tên hoặc lời mô tả¦Find a record by name or description','Chạm kính lúp để đổi từ khóa và xem chỗ trùng khớp.¦Tap the lens to switch search terms and see where each matches.',(m,t,b,n)=>[
+ R(174,25,283,190,paper,17)+R(191,42,249,34,sea)+t(315,65,'Hồ sơ minh họa¦Sample record')+
+ n(2,i=>t(236,117+i*56,i?'Mô tả¦Details':'Tên¦Name','#395270')+(i===m?M(R(290,93+i*56,138,35,sun),'sweep'):'')+t(359,117+i*56,i?'Màu xanh¦Blue':'Bầu trời¦Sky'))+P('M195 135h239','#a6b0b2',2),
+ b(10,33,157,174,'Đổi từ khóa¦Switch keyword',P('M102 110l40 42',sky,19)+C(68,72,63,sky)+C(68,72,53,ink)+M(t(68,78,m?'Xanh¦Blue':'Trời¦Sky',paper,20),'pop')),
+ ['Từ khóa nằm ngay trong tên hồ sơ mẫu.¦The search term occurs in the sample name.','Lần này từ khóa nằm trong phần mô tả.¦This time the match is in the description.']]);
+draw('benchling-integration',/^### 4\. Notebook/,'Mở tài liệu ngay từ trang ghi chú¦Open a reference from a notebook page','Chạm vào kẹp giấy để mở tài liệu được nhắc tới.¦Tap the paper clip to open the referenced document.',(m,t,b,n)=>[
+ R(22,21,436,198,sea,15)+R(32,29,202,181,paper)+R(246,29,202,181,paper)+n(7,i=>P('M226 '+(48+i*24)+'h28',ink,6))+
+ t(127,67,'Ghi chú¦Notes',ink,21)+P('M55 91h148m-148 18h109m-109 18h133','#49617e',4)+t(98,173,'Xem A¦See A')+
+ (m?M(R(272,48,150,144,sky)+t(347,77,'Tài liệu A¦Document A')+P('M293 97h102m-102 19h86m-86 19h101m-101 19h71',ink,4),'slide'):n(5,i=>P('M268 '+(70+i*25)+'h155','#c1cacc',2))),
+ b(150,137,62,62,'Kẹp tài liệu A¦Clip for document A',C(31,31,30,m?sea:sun)+M(P('M40 24L26 38a5 5 0 0 1-7-7l15-15a9 9 0 1 1 13 13L31 45a12 12 0 0 1-17-17l12-12',ink,3),'sway')),
+ ['Chiếc kẹp đánh dấu tài liệu liên quan đến ghi chú.¦The clip marks a document linked to this note.','Tài liệu A nằm cạnh ghi chú để bạn đối chiếu.¦Document A sits beside the note for comparison.']]);
+draw('reactome-database',/Retrieve pathway information and hierarchies/,'Từ nhóm lớn đến các nhánh nhỏ¦From a broad category to its branches','Chạm vào nhánh B để mở hoặc thu gọn các mục con.¦Tap branch B to expand or collapse its entries.',(m,t,b,n)=>[
+ R(19,83,113,68,paper)+t(75,124,'Chủ đề¦Topic',ink,19)+P('M132 117H157V55H184M157 117V179H184',sky,4)+R(184,28,126,54,sky)+t(247,61,'Nhánh A¦Branch A')+
+ (m?M(P('M310 179H341V114H374M341 179V207H374',sea,4)+n(2,i=>R(374,92+i*93,82,44,sea)+T(415,120+i*93,'B.'+(i+1))),'sweep'):M(C(369,179,5,sea)+C(385,179,5,sea)+C(401,179,5,sea),'sway')),
+ b(184,152,126,54,'Nhánh B¦Branch B',R(0,0,126,54,sun)+t(51,33,'Nhánh B¦Branch B')+P('M94 27h18'+(m?'':'M103 18v18'),ink,3)),
+ ['A và B là hai nhánh cùng cấp của một chủ đề.¦A and B sit at the same level under one topic.','B.1 và B.2 thuộc nhánh B. Nhánh A vẫn giữ nguyên.¦B.1 and B.2 belong to branch B. Branch A stays unchanged.']]);
+draw('string-database',/Generating network visualizations/,'Đọc bản đồ các mối liên hệ¦Read a map of connections','Chạm vào một điểm để xem những điểm nối trực tiếp với nó.¦Tap a point to highlight its immediate neighbors.',(m,t,b,n,choose)=>{
+ const points=[[50,137],[143,52],[217,180],[280,72],[424,101],[366,194]],edges=[[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[4,5]],adj=edges.filter(e=>e.includes(m)).flat();
+ return [edges.map(([i,j])=>{const d='M'+points[i].join(' ')+'L'+points[j].join(' ');return [i,j].includes(m)?M(P(d,sea,4),'dash'):P(d,'#57728c',2)}).join(''),
+ points.map(([x,y],i)=>b(x-29,y-29,58,58,'ABCDEF'[i],C(29,29,27,i===m?sun:adj.includes(i)?sea:sky)+T(29,36,'ABCDEF'[i],ink,20),i)).join(''),
+ ['A nối với B và C.¦A connects to B and C.','B nối với A, C và D.¦B connects to A, C and D.','C nối với A, B và D.¦C connects to A, B and D.','D nối với B, C và E.¦D connects to B, C and E.','E nối với D và F.¦E connects to D and F.','F chỉ nối với E.¦F connects only to E.'][m],choose];
+});
+draw('brenda-database',/Literature citation formats/,'Một dữ kiện đến từ bài báo nào?¦Which article is a fact from?','Chạm số trích dẫn để mở đúng bài báo mẫu.¦Tap the citation number to open the matching sample article.',(m,t,b,n)=>[
+ R(16,29,216,176,paper)+t(123,65,'Phiếu tra cứu¦Index card',ink,21)+P('M41 90h164m-164 19h145M41 157h94',ink,4)+
+ (m?M(P('M232 157Q262 157 288 118',sea,3),'dash')+M(R(288,17,173,206,sea)+R(295,22,159,193,paper)+T(375,59,'[3]')+t(375,90,'Tạp chí A¦Journal A',ink,20)+T(375,119,'2025','#435971')+P('M317 140h112m-112 17h104m-104 17h95',ink,3),'stamp'):n(3,i=>R(280,75+i*38,172,34,[sun,sky,sea][i])+T(316,98+i*38,'['+(i+1)+']')+P('M350 '+(92+i*38)+'h80',ink,4))),
+ b(148,131,67,50,'Nguồn số 3¦Source 3',R(0,0,67,50,sea)+T(33,32,'[3]',ink,21)),
+ ['Số trong ngoặc vuông chỉ vị trí trong danh sách nguồn.¦The number in brackets points to an item in the bibliography.','Nguồn thứ ba là bài trên Tạp chí A trong ví dụ này.¦The third reference is the sample article in Journal A.']]);
+draw('ena-database',/Studies are the primary unit for citing archived data/,'Trích dẫn cả bộ tài liệu bằng một mã¦Cite an entire collection with one code','Chạm nhãn trên hộp lưu trữ để xem các tệp cùng bộ.¦Tap the archive label to see the files in this collection.',(m,t,b,n)=>[
+ (m?n(3,i=>M(R(93+104*i,16,86,126,[sea,paper,sun][i])+T(136+104*i,53,'0'+(i+1),ink,20)+P('M'+(109+104*i)+' 73h50m-50 13h35',ink,3),'drop',90*i)):R(66,81,348,38,sky)+R(50,61,380,39,paper)+P('M74 84h331',ink,3))+
+ R(66,106,348,116,sky)+R(86,148,36,13,ink)+R(358,148,36,13,ink),
+ b(148,126,184,76,'Bộ tài liệu 07¦Collection 07',R(0,0,184,76,paper)+t(92,29,'Mã nghiên cứu¦Study code')+T(92,59,'A–07',ink,22)),
+ ['Nhãn A–07 đại diện cho cả nghiên cứu mẫu.¦A–07 identifies the whole sample study.','Bộ này chứa ba tệp, cùng một mã nghiên cứu.¦The three files share one study code.']]);
+draw('metabolomics-workbench-database',/Access study summaries/,'Xem tóm tắt từng nghiên cứu trong kho¦Browse study summaries in a collection','Chạm vào gáy sách để xem tóm tắt tương ứng.¦Tap a book spine to read its summary.',(m,t,b,n,choose)=>[
+ R(20,188,194,12,paper,4)+R(246,26,207,184,paper,12)+P('M270 88h159','#a4b3b3',2)+t(350,65,['Nghiên cứu A¦Study A','Nghiên cứu B¦Study B','Nghiên cứu C¦Study C'][m],ink,20)+
+ M(t(350,120,['Nhóm tác giả 1¦Author group 1','Nhóm tác giả 2¦Author group 2','Nhóm tác giả 3¦Author group 3'][m])+R(290,141,120,41,[sun,sea,sky][m])+T(350,168,String(2022+m),ink,20),'slide'),
+ n(3,i=>b(27+i*62,28,56,160,'ABC'[i],R(1,m===i?0:24,54,m===i?159:135,[sun,sea,sky][i])+P('M11 '+(m===i?18:42)+'h34m-34 6h34',ink,3)+T(28,98,'ABC'[i],ink,23)+(i===m?C(28,135,7,ink):''),i)),
+ 'Phiếu mẫu cho biết ai làm nghiên cứu và năm công bố.¦The sample summary lists the research team and publication year.',choose]);
+draw('protocolsio-integration',/Create new comments and threaded replies/,'Trao đổi ngay bên đoạn cần sửa¦Discuss a passage right in the margin','Chạm vào bong bóng ở lề để xem góp ý và câu trả lời.¦Tap the margin bubble to read the comment and reply.',(m,t,b,n)=>[
+ R(17,18,208,203,paper)+t(116,54,'Bản thảo¦Draft',ink,22)+R(40,106,153,23,sun,3)+n(6,i=>P('M44 '+(79+19*i)+'h'+[130,103,145,91,131,69][i],ink,4))+
+ (m?M(R(268,32,198,62,sky,18)+t(367,69,'Thêm nguồn nhé?¦Add a source?'),'slide')+M(P('M284 95v61h14',sea,3)+R(298,126,168,62,sea,18)+t(382,163,'Đã bổ sung.¦Added it.'),'drop',220):M(P('M276 117h133',sun,3),'dash')+C(424,117,10,sun)),
+ b(200,87,60,62,'Góp ý bên lề¦Margin comments',R(0,2,59,48,sea,14)+P('M19 46l-7 11 23-11',sea,6)+T(30,33,'2',ink,20)),
+ ['Đoạn tô vàng có hai tin nhắn liên quan.¦Two messages refer to the highlighted text.','Câu trả lời nằm ngay dưới góp ý ban đầu.¦The reply sits under the original comment.']]);
+draw('pubchem-database',/^### 7\. Synonym Retrieval/,'Nhiều tên có thể chỉ cùng một chất¦One substance can have several names','Chạm vòng móc để xem những tên khác trên cùng thẻ.¦Tap the ring to cycle through other names on the same tag.',(m,t,b,n)=>[
+ R(117,62,336,129,sky,25)+R(124,51,329,125,paper,21)+C(164,112,15,ink)+t(318,91,'Tên minh họa¦Sample name','#465e71')+M(t(318,139,['Lam¦Azure','Xanh lam¦Blue','Màu biển¦Ocean'][m],ink,30),'stamp')+t(302,220,'Cùng mã A–12¦Same code A–12',sea,17),
+ b(19,52,160,120,'Đổi tên trên thẻ¦Cycle through aliases',P('M135 61C135-9 14-10 14 60S135 131 145 61',sun,12)+T(79,67,(m+1)+' / 3',paper,19)),
+ 'Tên trên thẻ thay đổi nhưng mã hồ sơ giả định vẫn là A–12.¦The label changes while the fictional record code stays A–12.',3]);
 }
 
 }
@@ -9613,7 +11144,7 @@ function tapCue(stage,s){
  stage.addEventListener('pointerdown',()=>{s.touched=true;cue.cancel()},{once:true});
 }
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
- const spec=sceneForDocument(d);
+ const spec=sceneForDocument(d,listing);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
  const s=listing.interaction??={mode:0,os:0};
  function render(){

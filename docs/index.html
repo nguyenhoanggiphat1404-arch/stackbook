@@ -2224,8 +2224,9 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=0c0c37829e">
-  <script defer src="anatomy-interactions.js?v=2dd06a89ce"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=a797358043">
+  <script defer src="anatomy-interactions.js?v=c053fc35d5"></script>
+  <script defer src="anatomy-home.js?v=5249cf0ca1"></script>
   <script defer src="anatomy-structure.js?v=d7583e9707"></script>
 </head>
 <body>
@@ -4020,7 +4021,7 @@
 
       function switchSection(sec, opts) {
         state.section = sec;
-        const selected=labSelection?.remote||(labSelection?.kind==='community'?labSelection.skill:null);
+        const picked=labSelection?.remote||(labSelection?.kind==='community'?labSelection.skill:null), selected=picked===HOME_SKILL?null:picked;
         const child=labSelection?.chosen||(labSelection?.remote?.bundle&&labSelection.path);
         if(!opts?.keepRoute && location.protocol!=='file:' && (sec==='anatomy'||location.hash.startsWith('#anatomy')))history.replaceState(null,'',location.pathname+location.search+(sec==='anatomy'?'#anatomy'+(selected?'/'+encodeURIComponent(selected.id+(child?'#'+child:'')):''):''));
         document.getElementById('view-anatomy').classList.toggle('hidden',sec!=='anatomy');
@@ -4032,6 +4033,7 @@
         document.getElementById('view-community').classList.toggle('hidden', sec !== 'community');
         document.getElementById('brand-context').textContent = sec === 'personal' ? t('brandContextPersonal') : t('brandContextCommunity');
         updateNavCta();
+        if(sec==='anatomy'&&!labSelection&&!opts?.keepRoute)void readCommunity(HOME_SKILL);
         labRender();
         updateFavicon();
         if (!(opts && opts.skipScroll)) {
@@ -5927,6 +5929,9 @@
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
       let labSelection = null, labIndex=0, sourceMode=false;
+      // Anatomy opens on StackBook itself, so the first visit is never an empty page.
+      const HOME_SKILL = { id: 'community:gh:nguyenhoanggiphat1404-arch/stackbook/stackbook', name: 'stackbook', repo: 'nguyenhoanggiphat1404-arch/stackbook', job: 'Research & planning', roles: [], platforms: [],
+        what: 'A handbook of every installed skill and plugin, sorted by job, with look-alikes flagged.', whatVi: 'Sổ tay gom mọi skill và plugin đã cài, xếp theo đầu việc và báo skill trùng nhau.' };
       const labText = value => String(value || '').trim();
       function parseSkill(raw) {
         const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
