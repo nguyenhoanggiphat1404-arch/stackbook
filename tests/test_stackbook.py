@@ -236,6 +236,18 @@ console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quả
         risky = {s["id"].replace("community:", "") for s in rows if s["severity"] in ("HIGH", "CRITICAL")}
         self.assertFalse(risky & set(ids))
 
+    def test_weekly_star_gain_is_scaled_to_seven_days(self):
+        import datetime, importlib.util
+        path = os.path.join(os.path.dirname(__file__), "..", "scripts", "update_repo_stars.py")
+        spec = importlib.util.spec_from_file_location("stars", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        now = datetime.datetime(2026, 12, 24, tzinfo=datetime.timezone.utc)
+        snap = lambda days, stars: {"at": (now - datetime.timedelta(days=days)).isoformat(), "stars": stars}
+        history = [snap(10, {"a/a": 0}), snap(7, {"a/a": 100}), snap(5, {"b/b": 50}), snap(2, {"c/c": 1})]
+        gains = mod.weekly(now, {"a/a": 130, "b/b": 100, "c/c": 9, "d/d": 5}, history)
+        self.assertEqual(gains, {"a/a": 30, "b/b": 70})
+
 
 if __name__ == "__main__":
     unittest.main()

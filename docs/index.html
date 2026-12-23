@@ -1081,6 +1081,7 @@
     .repo-stars { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:var(--radius-pill); background:color-mix(in srgb,#e7a319 14%,transparent); color:var(--ink); font:600 12px/1.5 var(--font-sans); font-variant-numeric:tabular-nums; text-decoration:none; white-space:nowrap; vertical-align:middle }
     .repo-stars > span { color:#8a5a00 }
     [data-theme="dark"] .repo-stars > span { color:#f0b429 }
+    .repo-gain { display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--radius-pill); background:color-mix(in srgb,#1f8f6b 15%,transparent); color:var(--ink); font:600 12px/1.55 var(--font-sans); white-space:nowrap }
     .repo-stars:hover,.repo-stars:focus-visible { text-decoration:underline; background:color-mix(in srgb,#e7a319 26%,transparent) }
     .skill-badges { display: flex; gap: 4px; align-items: center; flex: none; }
 
@@ -3012,6 +3013,7 @@
           sortName: "Sort: Name A–Z",
           sortOverlaps: "Sort: Most look-alikes",
           sortStars: "Sort by GitHub stars",
+          sortHot: "Hot this week",
           sortRecommended: "Sort: Recommended for you",
           sortSafe: "Sort: Safest first",
           gridLabel: "Grid",
@@ -3173,6 +3175,7 @@
           sortName: "Sắp xếp: Tên A–Z",
           sortOverlaps: "Sắp xếp: Trùng nhiều nhất",
           sortStars: "Nhiều sao GitHub nhất",
+          sortHot: "Hot tuần này",
           sortRecommended: "Sắp xếp: Gợi ý cho bạn",
           sortSafe: "Sắp xếp: An toàn nhất",
           gridLabel: "Lưới",
@@ -4062,6 +4065,7 @@
         const cSort = document.getElementById('comm-sort');
         cSort.innerHTML =
           '<option value="stars">' + esc(t('sortStars')) + '</option>' +
+          (Object.keys(weekGain).length ? '<option value="hot">' + esc(t('sortHot')) + '</option>' : '') +
           '<option value="recommended">' + esc(t('sortRecommended')) + '</option>' +
           '<option value="name">' + esc(t('sortName')) + '</option>';
         cSort.value = state.cSort;
@@ -4665,17 +4669,21 @@
           esc(c.repo) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"><span aria-hidden="true">★</span>' + count + '</a>';
       }
 
+      const compact = (n) => n >= 1000 ? number(+(n / 1000).toFixed(1)) + 'k' : number(n);
+      // Stars gained over 7 days, shown only while sorting by it.
+      const gainPill = (c) => state.cSort === 'hot' && c.gain > 0 ? '<span class="repo-gain" title="' + esc(words('Tăng khoảng ' + number(c.gain) + ' sao trong 7 ngày, tính đến ', 'Gained about ' + number(c.gain) + ' stars in 7 days, as of ') + starDate) + '">↑ ' + compact(c.gain) + '</span>' : '';
+
       // Give each leading repository one slot before showing its other skills.
-      function rankRepos(rows, searching = false) {
+      function rankRepos(rows, searching = false, key = 'stars') {
         const main = c => c.repo && c.repo.endsWith('/' + c.name.toLowerCase()) ? 1 : 0;
         rows.sort((a, b) => (searching ? b.qScore - a.qScore : 0) ||
-          (b.c.stars ?? -1) - (a.c.stars ?? -1) || main(b.c) - main(a.c) ||
+          (b.c[key] ?? -1) - (a.c[key] ?? -1) || (b.c.stars ?? -1) - (a.c.stars ?? -1) || main(b.c) - main(a.c) ||
           b.rec.score - a.rec.score || b.c.pop - a.c.pop || a.c.name.localeCompare(b.c.name));
         if (searching) return rows;
         const seen = new Set(), first = [], rest = [];
         for (const row of rows) {
-          const {repo, stars} = row.c;
-          if (stars > 0 && !seen.has(repo)) {
+          const {repo} = row.c;
+          if (row.c[key] > 0 && !seen.has(repo)) {
             seen.add(repo);
             first.push(row);
           } else rest.push(row);
@@ -4717,10 +4725,11 @@
         return packNames.get(key) || basePackName(key);
       }
       const packStars = (pack) => pack.list[0].stars ?? -1;
+      const packGain = (pack) => pack.list[0].gain ?? -1;
       // Big AI companies first, then the most starred repos; aitmpl.com folders have no stars and end up last.
       const AI_LABS = [/^anthropics\//, /^openai\//, /^google/, /^(microsoft|azure)\//, /^(meta-llama|facebookresearch)\//, /^nvidia/, /^xai-org\//, /^mistralai\//, /^deepseek-ai\//, /^huggingface\//, /^minimax-ai\//];
       const labRank = (pack) => { const i = AI_LABS.findIndex((re) => re.test(pack.key)); return i < 0 ? AI_LABS.length : i; };
-      const sortPacks = (packs) => packs.sort((a, b) => labRank(a) - labRank(b) || !!b.list[0].repo - !!a.list[0].repo || packStars(b) - packStars(a) || b.list.length - a.list.length);
+      const sortPacks = (packs) => packs.sort((a, b) => (state.cSort === 'hot' ? packGain(b) - packGain(a) : 0) || labRank(a) - labRank(b) || !!b.list[0].repo - !!a.list[0].repo || packStars(b) - packStars(a) || b.list.length - a.list.length);
       function packIcon(pack, size) {
         const n = {};
         for (const c of pack.list) n[c.job] = (n[c.job] || 0) + 1;
@@ -4771,7 +4780,7 @@
         let worth = analyzed
           .filter((x) => !x.match)
           .sort((a, b) => b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
-        if (state.cSort === 'stars' && !state.profile) worth = rankRepos(worth);
+        if (['stars', 'hot'].includes(state.cSort) && !state.profile) worth = rankRepos(worth, false, state.cSort === 'hot' ? 'gain' : 'stars');
         const covered = analyzed
           .filter((x) => !!x.match)
           .sort((a, b) => b.rec.score - a.rec.score || (b.c.pop || 0) - (a.c.pop || 0) || a.c.name.localeCompare(b.c.name));
@@ -4932,6 +4941,8 @@
 
         if (state.cSort === 'stars') {
           visible = rankRepos(visible, !!q);
+        } else if (state.cSort === 'hot') {
+          visible = rankRepos(visible, !!q, 'gain');
         } else if (state.cSort === 'name') {
           visible.sort((a, b) => a.c.name.localeCompare(b.c.name));
         } else if (state.cSort === 'safe') {
@@ -4965,7 +4976,7 @@
 
         const grid = document.getElementById('community-cards');
         const packs = pluginMode && state.cPlugin === 'All' ? packsOf(visible.map((x) => x.c)) : null;
-        if (packs && state.cSort === 'stars' && !q) sortPacks(packs);
+        if (packs && ['stars', 'hot'].includes(state.cSort) && !q) sortPacks(packs);
         else if (packs && state.cSort === 'name') packs.sort((a, b) => packName(a.key).localeCompare(packName(b.key)));
         const total = packs ? packs.length : visible.length;
         const shown = visible.slice(0, state.cLimit);
@@ -4986,7 +4997,7 @@
               '<div><button type="button" class="skill-name" data-pack="' + esc(x.key) + '">' + esc(packName(x.key)) + '</button>' +
               '<div class="skill-plug">' + (hasCommFilters ? x.list.length + words(' skill khớp bộ lọc', ' matching skills') : (x.list[0].bundle ? words('Bộ ', 'Bundle of ') : '') + (x.list[0].app ? 'App' : skillCount(x.list[0].bundle || x.list.length))) + '</div></div></div></div>' +
             '<ul class="plugin-names">' + x.list.slice(0, 3).map((c) => '<li>' + esc(c.name) + '</li>').join('') + (x.list.length > 3 ? '<li>+' + number(x.list.length - 3) + '</li>' : '') + '</ul>' +
-            '<div class="skill-foot"><span class="foot-side">' + starLink(x.list[0]) + packGithub(x.key, 'foot-link') + '</span><button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
+            '<div class="skill-foot"><span class="foot-side">' + starLink(x.list[0]) + gainPill(x.list[0]) + packGithub(x.key, 'foot-link') + '</span><button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
           '</article>').join('') : shown.map(({ c, match, rec }) => {
           const badge = false
             ? scanBadgeHtml(c.scan)
@@ -4994,7 +5005,7 @@
           
           const metaLine = (state.profile && rec.reasons.length) ? '<div class="skill-meta-line is-rec">✦ ' + esc(rec.reasons.join(' · ')) + '</div>' : '';
           // Stars, tags and platforms share one row, so every card has the same rhythm.
-          const facts = '<div class="skill-facts">' + starLink(c) +
+          const facts = '<div class="skill-facts">' + starLink(c) + gainPill(c) +
             (c.pick ? '<span class="badge-pill badge-community" title="' + esc(noteText(c.note)) + '">' + words('Cộng đồng gợi ý', 'Community pick') + '</span>' : '') +
             (c.app ? '<span class="badge-pill">App</span>' : '') +
             (c.bundle ? '<span class="badge-pill">' + words('Bộ ', '') + skillCount(c.bundle) + '</span>' : '') +
@@ -6027,7 +6038,7 @@
 
       let AITMPL_ROWS = [];
       let GITHUB_SKILLS = [];
-      let repoStars = {}, starDate = '';
+      let repoStars = {}, weekGain = {}, starDate = '';
       const extraRepos = [
         ['ayghri/i-have-adhd', 'Keep coding agent replies short and put the next action first.', 'Đưa việc cần làm lên đầu và rút gọn câu trả lời của AI.'],
         ['UditAkhourii/adhd', 'Explore several approaches in parallel and compare them before choosing one.', 'Khám phá nhiều hướng giải quyết song song rồi so sánh để chọn phương án.']
@@ -6041,7 +6052,7 @@
         return {
           ...base,
           id: 'community:gh:' + g.path,
-          repo: g.repo.toLowerCase().replace(/^affaan-m\/everything-claude-code$/, 'affaan-m/ecc'), stars: repoStars[g.repo.toLowerCase()],
+          repo: g.repo.toLowerCase().replace(/^affaan-m\/everything-claude-code$/, 'affaan-m/ecc'), stars: repoStars[g.repo.toLowerCase()], gain: weekGain[g.repo.toLowerCase()],
           author: g.repo + (g.official ? ' ✓' : ''),
           logo: ORG_LOGOS[g.repo.split('/')[0].toLowerCase()] || '',
           platforms: ['Claude Code', 'Cursor', 'Codex'],
@@ -6088,6 +6099,7 @@
           ]);
           repoIcons = icons || {};
           repoStars = snapshot?.stars || {};
+          weekGain = snapshot?.weekGain || {};
           starDate = snapshot?.updatedAt?.slice(0, 10) || '';
           if (!res.ok) return;
           const data = await res.json();
