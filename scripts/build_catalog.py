@@ -64,6 +64,13 @@ def read_repo(path):
     return found
 
 
+def app_entry(p):
+    return {"path": p["repo"], "name": p["repo"].split("/")[1], "repo": p["repo"], "app": True,
+            "description": p["description"], "installs": 0, "official": False, "scan": "unscanned",
+            "install": "", "url": f"https://github.com/{p['repo']}",
+            "whatVi": p.get("whatVi", ""), "useVi": p.get("useVi", ""), "note": p.get("note", ""), "pick": True}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("leaderboard")
@@ -105,6 +112,9 @@ def main():
             return bool(p.get("skill")) and p["skill"].lower() in found
         for p in sorted(picks, key=lambda p: not resolves(p)):  # single skills before whole-repo bundles
             repo, found = p["repo"], cache.get(p["repo"], {})
+            if p.get("app"):  # an app, not a skill: no SKILL.md, the web links to its releases page
+                skills.append(app_entry(p))
+                continue
             if not found:
                 continue
             want = (p.get("skill") or "").lower()

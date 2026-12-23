@@ -1,7 +1,7 @@
 {
-"generatedAt": "2026-12-20T16:32:04Z",
+"generatedAt": "2026-12-23T17:52:54Z",
 "source": "skills.sh all-time leaderboard + GitHub",
-"count": 578,
+"count": 579,
 "skills": [
 {
 "path": "vercel-labs/skills/find-skills",
@@ -6782,6 +6782,22 @@
 "install": "npx skills add https://github.com/jimliu/baoyu-skills --skill baoyu-translate",
 "url": "https://github.com/jimliu/baoyu-skills",
 "whatVi": "Dịch bài viết, tài liệu hoặc trang web sang ngôn ngữ khác, có 3 mức: nhanh, thường và kỹ, kèm bảng thuật ngữ riêng."
+},
+{
+"path": "walidboulanouar/freefall",
+"name": "freefall",
+"repo": "walidboulanouar/freefall",
+"app": true,
+"description": "Voice and screen agent app for Mac (Windows and Linux in preview): you talk, it clicks and types for you. Works with OpenAI, Anthropic, Gemini or a local model. Also an MCP server for Claude Code, Codex and Cursor. It sees your screen, so read what it sends before you allow access.",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "",
+"url": "https://github.com/walidboulanouar/freefall",
+"whatVi": "App điều khiển máy tính bằng giọng nói: bạn nói, nó tự bấm và gõ thay bạn. Đây là app, không phải skill.",
+"useVi": "Dùng máy rảnh tay, hoặc nối vào Claude Code, Codex, Cursor qua MCP. Cần macOS 14+ chip Apple; Windows và Linux đang thử nghiệm. App xem được màn hình của bạn, nên đọc kỹ phần dữ liệu gửi đi trước khi cấp quyền.",
+"note": "",
+"pick": true
 }
 ]
 }

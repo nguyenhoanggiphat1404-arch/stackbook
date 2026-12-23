@@ -742,5 +742,14 @@
   "whatVi": "Biến 4 góc nhìn pixel art thành sprite giả 3D xoay được (sprite stacking).",
   "useVi": "Làm nhân vật, xe, vật thể pixel art xoay 3D cho game hoặc web.",
   "note": "TikTok @nocode.joshua (12/2026)"
+ },
+ {
+  "repo": "walidboulanouar/freefall",
+  "skill": null,
+  "app": true,
+  "description": "Voice and screen agent app for Mac (Windows and Linux in preview): you talk, it clicks and types for you. Works with OpenAI, Anthropic, Gemini or a local model. Also an MCP server for Claude Code, Codex and Cursor. It sees your screen, so read what it sends before you allow access.",
+  "whatVi": "App điều khiển máy tính bằng giọng nói: bạn nói, nó tự bấm và gõ thay bạn. Đây là app, không phải skill.",
+  "useVi": "Dùng máy rảnh tay, hoặc nối vào Claude Code, Codex, Cursor qua MCP. Cần macOS 14+ chip Apple; Windows và Linux đang thử nghiệm. App xem được màn hình của bạn, nên đọc kỹ phần dữ liệu gửi đi trước khi cấp quyền.",
+  "note": ""
  }
 ]

@@ -4723,6 +4723,8 @@
         const bar = document.getElementById('comm-group-switch');
         if (bar.getBoundingClientRect().top < 70) { window.scrollBy(0, bar.getBoundingClientRect().top - 90); }
       }
+      // Apps have no SKILL.md and no install command: send people to the releases page of the repo.
+      const appGet = (c, cls) => '<a class="' + cls + '" target="_blank" rel="noopener noreferrer" href="https://github.com/' + esc(c.repo) + '/releases/latest">' + words('Tải app', 'Get the app') + ' ↗</a>';
       const packInstall = (pack) => pack.list[0].repo ? pack.list[0].install.replace(/ --skill .*/, '') : '';
 
       function renderPacks() {
@@ -4958,7 +4960,7 @@
         const panel = document.getElementById('comm-plugin-panel');
         const open = pluginMode && state.cPlugin !== 'All' ? packsOf(COMMUNITY_SKILLS).find((x) => x.key === state.cPlugin) : null;
         panel.innerHTML = !open ? '' :
-          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + packIcon(open, 36) + '<div><h3>' + esc(packName(open.key)) + '</h3><p>' + open.list.length + words(' skill trong StackBook', ' skills in StackBook') + '</p></div></div>' +
+          '<div class="plugin-panel"><div class="plugin-panel-head"><div class="skill-id-wrap">' + packIcon(open, 36) + '<div><h3>' + esc(packName(open.key)) + '</h3><p>' + (open.list[0].app ? 'App' : open.list.length + words(' skill trong StackBook', ' skills in StackBook')) + '</p></div></div>' +
             '<div class="plugin-panel-actions">' + packGithub(open.key, 'btn btn-sm') + (packInstall(open) ? '<button type="button" class="btn btn-sm" data-pack-install>' + lineIcon('copy') + words('Copy lệnh cài cả bộ', 'Copy install for all') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" data-close>' + words('Tất cả plugin', 'All plugins') + '</button></div></div></div>';
         panel.querySelector('[data-close]')?.addEventListener('click', () => pickPack('All'));
@@ -4968,7 +4970,7 @@
           '<article class="skill-card">' +
             '<div class="skill-head"><div class="skill-id-wrap">' + packIcon(x, 36) +
               '<div><button type="button" class="skill-name" data-pack="' + esc(x.key) + '">' + esc(packName(x.key)) + '</button>' +
-              '<div class="skill-plug">' + (hasCommFilters ? x.list.length + words(' skill khớp bộ lọc', ' matching skills') : (x.list[0].bundle ? words('Bộ ', 'Bundle of ') : '') + skillCount(x.list[0].bundle || x.list.length)) + '</div></div></div></div>' +
+              '<div class="skill-plug">' + (hasCommFilters ? x.list.length + words(' skill khớp bộ lọc', ' matching skills') : (x.list[0].bundle ? words('Bộ ', 'Bundle of ') : '') + (x.list[0].app ? 'App' : skillCount(x.list[0].bundle || x.list.length))) + '</div></div></div></div>' +
             '<ul class="plugin-names">' + x.list.slice(0, 3).map((c) => '<li>' + esc(c.name) + '</li>').join('') + (x.list.length > 3 ? '<li>+' + number(x.list.length - 3) + '</li>' : '') + '</ul>' +
             '<div class="skill-foot"><span class="foot-side">' + starLink(x.list[0]) + packGithub(x.key, 'foot-link') + '</span><button type="button" class="btn btn-sm btn-community" data-pack="' + esc(x.key) + '">' + words('Xem bên trong', 'Look inside') + ' →</button></div>' +
           '</article>').join('') : shown.map(({ c, match, rec }) => {
@@ -4980,6 +4982,7 @@
           // Stars, tags and platforms share one row, so every card has the same rhythm.
           const facts = '<div class="skill-facts">' + starLink(c) +
             (c.pick ? '<span class="badge-pill badge-community" title="' + esc(noteText(c.note)) + '">' + words('Cộng đồng gợi ý', 'Community pick') + '</span>' : '') +
+            (c.app ? '<span class="badge-pill">App</span>' : '') +
             (c.bundle ? '<span class="badge-pill">' + words('Bộ ', '') + skillCount(c.bundle) + '</span>' : '') +
             '<span class="plat-row" role="img" aria-label="' + esc(c.platforms.join(', ')) + '" title="' + esc(c.platforms.join(', ')) + '">' + c.platforms.map(platformIconHtml).join('') + '</span></div>';
           const footLeft = match
@@ -4997,9 +5000,9 @@
             metaLine + facts +
             '<div class="skill-foot">' +
               footLeft +
-              '<button class="foot-link" type="button" data-analyze="'+esc(c.id)+'">'+'Anatomy'+'</button>' +
-              (false
-                ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>'
+              (c.app ? '' : '<button class="foot-link" type="button" data-analyze="'+esc(c.id)+'">'+'Anatomy'+'</button>') +
+              (c.app
+                ? appGet(c, 'btn btn-sm btn-community')
                 : '<button type="button" class="btn btn-sm' + (match ? '' : ' btn-community') + '" data-copy-install="' + esc(c.id) + '"' + (match ? ' aria-label="' + esc(t('copyInstall')) + '" title="' + esc(t('copyInstall')) + '"' : '') + '>' + lineIcon('copy') + (match ? '' : esc(t('copyInstall'))) + '</button>') +
             '</div>' +
           '</article>';
@@ -5289,7 +5292,7 @@
             '<span class="badge-pill ' + (kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (kind === 'personal' ? 'Personal' : 'Community') + '</span>' +
             (rec && state.profile && rec.matchPct > 0 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '') +
             '<button type="button" class="btn btn-sm" id="drawer-copy">' + esc(kind === 'community' ? 'Copy link' : t('drawerCopyId')) + '</button>' +
-            (kind === 'community' ? (false ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>' : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
+            (kind === 'community' ? (s.app ? appGet(s, 'btn btn-sm btn-community') : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
           '</div>' +
           (rec && state.profile && rec.reasons.length ? '<div class="drawer-why">' + esc(t('whyRecPrefix') + rec.reasons.join(' · ')) + '</div>' : '');
 
@@ -5344,14 +5347,14 @@
         const fullId=document.createElement('code');
         fullId.textContent=s.id;
         fullId.title=s.id;
-        actions.replaceChildren(...(kind==='personal'?[fullId]:[]),...meta.querySelectorAll('button'));
+        actions.replaceChildren(...(kind==='personal'?[fullId]:[]),...meta.querySelectorAll('button, a.btn'));
         byId('drawer-copy').insertAdjacentHTML('afterbegin',lineIcon('copy'));
         byId('drawer-status').replaceChildren(meta);
         const inspect=document.createElement('button');
         inspect.className='btn lab-open';
         inspect.textContent=words('Xem minh họa cách hoạt động →','See how it works →');
         inspect.onclick=()=>{closeDrawer();inspectSkill({skill:s,kind});queueMicrotask(()=>lab('title').focus({preventScroll:true}))};
-        bodyEl.prepend(inspect);
+        if (!s.app) bodyEl.prepend(inspect);
         document.getElementById('drawer-copy').addEventListener('click', () => {
           copyAction(document.getElementById('drawer-copy'), kind === 'community' ? location.origin + location.pathname + skillRoute(s) : s.id);
         });
@@ -6029,7 +6032,8 @@
           logo: ORG_LOGOS[g.repo.split('/')[0].toLowerCase()] || '',
           platforms: ['Claude Code', 'Cursor', 'Codex'],
           scan: g.scan === 'review' ? 'review' : 'unscanned',
-          install: g.install,
+          install: g.app ? '' : g.install,
+          app: g.app === true,
           url: g.url,
           pop: g.installs || 0,
           whatVi: (DESC_FIX[g.path] && DESC_FIX[g.path][1]) || g.whatVi || VI_TEXT[g.name] || VI_BY_PATH[g.path] || '',
@@ -6074,7 +6078,7 @@
           if (!res.ok) return;
           const data = await res.json();
           catalogInfo.ghAt = data.generatedAt || '';
-          GITHUB_SKILLS = [...(data.skills || []), ...extraRepos].filter((g) => g && g.path && g.name && g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --skill [\w.:-]+)?$/.test(g.install)).map(mapGithub);
+          GITHUB_SKILLS = [...(data.skills || []), ...extraRepos].filter((g) => g && g.path && g.name && (g.app === true ? /^[\w.-]+\/[\w.-]+$/.test(g.repo) : g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --skill [\w.:-]+)?$/.test(g.install))).map(mapGithub);
           setCatalog();
           renderStaticI18n();
           renderAll();
