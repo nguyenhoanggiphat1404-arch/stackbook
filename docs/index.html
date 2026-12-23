@@ -2343,6 +2343,8 @@
   <script defer src="anatomy-studio.js?v=purpose1"></script>
   <script defer src="anatomy-ecc.js?v=purpose1"></script>
   <script defer src="anatomy-language.js?v=vi13"></script>
+  <link rel="stylesheet" href="anatomy-freefall.css?v=1">
+  <script defer src="anatomy-freefall.js?v=1"></script>
   <link rel="stylesheet" href="anatomy-instant.css?v=1">
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
@@ -2350,7 +2352,7 @@
   <link rel="stylesheet" href="anatomy-interactions.css?v=7d609fb5bb">
   <script defer src="anatomy-interactions.js?v=61b4ed84a2"></script>
   <script defer src="anatomy-home.js?v=5249cf0ca1"></script>
-  <script defer src="anatomy-structure.js?v=d7583e9707"></script>
+  <script defer src="anatomy-structure.js?v=1b31b8d642"></script>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -4725,6 +4727,9 @@
       }
       // Apps have no SKILL.md and no install command: send people to the releases page of the repo.
       const appGet = (c, cls) => '<a class="' + cls + '" target="_blank" rel="noopener noreferrer" href="https://github.com/' + esc(c.repo) + '/releases/latest">' + words('Tải app', 'Get the app') + ' ↗</a>';
+      // Apps get an Anatomy button only when a scene was drawn for them.
+      const APP_SCENES = new Set(['community:gh:walidboulanouar/freefall']);
+      const hasAnatomy = (c) => !c.app || APP_SCENES.has(c.id);
       const packInstall = (pack) => pack.list[0].repo ? pack.list[0].install.replace(/ --skill .*/, '') : '';
 
       function renderPacks() {
@@ -5000,7 +5005,7 @@
             metaLine + facts +
             '<div class="skill-foot">' +
               footLeft +
-              (c.app ? '' : '<button class="foot-link" type="button" data-analyze="'+esc(c.id)+'">'+'Anatomy'+'</button>') +
+              (!hasAnatomy(c) ? '' : '<button class="foot-link" type="button" data-analyze="'+esc(c.id)+'">'+'Anatomy'+'</button>') +
               (c.app
                 ? appGet(c, 'btn btn-sm btn-community')
                 : '<button type="button" class="btn btn-sm' + (match ? '' : ' btn-community') + '" data-copy-install="' + esc(c.id) + '"' + (match ? ' aria-label="' + esc(t('copyInstall')) + '" title="' + esc(t('copyInstall')) + '"' : '') + '>' + lineIcon('copy') + (match ? '' : esc(t('copyInstall'))) + '</button>') +
@@ -5354,7 +5359,7 @@
         inspect.className='btn lab-open';
         inspect.textContent=words('Xem minh họa cách hoạt động →','See how it works →');
         inspect.onclick=()=>{closeDrawer();inspectSkill({skill:s,kind});queueMicrotask(()=>lab('title').focus({preventScroll:true}))};
-        if (!s.app) bodyEl.prepend(inspect);
+        if (hasAnatomy(s)) bodyEl.prepend(inspect);
         document.getElementById('drawer-copy').addEventListener('click', () => {
           copyAction(document.getElementById('drawer-copy'), kind === 'community' ? location.origin + location.pathname + skillRoute(s) : s.id);
         });
@@ -6267,6 +6272,13 @@
         const sel=labSelection, v=words;
         lab('remote').hidden=!sel.remote;
         if(!sel.remote)return;
+        if(sel.remote.app){
+          lab('remote').classList.remove('is-notice');
+          lab('status').textContent=v('Đây là app, không có tệp SKILL.md.','This is an app, so it has no SKILL.md file.');
+          lab('paths').hidden=lab('reload').hidden=true;
+          lab('origin').href='https://github.com/'+sel.repo;lab('origin').textContent='GitHub ↗';
+          return;
+        }
         lab('remote').classList.toggle('is-notice',!!(sel.pending||sel.error||!sel.raw));
         const errors={
           missing:v('Không tìm thấy SKILL.md công khai.','No public SKILL.md found.'),
@@ -6294,6 +6306,10 @@
       }
       async function readCommunity(item,chosen='',tree=null,refresh=false){
         activeRead?.abort();
+        if(item.app){ // no SKILL.md to look for
+          labSelection={remote:item,skill:item,icon:item,repo:item.repo,path:''};sourceMode=false;labIndex=0;
+          labRender();return;
+        }
         const controller=new AbortController(),signal=controller.signal;
         activeRead=controller;
         await libraryReady;
@@ -6548,7 +6564,8 @@
         lab('raw').textContent=s?v('Tóm tắt','Catalog data'):'SKILL.md';
         lab('current').innerHTML=renderSkillIcon(labSelection.icon || s || {name:d.name},40)+
           '<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.meta)+'</small></div>';
-        lab('note').textContent=labSelection.remote && !s?v('Đọc trực tiếp từ GitHub. StackBook không chạy lệnh trong tệp.','Read from GitHub. StackBook never executes file contents.'):s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
+        lab('content').querySelector('.lab-switch').hidden=!!labSelection.remote?.app;
+        lab('note').textContent=labSelection.remote?.app?v('Hình mô phỏng, dựng theo README của app. StackBook không nghe, không xem màn hình và không chạy app này.','A simulation drawn from the app’s README. StackBook does not listen, watch your screen or run this app.'):labSelection.remote && !s?v('Đọc trực tiếp từ GitHub. StackBook không chạy lệnh trong tệp.','Read from GitHub. StackBook never executes file contents.'):s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
         const view=sourceMode?'source':'grid';
         const changed=lastLabSkill!==labSelection,enter=changed||view!==lastLabView;
         const direction=['grid','source'].indexOf(view)-['grid','source'].indexOf(lastLabView);
@@ -6564,7 +6581,7 @@
         lab('layers').innerHTML=d.layers.map(([label],i)=>'<button data-layer="'+i+'"><small>0'+(i+1)+'</small>'+esc(label)+'</button>').join('');
         const deep=lab('deep'),overview=lab('overview');
         overview.hidden=sourceMode;
-        deep.hidden=sourceMode;
+        deep.hidden=sourceMode||!!labSelection.remote?.app;
         lab('outline').textContent=v('Chi tiết tệp và tài nguyên','File details and resources');
         if(view==='grid'){
           if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d,VNLOGOS_MONO_SVGS);

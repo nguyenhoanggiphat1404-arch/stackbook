@@ -776,6 +776,7 @@ function orcaOverview(root,v,logos){
 
 window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
+ if(remote?.id==='community:gh:walidboulanouar/freefall'&&window.freefallAnatomy){window.freefallAnatomy(root,v,esc);return}
  if(d&&window.interactiveAnatomy?.(root,d,v,esc,listing))return;
  if(d&&window.workflowAnatomy?.(root,d,v,esc,listing,remote))return;
  if(!remote&&listing.localScene){

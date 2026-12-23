@@ -1,0 +1,72 @@
+#lab-overview:has(>.ff-stage){padding:0}
+.ff-stage{container-type:inline-size;background:#0a1228;color:#f3f6fd;padding:26px 16px 12px;text-align:center}
+.ff-asks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+.ff-asks button,.ff-confirm button{font:inherit;font-size:15px;min-height:40px;padding:0 15px;border-radius:20px;border:1px solid #46598a;background:#15203f;color:#dfe7fa}
+.ff-asks button:hover{border-color:#ff9a5c}
+.ff-asks button[aria-pressed=true]{background:#ff9a5c;border-color:#ff9a5c;color:#1c1206;font-weight:600}
+.ff-screen{position:relative;max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid #3a4b78}
+.ff-screen>svg{display:block;width:100%;height:auto;font-family:var(--font-sans)}
+.ff-win,.ff-sent,.ff-note,.ff-title{opacity:0}
+.ff-win{transform:translateY(46px) scale(.94);transform-origin:280px 170px}
+.ff-stage[data-win="0"] .ff-w0,.ff-stage[data-win="1"] .ff-w1,.ff-stage[data-win="2"] .ff-w2{opacity:1;transform:none}
+.ff-stage[data-fx~=dive] .ff-title{opacity:1}
+.ff-stage[data-fx~=scrolled] .ff-page{transform:translateY(-340px)}
+.ff-query{fill:#727c90}.ff-query.on{fill:#1b2740;font-weight:600}
+.ff-stage[data-fx~=focus] .ff-field{stroke:#ef7a35;stroke-width:3}
+.ff-lan rect{fill-opacity:0}
+.ff-stage[data-fx~=found] .ff-row:not(.ff-lan){opacity:0}
+.ff-stage[data-fx~=found] .ff-lan{transform:translateY(-38px)}
+.ff-stage[data-fx~=found] .ff-lan rect{fill-opacity:1}
+.ff-stage[data-fx~=sent] .ff-sent{opacity:1}
+.ff-stage[data-fx~=sent] :is(.ff-body,.ff-send){opacity:0}
+.ff-ink path{stroke-dasharray:1;stroke-dashoffset:1.05;opacity:0}
+.ff-stage[data-fx~=ink] .ff-ink path{stroke-dashoffset:0;opacity:1}
+.ff-stage[data-fx~=ink] .ff-note{opacity:1}
+.ff-ring{opacity:0}
+.ff-ghost{opacity:calc(.34 - var(--g)*.08)}
+.ff-stage[data-chute] .ff-ghost{opacity:0}
+.ff-chute{opacity:0;transform:scale(.2)}
+.ff-stage[data-chute] .ff-chute{opacity:1;transform:none}
+.ff-confirm{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(300px,82%);padding:18px;border-radius:16px;background:#fff;color:#1b2740;box-shadow:0 14px 44px #0007}
+.ff-confirm[hidden]{display:none}
+.ff-confirm strong{font-size:17px}
+.ff-confirm div{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.ff-confirm button{flex:1;border-radius:11px;background:#eef1f7;color:#1b2740;border-color:#c6ccd9}
+.ff-confirm [data-answer=yes]{background:#1f62d6;border-color:#1f62d6;color:#fff;font-weight:600}
+.ff-live{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;max-width:760px;margin:14px auto 0}
+.ff-live>div{display:grid;grid-template-rows:repeat(3,1fr);text-align:left}
+.ff-live span{align-self:center;font-size:14px;color:#c4d0ec}
+.ff-live canvas{display:block;width:100%;height:132px}
+.ff-cap{min-height:3em;max-width:620px;margin:16px auto 4px;font-size:16px;line-height:1.5;color:#f3f6fd}
+.ff-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;max-width:920px;margin:auto}
+.ff-foot :is(button,a){font:inherit;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:5px;color:#c4d0ec;background:none;border:0;padding:0 8px}
+.ff-foot :is(button,a):hover{color:#fff}
+.ff-foot button:disabled{opacity:.45;cursor:default}
+.ff-foot kbd{font:12px var(--font-mono);padding:2px 6px;border-radius:5px;border:1px solid #46598a;color:inherit;background:none}
+#view-anatomy .ff-stage :is(button,a):focus-visible{outline:2px solid #ffc79c;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .ff-win{transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.3,1)}
+ .ff-cam{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+ .ff-page{transition:transform .9s cubic-bezier(.3,0,.1,1)}
+ .ff-row,.ff-send,.ff-sent{transition:opacity .22s,transform .3s}
+ .ff-title{transition:opacity .4s}
+ .ff-ink path{transition:stroke-dashoffset .8s ease-in-out,opacity .1s}
+ .ff-stage[data-fx~=ink] .ff-ink path:nth-child(2){transition-delay:1.6s}
+ .ff-note{transition:opacity .3s}
+ .ff-stage[data-fx~=ink] .ff-note{transition-delay:2.3s}
+ .ff-cursor{transition:transform .42s cubic-bezier(.3,.1,.2,1)}
+ .ff-ghost{transition:transform calc(.42s + var(--g)*.09s) cubic-bezier(.3,.1,.2,1)}
+ .ff-chute{transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.6,1)}
+ .ff-stage[data-fx~=dive] .ff-clouds{animation:ff-dive 2s cubic-bezier(.15,.6,.3,1) both}
+ .ff-stage[data-fx~=dive] .ff-title{animation:ff-title .8s .35s cubic-bezier(.2,1.3,.4,1) backwards}
+ .ff-stage[data-fx~=dive] .ff-cursor:not(.ff-ghost){animation:ff-fall 1.7s cubic-bezier(.2,.7,.3,1) backwards}
+ @keyframes ff-dive{from{transform:translateY(420px)}to{transform:none}}
+ @keyframes ff-fall{from{transform:translate(200px,-60px) rotate(-14deg)}}
+ @keyframes ff-title{from{opacity:0;transform:translateY(-70px)}}
+ .ff-stage[data-talk] .ff-bars rect{transform-box:fill-box;transform-origin:center;animation:ff-talk .5s ease-in-out calc(var(--i)*-.13s) infinite alternate}
+ .ff-stage[data-chute] .ff-chute{animation:ff-sway 2.4s ease-in-out infinite alternate}
+ .ff-stage[data-paused] :is(.ff-bars rect,.ff-chute,.ff-clouds,.ff-title,.ff-cursor){animation-play-state:paused}
+ @keyframes ff-talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+ @keyframes ff-sway{from{rotate:-5deg}to{rotate:5deg}}
+}
+@media(max-width:560px){.ff-confirm{padding:12px;width:min(260px,82%)}.ff-confirm strong{font-size:15px}.ff-confirm div{margin-top:8px}.ff-confirm button{font-size:14px;padding:0 8px;white-space:nowrap}}
