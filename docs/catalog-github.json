@@ -1,7 +1,7 @@
 {
 "generatedAt": "2026-12-20T16:32:04Z",
 "source": "skills.sh all-time leaderboard + GitHub",
-"count": 577,
+"count": 578,
 "skills": [
 {
 "path": "vercel-labs/skills/find-skills",
@@ -6770,6 +6770,18 @@
 "useVi": "Làm nhân vật, xe, vật thể pixel art xoay 3D cho game hoặc web.",
 "note": "TikTok @nocode.joshua (12/2026)",
 "pick": true
+},
+{
+"path": "jimliu/baoyu-skills/baoyu-translate",
+"name": "baoyu-translate",
+"repo": "jimliu/baoyu-skills",
+"description": "This skill should be used when the user asks to \"translate\", \"翻译\", \"精翻\", \"translate article\", \"translate to Chinese\", \"translate to English\", \"改成中文\", \"改成英文\", \"convert to Chinese\", \"localize\", \"本地化\", \"refined translation\", \"精细翻译\", \"proofread translation\", \"快速翻译\", \"快翻\", \"这篇文章翻译一下\", or provides a URL/file with translation intent. Supports three modes (quick/normal/refined) with custom glossary support.",
+"installs": 0,
+"official": false,
+"scan": "unscanned",
+"install": "npx skills add https://github.com/jimliu/baoyu-skills --skill baoyu-translate",
+"url": "https://github.com/jimliu/baoyu-skills",
+"whatVi": "Dịch bài viết, tài liệu hoặc trang web sang ngôn ngữ khác, có 3 mức: nhanh, thường và kỹ, kèm bảng thuật ngữ riêng."
 }
 ]
 }

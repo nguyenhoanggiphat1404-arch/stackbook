@@ -1,4 +1,4 @@
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "stackbook", "scripts"))
 import stackbook
 
@@ -95,6 +95,31 @@ class PluginsTest(unittest.TestCase):
             got = stackbook.collect_plugins([root])
             self.assertEqual((got[0]["commands"], got[0]["hooks"], got[0]["mcp"]), (["go"], ["Stop"], ["mail"]))
             self.assertNotIn("SECRET", json.dumps(got))
+
+    def test_counts_names_and_dates_and_never_copies_messages(self):
+        import json
+        with tempfile.TemporaryDirectory() as home:
+            plugins = os.path.join(home, ".claude", "plugins")
+            mine = os.path.join(plugins, "cache", "m", "mine", "1.0")
+            self.make(mine, "mine", ("one", "two"))
+            self.put(os.path.join(plugins, "installed_plugins.json"), {"plugins": {"mine@m": [{"installPath": mine, "installedAt": "2026-10-01T00:00:00.000Z"}]}})
+            self.put(os.path.join(home, ".claude", "settings.json"), {"enabledPlugins": {"mine@m": False}})
+            self.put(os.path.join(home, ".claude.json"), {"skillUsage": {"mine:one": {"usageCount": 7, "lastUsedAt": 5}}})
+            call = {"uuid": "a", "timestamp": "2026-12-01T00:00:00.000Z", "message": {"content": [
+                {"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": "mine:one", "args": "SECRET"}}]}}
+            typed = {"uuid": "b", "timestamp": "2026-12-02T00:00:00.000Z", "message": {"content": "<command-name>/two</command-name> SECRET"}}
+            quoted = {"uuid": "c", "timestamp": "2026-12-03T00:00:00.000Z", "message": {"content": "see <command-name>/two</command-name>"}}
+            self.put(os.path.join(home, ".claude", "projects", "p", "s.jsonl"), "\n".join(map(json.dumps, [call, call, typed, quoted])) + "\nnot json\n")
+            skills, found = stackbook.collect([plugins]), stackbook.collect_plugins([plugins])
+            self.assertEqual((found[0]["source"], found[0]["off"]), ("mine@m", True))
+            u = stackbook.read_usage(skills, found, home)
+            first, second = stackbook.millis(call["timestamp"]), stackbook.millis(typed["timestamp"])
+            self.assertEqual(u, {"since": first, "skills": {"mine:one": [7, first], "mine:two": [1, second]}, "plugins": {"mine": [8, second]}})
+            self.assertNotIn("SECRET", json.dumps(u))
+
+    def test_no_records_means_no_numbers(self):
+        with tempfile.TemporaryDirectory() as home:
+            self.assertIsNone(stackbook.read_usage([], [], home))
 
 
 class PluginNameTest(unittest.TestCase):
@@ -194,9 +219,22 @@ class WebSearchTest(unittest.TestCase):
 const list = [['write-query', 'Write optimized SQL.'], ['content-audit', 'Audit social data and content.'], ['brainstorming', 'Explore ideas.'],
   ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.'], ['pdf', 'Read files.'], ['jira', 'Boards.', ['pm']],
   ['handoff', 'Đọc và chuyển giao dịch vụ.', ['pm', 'ops-legal']]].map(([name, what, roles]) => ({ name, what, roles }));
-console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
+console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy', 'viết hợp đồng'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], []])
+        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], [], []])
+
+    def test_office_packs_exist_in_the_catalog_and_lead_their_search(self):
+        root = os.path.join(os.path.dirname(__file__), "..", "docs")
+        load = lambda n: json.load(open(os.path.join(root, n), encoding="utf-8"))
+        html = open(os.path.join(root, "index.html"), encoding="utf-8").read()
+        block = html[html.index("const PACKS = ["):html.index("];", html.index("const PACKS = ["))]
+        ids = [i for group in re.findall(r"skills: \[(.*?)\]", block) for i in re.findall(r"'(.*?)'", group)]
+        snapshot = load("community-snapshot.json")
+        rows = snapshot if isinstance(snapshot, list) else snapshot["skills"]
+        known = {s["id"].replace("community:", "") for s in rows} | {"gh:" + s["path"] for s in load("catalog-github.json")["skills"]}
+        self.assertEqual((len(ids), [i for i in ids if i not in known]), (15, []))
+        risky = {s["id"].replace("community:", "") for s in rows if s["severity"] in ("HIGH", "CRITICAL")}
+        self.assertFalse(risky & set(ids))
 
 
 if __name__ == "__main__":

@@ -1204,6 +1204,32 @@
     .scan-risky { color: #b91c1c; background: rgba(185, 28, 28, 0.10); }
     #personal-setup { display:none; max-width:1080px; margin:clamp(28px,4vw,64px) auto; }
     #view-personal.needs-setup > :not(#personal-setup) { display:none }
+    .packs { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:var(--space-4) }
+    .pack { display:flex; flex-direction:column; gap:10px; padding:18px; border:1px solid var(--line, var(--border-subtle)); border-radius:18px; background:var(--surface-card); min-width:0 }
+    .pack h3 { margin:0; font-size:17px; letter-spacing:-.02em }
+    .pack ul { list-style:none; margin:0 0 auto; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px }
+    .pack li button { display:flex; align-items:center; gap:10px; width:100%; min-width:0; padding:5px 0; border:0; background:none; color:var(--ink); font:inherit; font-size:var(--text-sm); text-align:left; cursor:pointer }
+    .pack li span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .pack li button:hover span:last-child { text-decoration:underline; text-underline-offset:3px }
+    .pack .btn { justify-content:center }
+    @media(max-width:1180px) { .packs { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(230px,1fr); overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:6px } .pack { scroll-snap-align:start } }
+    .foryou-empty { display:grid; gap:12px; justify-items:start; margin:18px 0 0; font-size:var(--text-sm); color:var(--ink-secondary) }
+    .sample-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:20px 0 16px; padding:12px 16px; border:1px solid var(--personal-border); border-radius:14px; background:var(--personal-soft); color:var(--personal-soft-ink); font-size:var(--text-sm) }
+    .sample-bar[hidden], .import-actions[hidden] { display:none }
+    [data-theme="dark"] .sample-bar { color:var(--ink) }
+    #setup-sample { display:block; margin:14px auto 0 }
+    .tidy-facts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--space-4); margin-bottom:var(--space-4) }
+    .tidy-facts > div, .tidy-list { padding:16px 18px; border:1px solid var(--line, var(--border-subtle)); border-radius:16px; background:var(--surface-card) }
+    .tidy-facts strong { display:block; font-size:1.35rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+    .tidy-facts span, .tidy-note { font-size:var(--text-sm); line-height:1.5; color:var(--ink-secondary) }
+    .tidy-list { padding-block:4px }
+    .tidy-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:16px; padding:12px 0; border-bottom:1px solid var(--line, var(--border-subtle)) }
+    .tidy-row:last-child { border-bottom:0 }
+    .tidy-row strong { overflow-wrap:anywhere }
+    .tidy-row p { margin:2px 0 0; font-size:var(--text-sm); color:var(--ink-secondary) }
+    .tidy-cost { font-size:var(--text-sm); color:var(--ink-secondary); font-variant-numeric:tabular-nums; white-space:nowrap }
+    .tidy-note { margin:14px 0 0 }
+    @media(max-width:760px) { .tidy-facts { grid-template-columns:1fr } .tidy-row { grid-template-columns:minmax(0,1fr) auto; row-gap:8px } .tidy-row > :first-child { grid-column:1/-1 } }
     #view-personal.needs-setup #personal-setup {
       display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
       gap:28px clamp(32px,6vw,84px); align-items:start;
@@ -2224,8 +2250,8 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=a797358043">
-  <script defer src="anatomy-interactions.js?v=c053fc35d5"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=7d609fb5bb">
+  <script defer src="anatomy-interactions.js?v=f802bac1a6"></script>
   <script defer src="anatomy-home.js?v=5249cf0ca1"></script>
   <script defer src="anatomy-structure.js?v=d7583e9707"></script>
 </head>
@@ -2333,6 +2359,7 @@
             <span data-i18n-setup="choose"></span>
           </button>
           <p class="setup-privacy" id="setup-privacy" data-i18n-setup="privacy"></p>
+          <button type="button" class="btn btn-sm" id="setup-sample" data-i18n-setup="sample"></button>
           <div role="alert" id="setup-error"></div>
         </div>
       </div>
@@ -2344,6 +2371,7 @@
           </div>
           <h1 id="p-hero-title"></h1>
           <p class="hero-tagline" id="p-hero-tagline"></p>
+          <div class="sample-bar" id="sample-bar" hidden><span></span><button type="button" class="btn btn-sm btn-personal"></button></div>
         </div>
 
         <div class="hero-focal">
@@ -2390,6 +2418,8 @@
 
         <div id="personal-metrics" class="metrics-strip"></div>
       </div>
+
+      <section class="section" id="personal-tidy"></section>
 
       <section class="section" id="personal-catalog">
         <div class="sec-head">
@@ -2506,6 +2536,8 @@
           </div>
         </div>
       </div>
+
+      <section class="section" id="packs-section"></section>
 
       <section class="section" id="foryou-section">
         <div class="foryou-tabs" id="foryou-tabs" role="tablist"></div>
@@ -3303,7 +3335,7 @@
         'sql|truy van|co so du lieu|database|query': 'sql query queries postgres bigquery database',
         'bieu do|do thi|truc quan|chart|charts': 'chart charts viz visualization dataviz plot infographic',
         'dashboard|bang dieu khien': 'dashboard', 'bao cao|report': 'report reporting reports',
-        'slide|slides|lam slide|thuyet trinh|deck|powerpoint|pptx': 'slide slides deck pptx powerpoint presentation',
+        'slide|slides|lam slide|thuyet trinh|presentation|deck|powerpoint|pptx': 'slide slides deck pptx powerpoint presentation',
         'tai lieu|van ban|document': 'doc docs document documents docx documentation', 'word|docx': 'docx word',
         'excel|bang tinh|spreadsheet|xlsx': 'xlsx spreadsheet excel sheets csv',
         'dac ta|yeu cau|prd|spec': 'prd spec specs srs brd requirements requirement',
@@ -3312,23 +3344,31 @@
         'giao dien|frontend': 'ui frontend interface', 'thiet ke|design': 'design designer ui ux',
         'chinh anh|sua anh': 'image photo edit editing', 'hinh anh|tao anh|tam hinh|image': 'image images photo picture',
         'video|lam phim|dung phim|quay phim': 'video videos', 'long tieng|giong noi|am thanh|nhac|audio': 'audio voice voiceover music sound',
-        'giong van|van phong|viet lai': 'writing voice tone style rewrite', 'email|thu dien tu': 'email newsletter',
+        'giong van|van phong|viet lai': 'writing voice tone style rewrite', 'email|mail|gmail|thu dien tu': 'email gmail newsletter',
         'mang xa hoi|bai dang|dang bai|social': 'social post posts caption', 'quang cao|ads': 'ads ad advertising',
-        'dich|dich thuat|translate': 'translate translation localization', 'on thi|hoc tap|study': 'study exam learning flashcard flashcards quiz',
+        'dich|dich thuat|translate': 'translate translation translator localization', 'hoc tieng anh|hoc tieng trung|hoc ngoai ngu|learn english|learn chinese': 'flashcard flashcards tutor ielts hsk', 'on thi|hoc tap|study': 'study exam learning flashcard flashcards quiz',
         'nghien cuu|research': 'research', 'so do|luu do|diagram': 'diagram diagrams flowchart mermaid bpmn uml',
         'quy trinh|workflow': 'process workflow bpmn', 'ke hoach|len ke hoach|plan': 'plan plans planning roadmap',
         'y tuong|len y tuong|brainstorm': 'brainstorm brainstorming ideation ideas idea', 'bao mat|security': 'security secure vulnerability',
-        'trien khai|deploy': 'deploy deployment', 'cuoc hop|bien ban|ghi chu hop|meeting': 'meeting meetings meet minutes notes',
+        'trien khai|deploy': 'deploy deployment', 'cuoc hop|bien ban|ghi chu hop|meeting': 'meeting meetings meet minutes',
         'phan tich|analyze': 'analyze analysis analytics', 'du lieu|data': 'data dataset', 'khach hang|customer': 'customer customers client',
         'quan ly du an|du an|project management': 'kanban jira linear trello sprint pm', 'tieng anh|english': 'english ielts language',
         'google drive|gdrive': 'gws drive', 'google sheets|google sheet': 'gws sheets', 'google docs|google doc': 'gws docs', 'lich hen|lich hop|dat lich|calendar': 'calendar scheduling',
         'viet cv|cv|ho so xin viec|xin viec|resume': 'cv resume cover job career', 'phong van': 'interview', 'tuyen dung': 'recruiting recruiter hiring',
         'luan van|khoa luan|bai luan|essay': 'academic thesis essay paper scientific', 'trich dan': 'citation citations', 'doi thu|canh tranh': 'competitor competitors competitive',
-        'ban hang|sales': 'sales sale crm', 'tai chinh|ke toan|finance': 'finance financial accounting', 'hop dong|phap ly|legal': 'legal contract contracts',
+        'ban hang|sales': 'sales sale crm', 'tai chinh|ke toan|finance': 'finance financial accounting', 'doanh thu|revenue': 'revenue sales kpi', 'hop dong|phap ly|legal': 'legal contract contracts',
         'tu dong hoa|automation': 'automation automate n8n zapier', 'ung dung|app': 'app apps mobile ios android', 'khao sat': 'survey surveys', 'nguoi dung': 'user users ux',
-        'tom tat|summary': 'summary summarize', 'trang web|website|web': 'web website landing', 'viet': 'write writer writing'
+        'tom tat|summary|summarize': 'summary summarize summarizes', 'trang web|website|web': 'web website landing', 'viet': 'write writer writing'
       }).flatMap(([from, to]) => from.split('|').map((f) => [f, to.split(' ')])).sort((a, b) => b[0].length - a[0].length);
-      const SEARCH_SKIP = new Set([...STOP_WORDS, 'write', 'đọc', 'sửa', 'xem', 'vẽ', 'gửi', 'dùng', 'tìm', 'cần', 'muốn', 'chuyển', 'chỉnh', 'chạy', 'skill', 'skills', 'plugin', 'plugins', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
+      const SEARCH_SKIP = new Set([...STOP_WORDS, 'write', 'đọc', 'sửa', 'xem', 'vẽ', 'gửi', 'dùng', 'tìm', 'cần', 'muốn', 'chuyển', 'chỉnh', 'chạy', 'skill', 'skills', 'plugin', 'plugins', 'sếp', 'trả', 'lời', 'soạn', 'boss', 'make', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
+      // Ready-made sets for office work. Their skills also rank first when the search asks for that kind of work.
+      const PACKS = [
+        { id: 'meeting', icon: 'task', vi: 'Họp', en: 'Meetings', asks: 'hop|cuoc hop|bien ban|lich hop|meeting', skills: ['productivity/meeting-insights-analyzer', 'productivity/notion-meeting-intelligence', 'gh:googleworkspace/cli/gws-calendar'] },
+        { id: 'email', icon: 'pen', vi: 'Email', en: 'Email', asks: 'email|mail|gmail', skills: ['enterprise-communication/email-composer', 'gh:googleworkspace/cli/gws-gmail-triage', 'gh:blader/humanizer/humanizer'] },
+        { id: 'slides', icon: 'pm', vi: 'Slide thuyết trình', en: 'Slides', asks: 'slide|slides|thuyet trinh|presentation|powerpoint', skills: ['gh:anthropics/skills/pptx', 'gh:anthropics/skills/theme-factory', 'gh:conardli/garden-skills/web-video-presentation'] },
+        { id: 'reports', icon: 'ba-da', vi: 'Excel và báo cáo', en: 'Excel and reports', asks: 'excel|bang tinh|spreadsheet|bao cao', skills: ['gh:anthropics/skills/xlsx', 'enterprise-communication/excel-analysis', 'operations/weekly-ops-report'] },
+        { id: 'documents', icon: 'doc', vi: 'Tài liệu và dịch', en: 'Documents and translation', asks: 'tai lieu|van ban|dich|word|pdf|translate|document', skills: ['gh:jimliu/baoyu-skills/baoyu-translate', 'gh:anthropics/skills/docx', 'gh:anthropics/skills/pdf'] }
+      ];
       // Same cleanup with accents kept, so "họp" does not match "phù hợp".
       const accented = (v) => ' ' + String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
       const plain = (v) => ' ' + fold(v).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -3366,17 +3406,18 @@
             raw: accented([skill.what, skill.whatVi, skill.description].join(' ')) };
           searchText.set(skill, x);
         }
-        let pts = 0, found = 0;
+        let pts = 0, found = 0, solid = ideas.length < 2;
         for (const { word, also, prefix, exact, near } of ideas) {
           const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.name.includes(' ' + w + ' ')).length;
           const body = exact ? x.raw : x.body, from = ' ' + (exact || word);
           const n = x.name.includes(whole) ? 10 : prefix && x.name.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
             : near ? (near.some((w) => x.raw.includes(' ' + w + ' ')) ? 4 : 0) : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
             : x.job.includes(whole) ? 1.5 : 0;
-          if (n) found++;
+          if (!n && word === 'translate') return 0;
+          if (n) { found++; solid ||= word !== 'viet'; }
           pts += n;
         }
-        if (!pts) return 0;
+        if (!pts || !solid) return 0;
         if (x.name === q) pts += 20;
         else if (x.name.includes(q.trimEnd())) pts += 5;
         return pts * (0.4 + 0.6 * found / ideas.length);
@@ -3388,8 +3429,11 @@
         const memo = searchMemo.get(list);
         if (memo && memo.query === query) return memo.hits;
         const parsed = parseQuery(query);
-        const rows = list.map((s) => [s, searchScore(s, parsed)]).filter((r) => r[1] > 0).sort((a, b) => b[1] - a[1]);
-        const hits = new Map(rows.filter((r) => r[1] >= rows[0][1] * 0.35));
+        const asked = PACKS.filter((p) => p.asks.split('|').some((w) => parsed.q.includes(' ' + w + ' '))).flatMap((p) => p.skills.map((id) => 'community:' + id));
+        const found = list.map((s) => [s, searchScore(s, parsed)]).filter((r) => r[1] > 0);
+        const best = Math.max(0, ...found.map((r) => r[1]));
+        const rows = found.filter((r) => r[1] >= best * 0.35).map(([s, n]) => [s, asked.includes(s.id) ? n * 1.6 : n]);
+        const hits = new Map(rows.sort((a, b) => b[1] - a[1]));
         searchMemo.set(list, { query, hits });
         return hits;
       }
@@ -3929,7 +3973,9 @@
         pSort.innerHTML =
           '<option value="relevance">' + esc(t('sortRelevance')) + '</option>' +
           '<option value="name">' + esc(t('sortName')) + '</option>' +
-          '<option value="overlaps">' + esc(t('sortOverlaps')) + '</option>';
+          '<option value="overlaps">' + esc(t('sortOverlaps')) + '</option>' +
+          '<option value="unused">' + words('Sắp xếp: Ít dùng nhất', 'Sort: Least used') + '</option>' +
+          '<option value="tokens">' + words('Sắp xếp: Nặng nhất khi chạy', 'Sort: Heaviest when run') + '</option>';
         pSort.value = state.pSort;
 
         document.getElementById('c-eyebrow').textContent = t('cEyebrow');
@@ -4019,11 +4065,28 @@
 
       themeBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
 
-      function switchSection(sec, opts) {
-        state.section = sec;
+      // Addresses: #personal, #anatomy/…, #skill/<id> for one Community skill, nothing for Community itself.
+      const skillRoute = (s) => '#skill/' + encodeURI(s.id.replace(/^community:/, '')).replace(/#/g, '%23');
+      function sectionRoute() {
+        if (state.section !== 'anatomy') return state.section === 'personal' ? '#personal' : '';
         const picked=labSelection?.remote||(labSelection?.kind==='community'?labSelection.skill:null), selected=picked===HOME_SKILL?null:picked;
         const child=labSelection?.chosen||(labSelection?.remote?.bundle&&labSelection.path);
-        if(!opts?.keepRoute && location.protocol!=='file:' && (sec==='anatomy'||location.hash.startsWith('#anatomy')))history.replaceState(null,'',location.pathname+location.search+(sec==='anatomy'?'#anatomy'+(selected?'/'+encodeURIComponent(selected.id+(child?'#'+child:'')):''):''));
+        return '#anatomy'+(selected?'/'+encodeURIComponent(selected.id+(child?'#'+child:'')):'');
+      }
+      function setRoute(route) {
+        if (location.protocol === 'file:' || location.hash === route || location.hash.startsWith('#sb=')) return;
+        history.replaceState(null, '', location.pathname + location.search + route);
+      }
+      // Anonymous click counts (GoatCounter). Only public Community names are sent, never anything from Personal.
+      function track(event) {
+        const send = () => window.goatcounter?.count?.({ path: event, title: event, event: true });
+        if (window.goatcounter?.count) send(); else window.addEventListener('load', send, { once: true });
+      }
+
+      function switchSection(sec, opts) {
+        state.section = sec;
+        if (usingSample && sec !== 'personal') closeSample();
+        if (!opts?.keepRoute) setRoute(sectionRoute());
         document.getElementById('view-anatomy').classList.toggle('hidden',sec!=='anatomy');
         root.setAttribute('data-section', sec);
         document.querySelectorAll('[data-view-tab]').forEach((btn) => {
@@ -4287,6 +4350,57 @@
       // A plugin shows its brand logo when we know it, otherwise the icon of its biggest job.
       const pluginIcon = (p) => p === 'personal' ? { job: 'Personal & ops' } : { name: p, job: tally(PERSONAL_SKILLS.filter((s) => s.plugin === p), 'job')[0]?.[0] || guessJob(p, PERSONAL_PLUGINS.find((x) => x.name === p)?.description || '', '') };
 
+      // Rough size of what the model reads before choosing a skill: name + description, about 4 bytes per token.
+      const listTokens = (s) => s.listed === false ? 0 : Math.round(new Blob([s.name + ': ' + s.description.slice(0, 1536)]).size / 4);
+      const number = (n) => n.toLocaleString(state.lang === 'vi' ? 'vi-VN' : 'en-US');
+      const daysAgo = (ms) => { const d = Math.floor((Date.now() - ms) / DAY); return d < 1 ? words('hôm nay', 'today') : d + words(' ngày trước', d > 1 ? ' days ago' : ' day ago'); };
+      // Idle = no run in the last 30 days. Things added in the last 14 days get time to be tried first.
+      const isIdle = (x) => Number.isFinite(x.uses) && x.added < Date.now() - 14 * DAY && x.last < Date.now() - 30 * DAY;
+
+      // What can be switched off: whole idle plugins (one skill inside a plugin cannot) and idle single skills.
+      function tidyRows() {
+        const off = new Set(PERSONAL_PLUGINS.filter((p) => p.off).map((p) => p.name));
+        const byId = new Map(PERSONAL_SKILLS.map((s) => [s.id, s])), rows = [];
+        const watched = usageSince > 0 && usageSince < Date.now() - 14 * DAY; // shorter records say too little
+        const usedText = (x) => x.uses ? words('Lần cuối dùng ', 'Last used ') + daysAgo(x.last) : words('Chưa thấy dùng lần nào', 'No recorded use');
+        for (const p of PERSONAL_PLUGINS) {
+          const list = PERSONAL_SKILLS.filter((s) => s.plugin === p.name);
+          // Hooks run on their own and leave no usage record, so those plugins are never suggested.
+          if (!watched || p.off || p.hooks.length || !list.length || !isIdle(p) || !list.every(isIdle)) continue;
+          rows.push({ name: pluginLabel(p.name), icon: pluginIcon(p.name), count: list.length, tokens: list.reduce((n, s) => n + listTokens(s), 0), why: usedText(p) + ' · ' + list.length + words(' skill', list.length > 1 ? ' skills' : ' skill'), cmd: p.source ? 'claude plugin disable ' + p.source : '' });
+        }
+        for (const s of PERSONAL_SKILLS) {
+          if (!watched || s.plugin !== 'personal' || !isIdle(s)) continue;
+          const twin = s.overlaps.map((id) => byId.get(id)).filter((o) => o?.uses > 0 && !off.has(o.plugin)).sort((a, b) => b.uses - a.uses)[0];
+          rows.push({ name: s.name, icon: s, count: 1, tokens: listTokens(s), why: usedText(s) + (twin ? words(' · giống ', ' · like ') + twin.name + words(', bạn đã dùng ', ', which you used ') + twin.uses + words(' lần', ' times') : ''),
+            cmd: s.folder ? 'mkdir -p ~/.claude/skills-archive && mv ~/.claude/skills/' + s.folder + ' ~/.claude/skills-archive/' : '' });
+        }
+        return { off, watched, rows: rows.sort((a, b) => b.tokens - a.tokens) };
+      }
+
+      function renderTidy() {
+        const box = document.getElementById('personal-tidy');
+        if (!PERSONAL_SKILLS.length) { box.innerHTML = ''; return; }
+        const { off, watched, rows } = tidyRows(), live = PERSONAL_SKILLS.filter((s) => !off.has(s.plugin));
+        const known = live.filter((s) => Number.isFinite(s.uses)), unused = known.filter((s) => !s.uses).length;
+        const shown = state.tidyOpen ? rows : rows.slice(0, 5), saved = rows.reduce((n, x) => n + x.tokens, 0);
+        const fact = (value, text) => '<div><strong>' + value + '</strong><span>' + text + '</span></div>';
+        const since = usageSince ? words(' từ ', ' since ') + new Date(usageSince).toLocaleDateString(state.lang === 'vi' ? 'vi-VN' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+        box.innerHTML = '<div class="sec-head"><div><div class="sec-kicker">' + words('Dọn skill', 'Clean up') + '</div><h2 class="sec-title">' + words('Skill nào nên tắt bớt?', 'Which skills can you switch off?') + '</h2></div></div>' +
+          '<div class="tidy-facts">' +
+            fact('~' + number(live.reduce((n, s) => n + listTokens(s), 0)) + words(' token', ' tokens'), words('Độ dài mô tả của mọi skill. Claude Code chỉ chừa khoảng 1% bộ nhớ hội thoại cho phần này, dài hơn thì mô tả skill ít dùng bị bỏ bớt và AI khó gọi đúng.', 'Length of all skill descriptions. Claude Code keeps about 1% of the conversation memory for them; past that, descriptions of rarely used skills are dropped and the AI has a harder time picking the right one.')) +
+            (known.length ? fact(number(unused) + ' / ' + number(known.length), words('skill chưa thấy dùng trong Claude Code trên máy này' + since + '. Không tính lần dùng ở claude.ai hay Codex.', 'skills with no recorded use in Claude Code on this computer' + since + '. Use in claude.ai or Codex is not counted.')) +
+              fact(!watched ? words('Chưa đủ dữ liệu', 'Too early') : rows.length ? '~' + number(saved) + words(' token', ' tokens') : words('Gọn rồi', 'Tidy'), !watched ? words('Cần ít nhất 14 ngày lịch sử Claude Code để gợi ý nên tắt gì.', 'It takes at least 14 days of Claude Code history to suggest what to switch off.') : rows.length ? words('phần mô tả gọn đi chừng này nếu tắt ' + rows.length + ' mục bên dưới. Các skill còn lại dễ được gọi đúng hơn.', 'shorter descriptions if you switch off the ' + rows.length + ' below, so the skills you keep are easier to pick.') : words('Không có plugin hay skill lẻ nào bỏ không quá 30 ngày.', 'No plugin or single skill has been idle for over 30 days.')) : '') +
+          '</div>' +
+          (rows.length ? '<div class="tidy-list">' + shown.map((x, i) => '<div class="tidy-row"><div class="skill-id-wrap">' + renderSkillIcon(x.icon, 32) + '<div><strong>' + esc(x.name) + '</strong><p>' + esc(x.why) + '</p></div></div><span class="tidy-cost">~' + number(x.tokens) + words(' token', ' tokens') + '</span>' +
+            (usingSample ? '<span class="tidy-cost">' + words('Ví dụ', 'Example') + '</span>' : x.cmd ? '<button type="button" class="btn btn-sm" data-tidy="' + i + '">' + lineIcon('copy') + words('Copy lệnh tắt', 'Copy command') + '</button>' : '<span class="tidy-cost">' + words('Tắt trong ứng dụng Claude', 'Switch off in the Claude app') + '</span>') + '</div>').join('') + '</div>' +
+            (rows.length > 5 ? '<button type="button" class="link-btn" data-tidy-more style="margin-top:12px">' + (state.tidyOpen ? words('Thu gọn', 'Show less') : words('Xem thêm ', 'Show ') + (rows.length - 5) + words(' mục', ' more')) + '</button>' : '') +
+            '<p class="tidy-note">' + words('Dán lệnh vào Terminal. Không xóa gì cả: plugin bật lại bằng <code>claude plugin enable</code>, skill lẻ được chuyển sang <code>~/.claude/skills-archive</code>. Xong thì chạy lại <code>/stackbook</code>.', 'Paste the command in Terminal. Nothing is deleted: turn a plugin back on with <code>claude plugin enable</code>; single skills move to <code>~/.claude/skills-archive</code>. Then run <code>/stackbook</code> again.') + '</p>' : '') +
+          (known.length ? '' : '<p class="tidy-note">' + words('Chưa có số lần dùng. Cập nhật StackBook lên bản 0.2.7 rồi chạy lại <code>/stackbook</code> trong Claude Code để biết skill nào bỏ không.', 'No usage counts yet. Update StackBook to 0.2.7 and run <code>/stackbook</code> again in Claude Code to see which skills sit idle.') + '</p>');
+        box.querySelectorAll('[data-tidy]').forEach((b) => b.addEventListener('click', () => copyAction(b, shown[b.dataset.tidy].cmd)));
+        box.querySelector('[data-tidy-more]')?.addEventListener('click', () => { state.tidyOpen = !state.tidyOpen; renderTidy(); });
+      }
+
       function renderPersonalCatalog() {
         const inPlugin = PERSONAL_SKILLS.filter((s) => !state.pPlugin || s.plugin === state.pPlugin);
         const jobCounts = tally(inPlugin, 'job'), jobs = jobCounts.map(([j]) => j);
@@ -4357,6 +4471,8 @@
           if (!group.length) continue;
 
           if (state.pSort === 'name') group.sort((a, b) => a.s.name.localeCompare(b.s.name));
+          else if (state.pSort === 'unused') group.sort((a, b) => (a.s.uses ?? Infinity) - (b.s.uses ?? Infinity) || a.s.name.localeCompare(b.s.name));
+          else if (state.pSort === 'tokens') group.sort((a, b) => (b.s.tokens || 0) - (a.s.tokens || 0) || a.s.name.localeCompare(b.s.name));
           else if (state.pSort === 'overlaps') group.sort((a, b) => (b.s.overlaps || []).length - (a.s.overlaps || []).length || b.score - a.score);
           else group.sort((a, b) => b.score - a.score || a.s.name.localeCompare(b.s.name));
 
@@ -4546,7 +4662,22 @@
       }
       const packInstall = (pack) => pack.list[0].repo ? pack.list[0].install.replace(/ --skill .*/, '') : '';
 
+      function renderPacks() {
+        const sets = PACKS.map((p) => ({ ...p, list: p.skills.map((id) => COMMUNITY_SKILLS.find((s) => s.id === 'community:' + id)).filter(Boolean) })).filter((p) => p.list.length);
+        const box = document.getElementById('packs-section');
+        box.innerHTML = '<div class="sec-head"><div><div class="sec-kicker">' + words('Bộ skill có sẵn', 'Ready-made sets') + '</div><h2 class="sec-title">' + words('Bạn cần làm việc gì?', 'What do you need to do?') + '</h2></div></div><div class="packs">' +
+          sets.map((p) => '<article class="pack"><h3>' + esc(p[state.lang]) + '</h3><ul>' +
+            p.list.map((s) => '<li><button type="button" data-pack-skill="' + esc(s.id) + '" title="' + esc(skillWhat(s)) + '">' + renderSkillIcon(s, 28) + '<span>' + esc(s.name) + '</span></button></li>').join('') +
+            '</ul><button type="button" class="btn btn-sm" data-pack-copy="' + p.id + '">' + lineIcon('copy') + words('Copy lệnh cài ' + p.list.length + ' skill', 'Copy install for ' + p.list.length) + '</button></article>').join('') + '</div>';
+        box.querySelectorAll('[data-pack-skill]').forEach((b) => b.addEventListener('click', () => openDrawer('community', b.dataset.packSkill)));
+        box.querySelectorAll('[data-pack-copy]').forEach((b) => b.addEventListener('click', () => {
+          copyAction(b, sets.find((p) => p.id === b.dataset.packCopy).list.map((s) => s.install).join(' && '));
+          track('copy-pack/' + b.dataset.packCopy);
+        }));
+      }
+
       function renderCommunity() {
+        renderPacks();
         const sample=state.lang==='vi'?' · Dữ liệu mẫu':' · Sample data';
         for(const k of ['c','p']) document.getElementById(k+'-eyebrow').textContent=t(k+'Eyebrow')+(k==='p'&&usingSample?sample:'');
         renderProfileBanner();
@@ -4608,6 +4739,7 @@
               '<span class="foryou-title"><span class="foryou-title-dot is-covered" aria-hidden="true">' + lineIcon('covered') + '</span>' + esc(t('coveredTitle')) + '</span>' +
               '<span class="badge-pill badge-personal">' + covered.length + ' ' + esc(t('inHandbookUnit')) + '</span>' +
             '</div>' +
+            (PERSONAL_SKILLS.length ? '' : '<div class="foryou-empty">' + words('Chưa có sổ tay để so sánh. Tạo sổ tay ở Personal, StackBook sẽ báo skill nào trùng với skill bạn đã cài.', 'No handbook to compare with yet. Create one in Personal and StackBook will show which skills repeat what you already have.') + '<button type="button" class="btn btn-sm" data-go-personal>' + words('Mở Personal', 'Open Personal') + '</button></div>') +
             covered.slice(0, 3).map(({ c, match, rec }) =>
               '<div class="foryou-row">' +
                 '<div class="foryou-main">' +
@@ -4623,6 +4755,8 @@
               '</div>'
             ).join('') +
           '</div>';
+
+        document.querySelector('[data-go-personal]')?.addEventListener('click', () => switchSection('personal'));
 
         const facetOk = (s, skip) =>
           (skip === 'role' || state.cRole === 'All' || (s.roles || []).includes(state.cRole)) &&
@@ -4764,7 +4898,7 @@
             '<div class="plugin-panel-actions">' + packGithub(open.key, 'btn btn-sm') + (packInstall(open) ? '<button type="button" class="btn btn-sm" data-pack-install>' + lineIcon('copy') + words('Copy lệnh cài cả bộ', 'Copy install for all') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" data-close>' + words('Tất cả plugin', 'All plugins') + '</button></div></div></div>';
         panel.querySelector('[data-close]')?.addEventListener('click', () => pickPack('All'));
-        panel.querySelector('[data-pack-install]')?.addEventListener('click', (e) => copyAction(e.currentTarget, packInstall(open)));
+        panel.querySelector('[data-pack-install]')?.addEventListener('click', (e) => { copyAction(e.currentTarget, packInstall(open)); track('copy-plugin/' + packName(open.key)); });
 
         grid.innerHTML = packs && packs.length ? packs.slice(0, state.cLimit).map((x) =>
           '<article class="skill-card">' +
@@ -4869,6 +5003,7 @@
             const cmd = sk ? sk.install : '';
             if (!cmd) return;
             copyAction(el, cmd);
+            track('copy-install/' + sk.name);
           });
         });
       }
@@ -4876,6 +5011,11 @@
       /* ----------------------------------------------------------------------
          10. DRAG-AND-DROP STACKBOOK.JSON PARSER (IN-BROWSER ONLY)
          ---------------------------------------------------------------------- */
+      const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/, SAFE_SOURCE = /^[A-Za-z0-9][\w.-]*@[\w.-]+$/;
+      let usageSince = 0;
+      // Copies the counts from a file's usage block ({ since, skills: {id: [times, last]}, plugins }) onto its skills or plugins.
+      const withUsage = (list, counts, key) => list.map((x) => counts && Object.hasOwn(counts, x[key]) && Array.isArray(counts[x[key]]) ? { ...x, uses: counts[x[key]][0], last: counts[x[key]][1] } : x);
+      const usageOf = (x) => Number.isFinite(x.uses) ? { uses: x.uses, last: Number(x.last) || 0, added: Number(x.added) || 0 } : {};
       function normalizePersonal(item) {
         const plugin = item.plugin || 'personal', what = item.what || item.description || '', when = item.when || '';
         return {
@@ -4888,14 +5028,56 @@
           job: guessJob(item.name, what, when, plugin),
           platforms: Array.isArray(item.platforms) ? item.platforms : [],
           scan: item.scan || 'unscanned',
-          overlaps: Array.isArray(item.overlaps) ? item.overlaps : []
+          overlaps: Array.isArray(item.overlaps) ? item.overlaps : [],
+          tokens: Number(item.tokens) || 0,
+          listed: item.listed !== false,
+          // Goes into a command the user pastes, so only plain names pass.
+          folder: SAFE_NAME.test(item.folder || '') ? item.folder : '',
+          ...usageOf(item)
         };
       }
+      const DAY = 86400000;
+      // [skill in the catalog, plugin, times used, days since last use, looks like]
+      const SAMPLE = [
+        ['gh:anthropics/skills/pptx', 'document-skills', 24, 1], ['gh:anthropics/skills/xlsx', 'document-skills', 17, 2], ['gh:anthropics/skills/docx', 'document-skills', 31, 0], ['gh:anthropics/skills/pdf', 'document-skills', 9, 6],
+        ['gh:coreyhaines31/marketingskills/seo-audit', 'marketing-skills', 0, 0], ['gh:coreyhaines31/marketingskills/lead-magnets', 'marketing-skills', 0, 0], ['gh:coreyhaines31/marketingskills/content-strategy', 'marketing-skills', 0, 0],
+        ['gh:coreyhaines31/marketingskills/ad-creative', 'marketing-skills', 0, 0], ['gh:coreyhaines31/marketingskills/churn-prevention', 'marketing-skills', 0, 0], ['gh:coreyhaines31/marketingskills/ai-seo', 'marketing-skills', 0, 0],
+        ['gh:obra/superpowers/brainstorming', 'personal', 12, 3, 'gh:mattpocock/skills/grill-me'], ['gh:mattpocock/skills/grill-me', 'personal', 0, 0, 'gh:obra/superpowers/brainstorming'],
+        ['enterprise-communication/excel-analysis', 'personal', 1, 74, 'gh:anthropics/skills/xlsx'], ['enterprise-communication/email-composer', 'personal', 8, 4], ['gh:blader/humanizer/humanizer', 'personal', 5, 9],
+        ['productivity/meeting-insights-analyzer', 'personal', 3, 12], ['gh:anthropics/skills/canvas-design', 'personal', 0, 0], ['gh:anthropics/skills/skill-creator', 'personal', 2, 40]
+      ];
+      async function openSample() {
+        await githubReady;
+        const own = new Map(SAMPLE.map(([id, plugin]) => [id, plugin + ':' + id.split('/').pop()])), now = Date.now();
+        PERSONAL_SKILLS = SAMPLE.flatMap(([id, plugin, uses, days, like]) => {
+          const s = COMMUNITY_SKILLS.find((x) => x.id === 'community:' + id);
+          return s ? [{ ...normalizePersonal({ name: s.name, plugin, description: s.description, what: s.what, tokens: 1500 + s.description.length * 6, folder: plugin === 'personal' ? s.name : '', overlaps: like ? [own.get(like)] : [], uses, last: uses ? now - days * DAY : 0, added: now - 90 * DAY }), whatVi: s.whatVi }] : [];
+        });
+        PERSONAL_PLUGINS = [['document-skills', 'Word, Excel, PowerPoint, PDF', 81, 0], ['marketing-skills', 'SEO, content, ads', 0, 0]].map(([name, description, uses, days]) =>
+          normalizePlugins([{ name, description, source: name + '@sample', uses, last: uses ? now - days * DAY : 0, added: now - 90 * DAY }])[0]);
+        usageSince = now - 30 * DAY;
+        usingSample = true;
+        document.getElementById('personal-reset').click();
+        renderAll();
+        window.scrollTo(0, 0);
+        track('open-sample');
+      }
+      // The sample is never saved, and is gone as soon as you leave Personal or load your own file.
+      function closeSample() {
+        usingSample = false;
+        PERSONAL_SKILLS = [];
+        PERSONAL_PLUGINS = [];
+        usageSince = 0;
+        renderAll();
+      }
+      document.getElementById('setup-sample').addEventListener('click', openSample);
+      document.querySelector('#sample-bar button').addEventListener('click', () => { closeSample(); window.scrollTo(0, 0); });
+
       const PLUGIN_PARTS = ['commands', 'agents', 'hooks', 'mcp'];
       function normalizePlugins(list) {
         const names = (v) => Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
         return (Array.isArray(list) ? list : []).filter((p) => p && typeof p.name === 'string' && p.name).map((p) => ({
-          name: p.name, version: String(p.version || ''), description: String(p.description || ''),
+          name: p.name, version: String(p.version || ''), description: String(p.description || ''), source: SAFE_SOURCE.test(p.source || '') ? p.source : '', off: p.off === true, ...usageOf(p),
           ...Object.fromEntries(PLUGIN_PARTS.map((k) => [k, names(p[k])]))
         }));
       }
@@ -4908,6 +5090,8 @@
       function unloadHandbook() {
         PERSONAL_SKILLS = [];
         PERSONAL_PLUGINS = [];
+        usageSince = 0;
+        usingSample = false;
         state.importedFile = null;
         try { localStorage.removeItem('stackbook_personal_v1'); } catch (_) {}
         handleDb('put', null);
@@ -4929,19 +5113,25 @@
         if (!/\.json$/i.test(file.name)) return reportError();
         reader.onerror = reportError;
         reader.onload = () => {
-          let parsed, plugins = [];
+          let parsed, plugins = [], usage = null;
           try { parsed = JSON.parse(reader.result); } catch (_) { return reportError(); }
           // Version 2 files are { skills, plugins }; older ones are a plain list of skills.
-          if (parsed && Array.isArray(parsed.skills)) { plugins = normalizePlugins(parsed.plugins); parsed = parsed.skills; }
+          if (parsed && Array.isArray(parsed.skills)) {
+            usage = parsed.usage && typeof parsed.usage === 'object' ? parsed.usage : null;
+            const named = (Array.isArray(parsed.plugins) ? parsed.plugins : []).filter((p) => p && typeof p.name === 'string');
+            plugins = normalizePlugins(withUsage(named, usage?.plugins, 'name'));
+            parsed = parsed.skills;
+          }
           if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item => item && typeof item.name === "string" && item.name.trim())) {
-            const added = parsed.map(normalizePersonal), before = PERSONAL_SKILLS.length;
-            merge = merge && before > 0;
+            const added = withUsage(parsed, usage?.skills, 'id').map(normalizePersonal), before = PERSONAL_SKILLS.length;
+            merge = merge && before > 0 && !usingSample;
+            usageSince = Number(usage?.since) || (merge ? usageSince : 0);
             PERSONAL_SKILLS = merge ? mergePersonal(PERSONAL_SKILLS, added) : added;
             PERSONAL_PLUGINS = merge ? [...new Map([...PERSONAL_PLUGINS, ...plugins].map((p) => [p.name, p])).values()] : plugins;
             state.pPlugin = state.pJob = null;
             usingSample=false;
             state.importedFile = { name: merge ? state.importedFile.name.replace(/ \+.*/, '') + ' + ' + file.name : file.name, merged: merge, count: PERSONAL_SKILLS.length, found: true, at: Date.now() };
-            try { localStorage.setItem('stackbook_personal_v1', JSON.stringify({ file: state.importedFile, skills: PERSONAL_SKILLS, plugins: PERSONAL_PLUGINS })); } catch (_) {}
+            try { localStorage.setItem('stackbook_personal_v1', JSON.stringify({ file: state.importedFile, skills: PERSONAL_SKILLS, plugins: PERSONAL_PLUGINS, since: usageSince })); } catch (_) {}
             renderImportedBanner();
             renderAll();
             showToast(merge ? words('Đã thêm ', 'Added ') + (PERSONAL_SKILLS.length - before) + words(' skill mới · tổng ', ' new skills · total ') + PERSONAL_SKILLS.length : words('Đã nạp ', 'Imported ') + PERSONAL_SKILLS.length + ' skills · ' + t('privacy'));
@@ -5016,6 +5206,7 @@
         else if(!returning&&state.openDrawer.id!==id)trail.push(state.openDrawer);
         byId('drawer-back').hidden=!trail.length;
         state.openDrawer = { kind, id, compareId: compareId || null };
+        setRoute(kind === 'community' ? skillRoute(s) : sectionRoute());
 
         document.getElementById('drawer-icon').innerHTML = renderSkillIcon(s, 54);
         document.getElementById('drawer-title').textContent = s.name;
@@ -5034,7 +5225,7 @@
             scanBadgeHtml(s.scan || 'unscanned') +
             '<span class="badge-pill ' + (kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (kind === 'personal' ? 'Personal' : 'Community') + '</span>' +
             (rec && state.profile && rec.matchPct > 0 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '') +
-            '<button type="button" class="btn btn-sm" id="drawer-copy">' + esc(t('drawerCopyId')) + '</button>' +
+            '<button type="button" class="btn btn-sm" id="drawer-copy">' + esc(kind === 'community' ? 'Copy link' : t('drawerCopyId')) + '</button>' +
             (kind === 'community' ? (false ? '<button type="button" class="btn btn-sm" disabled>' + esc(t('lockedRisky')) + '</button>' : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
           '</div>' +
           (rec && state.profile && rec.reasons.length ? '<div class="drawer-why">' + esc(t('whyRecPrefix') + rec.reasons.join(' · ')) + '</div>' : '');
@@ -5068,6 +5259,11 @@
           '<div><div class="drawer-lbl">' + esc(t('drawerFull')) + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc(s.description) + '</div></div>' +
           (plats.length ? '<div><div class="drawer-lbl">' + esc(t('drawerPlatforms')) + '</div><div class="skill-tags">' + plats.map((p) => '<span class="platform-tag">' + platformIconHtml(p) + '<span>' + esc(p) + '</span></span>').join('') + '</div></div>' : '');
 
+        if (kind === 'personal' && (s.tokens || Number.isFinite(s.uses))) {
+          body += '<div><div class="drawer-lbl">' + words('Mức dùng', 'Usage') + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + [
+            Number.isFinite(s.uses) ? (s.uses ? s.uses + words(' lần · lần cuối ', ' times · last ') + daysAgo(s.last) : words('Chưa thấy dùng trong Claude Code', 'No recorded use in Claude Code')) : '',
+            s.tokens ? words('khoảng ', 'about ') + number(s.tokens) + words(' token mỗi lần chạy', ' tokens per run') : ''].filter(Boolean).join(' · ') + '</div></div>';
+        }
         if (scanText) {
           body += '<div class="scan-section"><div class="drawer-lbl">' + lineIcon('scan') + esc(t('drawerScan')) + '</div><div class="drawer-box">' + esc(scanText) + '</div></div>';
         }
@@ -5094,12 +5290,13 @@
         inspect.onclick=()=>{closeDrawer();inspectSkill({skill:s,kind});queueMicrotask(()=>lab('title').focus({preventScroll:true}))};
         bodyEl.prepend(inspect);
         document.getElementById('drawer-copy').addEventListener('click', () => {
-          copyAction(document.getElementById('drawer-copy'), s.id);
+          copyAction(document.getElementById('drawer-copy'), kind === 'community' ? location.origin + location.pathname + skillRoute(s) : s.id);
         });
         const copyInstallBtn = document.getElementById('drawer-copy-install');
         if (copyInstallBtn) {
           copyInstallBtn.addEventListener('click', () => {
             copyAction(copyInstallBtn, s.install);
+            track('copy-install/' + s.name);
           });
         }
         const jump = document.getElementById('drawer-jump-match');
@@ -5115,6 +5312,7 @@
 
       function closeDrawer() {
         state.openDrawer = null;
+        if (location.hash.startsWith('#skill/')) setRoute(sectionRoute());
         document.getElementById('drawer-backdrop').classList.add('hidden');
         document.getElementById('detail-drawer').classList.add('hidden');
         releaseDialog(drawer);
@@ -5387,6 +5585,7 @@
         updateNavCta();
         renderPersonalMetrics();
         renderPopup();
+        renderTidy();
         renderPersonalCatalog();
         renderCommunity();
       }
@@ -5913,6 +6112,7 @@
         if (savedImport && Array.isArray(savedImport.skills) && savedImport.skills.length) {
           PERSONAL_SKILLS = savedImport.skills.map(normalizePersonal);
           PERSONAL_PLUGINS = normalizePlugins(savedImport.plugins);
+          usageSince = Number(savedImport.since) || 0;
           usingSample = false;
           state.importedFile = savedImport.file;
         }
@@ -6397,7 +6597,7 @@
           s1t: 'Cài StackBook', s1p: 'Chọn công cụ AI rồi sao chép lệnh cài đặt bên dưới.',
           s2t: 'Tạo sổ tay', s2p: 'Gửi lệnh này cho AI để tập hợp các skill đã cài.',
           s3t: 'Personal tự mở trên máy tính', s3p: 'Các skill sẽ hiện sẵn trong trình duyệt. Nếu dùng chat trên web hoặc điện thoại, tải stackbook.json từ cuộc trò chuyện rồi chọn tệp ở đây.',
-          copy: 'Sao chép', error: 'Không đọc được sổ tay. Hãy chọn lại stackbook.json.'
+          copy: 'Sao chép', sample: 'Xem thử sổ tay mẫu', error: 'Không đọc được sổ tay. Hãy chọn lại stackbook.json.'
         },
         en: {
           eyebrow: 'Personal · Skill handbook', title: 'Your skill handbook',
@@ -6406,7 +6606,7 @@
           s1t: 'Install StackBook', s1p: 'Choose your AI tool and copy the install command below.',
           s2t: 'Create your handbook', s2p: 'Send this to your AI to scan your installed skills and create stackbook.json.',
           s3t: 'Personal opens automatically on desktop', s3p: 'Your skills appear in your browser. In a web or mobile chat, download stackbook.json from the conversation and choose it here.',
-          copy: 'Copy', error: 'Could not read this handbook. Choose stackbook.json.'
+          copy: 'Copy', sample: 'Try a sample handbook', error: 'Could not read this handbook. Choose stackbook.json.'
         }
       };
       const SETUP_CMDS = {
@@ -6437,6 +6637,11 @@
         document.getElementById('setup-copy').textContent = tx.copy;
         document.getElementById('setup-copy2').textContent = tx.copy;
         document.getElementById('view-personal').classList.toggle('needs-setup', !PERSONAL_SKILLS.length);
+        const bar = document.getElementById('sample-bar');
+        bar.hidden = !usingSample;
+        document.querySelector('.import-actions').hidden = usingSample;
+        bar.firstElementChild.textContent = words('Đây là sổ tay mẫu, số liệu là ví dụ. Cài StackBook để xem skill thật của bạn.', 'This is a sample handbook with example numbers. Install StackBook to see your own skills.');
+        bar.lastElementChild.textContent = words('Tạo sổ tay của mình', 'Create my own');
       }
       document.getElementById('setup-agent').addEventListener('change', () => {
         renderSetup();
@@ -6446,7 +6651,7 @@
             { duration: 180, easing: 'ease-out' });
         }
       });
-      document.getElementById('setup-copy').addEventListener('click', (e) => copyAction(e.currentTarget, document.getElementById('setup-cmd-text').textContent));
+      document.getElementById('setup-copy').addEventListener('click', (e) => { copyAction(e.currentTarget, document.getElementById('setup-cmd-text').textContent); track('copy-setup'); });
       document.getElementById('setup-copy2').addEventListener('click', (e) => copyAction(e.currentTarget, document.getElementById('setup-cmd2-text').textContent));
       const setupDrop = document.getElementById('setup-drop');
       setupDrop.addEventListener('click', () => pickHandbook());
@@ -6457,11 +6662,26 @@
       renderImportedBanner();
       renderStaticI18n();
       renderAll();
+      async function openSkillRoute(route) {
+        let id = route.slice('#skill/'.length);
+        try { id = decodeURIComponent(id); } catch (_) {}
+        if (state.section !== 'community') switchSection('community', { keepRoute: true });
+        const find = () => COMMUNITY_SKILLS.find((s) => s.id === 'community:' + id);
+        await githubReady;
+        if (!find()) await liveReady;
+        if (location.hash !== route) return;
+        const skill = find();
+        if (!skill) { setRoute(''); showToast(words('Skill này không còn trong Community.', 'This skill is no longer in Community.')); return; }
+        openDrawer('community', skill.id);
+        track('open-link/' + skill.name);
+      }
       let routeVersion=0;
       async function openLabRoute(){
         const version=++routeVersion,loading=lab('loading');
         loading.hidden=true;
         const route=location.hash;
+        if(route==='#personal'||route==='#community'){switchSection(route.slice(1));return}
+        if(route.startsWith('#skill/'))return openSkillRoute(route);
         if(route!=='#anatomy'&&!route.startsWith('#anatomy/'))return;
         if(route==='#anatomy'){switchSection('anatomy');return}
         const initial=labSelection;

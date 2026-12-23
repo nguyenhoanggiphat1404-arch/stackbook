@@ -3,7 +3,7 @@
 Usage: python3 stackbook.py [root ...] [-o stackbook.json] [--no-open]
 With no roots, scans the usual skill folders of Claude Code, Codex and other agents.
 """
-import argparse, glob, html, json, os, re, unicodedata, webbrowser
+import argparse, datetime, glob, html, json, os, re, unicodedata, webbrowser
 
 # Keep in step with JOB_RULES in docs/index.html (a test compares them).
 JOB_RULES = [
@@ -111,10 +111,95 @@ def is_active(path):
     return rel == "SKILL.md" or any(rel.startswith(os.path.normpath(f) + os.sep) for f in folders) or any(os.path.normpath(f) == "." for f in folders)
 
 
+def millis(iso):
+    try:
+        return int(datetime.datetime.fromisoformat(str(iso).replace("Z", "+00:00")).timestamp() * 1000)
+    except ValueError:
+        return 0
+
+
+def plugin_records(roots):
+    """Plugin name -> its `name@marketplace` id, install date, and whether the user switched it off."""
+    out = {}
+    for root in map(os.path.expanduser, roots):
+        record = read_json(os.path.join(root, "installed_plugins.json"))
+        settings = read_json(os.path.join(os.path.dirname(root), "settings.json"))
+        enabled = settings.get("enabledPlugins") if isinstance(settings, dict) else None
+        plugins = record.get("plugins") if isinstance(record, dict) else None
+        for key, entries in (plugins if isinstance(plugins, dict) else {}).items():
+            if not re.fullmatch(r"[A-Za-z0-9][\w.-]*@[\w.-]+", key):
+                continue
+            dates = [millis(e.get("installedAt")) for e in (entries if isinstance(entries, list) else [entries]) if isinstance(e, dict)]
+            out[key.split("@")[0]] = {"source": key, "added": max(dates, default=0),
+                                      **({"off": True} if isinstance(enabled, dict) and enabled.get(key) is False else {})}
+    return out
+
+
+def read_usage(skills, plugins, home="~"):
+    """How often each skill and plugin ran in Claude Code on this machine: names, counts and dates only.
+
+    Two local sources: the running totals in ~/.claude.json, and the session logs in ~/.claude/projects
+    (kept 30 days by default). Message text is never copied. None when neither exists."""
+    home, uses, seen, since = os.path.expanduser(home), {}, set(), 0
+
+    def add(name, when):
+        n, last = uses.get(name, (0, 0))
+        uses[name] = (n + 1, max(last, when))
+
+    for path in glob.glob(os.path.join(home, ".claude", "projects", "**", "*.jsonl"), recursive=True):
+        first = 0
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if first and not any(k in line for k in ('"Skill"', '"Agent"', '"Task"', "mcp__plugin_", "<command-name>")):
+                    continue
+                try:
+                    row = json.loads(line)
+                    when = millis(row.get("timestamp"))
+                    content = (row.get("message") or {}).get("content")
+                except (ValueError, AttributeError):
+                    continue
+                first = first or when
+                if isinstance(content, str):  # a typed /command
+                    m = re.match(r"\s*(?:<command-message>[^<]*</command-message>\s*)?<command-name>/([\w:.-]+)</command-name>", content)
+                    if m and row.get("uuid") not in seen:
+                        seen.add(row.get("uuid"))
+                        add(m.group(1), when)
+                for b in content if isinstance(content, list) else []:
+                    if not isinstance(b, dict) or b.get("type") != "tool_use" or b.get("id") in seen:
+                        continue
+                    seen.add(b.get("id"))  # resumed sessions repeat earlier calls
+                    tool, args = str(b.get("name")), b.get("input") if isinstance(b.get("input"), dict) else {}
+                    used = args.get("skill") if tool == "Skill" else args.get("subagent_type") if tool in ("Agent", "Task") else tool if tool.startswith("mcp__plugin_") else None
+                    if used:
+                        add(str(used).lstrip("/"), when)
+        since = min(since, first) if since and first else since or first
+    config = read_json(os.path.join(home, ".claude.json"))
+    totals = config.get("skillUsage") if isinstance(config, dict) else None
+    for name, u in (totals if isinstance(totals, dict) else {}).items():
+        if isinstance(u, dict) and isinstance(u.get("usageCount"), (int, float)):
+            n, last = uses.get(name, (0, 0))
+            uses[name] = (max(n, int(u["usageCount"])), max(last, int(u.get("lastUsedAt") or 0)))
+    if not since and not uses:
+        return None
+
+    def total(match):
+        hit = [v for k, v in uses.items() if match(k)]
+        return [sum(n for n, _ in hit), max((d for _, d in hit), default=0)]
+
+    out = {"since": since, "skills": {}, "plugins": {}}
+    for s in skills:
+        if "added" in s:
+            out["skills"][s["id"]] = total(lambda k: k in (s["id"], s["name"]))
+    for p in plugins:
+        own = {s["name"] for s in skills if s["plugin"] == p["name"]} | set(p["commands"]) | set(p["agents"])
+        out["plugins"][p["name"]] = total(lambda k: k in own or k.startswith((p["name"] + ":", "mcp__plugin_" + p["name"] + "_")))
+    return out
+
+
 def collect_plugins(roots):
     """What each installed plugin adds besides skills: commands, agents, hook events and MCP servers.
     Names only: MCP and hook settings can hold keys and tokens, so their values are never copied."""
-    out = {}
+    out, records = {}, plugin_records(roots)
     for root in (d for r in roots for d in installed_dirs(r)):
         for kind in MANIFESTS:
             for path in sorted(glob.glob(os.path.join(root, "**", kind, "plugin.json"), recursive=True)):
@@ -137,7 +222,8 @@ def collect_plugins(roots):
 
                 out[name] = {"name": name, "version": str(meta.get("version") or "")[:20], "description": str(meta.get("description") or "")[:300],
                              "commands": files("commands"), "agents": files("agents"),
-                             "hooks": part("hooks", os.path.join("hooks", "hooks.json"), "hooks"), "mcp": part("mcpServers", ".mcp.json", "mcpServers")}
+                             "hooks": part("hooks", os.path.join("hooks", "hooks.json"), "hooks"), "mcp": part("mcpServers", ".mcp.json", "mcpServers"),
+                             **records.get(name, {})}
     return [out[n] for n in sorted(out)]
 
 
@@ -191,6 +277,21 @@ def job_of(s):
     return best
 
 
+def upkeep(path, meta):
+    """What the website's clean-up list needs to know about one skill file."""
+    full = os.path.abspath(path).replace(os.sep, "/")
+    out = {"tokens": os.path.getsize(path) // 4}  # rough: 4 bytes per token
+    if meta.get("disable-model-invocation", "").lower() == "true":
+        out["listed"] = False  # its description is not sent to the model
+    if "/.claude/" in full:  # only Claude Code keeps a usage record we can read
+        out["added"] = int(os.path.getmtime(path) * 1000)
+        home = os.path.expanduser("~/.claude/skills").replace(os.sep, "/")
+        folder = os.path.basename(os.path.dirname(full))
+        if full == f"{home}/{folder}/SKILL.md" and SAFE_NAME.fullmatch(folder):
+            out["folder"] = folder
+    return out
+
+
 def collect(roots):
     seen, skills = set(), []
     for root in (d for r in roots for d in installed_dirs(r)):
@@ -205,7 +306,7 @@ def collect(roots):
             seen.add(key)
             what, when = split_desc(meta["description"])
             skills.append({"id": f"{plug}:{meta['name']}", "name": meta["name"], "plugin": plug,
-                           "description": meta["description"], "what": what, "when": when})
+                           "description": meta["description"], "what": what, "when": when, **upkeep(path, meta)})
     for s in skills:
         s["job"] = job_of(s)
         s["_w"] = words(s["name"].replace("-", " ") + " " + s["description"])
@@ -321,14 +422,14 @@ def popup_demo(skills):
                    f'<span>&middot; {html.escape(s["what"][:90])}</span></div></div>' for s in picks[:3])
 
 
-def write_page(skills, out, plugins=()):
+def write_page(skills, out, plugins=(), usage=None):
     """Write the skills and plugins to `out` (creating its folder): JSON for the StackBook website, or the HTML page if `out` ends in .html."""
     out = os.path.expanduser(out)
     if os.path.dirname(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
     if not out.lower().endswith((".html", ".htm")):
         with open(out, "w", encoding="utf-8") as f:
-            json.dump({"version": 2, "skills": skills, "plugins": list(plugins)}, f, ensure_ascii=False)
+            json.dump({"version": 2, "skills": skills, "plugins": list(plugins), **({"usage": usage} if usage else {})}, f, ensure_ascii=False)
         return
     data = json.dumps(skills).replace("</", "<\\/")
     with open(out, "w", encoding="utf-8") as f:
@@ -382,7 +483,8 @@ if __name__ == "__main__":
         raise SystemExit("No SKILL.md files found. Pass the folder that holds your skills, e.g. python3 stackbook.py ~/my-skills")
     assert all(s["id"] and s["what"] for s in skills), "every skill needs an id and a summary"
     plugins = collect_plugins(roots)
-    write_page(skills, a.out, plugins)
+    usage = read_usage(skills, plugins)
+    write_page(skills, a.out, plugins, usage)
     jobs = {}
     for s in skills:
         jobs[s["job"]] = jobs.get(s["job"], 0) + 1
@@ -391,6 +493,8 @@ if __name__ == "__main__":
     has = lambda k: sum(1 for p in plugins if p[k])
     print(f"{len(plugins)} plugins ({has('commands')} with commands, {has('hooks')} with hooks, {has('mcp')} with MCP), {single} single skills.")
     print(f"{len(skills)} skills in total, {sum(1 for s in skills if s['overlaps'])} with look-alikes. Biggest jobs: {top} -> {a.out}")
+    if usage:
+        print(f"{sum(1 for n, _ in usage['skills'].values() if not n)} of {len(usage['skills'])} skills have no recorded use in Claude Code.")
     if not a.no_open:
         out = os.path.abspath(os.path.expanduser(a.out))
         if out.lower().endswith((".html", ".htm")):
