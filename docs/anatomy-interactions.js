@@ -11961,8 +11961,12 @@ function tapCue(stage,s){
  if(s.touched)return;
  const el=[...stage.querySelectorAll('[data-act]:not(:disabled):not([aria-pressed=true]):not(.lit)')][0];
  if(!el)return;
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,glow='drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #7ce9fe)';
- const cue=el.animate(calm?[{filter:glow},{filter:glow}]:[{filter:'none'},{filter:glow,offset:.5},{filter:'none'}],{duration:1500,delay:calm?0:600,iterations:calm?Infinity:4,easing:'ease-in-out'});
+ // A glow follows whatever is painted, so on a see-through button it blurs the words. Those get a ring instead.
+ const css=getComputedStyle(el),alpha=Number(css.backgroundColor.match(/, ([\d.]+)\)$/)?.[1]??1);
+ const drawn=el instanceof SVGElement||css.backgroundImage!=='none'||alpha>.5||(!el.innerText.trim()||el.querySelector(':scope > svg text'));
+ const on=!drawn?{boxShadow:'0 0 0 2px #dff9ff,0 0 14px 3px #7ce9fe'}:{filter:el.querySelector('text')?'drop-shadow(0 0 7px #7ce9fe)':'drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #7ce9fe)'};
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const cue=el.animate(calm?[on,on]:[{...on,offset:.5}],{duration:1500,delay:calm?0:600,iterations:calm?Infinity:4,easing:'ease-in-out'});
  stage.addEventListener('pointerdown',()=>{s.touched=true;cue.cancel()},{once:true});
 }
 window.interactiveAnatomy=(root,d,t,esc,listing)=>{
