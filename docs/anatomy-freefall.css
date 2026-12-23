@@ -23,10 +23,11 @@
 .ff-stage[data-fx~=ink] .ff-ink path{stroke-dashoffset:0;opacity:1}
 .ff-stage[data-fx~=ink] .ff-note{opacity:1}
 .ff-ring{opacity:0}
+.ff-stage[data-fx~=dive] .ff-cursor{opacity:0}
 .ff-ghost{opacity:calc(.34 - var(--g)*.08)}
-.ff-stage[data-chute] .ff-ghost{opacity:0}
-.ff-chute{opacity:0;transform:scale(.2)}
-.ff-stage[data-chute] .ff-chute{opacity:1;transform:none}
+.ff-stage[data-rest] .ff-ghost{opacity:0}
+.ff-halo{opacity:0}
+.ff-stage[data-rest] .ff-halo{opacity:1}
 .ff-confirm{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(300px,82%);padding:18px;border-radius:16px;background:#fff;color:#1b2740;box-shadow:0 14px 44px #0007}
 .ff-confirm[hidden]{display:none}
 .ff-confirm strong{font-size:17px}
@@ -56,17 +57,15 @@
  .ff-stage[data-fx~=ink] .ff-note{transition-delay:2.3s}
  .ff-cursor{transition:transform .42s cubic-bezier(.3,.1,.2,1)}
  .ff-ghost{transition:transform calc(.42s + var(--g)*.09s) cubic-bezier(.3,.1,.2,1)}
- .ff-chute{transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.6,1)}
+ .ff-halo{transition:opacity .3s}
+ .ff-pulse{transform-box:fill-box;transform-origin:center;animation:ff-pulse 1.8s ease-out infinite}
+ @keyframes ff-pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
  .ff-stage[data-fx~=dive] .ff-clouds{animation:ff-dive 2s cubic-bezier(.15,.6,.3,1) both}
  .ff-stage[data-fx~=dive] .ff-title{animation:ff-title .8s .35s cubic-bezier(.2,1.3,.4,1) backwards}
- .ff-stage[data-fx~=dive] .ff-cursor:not(.ff-ghost){animation:ff-fall 1.7s cubic-bezier(.2,.7,.3,1) backwards}
  @keyframes ff-dive{from{transform:translateY(420px)}to{transform:none}}
- @keyframes ff-fall{from{transform:translate(200px,-60px) rotate(-14deg)}}
- @keyframes ff-title{from{opacity:0;transform:translateY(-70px)}}
+ @keyframes ff-title{from{opacity:0;transform:translateY(-130px)}}
  .ff-stage[data-talk] .ff-bars rect{transform-box:fill-box;transform-origin:center;animation:ff-talk .5s ease-in-out calc(var(--i)*-.13s) infinite alternate}
- .ff-stage[data-chute] .ff-chute{animation:ff-sway 2.4s ease-in-out infinite alternate}
- .ff-stage[data-paused] :is(.ff-bars rect,.ff-chute,.ff-clouds,.ff-title,.ff-cursor){animation-play-state:paused}
+ .ff-stage[data-paused] :is(.ff-bars rect,.ff-pulse,.ff-clouds,.ff-title,.ff-cursor){animation-play-state:paused}
  @keyframes ff-talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
- @keyframes ff-sway{from{rotate:-5deg}to{rotate:5deg}}
 }
 @media(max-width:560px){.ff-confirm{padding:12px;width:min(260px,82%)}.ff-confirm strong{font-size:15px}.ff-confirm div{margin-top:8px}.ff-confirm button{font-size:14px;padding:0 8px;white-space:nowrap}}

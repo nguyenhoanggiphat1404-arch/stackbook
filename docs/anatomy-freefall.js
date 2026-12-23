@@ -1,10 +1,10 @@
 // Freefall is an app without a SKILL.md, so its scene is written by hand from its README.
-// Everything here is a drawing: no microphone, no screen capture, no real commands.
+// The logo and pointer are the project's own files (MIT licence). Everything else here is a drawing: no microphone, no screen capture, no real commands.
 (()=>{
 const SOURCE='https://github.com/walidboulanouar/freefall#how-it-works';
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const INK='#1b2740',SUN='#ff9a5c';
-const cloud=(x,y,s,o)=>'<path transform="translate('+x+' '+y+') scale('+s+')" opacity="'+o+'" d="M0 20a14 14 0 0 1 14-14 18 18 0 0 1 33-3A13 13 0 0 1 68 20Z"/>';
+const haze=(x,y,rx,ry,o)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="url(#ff-haze)" opacity="'+o+'"/>';
 const text=(x,y,s,size=16,more='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" '+more+'>'+s+'</text>';
 const win=(i,title,body)=>'<g class="ff-win ff-w'+i+'"><rect x="70" y="50" width="420" height="246" rx="14" fill="#081226" opacity=".28"/>'+
  '<rect x="70" y="42" width="420" height="246" rx="14" fill="#fbfaf5"/><path d="M70 72V56a14 14 0 0 1 14-14h392a14 14 0 0 1 14 14v16Z" fill="#e6e8ee"/>'+
@@ -28,12 +28,12 @@ function markup(v,esc){
   '<g class="ff-ink" fill="none" stroke="'+SUN+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M462 238c-30-18-104-15-109 17-4 30 104 38 121 7 7-15-8-29-30-31"/><path pathLength="1" d="M236 206c36 34 66 43 102 47m-20-17 21 17-23 13"/></g>'+
   '<g class="ff-note"><rect x="112" y="166" width="190" height="38" rx="12" fill="'+SUN+'"/>'+text(207,191,v('Bấm vào đây nhé','Click right here'),17,'text-anchor="middle" font-weight="650" fill="#1c1206"')+'</g>');
  const bars=[9,17,25,14,21,11].map((h,i)=>'<rect x="'+i*6+'" y="'+-h/2+'" width="3.5" height="'+h+'" rx="1.75" style="--i:'+i+'"/>').join('');
- const arrow='<path d="M0 0 23 11.5 13 15 9 25Z" fill="'+SUN+'" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>';
- const screen='<svg viewBox="0 0 560 360" aria-hidden="true"><defs><linearGradient id="ff-sky" x2="0" y2="1"><stop stop-color="#1d3f86"/><stop offset=".55" stop-color="#6f94d6"/><stop offset="1" stop-color="#ffc79c"/></linearGradient><clipPath id="ff-clip"><path d="M70 72H490V274a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14Z"/></clipPath></defs>'+
-  '<rect width="560" height="360" fill="url(#ff-sky)"/><g class="ff-cam"><g class="ff-clouds" fill="#fff">'+cloud(8,78,1,.5)+cloud(478,40,1.15,.42)+cloud(420,300,1.7,.5)+cloud(-20,268,1.6,.55)+cloud(120,470,2.2,.5)+cloud(330,560,1.7,.6)+cloud(30,690,1.5,.5)+cloud(400,760,2.1,.5)+'</g>'+
-  article+contacts+mail+'<text class="ff-title" x="280" y="258" font-size="62" font-weight="800" letter-spacing="-2.5" text-anchor="middle" fill="#fff">Freefall</text>'+
-  [3,2,1].map(i=>'<g class="ff-cursor ff-ghost" style="--g:'+i+'">'+arrow+'</g>').join('')+
-  '<g class="ff-cursor"><g class="ff-chute"><path d="M-34-46a34 30 0 0 1 68 0Q23-54 11.5-46 0-54-11.5-46-23-54-34-46Z" fill="'+SUN+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M-34-46 4 2 34-46M-11.5-46 4 2l7.5-48" fill="none" stroke="#fff" stroke-width="1.5"/></g><circle class="ff-ring" r="16" fill="none" stroke="'+SUN+'" stroke-width="4"/>'+arrow+'</g></g>'+
+ const mark='<image href="anatomy-freefall-mark.png" width="34" height="34"/>';
+ const screen='<svg viewBox="0 0 560 360" aria-hidden="true"><defs><linearGradient id="ff-sky" x2="0" y2="1"><stop stop-color="#7ea3e6"/><stop offset=".34" stop-color="#b4c9ec"/><stop offset=".58" stop-color="#efe8ea"/><stop offset=".78" stop-color="#f6c9ae"/><stop offset="1" stop-color="#f59a77"/></linearGradient><radialGradient id="ff-haze"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="ff-glow"><stop offset=".3" stop-color="#ff7a4a" stop-opacity=".42"/><stop offset="1" stop-color="#ff7a4a" stop-opacity="0"/></radialGradient><clipPath id="ff-clip"><path d="M70 72H490V274a14 14 0 0 1-14 14H84a14 14 0 0 1-14-14Z"/></clipPath></defs>'+
+  '<rect width="560" height="360" fill="url(#ff-sky)"/><g class="ff-cam"><g class="ff-clouds">'+haze(80,190,210,42,.8)+haze(470,175,200,46,.85)+haze(280,238,260,34,.7)+haze(110,430,230,60,.9)+haze(450,520,240,70,.9)+haze(200,640,260,60,.8)+haze(430,740,220,60,.8)+'</g>'+
+  article+contacts+mail+'<image class="ff-title" href="anatomy-freefall-logo.png" x="130" y="126" width="300" height="62"/>'+
+  [3,2,1].map(i=>'<g class="ff-cursor ff-ghost" style="--g:'+i+'">'+mark+'</g>').join('')+
+  '<g class="ff-cursor"><g class="ff-halo"><circle cx="17" cy="17" r="30" fill="url(#ff-glow)"/><circle class="ff-pulse" cx="17" cy="17" r="25" fill="none" stroke="#ff7a4a" stroke-width="1.5"/></g><circle class="ff-ring" r="16" fill="none" stroke="'+SUN+'" stroke-width="4"/>'+mark+'</g></g>'+
   '<rect width="560" height="26" fill="#0d1c3d"/><circle cx="18" cy="13" r="4.5" fill="'+SUN+'"/>'+text(30,18,v('Màn hình → model bạn chọn','Screen → the model you pick'),13,'fill="#fff"')+
   '<g class="ff-pill"><rect x="50" y="306" width="460" height="42" rx="21" fill="#0d1c3d"/><g class="ff-bars" transform="translate(70 327)" fill="#ffb36b">'+bars+'</g><text class="ff-say" x="116" y="332.5" font-size="16" font-weight="550" fill="#fff"></text></g></svg>';
  return '<section class="ff-stage"><h2>'+v('Bạn còn đang nói, Freefall đã bấm','Still talking? Freefall is already clicking')+'</h2>'+
@@ -133,8 +133,8 @@ window.freefallAnatomy=function(root,v,esc){
   if('query' in s){const q=$('.ff-query');q.textContent=s.query||v('Tìm tên','Search');q.classList.toggle('on',!!s.query)}
   if('body' in s)$('.ff-body').textContent=s.body;
   if('talk' in s)stage.toggleAttribute('data-talk',s.talk);
-  if('chute' in s)stage.toggleAttribute('data-chute',s.chute);
-  else if(s.at||s.press)stage.removeAttribute('data-chute');
+  if('rest' in s)stage.toggleAttribute('data-rest',s.rest);
+  else if(s.at||s.press)stage.removeAttribute('data-rest');
   if('zoom' in s){const z=s.zoom,cam=$('.ff-cam');cam.style.transform=z?'translate('+(280-z[1]*z[0])*.6+'px,'+(170-z[2]*z[0])*.6+'px) scale('+(1+(z[0]-1)*.6)+')':''}
   if(s.cap)cap.textContent=s.cap;
   if(s.at)stage.querySelectorAll('.ff-cursor').forEach(g=>{g.style.transform='translate('+s.at[0]+'px,'+s.at[1]+'px)'});
@@ -155,7 +155,7 @@ window.freefallAnatomy=function(root,v,esc){
   if(!still()||moved)drawLive(canvas,clock,log);
   if(mode==='run'&&!queue.length){
    if(tour&&ask<list.length-1)begin(ask+1);
-   else{setMode('end');show({chute:true})}
+   else{setMode('end');show({rest:true})}
   }
  }
  const later=(steps,from)=>steps.map(s=>({...s,t:s.t+from}));
@@ -163,10 +163,10 @@ window.freefallAnatomy=function(root,v,esc){
   ask=i;
   const take=list[i],words=take.say.split(' '),pace=.24,wake=clock+(intro?2.5:.7),end=wake+words.length*pace+.1;
   stage.querySelectorAll('[data-ask]').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-  const reset={say:'',query:'',body:'',talk:false,chute:true,zoom:null,cap:v('Bạn nói, Freefall vừa nghe vừa nhìn màn hình.','You talk. Freefall listens and watches the screen.')};
+  const reset={say:'',query:'',body:'',talk:false,rest:true,zoom:null,cap:v('Bạn nói, Freefall vừa nghe vừa nhìn màn hình.','You talk. Freefall listens and watches the screen.')};
   log.talk.push([wake,end]);
   queue=[
-   ...(intro?[{t:clock,...reset,win:'',fx:'dive',at:[270,120]},{t:clock+2,win:take.win,fx:'',at:take.start}]:[{t:clock,...reset,win:take.win,fx:'',at:take.start}]),
+   ...(intro?[{t:clock,...reset,win:'',fx:'dive',at:[138,136]},{t:clock+2,win:take.win,fx:'',at:take.start}]:[{t:clock,...reset,win:take.win,fx:'',at:take.start}]),
    ...words.map((_,n)=>({t:wake+n*pace,say:words.slice(0,n+1).join(' '),...(n?{}:{talk:true})})),
    {t:end,talk:false},...later(take.steps,wake)].sort((a,b)=>a.t-b.t);
   setMode('run');
@@ -198,11 +198,11 @@ window.freefallAnatomy=function(root,v,esc){
   log.talk.forEach(p=>{p[1]=Math.min(p[1],clock)});
   log.cmds.forEach(c=>{c[1]=Math.min(c[1],clock-c[0])});
   setMode('end');
-  show({talk:false,chute:true,zoom:null,cap:v('Bấm Esc hai lần là mọi việc dừng ngay.','Press Esc twice and everything stops at once.')});
+  show({talk:false,rest:true,zoom:null,cap:v('Bấm Esc hai lần là mọi việc dừng ngay.','Press Esc twice and everything stops at once.')});
   if(hadFocus)play.focus({preventScroll:true});
  }
  if(still()){
-  show({win:0,fx:'',query:'',at:list[0].start,chute:true,cap:v('Bấm Chạy thử để xem Freefall làm gì.','Press Play to see what Freefall does.')});
+  show({win:0,fx:'',query:'',at:list[0].start,rest:true,cap:v('Bấm Chạy thử để xem Freefall làm gì.','Press Play to see what Freefall does.')});
   setMode('idle');requestAnimationFrame(()=>drawLive(canvas,0,log));
  }else restart(0,true);
 };

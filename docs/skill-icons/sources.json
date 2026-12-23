@@ -629,6 +629,11 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/vincentwei1021/video-shotcraft/main/assets/brand/logo-mark.svg"
   },
+  "walidboulanouar/freefall": {
+    "file": "art-walidboulanouar__freefall.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/walidboulanouar/freefall/main/assets/freefall-logo-light.png"
+  },
   "wordpress/agent-skills": {
     "file": "av-wordpress.png",
     "kind": "organization",
