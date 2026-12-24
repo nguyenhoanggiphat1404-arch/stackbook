@@ -2351,12 +2351,13 @@ const sceneForDocument=(d,listing)=>{
  const local=listing?.localScene;
  const source=listing?.remote?.id||(Array.isArray(local)?local[0]:local?.split("#")[0]);
  if(d.name==="template-skill"&&d.body!=="# Insert instructions below")return;
+ const picture=window.officialPicture?.(listing?.remote);if(picture)return picture; // made for exactly this skill
  const variants=source==="community:gh:elayadesign/skills"?["@elaya","@market","@alternate"]:["@market","@alternate"];
  for(const suffix of variants){
   const alt=scenes.get(d.name+suffix);
   if(alt&&d.lines.some(line=>alt.anchor.test(line)))return alt;
  }
- return window.officialPicture?.(listing?.remote)||scenes.get(d.name);
+ return scenes.get(d.name);
 };
 {
 // Shared drawing tools. Every interaction below operates on fictional data in this page.
@@ -6334,9 +6335,9 @@ draw('rust-pro',/Ownership rules, borrowing/i,'Mượn sách khác gì tặng s�
  b(m%2?267:123,68,90,118,'Chuyển sách¦Pass book',M(R(3,6,84,106,paper)+R(3,6,13,106,sun)+P('M29 39h43m-43 16h32',ink,4),'slide')),
  ['An sở hữu quyển sách.¦An owns the book.','Mai chỉ mượn để đọc. An vẫn là chủ.¦Mai borrows it to read. An still owns it.','Mai trả sách. An có thể tặng sách ngay bây giờ.¦The loan ends. An can now give the book away.','Mai là chủ mới. An không còn quyền dùng bản đã tặng.¦Mai now owns the book. An cannot use the moved copy.'],4]);
 draw('footballbin-predictions',/Filter by team/i,'Đội bạn chọn được dự đoán ra sao?¦What is the forecast for your team?','Chạm áo đấu để lọc trận minh họa theo đội.¦Tap a shirt to filter sample fixtures by team.',(m,t,b,n,choose)=>[
- R(18,12,444,216,'#185442')+P('M240 13V227',sea,2)+C(240,120,60,sea)+C(240,120,57,'#185442')+M(T(240,130,m?'1 – 1':'2 – 1',paper,29),'stamp')+t(240,205,m?'Vàng gặp Đỏ¦Yellow vs Red':'Xanh gặp Trắng¦Blue vs White',paper),
+ R(18,12,444,216,'#185442')+P('M240 13V60M240 180V186',sea,2)+C(240,120,60,sea)+C(240,120,57,'#185442')+M(T(240,130,m?'1 – 1':'2 – 1',paper,29),'stamp')+t(240,212,m?'Vàng gặp Đỏ¦Yellow vs Red':'Xanh gặp Vàng¦Blue vs Yellow',paper),
  n(2,i=>b(45+287*i,58,103,112,i?'Đội vàng¦Yellow team':'Đội xanh¦Blue team',P('M14 48L31 25H69L87 48',[sky,sun][i],22)+R(25,18,52,79,[sky,sun][i])+T(51,66,i+1,ink,24)+(i===m?P('M19 107h65',paper,4):''),i)),
- ['Ví dụ dự đoán đội Xanh thắng 2–1. Đây chưa phải kết quả thi đấu.¦Sample forecast for Blue is a 2–1 win, not a final score.','Đổi sang đội Vàng để xem dự đoán hòa 1–1 ở trận khác.¦Choosing Yellow shows a sample 1–1 draw in another fixture.'],choose]);
+ ['Ví dụ: dự đoán Xanh thắng Vàng 2–1. Đây chưa phải kết quả thật.¦Sample: Blue is forecast to beat Yellow 2–1. Not a real result.','Chọn đội Vàng: trận sau gặp Đỏ, dự đoán hòa 1–1.¦Pick Yellow: they play Red next, forecast 1–1.'],choose]);
 draw('code-simplifier',/Preserve Functionality/i,'Bớt đường vòng, giữ nguyên kết quả¦Simplify the route, keep the result','Chạm đường gấp khúc để duỗi thẳng.¦Tap the winding route to straighten it.',(m,t,b,n)=>[
  C(53,120,36,sky)+C(426,120,38,sea)+T(53,127,5,ink,22)+T(426,127,10,ink,22),
  b(86,15,305,210,'Rút gọn¦Simplify',M(P(m?'M0 105H305':'M0 105H46V30H137V178H236V105H305',sun,7),'dash')+(m?T(152,81,'+ 5',paper,22):T(91,64,'+ 5',paper,20)+T(185,152,'+ 0',paper,20))),
@@ -6915,7 +6916,7 @@ draw('inference-serving-sglang',/automatic prefix caching/i,'Hai câu hỏi có 
  b(13,25,161,189,'Dùng lại phần đầu¦Reuse prefix',n(m?1:2,i=>M(R(0,m?60:118*i,161,71,sun)+t(80,m?101:41+118*i,'Cùng bài báo¦Same article'),'slide',80*i))),
  ['Hai yêu cầu bắt đầu bằng cùng một bài báo.¦Two requests start with the same article.','Tái sử dụng phần đầu đã xử lý rồi tiếp tục từng yêu cầu riêng.¦Reuse the processed prefix and continue each request separately.'],2]);
 draw('Plugin Settings',/File location:.*local.md/i,'Đổi cài đặt riêng cho một dự án¦Change a setting for one project','Chạm công tắc trong dự án A.¦Tap the switch in project A.',(m,t,b,n)=>[
- n(2,i=>R(20+i*232,20,206,200,paper)+t(123+232*i,62,i?'Dự án B¦Project B':'Dự án A',ink,21)+t(123+232*i,185,'Tệp cục bộ¦Local file'))+R(295,91,120,58,sky,29)+C(324,120,23,ink),
+ n(2,i=>R(20+i*232,20,206,200,paper)+t(123+232*i,62,i?'Dự án B¦Project B':'Dự án A¦Project A',ink,21)+t(123+232*i,185,'Tệp cục bộ¦Local file'))+R(295,91,120,58,sky,29)+C(324,120,23,ink),
  b(63,91,120,58,'Đổi tùy chọn¦Toggle setting',R(0,0,120,58,m?sea:sky,29)+M(C(m?91:29,29,23,ink),'slide')),
  ['Mỗi dự án có tệp tùy chọn riêng trên máy.¦Each project stores its own settings locally.','Bật tùy chọn ở A, dự án B không thay đổi.¦Enabling the setting in A leaves B unchanged.'],2]);
 draw('multimodal-segment-anything',/point\/box prompts/i,'Chạm vật nào, chọn vùng đó¦Pick an object by pointing at it','Chạm quả táo hoặc chiếc cốc để đổi vùng chọn.¦Tap the apple or the cup to change the mask.',(m,t,b,n,choose)=>[
@@ -11941,7 +11942,7 @@ draw('cloud-logging-query-generation',/Output format and placeholders/i,'Từ c�
 // On a phone, zoom past the empty sides of a drawing so its text stays readable.
 function fitDrawing(stage,s){
  const box=stage.querySelector('.draw37');
- if(!box||innerWidth>600)return;
+ if(!box||innerWidth>600||box.style.aspectRatio)return; // a tall drawing already fills the phone
  box.classList.add('ai-measure'); // entrance animations would give wrong edges
  const area=box.getBoundingClientRect();
  let [left,right]=s.span||[1,0];
@@ -11979,7 +11980,7 @@ window.interactiveAnatomy=(root,d,t,esc,listing)=>{
   const [title,desc,html,rx,act,mount]=spec.render({s,t});
   const line=d.lines.findIndex(l=>rx.test(l));
   if(line<0)return false;
-  root.innerHTML='<section class="ai-scene"><small>'+t('MINH HỌA TƯƠNG TÁC','INTERACTIVE EXAMPLE')+'</small><h2>'+title+'</h2><p>'+desc+'</p><div class="ai-stage">'+html+'</div><details><summary>SKILL.md · '+t('Dòng ','Line ')+(line+1)+'</summary><pre>'+esc(d.lines[line])+'</pre></details></section>';
+  root.innerHTML='<section class="ai-scene"><small>'+t('MINH HỌA TƯƠNG TÁC','INTERACTIVE EXAMPLE')+'</small><h2>'+title+'</h2><p>'+desc+'</p><div class="ai-stage">'+html+'</div>'+(d.whole?'':'<details><summary>SKILL.md · '+t('Dòng ','Line ')+(line+1)+'</summary><pre>'+esc(d.lines[line])+'</pre></details>')+'</section>';
   const stage=root.querySelector('.ai-stage');
   fitDrawing(stage,s);
   tapCue(stage,s);

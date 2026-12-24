@@ -815,6 +815,8 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
   root.classList.remove('sr-expanded');root.replaceChildren();
 
   if(!listing?.skill||listing.pending||!data)return;
+  // A whole collection has no single SKILL.md, but it can still have its own picture.
+  if(window.officialPicture?.(remote)&&window.interactiveAnatomy?.(root,{name:remote.name,lines:['description:'],whole:true},v,esc,listing))return;
   const labels=[['file',v('Chức năng','Purpose'),data.layers[0][2]],['input',v('Khi sử dụng','When to use'),data.layers[1][2]],['files','SKILL.md',v('Mở tệp gốc để xem cách xử lý và đầu ra.','Open the source file to inspect its actions and outputs.')]];
   root.innerHTML='<div class="sr-intro"><div><small>'+v('Tóm tắt từ danh mục','Catalog summary')+'</small><h2>'+esc(data.name)+'</h2></div></div><div class="sr-nodes sr-free" style="--cols:3">'+labels.map(([icon,label,note])=>'<div class="sr-node"><svg aria-hidden="true" viewBox="0 0 120 72">'+glyphs[icon]+'</svg><strong>'+label+'</strong><span class="sr-note">'+esc(short(clean(note),190))+'</span></div>').join('')+'</div>';
   return;

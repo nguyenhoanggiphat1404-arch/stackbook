@@ -741,7 +741,7 @@ recipe-find-free-time|notes:An: bận 9–11h¦An: busy 9–11;Bình: bận 14�
 recipe-find-large-files|chat:Drive sắp đầy rồi¦Drive is almost full|rank:quay_quan.mp4¦shop_tour.mp4,95,4.1 GB;anh_goc.zip¦raw_photos.zip,50,2.2 GB;ban_cu.psd¦old_ad.psd,18,0.8 GB
 recipe-forward-labeled-emails|mail:Nhãn: Hóa đơn¦Label: Invoices;12 email|flow:Tìm 12 email có nhãn Hóa đơn¦Find 12 labelled Invoices;Chuyển hết cho kế toán¦Forward all to accounting
 recipe-generate-report-from-sheet|table:Tuần¦Week,Đơn¦Orders;1,310;2,342|doc:Báo cáo tháng 5¦May report;Tổng 652 đơn, tăng 10%¦652 orders, up 10%;Tuần tốt nhất: tuần 2¦Best week: week 2
-recipe-label-and-archive-emails|mail:63 thư báo¦63 newsletters|bins:Hộp thư¦Inbox:8 thư quan trọng¦8 that matter;Đã cất¦Archived:63 thư báo, có nhãn¦63, labelled
+recipe-label-and-archive-emails|mail:63 thư báo¦63 newsletters|bins:Hộp thư¦Inbox:8 thư quan trọng¦8 that matter;Đã cất¦Archived:63 thư báo đã dán nhãn¦63 with a label
 recipe-log-deal-update|chat:Sao Mai đồng ý giá $210¦Sao Mai agreed to $210|table:Ngày¦Date,Khách¦Client,Tình hình¦Status;12/05,Sao Mai,Gửi giá¦Quoted;15/05,Sao Mai,+Đồng ý $210¦Agreed $210
 recipe-organize-drive-folder|notes:IMG_01.jpg;hop dong.pdf¦contract.pdf;menu v2.docx|bins:Ảnh¦Photos:IMG_01.jpg;Giấy tờ¦Papers:hop dong.pdf¦contract.pdf;Menu:menu v2.docx
 recipe-plan-weekly-schedule|chat:Xếp tuần này giúp mình¦Plan my week|table:Ngày¦Day,Sáng¦AM,Chiều¦PM;T2¦Mon,Họp¦Meeting,+Tập trung¦Focus;T3¦Tue,+Tập trung¦Focus,Khách¦Client;T4¦Wed,Họp¦Meeting,Trống¦Free
@@ -825,4 +825,391 @@ skill-inspector|file:Skill vừa tải¦New skill;run.sh|flag:-run.sh gửi mậ
 `);
 addOfficialPictures("designed-by-ai/skills",`
 design-mobile-apps|chat:Vẽ giúp mình app đặt sân cầu lông¦Design me a badminton court booking app|app:Đặt sân¦Book a court;Sân 1, 18:00¦Court 1, 18:00;Sân 2, 19:00¦Court 2, 19:00;+Đặt ngay¦Book now
+`);
+// Redrawn: the old pictures of these skills said too little, or too much at once.
+addOfficialPictures("",`
+development/code-reviewer|code:function tinhTien(¦function total(;  gia, sl, ma) {¦  price, qty, code) {;  return gia * sl¦  return price * qty;}|flag:-Có mã giảm giá mà quên trừ¦Takes a discount code, never uses it;!Số lượng âm vẫn tính tiền¦Negative amounts still add up;+Tên hàm dễ hiểu¦The names are clear;+Kết luận: sửa 2 chỗ rồi merge¦Verdict: fix 2 things, then merge
+development/senior-backend|chat:App trà sữa cần chỗ lưu đơn hàng¦The tea app needs somewhere to keep orders|table:Đường dẫn¦Route,Làm gì¦Does;POST /don¦POST /orders,Tạo đơn mới¦Create an order;GET /don/12¦GET /orders/12,Xem 1 đơn¦Read one order;PATCH /don/12¦PATCH /orders/12,Đổi trạng thái¦Change its status;Thiếu SĐT¦No phone,-Báo lỗi 422¦Error 422
+development/senior-fullstack|chat:Làm web đặt bàn cho quán ăn¦A booking site for a restaurant|flow:Màn hình chọn giờ¦A screen to pick a time;API kiểm tra bàn trống¦An API checks free tables;Postgres lưu chỗ đặt¦Postgres saves it;Đặt được bàn thật¦A real booking works
+business-marketing/seo-optimizer|web:Trang 1¦Page 1;Không có mô tả¦No description;Ảnh: IMG_204¦Photo: IMG_204|vs:Trước¦Before:Tên là “Trang 1”¦Called “Page 1”,Hạng 48 Google¦Google rank 48;Sau¦After:Bánh mì nóng giao 15 phút¦Hot bread in 15 minutes,Có giá và giờ mở¦Price and hours shown
+development/webapp-testing|web:localhost:3000;Thêm vào giỏ¦Add to cart;Giỏ hàng (0)¦Cart (0);Thanh toán¦Checkout|check:+Mở được trang¦The page opens;+Bấm Thêm vào giỏ¦Tapped Add to cart;-Giỏ hàng vẫn là 0¦The cart still says 0;+Đã chụp màn hình lỗi¦Screenshot of the bug
+security/webapp-testing|web:localhost:3000;Thêm vào giỏ¦Add to cart;Giỏ hàng (0)¦Cart (0);Thanh toán¦Checkout|check:+Mở được trang¦The page opens;+Bấm Thêm vào giỏ¦Tapped Add to cart;-Giỏ hàng vẫn là 0¦The cart still says 0;+Đã chụp màn hình lỗi¦Screenshot of the bug
+development/senior-prompt-engineer|chat:Tóm tắt đánh giá của khách¦Summarise my reviews|doc:Prompt mới¦New prompt;Vai trò: chăm sóc khách hàng¦Role: customer care agent;Việc: tóm tắt trong 3 ý¦Task: sum up in 3 points;Trả về: khen, chê, cần làm¦Return: praise, complaints, to do;Kèm 1 ví dụ mẫu¦With 1 worked example
+development/clean-code|code:// cộng a và b¦// add a and b;function x(a, b) {;  let c = a + b;  return c;}|code:function tongTien(a, b) {¦function total(a, b) {;  return a + b;};+ tên hàm nói rõ việc¦+ the name says what it does;- bớt biến c và ghi chú¦- no spare variable or note
+development/git-commit-helper|code:cart.js;- gia = 50000¦- price = 50000;+ gia = layGia(sp)¦+ price = getPrice()|say:feat(cart): lấy giá từ kho, không ghi cứng¦feat(cart): read prices from stock;Commit message, dán được ngay¦Commit message, ready to paste
+document-processing/pdf-processing-pro|file:Đơn đăng ký.pdf¦Signup form.pdf;Hóa đơn quét.pdf¦Scanned bill.pdf|table:Ô trong PDF¦Field,Đọc được¦Value;Họ tên¦Name,Trần An¦An Tran;Ngày¦Date,12/3/2026;Chữ ký¦Signed,+Có¦Yes;Tổng tiền¦Total,!320k (mờ)¦$32 (blurry)
+development/react-best-practices|code:await layKhach()¦await getUser();await layDon()¦await getOrders();await layAnh()¦await getPhotos()|vs:Trước¦Before:Chờ xong cái này mới tới cái kia¦Each waits for the last,3 giây¦3 seconds;Sau¦After:Tải cùng một lúc¦All load at once,1 giây¦1 second
+business-marketing/content-creator|doc:Giọng thương hiệu¦Brand voice;Gần gũi, câu ngắn¦Warm, short lines;Từ khóa: trà đào¦Keyword: peach tea|web:Cách pha trà đào mát lạnh tại nhà¦How to make iced peach tea at home;Nguyên liệu¦What you need;3 bước pha¦3 steps;Mẹo giữ lạnh¦Keep it cold
+creative-design/ux-researcher-designer|notes:Không biết app có bản đồ¦Never saw the map;Hay gọi hỏi đường¦Calls to ask the way;Lạc 2 lần¦Got lost twice|doc:Lan, 28 tuổi¦Lan, 28;Cần: tới quán thật nhanh¦Needs: get to the shop fast;Vướng: không thấy nút bản đồ¦Stuck: misses the map button;Cho thử: “Tìm đường tới quán”¦Test: “Find the way here”
+business-marketing/copywriting|web:Giải pháp toàn diện cho bạn¦A complete solution;Tìm hiểu thêm¦Learn more|web:Đặt trước 9 giờ, có bánh ngay buổi sáng¦Order by 9, cake the same morning;Xem bánh hôm nay¦See today's cakes;Từ 25k¦From $2;Giao trong 2 giờ¦2-hour delivery
+web-development/web-performance-optimization|web:Shop hoa¦Flower shop;Ảnh 8 MB¦8 MB of photos;Mở mất 6 giây¦Opens in 6 s|bars:Lúc đầu¦Start,95,6.0s;Nén ảnh¦Images,48,2.9s;Bớt script¦Scripts,30,1.8s;Lưu cache¦Cache,18,1.1s
+development/senior-devops|chat:Sửa code xong phải tự chép lên máy chủ¦We copy code to the server by hand|flow:Đẩy code lên GitHub¦Push to GitHub;Tự chạy kiểm thử¦Tests run by themselves;Tự đóng gói¦The build packs itself;Tự lên máy chủ¦It goes live by itself
+enterprise-communication/excel-analysis|table:Món¦Item,Thứ¦Day,SL¦Qty;Trà¦Tea,2,3;Cà phê¦Coffee,2,5;Trà¦Tea,3,4;Cà phê¦Coffee,3,9|bars:Trà¦Tea,48,7 ly¦7;Cà phê¦Coffee,95,14 ly¦14
+business-marketing/programmatic-seo|table:Nơi¦City,Quán¦Shops;Huế¦Hue,42;Đà Lạt¦Da Lat,67;Cần Thơ¦Can Tho,18|slides:/hue:42 quán ngon ở Huế¦42 good shops in Hue;/da-lat:67 quán ngon ở Đà Lạt¦67 good shops in Da Lat;/can-tho:18 quán ngon ở Cần Thơ¦18 good shops in Can Tho;Mẫu chung¦One template:Thêm dữ liệu là có thêm trang¦New data adds a page
+development/accessibility|web:Đăng ký¦Sign up;Chữ xám nhạt¦Pale grey text;Ô không nhãn¦Unlabelled field|flag:-Chữ quá nhạt: 2.1, cần 4.5¦Text too pale: 2.1, needs 4.5;-Ô Email không có nhãn¦The email field has no label;+Sửa: chữ đậm hơn¦Fix: darker text;+Sửa: thêm nhãn “Email”¦Fix: add an “Email” label
+development/firebase-basics|chat:App ghi chú cần đăng nhập và lưu dữ liệu¦My notes app needs login and storage|hub:Firebase;Đăng nhập¦Login;Firestore;Lưu ảnh¦Photos;Hosting
+database/cloud-sql-basics|chat:Cần một database Postgres cho cửa hàng¦A Postgres database for the shop|doc:shop-db;PostgreSQL trên Cloud SQL¦PostgreSQL on Cloud SQL;Sao lưu mỗi đêm¦Backed up every night;Chỉ app của bạn vào được¦Only your app can connect;Trạng thái: đang chạy¦Status: running
+development/google-cloud-networking-observability|chat:Web gọi database rất chậm, tại đoạn nào?¦The site is slow to reach the database. Where?|bars:Web,12,8 ms;Tường lửa¦Firewall,18,11 ms;Database,95,640 ms
+development/google-cloud-waf-cost-optimization|table:Dịch vụ¦Service,Tháng¦Month;Máy chủ¦Servers,$420;Ổ đĩa¦Disks,$180;Mạng¦Network,$60|flag:!Máy chủ rảnh 80% thời gian¦Servers sit idle 80% of the time;!6 ổ đĩa không ai dùng¦6 disks nobody uses;+Bớt được khoảng $250 mỗi tháng¦Could save about $250 a month
+development/google-cloud-waf-reliability|chat:Một vùng máy chủ sập thì web mình sao?¦What if one region goes down?|vs:Bây giờ¦Now:Chạy ở 1 vùng¦Runs in 1 region,Sập là mất web¦Down means offline;Nên có¦Better:Chạy ở 2 vùng¦Runs in 2 regions,Tự chuyển vùng¦Switches by itself
+`);
+addOfficialPictures("vercel-labs/agent-browser",`
+agent-browser|chat:Vào web rạp phim đặt vé 19:30 giúp mình¦Book the 7:30 pm film on this site|flow:Mở trang rạp phim¦Open the cinema site;Chọn suất 19:30¦Pick 7:30 pm;Điền tên, chọn ghế¦Fill in name and seat;Chụp màn hình cho bạn xem¦Send you a screenshot
+`);
+addOfficialPictures("vercel-labs/agent-skills",`
+vercel-react-best-practices|chat:Trang sản phẩm mở mất 5 giây¦The product page takes 5 seconds|bars:Lúc đầu¦Start,95,5.0s;Tải song song¦Parallel,55,2.9s;Bớt JS¦Less JS,30,1.6s
+`);
+addOfficialPictures("openai/plugins",`
+react-best-practices|file:page.tsx;cart.tsx|flag:-3 lần chờ nối đuôi nhau¦3 waits, one after another;-Tải cả thư viện biểu đồ¦Loads the whole chart library;+Sửa: tải cùng lúc, tách file¦Fix: load together, split the file
+`);
+addOfficialPictures("juliusbrussee/caveman",`
+caveman-commit|code:cart.js;- gia = 50000¦- price = 50000;+ gia = layGia()¦+ price = getPrice()|vs:Thường¦Usual:Cập nhật file cart.js để…¦Updated the cart.js file to…;Caveman:fix(cart): giá thật¦fix(cart): live price
+caveman-review|file:cart.js;pay.js|code:L42: bug: khách có thể null.¦L42: bug: user can be null.;  Chặn trước .email¦  Add guard before .email;L23: risk: không thử lại¦L23: risk: no retry on 429;  khi gặp 429¦  when it says 429;L88: nit: hàm làm 4 việc¦L88: nit: fn does 4 things
+caveman-help|chat:Caveman có những lệnh nào?¦What can caveman do?|table:Lệnh¦Command,Cách nói¦Voice;/caveman,Vào thẳng câu trả lời¦Straight to the answer;/ultracave,Câu cụt và thật ngắn¦Fragments only;/megacave,Hán văn cổ¦Classical Chinese
+caveman-explore|chat:Phí giao hàng tính ở chỗ nào?¦Where is the delivery fee worked out?|code:cart/fee.ts:24  tinhPhi()¦cart/fee.ts:24  getFee();cart/fee.ts:61  miễn phí¦cart/fee.ts:61  free over;test/fee.test.ts:8;→ đọc 3 file, không sửa gì¦→ read 3 files, changed none
+caveman-learn|doc:Báo cáo token¦Token report;Log test: 40k¦Test logs: 40k;CLAUDE.md: 9k|flag:!Log test ngốn 40k token¦Test logs eat 40k tokens;+Chỉ giữ dòng lỗi: đỡ 35k¦Keep only errors: saves 35k;!Hỏi bạn trước mỗi lần sửa¦Asks you before each change
+caveman-optimize|chat:Gộp 2 lần gọi AI thành 1, thử xem¦Try one AI call instead of two|table:So sánh¦Compare,Gốc¦Base,Thử¦Trial;Chi phí¦Cost,$1.00,+$0.62;Trả lời đúng¦Correct,96%,+96%;Chờ lâu nhất¦Slowest,4s,+3s
+investigate-first|chat:Đôi khi đơn bị trừ tiền 2 lần¦Some orders get charged twice|flow:Làm lại cho ra lỗi¦Make it happen again;Đọc log: nút bị bấm 2 lần¦Logs: tapped twice;Lý do: nút không khóa¦Cause: button never locks;Giờ mới sửa¦Only now, the fix
+verify-and-stop|chat:Nút Lưu làm xong chưa?¦Is the Save button done?|check:+Bấm Lưu: dữ liệu còn¦Save keeps the data;+Để trống tên: có báo lỗi¦Empty name shows an error;+Test chạy qua¦The tests pass;+Dừng ở đây, không làm thêm¦Stop here, nothing extra
+lean-build|chat:Thêm nút yêu thích cho bài viết¦Add a like button to posts|vs:Bỏ qua¦Skip:Thư viện icon mới¦A new icon library,Trang cài đặt¦A settings page;Làm¦Build:1 nút có sẵn¦1 existing button,1 cột trong bảng¦1 table column
+caveman-evidence-review|chat:Tuần này AI tốn bao nhiêu, ở đâu?¦What did AI cost this week, and where?|rank:Tóm tắt email¦Email summaries,90,$41;Trả lời khách¦Customer replies,45,$20;Dịch bài¦Translation,15,$7
+caveman-discover|file:app/;server/|table:Chỗ gọi AI¦AI call,Nhãn¦Label;chat.ts:12,+tra-loi¦reply;mail.ts:40,+tom-tat¦summary;lang.ts:7,+dich¦translate
+caveman-manage|chat:Bật bản thử mới cho 10% người dùng¦Start the new test for 10% of users|check:+Có mốc để so sánh¦Has a baseline;+Có điều kiện dừng¦Has a stop rule;-Chưa ai duyệt chi phí¦Budget not approved;-Chặn, chưa cho chạy¦Blocked for now
+ultracave|doc:Trả lời thường¦A normal reply;Lỗi xảy ra vì hàm không kiểm tra…¦The bug happens since the function…|say:Giá null. Chặn đầu hàm.¦Price null. Guard on top.;Vẫn đủ ý, chỉ còn 5 chữ¦Same meaning, 5 words
+`);
+addOfficialPictures("JuliusBrussee/caveman",`
+caveman|doc:Trả lời thường¦A normal reply;Component của bạn vẽ lại vì mỗi lần…¦Your component renders again because…|say:Object mới mỗi lần vẽ. Bọc useMemo.¦New object each render. Wrap in useMemo.;Ít token hơn, vẫn đủ ý¦Fewer tokens, same meaning
+`);
+addOfficialPictures("prisma/skills",`
+prisma-postgres-setup|chat:App Next.js của mình cần database¦My Next.js app needs a database|flow:Tạo Prisma Postgres¦Create Prisma Postgres;Lưu địa chỉ vào .env¦Save its URL in .env;Tạo bảng Khách, Đơn¦Make Customer, Order;App đọc được dữ liệu¦The app reads the data
+prisma-driver-adapter-implementation|chat:Cho Prisma chạy với database riêng của mình¦Make Prisma talk to my own database|same:Prisma gọi¦Prisma calls,Bạn viết¦You write;queryRaw,Trả các dòng¦Returns rows,+;executeRaw,Trả số dòng¦Row count,+;executeScript,Chạy file SQL¦Runs SQL,+;startTransaction,Gộp nhiều lệnh¦All or nothing,+
+prisma-upgrade-v7|file:schema.prisma;package.json|check:+Đổi sang prisma-client¦Move to prisma-client;+Thêm driver adapter¦Add a driver adapter;+Tạo prisma.config.ts¦Create prisma.config.ts;+Chạy lại test: qua hết¦All tests pass again
+`);
+addOfficialPictures("larksuite/cli",`
+lark-markdown|file:Kế hoạch.md¦Plan.md|code:# Kế hoạch nhóm¦# Team plan;- Hạn: thứ Sáu¦- Due: Friday;+ Hạn: thứ Tư¦+ Due: Wednesday;Phụ trách: Mai¦Owner: Mai
+`);
+addOfficialPictures("emilkowalski/skills",`
+review-animations|code:.menu {;  transition: all;  600ms ease-in;}|table:Trước¦Before,Nên sửa¦Change to;600ms,+200ms;ease-in,+ease-out;transition: all,+transform
+improve-animations|web:App của bạn¦Your app;Menu mở 600ms¦Menu: 600ms;Nút nảy tưng¦Bouncy button;Thông báo trượt¦Sliding toast|rank:Menu mở quá chậm¦Menu opens too slowly,95,Làm trước¦First;Nút nảy quá đà¦Button bounces too much,60,Sau đó¦Next;Thông báo¦Toast,30,Cuối¦Last
+animate|chat:Thêm chuyển động cho menu¦Animate the menu|flow:Nhanh thôi: 150ms¦Quick: 150ms;Dùng ease-out¦Use ease-out;Mở ra từ nút bấm¦Grow from the button;Tắt khi máy giảm chuyển động¦Off for reduced motion
+`);
+addOfficialPictures("cloudflare/skills",`
+durable-objects|chat:3 người cùng sửa một bảng điểm¦3 people edit one scoreboard|hub:Bảng điểm: 4¦Score: 4;An +1;Bình +2¦Binh +2;Chi +1;Không ai ghi đè ai¦No lost points
+agents-sdk|chat:Trợ lý nhớ khách cũ và tự chạy theo giờ¦An assistant that remembers people and runs on time|hub:Agent của bạn¦Your agent;Nhớ khách¦Remembers;Hẹn giờ chạy¦Schedules;Gọi công cụ¦Uses tools;Chat trực tiếp¦Live chat
+cloudflare-email-service|chat:Gửi thư xác nhận khi có đơn mới¦Email a receipt for each new order|time:09:00:01,App gửi thư¦The app sends it;09:00:02,+Đã xác thực tên miền¦The domain checks out;09:00:03,+Vào hộp thư của khách¦In the customer's inbox
+cloudflare-one|chat:Nhân viên ở nhà cần vào hệ thống công ty¦Staff at home need the office systems|table:Ai¦Who,Được vào¦Can open;Kế toán¦Accounting,+Sổ sách¦Books;Thiết kế¦Design,+Kho ảnh¦Photos;Máy lạ¦Unknown laptop,-Bị chặn¦Blocked
+turnstile-spin|web:Form liên hệ¦Contact form;Mỗi đêm 200 thư rác¦200 spam a night|flag:+Người thật: gửi được¦A real person gets through;-Bot: bị chặn¦A bot is blocked;+Máy chủ kiểm tra lại lần nữa¦The server checks it again
+cloudflare-one-migrations|doc:Đang dùng VPN¦Today: a VPN;40 nhân viên¦40 people;12 quy tắc¦12 rules|table:Đang có¦Today,Chuyển sang¦Becomes;VPN,+Access;Lọc web¦Web filter,+Gateway;1 quy tắc lạ¦1 odd rule,!Viết lại¦Rewrite
+`);
+addOfficialPictures("convex/agent-skills",`
+convex-create-component|chat:Bộ đếm lượt thích dùng lại ở nhiều app¦A like counter to reuse in many apps|vs:App của bạn¦Your app:Gọi like()¦Calls like(),Không đụng dữ liệu trong¦Can't touch inside;Component:Bảng riêng¦Its own table,App khác dùng lại¦Any app can use it
+`);
+addOfficialPictures("coreyhaines31/marketingskills",`
+churn-prevention|chat:Khách bấm Hủy gói¦A customer taps Cancel|flow:Hỏi lý do: “ít dùng”¦Ask why: “rarely use it”;Mời tạm dừng 2 tháng¦Offer a 2-month pause;Khách chọn tạm dừng¦They pick the pause;Giữ được khách¦Customer kept
+sales-enablement|chat:Khách chê “đắt quá”¦The buyer says “too expensive”|doc:Thẻ trả lời¦Reply card;Hỏi lại: đắt so với gì?¦Ask: compared with what?;Bằng chứng: đỡ 6 giờ mỗi tuần¦Proof: saves 6 hours a week;Đề nghị: dùng thử 14 ngày¦Offer: a 14-day trial
+customer-research|notes:“Tìm mãi không ra nút”¦“Can't find the button”;“Phải gọi hỏi”¦“I had to call”;“Mất 10 phút”¦“It took 10 min”|rank:Khó tìm nút đặt¦Hard to find Book,88,7/8;Muốn có người hỏi¦Want to ask a person,50,4/8;Chê giá cao¦Price too high,12,1/8
+lead-magnets|chat:Mình bán khóa học nấu ăn, muốn thêm email khách¦I sell cooking classes and want more emails|web:Miễn phí: 7 bữa tối nấu trong 20 phút¦Free: 7 dinners in 20 minutes;Để lại email¦Leave your email;Nhận ngay¦Get it now;Mời học thử¦Try a class
+public-relations|chat:App vừa ra mắt, mình muốn lên báo¦My app just launched. I want press|mail:Gửi chị Mai, báo Công nghệ¦To Mai, Tech News;Chị vừa viết về app học tập¦You just wrote about study apps;App em có 10.000 học sinh dùng¦Ours has 10,000 students;Chị rảnh 10 phút thứ Năm chứ?¦Free for 10 minutes Thursday?
+content-strategy|chat:Blog trồng cây, nên viết gì trước?¦Plant blog: what first?|rank:Cây dễ sống trong nhà¦Easy indoor plants,92,Tuần 1¦Week 1;Vì sao lá vàng¦Why leaves go yellow,68,Tuần 2¦Week 2;Tự làm chậu cây¦DIY plant pots,32,Tuần 4¦Week 4
+ai-seo|web:Trà đào là gì?¦What is peach tea?;Mở bài dài dòng¦A long intro;Không ghi nguồn¦No sources|say:Trà đào là trà đen pha với đào ngâm.¦Peach tea is black tea with peaches.;AI trích từ trang của bạn¦The AI quotes your page
+programmatic-seo|chat:Muốn có nhiều trang cho nhiều thành phố¦I want pages for many cities|table:Mẫu trang¦Page type,Số trang¦Pages;Quán ở [thành phố]¦Shops in [city],+63;Giá [món] ở [quận]¦[Dish] price in [area],+240;Nơi chưa có dữ liệu¦Places with no data,-Bỏ¦Skip
+`);
+addOfficialPictures("firecrawl/cli",`
+firecrawl-agent|chat:Lấy giá phòng của 3 khách sạn này¦Get room prices from these 3 hotels|code:[;  { "ten": "Hoa Sen", "gia": 890 },¦  { "name": "Lotus", "price": 89 },;  { "ten": "Biển Xanh", "gia": 720 },¦  { "name": "Blue Sea", "price": 72 },;  { "ten": "Phố Cổ", "gia": 650 }¦  { "name": "Old Town", "price": 65 };]
+firecrawl-map|web:tiemtra.vn¦teashop.com;Trang nào có “giá”?¦Pages with “price”?|code:/bang-gia¦/pricing;/bang-gia/tra-dao¦/pricing/peach-tea;/blog/gia-2026¦/blog/price-2026;→ 3 trong 214 trang¦→ 3 of 214 pages
+firecrawl-download|web:docs.tiemtra.vn¦docs.teashop.com;Hướng dẫn¦Guides;Bảng giá¦Prices|file:huong-dan.md¦guides.md;bang-gia.md¦prices.md;trang-chu.png¦home.png
+`);
+addOfficialPictures("amplitude/mcp-marketplace",`
+add-analytics-instrumentation|chat:Đo tính năng Đặt lại đơn¦Track the new Reorder feature|flow:Đọc thay đổi trong PR¦Read the pull request;Chọn 3 sự kiện nên đo¦Pick 3 events to track;Gắn vào đúng chỗ¦Add them in the right place;Kiểm tra dữ liệu gửi đi¦Check what gets sent
+diff-intake|code:+ nút Đặt lại¦+ Reorder button;+ trang Đơn cũ¦+ Past orders;- nút Mua nhanh¦- Quick buy|code:feature: dat-lai-don¦feature: reorder;added: nút, trang mới¦added: button, new page;removed: mua nhanh¦removed: quick buy;files: 6
+discover-analytics-patterns|file:app.tsx;cart.tsx|code:import { track } from "lib";track("order_placed", { total });→ gọi ở 14 chỗ¦→ called in 14 places;→ tên kiểu chu_thuong¦→ names use snake_case
+discover-event-surfaces|doc:Thay đổi¦What changed;Thêm nút Đặt lại¦New Reorder button;Trang Đơn cũ¦Past orders page|check:Mở trang Đơn cũ¦Past orders opened;Bấm Đặt lại¦Reorder tapped;Đặt lại thành công¦Reorder placed;Đặt lại bị lỗi¦Reorder failed
+instrument-events|notes:Bấm Đặt lại¦Reorder tapped;Đặt thành công¦Order placed|table:Sự kiện¦Event,Gắn ở¦Goes in,Kèm¦With;reorder_tap,cart.tsx,món¦item;order_placed,order.ts,tổng tiền¦total
+`);
+addOfficialPictures("addyosmani/web-quality-skills",`
+accessibility|web:Đặt vé¦Book a ticket;Ảnh không mô tả¦No image text;Nút quá nhỏ¦Tiny button|table:Lỗi¦Issue,Mức¦Level;Ảnh thiếu mô tả¦No text for image,-Nặng¦High;Phím Tab không tới được¦Tab can't reach it,-Nặng¦High;Nút nhỏ hơn 24 px¦Button under 24 px,!Vừa¦Medium
+`);
+addOfficialPictures("firebase/agent-skills",`
+firebase-crashlytics|chat:App hay văng mà không biết tại đâu¦The app crashes and I can't tell why|rank:Mở giỏ hàng¦Opening the cart,92,128 lần¦128×;Tải ảnh lên¦Uploading a photo,34,41 lần¦41×;Đăng nhập¦Signing in,8,9 lần¦9×
+extension-to-functions-codebase|chat:Đang dùng extension thu nhỏ ảnh, muốn tự sửa code¦I use the resize-images extension and want to edit its code|flow:Lấy code của extension¦Get the extension's code;Đổi thành Cloud Functions¦Make it Cloud Functions;Giữ nguyên cài đặt cũ¦Keep your settings;Giờ bạn sửa được¦Now you can edit it
+`);
+addOfficialPictures("jimliu/baoyu-skills",`
+baoyu-youtube-transcript|web:YouTube;Video 12 phút¦A 12-minute video|time:00:00,Chào mọi người¦Hello everyone;00:14,Hôm nay mình pha trà đào¦Today I make peach tea;01:05,Cắt đào thật mỏng nhé¦Slice the peach thin
+`);
+addOfficialPictures("elevenlabs/skills",`
+speech-to-text|audio:Ghi âm 2 người nói¦Two people talking|time:00:01 · An,Mai họp lúc mấy giờ?¦What time is the meeting?;00:04 · Bình¦00:04 · Binh,3 giờ chiều nhé¦3 pm, I think;00:07 · An,Ok, gửi mình địa chỉ¦Ok, send me the address
+`);
+addOfficialPictures("conardli/garden-skills",`
+web-video-presentation|doc:Bài viết¦Article;Vì sao phố thiếu cây?¦Why do streets lack trees?|slides:Cảnh 1¦Scene 1:Đường nóng 41 độ¦The street is 41°C;Cảnh 2¦Scene 2:Vỉa hè hết đất¦No soil left;Cảnh 3¦Scene 3:Một cây mát 5 nhà¦One tree cools 5 homes;Cảnh 4¦Scene 4:Trồng ở đâu trước?¦Where to plant first?
+`);
+addOfficialPictures("charlie947/motion-graphics-skills",`
+vox-explainer|chat:Giải thích vì sao vé máy bay đổi giá liên tục¦Explain why plane prices keep changing|slides:Giây 0¦0 s:Cùng ghế, 3 mức giá¦One seat, 3 prices;Giây 12¦12 s:Ghế ít dần, giá tăng¦Fewer seats, higher price;Giây 30¦30 s:Đặt sớm hay muộn?¦Book early or late?;Giây 45¦45 s:Tóm lại 1 câu¦The one-line answer
+`);
+addOfficialPictures("claude-office-skills/skills",`
+youtube-automation|chat:Lên lịch 3 video cho tuần này¦Schedule 3 videos this week|time:Thứ Hai 18:00¦Mon 18:00,+Trà đào, đã lên lịch¦Peach tea, scheduled;Thứ Tư 18:00¦Wed 18:00,+Bánh mì, đã lên lịch¦Bread, scheduled;Thứ Sáu 18:00¦Fri 18:00,!Phở, còn thiếu ảnh bìa¦Noodles, needs a thumbnail
+`);
+addOfficialPictures("digitalsamba/agent-video-toolkit",`
+playwright-recording|web:Trang của bạn¦Your site;Đăng ký¦Sign up;Tên của bạn¦Your name|time:0:00,Mở trang chủ¦Opens the home page;0:02,Con trỏ bấm Đăng ký¦The cursor taps Sign up;0:05,Gõ tên từng chữ¦Types the name;0:09,+Lưu thành file video¦Saved as a video file
+`);
+addOfficialPictures("renezander030/capcut-cli",`
+capcut-edit|chat:Cắt đoạn im lặng, thêm phụ đề¦Cut the silent parts, add subtitles|flow:Đọc dự án CapCut¦Read the CapCut project;Cắt 3 đoạn im lặng¦Cut 3 silent parts;Thêm phụ đề¦Add subtitles;Mở CapCut xem lại¦Reopen it in CapCut
+`);
+addOfficialPictures("abubakrchan/product-launch-motion",`
+product-launch-motion|file:Logo.svg;Ảnh app.png¦App screens.png|slides:Giây 0¦0 s:Logo hiện ra¦The logo appears;Giây 3¦3 s:App trượt vào¦The app slides in;Giây 8¦8 s:Phóng vào nút chính¦Zoom on the main button;Giây 14¦14 s:Tên và ngày ra mắt¦Name and launch date
+`);
+addOfficialPictures("googleworkspace/cli",`
+gws-workflow|mail:Đặt 20 bánh¦20 cakes, please;Giao sáng thứ Sáu nhé¦Friday morning|flow:Thêm dòng vào Sheets¦Add a row in Sheets;Hẹn giao trên Calendar¦Delivery on Calendar;Lưu hóa đơn vào Drive¦Save the bill in Drive;Trả lời khách qua Gmail¦Reply from Gmail
+`);
+addOfficialPictures("serpapi/skills",`
+serpapi-web-search|chat:Giá tai nghe trên Google Shopping¦Headphone prices on Google Shopping|table:Cửa hàng¦Shop,Giá¦Price,Sao¦Stars;An Phát,590k¦$59,4.6;Minh Tú,640k¦$64,4.8;Âm Thanh 9¦Sound 9,+520k¦+$52,4.1
+`);
+addOfficialPictures("nexu-io/open-design",`
+fal-3d|img:Ảnh chụp cái ghế¦A photo of a chair|art:chair;Mô hình 3D, xoay được¦A 3D model you can turn;File .glb cho game, AR¦A .glb file for games and AR
+`);
+addOfficialPictures("typefully/agent-skills",`
+typefully|chat:Đăng bài ra mắt lên X và LinkedIn¦Post the launch on X and LinkedIn|time:Thứ Hai 9:00 · X¦Mon 9:00 · X,+Đã lên lịch¦Scheduled;Thứ Hai 9:05 · LinkedIn¦Mon 9:05 · LinkedIn,+Đã lên lịch¦Scheduled;Threads,!Bản nháp, chờ bạn xem¦A draft, waiting for you
+`);
+addOfficialPictures("composiohq/composio",`
+composio|chat:Gửi báo cáo qua Slack rồi tạo việc trên Jira¦Send the report on Slack, then open a Jira task|hub:AI của bạn¦Your AI;Slack;Jira;Gmail;Notion;+ 1.000 app¦+ 1,000 apps
+`);
+addOfficialPictures("GoogleChrome/modern-web-guidance",`
+modern-web-guidance|chat:Làm ô chọn ngày, có cần thư viện không?¦A date picker: do I need a library?|say:Không cần. Dùng input type="date" có sẵn.¦No. Use the built-in input type="date".;Trình duyệt mới đều hỗ trợ¦Current browsers support it
+`);
+addOfficialPictures("google/agents-cli",`
+google-agents-cli-scaffold|chat:Tạo dự án agent mới¦Start a new agent project|code:dat-lich/¦booking/;  app/agent.py;  tests/;  .agents-cli-spec.md;→ chạy thử được ngay¦→ ready to try
+google-agents-cli-observability|chat:Sao agent trả lời chậm vậy?¦Why is the agent slow?|bars:Suy nghĩ¦Think,28,0.8s;Tra lịch¦Calendar,95,4.1s;Viết¦Write,18,0.4s
+google-agents-cli-adk-code|chat:Agent cần xem được kho còn hàng không¦The agent must check the stock|code:def con_hang(mon: str):¦def in_stock(item: str):;  return kho[mon] > 0¦  return stock[item] > 0;agent = Agent(;  tools=[con_hang])¦  tools=[in_stock])
+google-agents-cli-workflow|chat:Làm agent đặt lịch khám¦Build a clinic booking agent|flow:Viết mô tả để bạn duyệt¦Write a spec for your OK;Tạo khung dự án¦Scaffold the project;Viết code rồi chấm điểm¦Code it, then score it;Đưa lên mạng¦Deploy it
+google-agents-cli-eval|notes:“Đổi lịch sang mai”¦“Move it to tomorrow”;“Hủy giúp mình”¦“Cancel it for me”|rank:Trả lời đủ ý¦Answers fully,100,10/10;Làm đúng việc¦Does the right thing,90,9/10;Nhớ báo phí¦Mentions the fee,60,6/10
+google-agents-cli-deploy|chat:Agent xong rồi, chạy ở đâu?¦The agent is done. Where should it run?|table:Nơi chạy¦Where,Chọn khi¦Best when;Agent Runtime,Muốn nhanh gọn¦You want it easy;Cloud Run,Cần API riêng¦You need your own API;GKE,Đã có cluster¦You have a cluster
+google-agents-cli-publish|chat:Cho cả công ty dùng agent này¦Let the whole company use it|app:Gemini;Đặt lịch¦Booking;Kho hàng¦Stock;Nghỉ phép¦Leave;+ Mới thêm¦+ Just added
+`);
+addOfficialPictures("openai/skills",`
+define-goal|chat:Mình muốn đọc sách nhiều hơn¦I want to read more|doc:Mục tiêu¦Goal;Đọc xong 6 cuốn trước 30/6¦Finish 6 books by 30 June;Đo bằng: danh sách sách đã đọc¦Measured by: a list of finished books;Không tính: sách bỏ dở¦Doesn't count: half-read books
+`);
+addOfficialPictures("anthropics/skills",`
+webapp-testing|web:localhost:3000;Thêm vào giỏ¦Add to cart;Giỏ hàng (0)¦Cart (0);Thanh toán¦Checkout|check:+Mở được trang¦The page opens;+Bấm Thêm vào giỏ¦Tapped Add to cart;-Giỏ hàng vẫn là 0¦The cart still says 0;+Đã chụp màn hình lỗi¦Screenshot of the bug
+`);
+addOfficialPictures("ayghri/i-have-adhd",`
+i-have-adhd|doc:Câu trả lời dài¦A long answer;Để bắt đầu, ta cần hiểu…¦To begin, we should first…;Có ba cách làm…¦There are three ways…|doc:Làm ngay¦Do this now;Chạy: npm install¦Run: npm install;Rồi chạy: npm start¦Then run: npm start;Mất khoảng 2 phút¦Takes about 2 minutes
+`);
+addOfficialPictures("google/skills",`
+gerrit-code-review|chat:Còn thay đổi nào chờ mình duyệt?¦What is waiting for my review?|table:Thay đổi¦Change,Trạng thái¦Status;Sửa giá âm¦Fix negative price,+Đã duyệt +2¦Approved +2;Thêm trang đơn¦Add orders page,!Chờ bạn¦Needs you;Đổi màu nút¦Button colour,-Cần sửa¦Needs work
+finding-google-skills|chat:Mình muốn lưu đơn hàng trên Google¦I want to keep orders on Google|flag:+firebase-basics: cho app di động¦firebase-basics: for mobile apps;+cloud-sql-basics: cần database SQL¦cloud-sql-basics: for an SQL database;!Chỉ tải skill bạn chọn¦Only the one you pick is loaded
+retrieving-developer-knowledge|chat:Xin quyền camera trên Android ra sao?¦How do I ask for the camera on Android?|say:Hỏi đúng lúc người dùng bấm Chụp ảnh.¦Ask at the moment they tap Take photo.;developer.android.com
+litert-google-tensor|file:nhan_dien.tflite¦detect.tflite|bars:CPU,95,42 ms;GPU,48,21 ms;TPU Tensor¦Tensor TPU,16,7 ms
+developer-device-platform-device-run|file:app.apk;test.apk|table:Máy¦Phone,Kết quả¦Result;Pixel 9,+Chạy tốt¦Works;Pixel 6a,+Chạy tốt¦Works;Galaxy S24,-Văng khi mở¦Crashes on start
+gke-cluster-creation|chat:Tạo cluster GKE cho app bán hàng¦A GKE cluster for the shop app|check:+Autopilot, vùng Singapore¦Autopilot, Singapore;+Mạng riêng¦Private network;+Bật sao lưu¦Backups are on;+Đủ chuẩn để chạy thật¦Ready for real users
+google-cloud-solution-architecture|chat:App giao đồ ăn, 10.000 đơn mỗi ngày¦A food app, 10,000 orders a day|flow:Cloud Run nhận đơn¦Cloud Run takes orders;Pub/Sub xếp hàng chờ¦Pub/Sub lines them up;Cloud SQL lưu lại¦Cloud SQL stores them;Bản vẽ và file Terraform¦A diagram and Terraform
+bigquery-bigframes|data:Bảng 2 tỷ dòng trên BigQuery¦2 billion rows in BigQuery|code:import bigframes.pandas as bpd;df = bpd.read_gbq("don")¦df = bpd.read_gbq("orders");df.groupby("thang").sum()¦df.groupby("month").sum();→ chạy trong BigQuery¦→ runs inside BigQuery
+gke-workload-scaling-troubleshooting|code:HPA don-hang¦HPA orders;<unknown> / 60%;số bản: 1¦replicas: 1|flag:-App chưa khai báo cần bao nhiêu CPU¦The app never says how much CPU it needs;+Thêm requests.cpu: 200m¦Add requests.cpu: 200m;+HPA đọc được 45%, tự tăng bản¦HPA reads 45% and scales
+google-cloud-filestore-nfs-browser|chat:Tìm log đơn hàng trên ổ chung¦Find the order logs on the shared drive|code:/shared/logs/;  don-0910.log  2 MB¦  orders-0910.log  2 MB;  don-0911.log  3 MB¦  orders-0911.log  3 MB;→ không cần cài NFS¦→ no NFS client needed
+secops-logging-best-practices|chat:Nên gửi log nào vào SecOps trước?¦Which logs should go to SecOps first?|table:Log,Thứ tự¦Order;Đăng nhập¦Sign-ins,+Trước tiên¦First;Tường lửa¦Firewall,+Trước tiên¦First;Email,!Tiếp theo¦Next;Máy in¦Printers,Sau cùng¦Last
+mldiagnostics-byo-profile|file:trace.xplane.pb|flow:Chép lên Cloud Storage¦Copy to Cloud Storage;Đăng ký ở chế độ chỉ đọc¦Register it read-only;Mở xem trong XProf¦Open it in XProf
+gke-statefulset-without-probes|code:StatefulSet;tên: don-hang¦name: orders;readinessProbe: –|flag:-Chưa sẵn sàng mà đã nhận đơn¦Gets orders before it is ready;!Dễ lỗi mỗi khi bảo trì¦Breaks during maintenance;+Thêm bước hỏi /health mỗi 5 giây¦Add a /health check every 5 s
+google-cloud-filestore-auditing|chat:Các ổ Filestore của công ty có ổn không?¦Are our Filestore drives safe?|table:Ổ¦Drive,Sao lưu¦Backup,Ai vào được¦Access;don-hang¦orders,+Đêm qua¦Last night,+Đúng người¦Right people;hinh-anh¦photos,-Không có¦None,!Quá rộng¦Too wide
+agent-platform-alert-configuration|chat:Báo mình khi agent trả lời chậm¦Tell me when the agent gets slow|code:alert "agent cham" {¦alert "slow agent" {;  tre > 5s trong 5 phút¦  delay > 5s for 5 min;  gui: email, Slack¦  notify: email, Slack;};→ alerts.tf (Terraform)
+gke-manifest-generation|chat:App chạy cổng 8080, cần 3 bản¦App on port 8080, 3 copies|code:kind: Deployment;replicas: 3;containerPort: 8080;runAsNonRoot: true;readinessProbe: /health
+google-cloud-scc-remediation|doc:Cảnh báo¦Finding;Kho ảnh mở cho cả Internet¦Photos open to everyone|flow:Xem ai đang dùng kho ảnh¦See who uses the photos;Đề xuất bỏ quyền công khai¦Plan: close public access;Bạn đồng ý rồi mới sửa¦Fix only after your OK;Quét lại: đã kín¦Scan again: closed
+servicehealth-incident-correlation|chat:9:20 web chậm. Do mình hay do Google?¦Slow since 9:20. Is it us or Google?|time:09:15,-Google báo sự cố ở Singapore¦Google reports trouble in Singapore;09:20,!Web của bạn chậm¦Your site slows down;09:45,+Google sửa xong, web nhanh lại¦Google fixes it, all fast again
+bigquery-migration-metadata-extractor|chat:Chuẩn bị chuyển kho Teradata sang BigQuery¦Get ready to move Teradata to BigQuery|table:Lấy ra¦Taken out,Số lượng¦Count;Bảng¦Tables,+214;Cột¦Columns,+3.120¦+3120;Câu truy vấn¦Queries,+58.000¦+58k;Dữ liệu khách¦Customer data,Không lấy¦Not touched
+gke-upgrades|chat:Nâng GKE lên bản mới mà web không sập¦Upgrade GKE without taking the site down|time:Thứ Hai¦Monday,+Tìm phần sắp bị bỏ¦Find parts about to go;Thứ Ba 02:00¦Tuesday 02:00,+Nâng phần điều khiển¦Upgrade the control plane;Thứ Ba 03:00¦Tuesday 03:00,+Nâng từng máy một¦One server at a time;Thứ Tư¦Wednesday,Web chạy suốt¦The site never stopped
+google-cloud-waf-operational-excellence|chat:Team hay phải sửa lỗi lúc nửa đêm¦We keep fixing things at midnight|check:+Tự động đưa code lên¦Releases are automatic;!Cảnh báo tới sau khách¦Alerts come after customers;-Chưa có sổ tay sự cố¦No incident handbook;-Chưa họp rút kinh nghiệm¦No review afterwards
+assured-workloads-basics|chat:Dữ liệu bệnh nhân phải nằm trong EU¦Patient data must stay in the EU|flow:Tạo thư mục chuẩn EU¦Create an EU folder;Đặt dự án vào đó¦Put your projects in it;Máy chủ ngoài EU bị chặn¦Non-EU servers are blocked;Vi phạm là báo ngay¦A breach raises an alert
+mldiagnostics-profile-capture|chat:Huấn luyện chậm quá, máy đang bận gì?¦Training is slow. What is it busy with?|bars:Tính toán¦Compute,48,45%;Chờ dữ liệu¦Data wait,90,48%;Khác¦Other,14,7%
+cloud-logging-cross-project-configuration|notes:Log dự án Web¦Web logs;Log dự án Kho¦Stock logs;Log dự án App¦App logs|hub:Kho log chung¦Central logs;Web;Kho¦Stock;App;Tìm một chỗ¦Search once
+agent-platform-tuning-management|chat:Mấy job dạy thêm cho Gemini tới đâu rồi?¦How are my Gemini tuning jobs?|table:Job,Trạng thái¦Status;Trả lời khách¦Customer replies,+Xong¦Done;Dịch menu¦Menu translation,!Bước 40/100¦Step 40/100;Đọc hóa đơn¦Reading bills,-Dữ liệu lỗi¦Bad data
+google-cloud-recipe-auth|chat:App đọc file trên Google Cloud bằng cách nào cho an toàn?¦How should my app read files safely?|vs:Tránh¦Avoid:Tải file khóa về máy¦A key file on a laptop,Quyền quản trị¦Admin rights;Nên¦Do:Tài khoản dịch vụ¦A service account,Chỉ quyền đọc¦Read access only
+bigquery-ai-ml|table:Ngày¦Day,Đơn¦Orders;1,120;2,135;3,160;4,?|line:20,28,35,48,62,75,88;Dự báo đơn 7 ngày tới¦Orders for the next 7 days;Viết bằng SQL¦Plain SQL;AI.FORECAST
+gke-platform-security|chat:Cluster này đã an toàn chưa?¦Is this cluster safe?|check:+Máy chủ tự vá lỗi¦Servers patch themselves;+Các app bị ngăn cách¦Apps are kept apart;-App chạy quyền cao nhất¦An app runs as root;-Ai cũng gọi được API¦Anyone can call the API
+agent-platform-agent-registry|chat:Công ty mình đang có những agent nào?¦Which agents do we have?|table:Tên¦Name,Loại¦Type,Nhóm¦Team;Đặt lịch¦Booking,Agent,Phòng khám¦Clinic;Kho hàng¦Stock,MCP,Kho¦Stores;Dịch thuật¦Translate,Agent,Web
+application-integration-authoring|chat:Có đơn mới thì gửi hóa đơn và báo kho¦For each new order, send a bill and tell the stock team|flow:Nhận đơn mới¦A new order comes in;Gửi hóa đơn cho khách¦Email the bill;Báo kho chuẩn bị hàng¦Tell the stock team;Phát hành bản 3¦Published as version 3
+firebase-basics|chat:Cài Firebase trên máy này giúp mình¦Set up Firebase on this laptop|check:+Đã cài Firebase CLI¦Firebase CLI is installed;+Đúng phiên bản¦The version is right;+Đã đăng nhập¦You are signed in;+Đã chọn dự án¦Your project is picked
+gke-multitenancy|chat:3 nhóm dùng chung một cluster¦3 teams share one cluster|bins:Bán hàng¦Sales:8 CPU,Chỉ thấy app mình¦Own apps only;Kho¦Stock:4 CPU,Chỉ thấy app mình¦Own apps only;Web:6 CPU,Chỉ thấy app mình¦Own apps only
+iam-helper-for-privileged-access-management|chat:An cần sửa database trong 1 giờ¦An needs the database for 1 hour|time:14:00,An xin quyền¦An asks for access;14:05,+Quản lý duyệt¦The manager says yes;14:10,+An sửa xong¦An fixes it;15:05,!Quyền tự hết hạn¦Access ends by itself
+compute-future-reservations|chat:Tháng 9 mình cần 64 GPU¦I need 64 GPUs in September|table:Vùng¦Region,Tháng 9¦September;Singapore,-Hết chỗ¦Full;Tokyo,!Từ ngày 12¦From the 12th;Iowa,+Đặt được¦Available
+gke-workload-troubleshooting|code:don-hang¦orders;CrashLoopBackOff;khởi động lại: 12¦restarts: 12|flow:Đọc log: hết bộ nhớ¦Logs: out of memory;Cho 256 MB, cần 400¦Has 256 MB, needs 400;Nâng lên 512 MB¦Raise it to 512 MB;Chạy ổn¦Running fine
+agent-platform-architecture|chat:Trợ lý nội bộ cho 2.000 nhân viên¦An assistant for 2,000 staff|hub:Gemini;Tài liệu nội bộ¦Company files;Đăng nhập¦Staff login;Theo dõi¦Monitoring;Lọc nội dung¦Safety filter
+agent-platform-autorater-customization|table:Câu¦Answer,Bạn¦You,Máy¦Auto;A,5,5;B,2,4;C,4,1;D,3,5|big:92%;máy chấm giống bạn¦graded the way you grade;Lúc đầu chỉ 61%¦It was 61% at first;Nhờ 20 bài bạn chấm mẫu¦Learned from 20 of yours
+gke-kueue-troubleshooting|code:huan-luyen¦train-job;Suspended;chờ 3 giờ¦waiting 3 h|flag:-Nhóm đã dùng hết 8 trên 8 GPU¦Your team uses all 8 of 8 GPUs;!Việc này xin thêm 4 GPU¦This job asks for 4 more;+Chờ việc kia xong hoặc tăng hạn mức¦Wait for the other job or raise the limit
+bigquery-migration-data-exporter|chat:Xuất bảng đơn hàng khỏi Snowflake¦Export the orders table from Snowflake|code:COPY INTO @kho/don¦COPY INTO @stage/orders;FROM don¦FROM orders;FILE_FORMAT =;  (TYPE = PARQUET);→ xuat_don.sql¦→ export_orders.sql
+gke-productionize|chat:Sắp mở bán, hệ thống sẵn sàng chưa?¦We launch soon. Are we ready?|rank:Bảo mật¦Security,90,9/10;Chi phí¦Cost,80,8/10;Chịu lỗi¦Handles failure,50,5/10;Sao lưu¦Backups,20,2/10
+api-gateway-openapi-spec-authoring|chat:Mở API thời tiết cho đối tác dùng¦Open a weather API to partners|code:paths:;  /thoi-tiet: get¦  /weather: get;  x-google-backend:;    address: https://…;  security: api_key
+gke-ai-troubleshooting-tpu-partition-overlap|code:tạo slice C¦create slice C;SliceCreationFailed|bins:Slice A:Ô 1–4¦Chips 1–4;Slice B:Ô 5–8¦Chips 5–8;Slice C:Xin 7–10, đụng B¦Wants 7–10 hits B,Dời sang 9–12¦Move to 9–12
+gke-observability|chat:Muốn biết cluster đang chạy ra sao¦I want to see how the cluster is doing|web:CPU 62%, lỗi 0.3%¦CPU 62%, errors 0.3%;Log;Số đo¦Metrics;Cảnh báo¦Alerts
+agent-platform-rag-engine-management|doc:Quy định đổi trả¦Return policy;Trong 14 ngày¦Within 14 days;Còn hóa đơn¦With the receipt|say:Đổi được trong 14 ngày, nhớ mang hóa đơn.¦Yes, within 14 days with the receipt.;Quy định.pdf, trang 2¦Policy.pdf, page 2
+google-cloud-slo-alert-configuration|chat:Báo mình trước khi web vỡ cam kết 99.9%¦Warn me before we miss our 99.9% promise|line:100,94,88,70,44,22;Hạn mức lỗi còn 22%¦22% of the error budget left;Tụt nhanh là báo ngay¦Alerts when it drops fast
+api-gateway-troubleshooting|code:GET /don¦GET /orders;403 Forbidden|flow:Đọc log của cổng¦Read the gateway log;Khóa API bị giới hạn sai¦The API key is too limited;Cho phép dịch vụ này¦Allow this service;GET: 200, chạy được¦GET: 200, it works
+gke-alert-configuration|chat:Báo khi app khởi động lại liên tục¦Tell me when an app keeps restarting|code:so_lan_khoi_dong > 5¦restarts > 5;  trong 10 phút¦  in 10 minutes;gui: Slack #van-hanh¦notify: Slack #ops;→ alerts.tf (Terraform)
+bigquery-migration-data-loader|file:don.parquet¦orders.parquet;khach.parquet¦customers.parquet|table:Bảng BigQuery¦BigQuery table,Số dòng¦Rows;don¦orders,+1.2 triệu¦+1.2M;khach¦customers,+58 nghìn¦+58k;Dòng lỗi¦Bad rows,0
+mldiagnostics-infra-setup|chat:Chuẩn bị project để đo hiệu năng huấn luyện¦Get the project ready for profiling|check:+Đã bật API cần dùng¦The APIs are on;+Quyền vừa đủ, không thừa¦Just enough rights;+Có kho lưu kết quả¦A place for results;!Thiếu 1 quyền, chờ bạn¦1 right missing, up to you
+cloud-sql-basics|chat:Cần một database Postgres cho cửa hàng¦A Postgres database for the shop|doc:shop-db;PostgreSQL trên Cloud SQL¦PostgreSQL on Cloud SQL;Sao lưu mỗi đêm¦Backed up every night;Chỉ app của bạn vào được¦Only your app can connect;Trạng thái: đang chạy¦Status: running
+google-cloud-storage-bucket-architect|chat:Tạo kho lưu ảnh sản phẩm¦A bucket for product photos|table:Cài đặt¦Setting,Chọn¦Choice;Vùng¦Region,Singapore;Công khai¦Public,+Không¦No;Lỡ xóa¦Deleted by mistake,+Giữ 7 ngày¦Kept 7 days;Ảnh cũ¦Old photos,Kho rẻ hơn¦Cheaper class
+gke-app-onboarding|file:app.py;requirements.txt|flow:Đóng app vào container¦Put it in a container;Viết file triển khai¦Write the manifest;Chạy 3 bản trên GKE¦Run 3 copies on GKE;Có địa chỉ để mở¦Get a web address
+application-integration-troubleshooting|code:don-moi #812¦new-order #812;treo ở bước 3¦stuck at step 3|flag:-Bước 3 gọi kho, quá 120 giây¦Step 3 calls the stock system: over 120 s;!Kho đang bảo trì¦The stock system is down;+Thêm: thử lại sau 1 phút¦Add: try again in 1 minute
+application-integration-basics|chat:Application Integration gồm những gì?¦What is inside Application Integration?|hub:Quy trình¦A workflow;Lúc khởi động¦Trigger;Các bước¦Tasks;Nối app khác¦Connectors;Quyền chạy¦Its account
+google-cloud-solution-agentic-analytics-spark-knowledge-catalog|chat:Cho nhân viên hỏi dữ liệu bằng lời¦Let staff ask the data in plain words|flow:“Tháng này bán được gì?”¦“What sold this month?”;Tìm bảng được phép xem¦Find the tables they may see;Spark tính toán¦Spark does the maths;Trả lời kèm nguồn¦Answer with its source
+google-cloud-recipe-foundation-builder|chat:Công ty mới dùng Google Cloud, dựng sao cho đúng?¦New to Google Cloud. How do we set it up right?|bins:Dùng chung¦Shared:Mạng¦Network,Log;Thử¦Test:Được phép sai¦Safe to break;Chạy thật¦Live:Không IP công khai¦No public IPs,Chỉ ở 1 vùng¦One region only
+workload-manager-basics|chat:Máy chủ SQL của mình có đúng chuẩn không?¦Do our SQL servers follow best practice?|table:Quy tắc¦Rule,Đạt¦Pass;Bật sao lưu¦Backups on,+12/12;Đúng loại ổ đĩa¦Right disk type,!9/12;Bản vá mới nhất¦Latest patch,-4/12
+assuredworkloads-frameworks-navigator|chat:Ngân hàng ở Đức nên chọn khung tuân thủ nào?¦Which framework fits a bank in Germany?|rank:Ranh giới dữ liệu EU¦EU data boundary,92,Hợp nhất¦Best;Chỉ lưu ở Đức¦Germany only,60,Thiếu 2¦2 gaps;Khung của Mỹ¦US framework,8,Không hợp¦No fit
+google-cloud-filestore-log-troubleshooting|code:mount /shared;EACCES:;Permission denied|flag:-Máy này chưa được phép vào ổ¦This server is not on the allowed list;+Thêm 10.0.0.5 vào danh sách¦Add 10.0.0.5 to the list;+Gắn lại: vào được¦Mount again: it works
+assuredworkloads-frameworks-author|chat:Chỉ cho dùng khóa mã hóa của công ty¦Only allow our own encryption keys|flow:Có sẵn chưa? Chưa có¦Does one exist? No;Viết quy tắc mới¦Write a new rule;Chạy thử, chưa chặn ai¦Dry run, blocks nobody;Gắn vào khung công ty¦Add it to your framework
+google-cloud-scc-query|chat:Có lỗ hổng nào nguy hiểm nhất lúc này?¦What are our worst holes right now?|table:Cảnh báo¦Finding,Mức¦Level;Kho ảnh công khai¦Public photo store,-Nguy cấp¦Critical;Khóa cũ 400 ngày¦Key is 400 days old,!Cao¦High;Cổng 22 mở rộng¦Port 22 wide open,!Cao¦High
+iam-helper-for-troubleshooting|chat:Mai không mở được báo cáo¦Mai can't open the report|flag:-Mai chưa có quyền xem bảng đơn hàng¦Mai may not view the orders table;!Quyền nhóm vừa hết hạn hôm qua¦Her group access ended yesterday;+Cấp quyền xem, chỉ bảng này¦Let her view this one table
+secops-detection-engineering|chat:Báo khi một người đăng nhập từ 2 nước trong 1 giờ¦Alert when one user logs in from 2 countries in 1 hour|code:rule hai_nuoc {¦rule two_countries {;  match: $user over 1h;  condition:;    #nuoc > 1¦    #country > 1;}
+bigquery-troubleshooting|code:Job 7x2;chạy 14 phút¦14 minutes;chưa xong¦not done|flag:-Đang đọc cả bảng 8 TB¦It reads the whole 8 TB table;+Chỉ đọc hôm nay: 40 GB¦Read today only: 40 GB;+Chạy lại: 9 giây¦Run again: 9 seconds
+google-cloud-waf-reliability|chat:Hệ thống mình chịu được sự cố không?¦Could our system survive an outage?|check:+Sao lưu mỗi đêm¦Backed up every night;-Chưa thử khôi phục¦Restore never tested;-Chỉ chạy ở một vùng¦Runs in one region;!Chưa có kịch bản sự cố¦No plan for an outage
+google-cicd-pipeline-design|chat:Đẩy code là tự lên web¦Push code and it goes live|flow:Cloud Build chạy test¦Cloud Build runs tests;Cất bản đóng gói¦Store the build;Đưa lên bản thử¦Release to staging;Bạn duyệt, lên bản thật¦You approve, it goes live
+developing-genkit-dart|chat:App Flutter gợi ý món từ đồ trong tủ lạnh¦A Flutter app that suggests dishes from my fridge|app:Nấu gì?¦Cook what?;Trứng¦Eggs;Cà chua¦Tomato;→ Trứng sốt cà¦→ Tomato egg;10 phút¦10 minutes
+secops-cases|chat:Mở hồ sơ cho vụ lộ mật khẩu¦Open a case for the leaked password|table:Hồ sơ #214¦Case #214,;Phụ trách¦Owner,An;Mức¦Level,-Cao¦High;Việc cần làm¦Tasks,!Xong 2 trên 3¦2 of 3 done;Trạng thái¦Status,Đang xử lý¦In progress
+google-cloud-solution-guided-gke-ai-migration|chat:Tiền gọi API cao quá, tự chạy mô hình được không?¦The API bill is high. Can we run our own model?|vs:Đang dùng¦Today:Gemini API,Trả theo lượt gọi¦Pay per call;Trên GKE¦On GKE:Mô hình mở¦An open model,GPU của bạn¦Your own GPUs,Chạy song song để so¦Run both to compare
+dbt-sf-to-bq-translator|code:SELECT;  IFF(sl > 0,¦  IFF(qty > 0,;    'con', 'het')¦    'yes', 'no');-- Snowflake|code:SELECT;  IF(sl > 0,¦  IF(qty > 0,;    'con', 'het')¦    'yes', 'no');-- BigQuery ✓
+agent-platform-access-audit|chat:Tuần qua agent đã đụng vào dữ liệu gì?¦What did the agent touch this week?|table:Dữ liệu¦Data,Đã làm¦Did;Đơn hàng¦Orders,+Đọc 214 lần¦Read 214×;Ảnh sản phẩm¦Photos,+Đọc 12 lần¦Read 12×;Bảng lương¦Payroll,-Bị chặn 3 lần¦Blocked 3×
+gke-inference|chat:Chạy mô hình Gemma trên GKE¦Run a Gemma model on GKE|flow:Chọn GPU vừa đủ¦Pick a GPU that fits;Chạy bằng vLLM¦Serve it with vLLM;Tự thêm máy khi đông¦Add servers when busy;Hỏi thử: 0.8 giây¦Test question: 0.8 s
+agent-platform-inference|chat:Gọi Gemini dịch câu này sang tiếng Nhật¦Ask Gemini to translate this|code:client.models.generate_content(;  model="gemini-…",;  contents="Cảm ơn")¦  contents="Thank you");→ ありがとう
+gke-ai-troubleshooting-tpu-reservation-stockout|code:thêm 8 TPU¦add 8 TPUs;lỗi: hết chỗ¦error: stockout|flag:-Chỗ đặt trước đã dùng 8 trên 8¦Your reservation is full: 8 of 8;!Nhóm B đang giữ 4 máy rảnh¦Team B holds 4 idle ones;+Trả lại 4 máy đó rồi thử lại¦Free those 4, then try again
+google-cloud-storage-diagnostic|code:GET anh.png¦GET photo.png;403 Forbidden|flow:Có quyền đọc chưa? Rồi¦May it read? Yes;Mạng có chặn không? Có¦Is the network closed? Yes;Cho máy này vào vùng mạng¦Let this server in;Mở được ảnh¦The photo opens
+google-cicd-terraform|code:state: máy của An¦state: An's laptop;quyền: owner¦role: owner|code:- state trên máy cá nhân¦- state on a laptop;+ state trên Cloud Storage¦+ state on Cloud Storage;- quyền owner¦- owner role;+ quyền run.developer¦+ run.developer role
+gke-ai-troubleshooting-tpu-slice-mig-stuck-updating|code:slice-1: UPDATING;đã 40 phút¦for 40 minutes|check:+Nhóm máy A sẵn sàng¦Group A is ready;+Nhóm máy B sẵn sàng¦Group B is ready;-Nhóm C kẹt: hết máy¦Group C is stuck: no servers;+Bỏ C, xin lại vùng khác¦Drop C, ask another zone
+gke-ai-troubleshooting-handle-disruption-gpu-tpu|chat:Google sắp bảo trì máy, job huấn luyện của mình sao?¦Google will service a server. What about my training?|time:08:00,!Báo trước: bảo trì lúc 10:00¦Notice: service at 10:00;09:30,+Lưu tiến độ¦Save the progress;10:00,Chuyển sang máy khác¦Move to another server;10:20,+Chạy tiếp từ chỗ đã lưu¦Carry on from the save
+gke-golden-path|chat:Cấu hình GKE của mình đã chuẩn chưa?¦Is my GKE setup a good one?|table:Mục¦Setting,Bạn¦Yours,Chuẩn¦Golden;Mạng riêng¦Private net,+Có¦Yes,Có¦Yes;Tự vá lỗi¦Auto patch,-Không¦No,Có¦Yes;File khóa¦Key files,-Có¦Yes,Không¦No
+gke-node-notready|code:node-3;NotReady;từ 09:12¦since 09:12|flow:Sự kiện: ổ đĩa đầy¦Event: disk is full;Log phình tới 90 GB¦Logs grew to 90 GB;Dọn log, đặt giới hạn¦Clear them, set a limit;node-3: Ready
+google-cloud-filestore-autoscale|chat:Ổ chung sắp đầy, tự tăng giúp mình¦The shared drive is nearly full. Grow it for me|bars:Hôm qua¦Monday,72,72%;Hôm nay¦Today,92,92%;Đã tăng¦Grown,58,58%
+api-gateway-backend-security-and-rate-limiting|chat:Có đối tác gọi API quá nhiều¦One partner calls the API too much|table:Ai gọi¦Caller,Mỗi phút¦A minute,Xử lý¦Then;Đối tác A¦Partner A,60,+Cho qua¦Allow;Đối tác B¦Partner B,900,!Giảm bớt¦Slow down;Không có khóa¦No key,5,-Chặn¦Block
+cloud-monitoring-metric-selection|chat:Theo dõi xem web Cloud Run có chậm không¦Watch if my Cloud Run site is slow|table:Metric,Cho biết¦Tells you;request_latencies,+Nhanh hay chậm¦Fast or slow;request_count,Bao nhiêu lượt¦How many visits;cpu/utilizations,Máy bận cỡ nào¦How busy it is
+gke-ai-troubleshooting-jobset-interruption|chat:Job huấn luyện tự khởi động lại lúc 3 giờ sáng¦Training restarted at 3 am. Why?|time:03:12,-Máy số 7 hỏng GPU¦Server 7: broken GPU;03:14,!Cả nhóm phải chạy lại¦The whole group restarts;03:20,+Chạy tiếp từ bản lưu¦It resumes from the save
+agent-platform-troubleshooting|chat:Agent không gọi được công cụ Kho hàng¦The agent can't reach the Stock tool|check:+Agent đang chạy¦The agent is running;+Công cụ đã đăng ký¦The tool is registered;-Cổng đang chặn công cụ¦The gateway blocks it;+Thêm quy tắc cho phép¦Add a rule to allow it
+gemini-interactions-api|chat:Lúc nãy có 5 quả cam. Thêm 3 quả nữa là mấy?¦We had 5 oranges. And 3 more?|code:client.interactions.create(;  previous_interaction_id=id,;  input="Thêm 3 quả?")¦  input="And 3 more?");→ "8 quả cam"¦→ "8 oranges"
+cloud-monitoring-alert-configuration|chat:Báo khi web lỗi quá 5%¦Alert me when errors pass 5%|line:14,16,12,18,30,88;14:20 lỗi vọt lên 6.4%¦14:20: errors jump to 6.4%;Gửi email cho An¦Emails An
+cloud-operator-setup|chat:Cài trợ lý trông Google Cloud cho mình¦Set up an assistant for my Google Cloud|flow:Nối máy chủ MCP¦Connect the MCP server;Đăng nhập Google¦Sign in with Google;Chọn tổ chức của bạn¦Pick your organization;Hỏi thử: “Máy nào đang tắt?”¦Try: “Which VMs are off?”
+agent-platform-skill-registry|chat:Có skill nào đọc hóa đơn chưa?¦Is there a skill that reads bills?|rank:Đọc hóa đơn¦Read bills,94,Kế toán¦Finance;Quét giấy tờ¦Scan papers,55,Nhân sự¦HR;Dịch menu¦Translate menus,10,Bếp¦Kitchen
+assuredworkloads-environment-assessor|chat:Dự án cũ có đạt chuẩn EU không?¦Does this old project meet EU rules?|table:Dữ liệu¦Data,Nằm ở¦Lives in;Database,+Đức¦Germany;Kho ảnh¦Photos,+Pháp¦France;Bản sao lưu¦Backups,-Mỹ (phải dời)¦USA (move it)
+assuredworkloads-violation-remediation|doc:Vi phạm¦Violation;Máy chủ ở Mỹ nằm trong thư mục EU¦A US server sits in the EU folder|flow:Tìm đúng máy đó¦Find that server;Xem ai đang dùng¦See who uses it;Bạn duyệt: dời về EU¦You approve: move to EU;Hết vi phạm¦Violation cleared
+integration-connectors-troubleshooting|code:Salesforce;AUTH_REQUIRED|flow:Phiên đăng nhập hết hạn¦The login has expired;Xin cấp quyền lại¦Ask for access again;Đọc thử 1 khách hàng¦Read 1 customer to test;ACTIVE
+agent-platform-migrate-from-ai-studio|code:GEMINI_API_KEY=…;client = Client()|code:- GEMINI_API_KEY=…;+ GOOGLE_CLOUD_PROJECT=shop;+ …_USE_ENTERPRISE=TRUE;client = genai.Client();→ code còn lại giữ nguyên¦→ the rest stays the same
+gke-cost-optimization|chat:Hóa đơn GKE cao quá¦The GKE bill is too high|table:Cách làm¦Change,Mỗi tháng¦A month;Xin CPU vừa đủ¦Ask for less CPU,+Bớt $310¦-$310;Dùng máy Spot¦Use Spot VMs,+Bớt $180¦-$180;Cam kết 1 năm¦Commit for a year,+Bớt $90¦-$90
+managed-airflow-migrations|code:from airflow;  import DAG;# Airflow 2|code:- from airflow import DAG;+ from airflow.sdk import DAG;→ sửa 12 trên 12 DAG¦→ 12 of 12 DAGs fixed;→ chạy thử: qua hết¦→ test run: all pass
+google-cloud-waf-cost-optimization|table:Dịch vụ¦Service,Tháng¦Month;Máy chủ¦Servers,$420;Ổ đĩa¦Disks,$180;Mạng¦Network,$60|bars:Bây giờ¦Now,95,$660;Máy nhỏ hơn¦Smaller,72,$500;Bỏ ổ thừa¦No spares,59,$410
+detection-engineering-coverage-evaluation|chat:Nếu bị tấn công, mình có phát hiện không?¦Would we notice an attack?|table:Kiểu tấn công¦Attack,Phát hiện¦Seen?;Email lừa đảo¦Phishing,+Có¦Yes;Dò mật khẩu¦Password guessing,+Có¦Yes;Tuồn dữ liệu¦Data theft,-Chưa (viết thêm)¦No (add a rule)
+gke-backup-dr|chat:Lỡ ai xóa nhầm app thì sao?¦What if someone deletes the app?|time:02:00,+Sao lưu app và dữ liệu¦App and data backed up;10:15,-Bị xóa nhầm¦Deleted by mistake;10:20,!Khôi phục bản 02:00¦Restore the 02:00 copy;10:31,+Chạy lại như cũ¦Running again
+bigquery-observability|chat:Tuần qua câu truy vấn nào tốn nhất?¦Which queries cost most this week?|rank:Báo cáo ngày¦Daily report,92,4.1 TB;Bảng của An¦An's table,40,1.8 TB;Dashboard,12,0.5 TB
+cloud-operator-share-context|notes:Web chạy ở Singapore¦The site runs in Singapore;Đừng đụng dự án kế toán¦Leave accounting alone;Trả lời ngắn thôi¦Keep answers short|say:Đã nhớ. Lần sau mình chỉ xem web ở Singapore.¦Got it. From now on I only look at Singapore.;Cả nhóm dùng chung¦Shared with the team
+cloud-build-basics|file:cloudbuild.yaml|flow:Chạy test¦Run the tests;Đóng gói container¦Build the container;Cất vào kho¦Store it;Xong sau 2 phút¦Done in 2 minutes
+gke-workload-identity|code:app đọc kho ảnh¦app reads photos;403 Forbidden|flow:App đang dùng tài khoản nào?¦Which account is it using?;Chưa nối với Google¦Not linked to Google yet;Nối và cho quyền đọc¦Link it, allow reading;Đọc được, khỏi file khóa¦It reads, no key file
+gke-ai-troubleshooting-tpu-vm-repair-stuck|code:tpu-4;REPAIRING;đã 6 giờ¦for 6 hours|flow:Tìm máy bị kẹt¦Find the stuck server;Đọc nhật ký sửa chữa¦Read the repair log;Dời việc sang máy khác¦Move the work away;Báo hỗ trợ kèm bằng chứng¦Open a ticket with proof
+gke-compute-classes|chat:Ưu tiên máy rẻ, hết thì dùng máy thường¦Cheap servers first, normal ones when they run out|code:kind: ComputeClass;priorities:;  1. spot: true;  2. machineFamily: n4;→ app luôn có máy chạy¦→ the app always has a home
+gke-custom-golden-image-discovery|chat:Muốn tự làm image cho node, bắt đầu từ image nào?¦I want my own node image. Which base do I use?|flow:Phiên bản GKE của bạn¦Your GKE version;Chip x86 hay ARM¦x86 or ARM chips;Có dùng GPU không¦GPUs or not;Tên image gốc đúng¦The right base image
+secops-triage|doc:Cảnh báo¦Alert;An đăng nhập từ Brazil¦An logged in from Brazil|flag:!An có đang đi công tác không?¦Is An travelling?;-Không, lịch ghi ở Hà Nội¦No, the calendar says Hanoi;-Kết luận: thật, khóa tài khoản¦Verdict: real, lock the account
+cloud-logging-configuration-basics|chat:Giữ log 1 năm, giấu số điện thoại khách¦Keep logs for a year, hide phone numbers|table:Cài đặt¦Setting,Giá trị¦Value;Nơi lưu¦Stored in,EU;Giữ trong¦Kept for,+365 ngày¦365 days;Số điện thoại¦Phone numbers,+Đã giấu¦Hidden
+developer-device-platform-basics|chat:Mượn điện thoại Android từ xa bằng skill này¦Borrow a remote Android phone with this skill|flag:-Skill này đã ngừng, chỉ đổi tên¦This skill is retired: it was renamed;+Tên mới kết thúc bằng device-streaming¦The new name ends in device-streaming
+gcloud|chat:Xóa máy chủ cũ giúp mình¦Delete the old server for me|flag:!Lệnh này xóa hẳn dữ liệu¦This wipes the data for good;+Xem trước: chỉ 1 máy, may-cu¦Preview: only 1 server, old-vm;!Chờ bạn đồng ý rồi mới xóa¦Waits for your yes
+pathways-workload|code:pathways-head;Error;khởi động lại: 3¦restarts: 3|flow:Tìm máy chết đầu tiên¦Find the first to die;Đọc log: thiếu bộ nhớ¦Logs: out of memory;Tăng bộ nhớ máy chính¦Give the head more memory;8 trên 8 máy sẵn sàng¦8 of 8 servers ready
+bigquery-migration-validator|chat:Dữ liệu chuyển sang BigQuery có thiếu gì không?¦Did all our data make it to BigQuery?|same:Kho cũ¦Old,BigQuery;1.2 triệu dòng¦1.2M rows,1.2 triệu¦1.2M,+;8.2 tỷ¦Sum 8.2B,8.2 tỷ¦8.2B,+;0 ngày trống¦0 empty dates,14 ngày¦14,-
+compute-on-demand-reservations|chat:Mấy chỗ đặt trước có đang được dùng không?¦Are our reservations being used?|table:Đặt trước¦Reservation,Đang dùng¦In use;web-singapore,+8 trên 8¦8 of 8;ai-tokyo,!2 trên 6¦2 of 6;may-cu¦old-vms,-0 trên 4 (nên trả)¦0 of 4 (release)
+google-cloud-solution-rag-enterprise-search-gke-sqldb|file:Quy định.pdf¦Policy.pdf;Hợp đồng.docx¦Contract.docx|flow:Cắt tài liệu thành đoạn¦Split files into pieces;Lưu vào database vector¦Store them as vectors;Nhân viên hỏi¦Staff ask a question;Trả lời kèm số trang¦Answer with the page
+gke-basics|chat:Nên chọn Autopilot hay Standard?¦Autopilot or Standard?|vs:Autopilot:Google lo máy chủ¦Google runs the servers,Trả theo app¦Pay per app;Standard:Bạn tự chỉnh máy¦You tune the servers,Trả theo máy¦Pay per server
+gke-capacity-triage|code:don-hang¦orders;Pending;đã 25 phút¦for 25 minutes|flag:-Vùng A hết loại máy này¦Zone A has none of these left;+Cho phép chạy ở vùng B¦Allow zone B too;+Thêm một loại máy dự phòng¦Add a second machine type
+google-cloud-storage-fuse|chat:Mở kho ảnh như một thư mục bình thường¦Open the photo bucket like a normal folder|code:$ gcsfuse kho-anh /anh¦$ gcsfuse photos /pics;$ ls /anh¦$ ls /pics;banh-mi.png  tra-dao.png¦bread.png  peach-tea.png
+gemini-live-api|audio:Bạn nói, ngắt lời cũng được¦You talk, and can cut in|time:0.0 giây¦0.0 s,“Mai trời thế nào?”¦“How is the weather?”;0.4 giây¦0.4 s,+Gemini trả lời bằng giọng nói¦Gemini answers out loud;2.1 giây¦2.1 s,!Bạn ngắt lời¦You cut in;2.2 giây¦2.2 s,+Gemini dừng, nghe tiếp¦Gemini stops and listens
+google-cloud-solution-agentic-ai-data-science-workflow|chat:Dùng skill này được không?¦Can I still use this skill?|flag:-Skill này đã ngừng¦This skill is retired;+Dùng bản có đuôi spark-knowledge-catalog¦Use the one ending in spark-knowledge-catalog
+google-cloud-solution-event-driven-decoupling|chat:Máy in hóa đơn hỏng là cả web đứng¦One broken printer stops the whole shop|vs:Trước¦Before:Đặt đơn phải chờ in xong¦Orders wait for the printer,In lỗi: mất đơn¦Printer fails: order lost;Sau¦After:Đơn vào hàng chờ¦Orders join a queue,Máy in lấy dần¦The printer catches up
+gemini-agents-api|chat:Tạo agent trả lời về nghỉ phép¦Make an agent for leave questions|doc:Agent: Nghỉ phép¦Agent: Leave;Mô hình: Gemini¦Model: Gemini;Cách nói: ngắn, có nguồn¦Style: short, with sources;Tài liệu: Quy định.pdf¦Files: Policy.pdf
+gke-storage-troubleshooting|code:ổ du-lieu: Pending¦disk data: Pending;app: chưa chạy¦app: not started|flag:-Ổ ở vùng A, app ở vùng B¦Disk in zone A, app in zone B;+Dùng loại ổ chạy được ở 2 vùng¦Use a disk that spans 2 zones;+Gắn được ổ, app chạy¦It mounts, the app runs
+iam-helper-for-code-aware-access|code:storage.Client();bigquery.Client()|table:Code đang gọi¦The code calls,Cần quyền¦Needs;Đọc kho ảnh¦Photo store,+Storage Viewer;Chạy truy vấn¦Queries,+BigQuery User;Quyền Owner¦Owner role,-Không cần¦Not needed
+gke-ai-troubleshooting-tpu-dynamic-slices-monitoring|chat:Các slice TPU đang ra sao?¦How are the TPU slices doing?|table:Slice,Trạng thái¦State;slice-a,+Đang chạy¦Running;slice-b,!Đang ghép máy¦Being built;slice-c,-Hỏng 1 máy¦1 bad server
+developing-genkit-python|chat:“Cho 2 trà đào ít đá” thành dữ liệu¦Turn “2 peach teas, less ice” into data|code:class Don(BaseModel):¦class Order(BaseModel):;  mon: str¦  item: str;  so_luong: int¦  qty: int;→ mon="trà đào", so_luong=2¦→ item="peach tea", qty=2
+gke-unprotected-statefulset|code:StatefulSet: don¦StatefulSet: orders;số bản: 3¦copies: 3;PDB: không có¦PDB: none|flag:-Bảo trì có thể tắt cả 3 bản một lúc¦Maintenance can stop all 3 at once;+Thêm quy tắc: luôn giữ 2 bản¦Add a rule: always keep 2;+Có sẵn file YAML để dùng¦The YAML is ready to use
+google-cloud-solution-multi-agent-security|chat:Nhiều agent gọi nhau, ai được làm gì?¦Many agents call each other. Who may do what?|table:Từ¦From,Đến¦To,Cổng¦Gate;Bạn¦You,Đặt lịch¦Booking,+Cho qua¦Allow;Đặt lịch¦Booking,Trả tiền¦Payment,!Hỏi lại¦Ask;Agent lạ¦Stranger,Trả tiền¦Payment,-Chặn¦Block
+cloud-operator-admin-setup|chat:Bật trợ lý Cloud cho cả công ty¦Turn the Cloud assistant on for everyone|check:+Bật cho 3 nhóm¦On for 3 teams;+Chỉ xem, không tự sửa¦It can look, not change;+Ghi lại mọi câu hỏi¦Every question is logged;-Nhóm Lương: tắt¦Payroll team: off
+compute-spot-capacity-advice|chat:Máy Spot giá rẻ, vùng nào dễ có nhất?¦Where are cheap Spot VMs easiest to get?|rank:Iowa,90,Dễ¦Easy;Tokyo,52,Vừa¦Maybe;Singapore,14,Khó¦Hard
+cloud-operator|chat:Máy nào tốn tiền mà không ai dùng?¦Which servers cost money but sit idle?|table:Máy¦Server,CPU,Tháng¦Month;web-cu¦web-old,-1%,$64;thu-2¦test-2,-0%,$31;web-1,+58%,$80
+cloud-network-insights|chat:Theo dõi đường mạng từ Hà Nội tới web¦Watch the route from Hanoi to our site|line:22,24,23,26,24,84;Hà Nội đang chậm: 128 ms¦Hanoi is slow: 128 ms;Bình thường 28 ms¦Usually 28 ms
+google-cloud-networking-observability|code:web → database;timeout|flag:-Tường lửa đang chặn cổng 5432¦The firewall blocks port 5432;!Thấy trong log lúc 09:12¦Seen in the log at 09:12;+Cho web gọi cổng 5432¦Let the site use port 5432
+secops-investigate|chat:Tài khoản của An có bị chiếm không?¦Was An's account taken over?|time:02:10,!Đăng nhập lạ từ Brazil¦Odd login from Brazil;02:14,-Tải về 214 file¦Downloads 214 files;02:20,-Đổi mật khẩu¦Changes the password;Kết luận¦Verdict,Bị chiếm, khóa ngay¦Taken over, lock it now
+gke-cluster-autoscaler|chat:Tối đông khách, sáng vắng¦Busy evenings, quiet mornings|bars:6 giờ¦6 am,24,1 máy¦1;12 giờ¦noon,50,2 máy¦2;20 giờ¦8 pm,95,5 máy¦5;2 giờ¦2 am,20,1 máy¦1
+gke-workload-scaling|chat:Đông khách thì tự thêm bản chạy¦Add copies when it gets busy|table:CPU,Số bản¦Copies;30%,2;70%,+Tăng lên 4¦Up to 4;95%,+Tăng lên 8¦Up to 8;25%,Về lại 2¦Back to 2
+bigquery-udfs|table:Số điện thoại gõ lộn xộn¦Messy phone numbers;091 234 5678;(091) 234-5678;091.234.5678|code:CREATE FUNCTION sach_sdt(s STRING)¦CREATE FUNCTION clean(s STRING);AS (REGEXP_REPLACE(;  s, r'[^0-9]', ''));→ 0912345678
+google-analytics-admin-api-basics|chat:Công ty mình có những trang GA4 nào?¦Which GA4 properties do we have?|table:Trang¦Property,Giữ dữ liệu¦Keeps data;Web bán hàng¦Shop site,+14 tháng¦14 months;App iOS,!2 tháng¦2 months;Blog thử¦Test blog,-Không ai dùng¦Unused
+google-mobile-ads-android-migrate-to-next-gen|code:com.google.android;  .gms.ads|flow:Đổi sang thư viện Next Gen¦Swap in the Next Gen SDK;Sửa 14 chỗ gọi quảng cáo¦Fix 14 calls;Giữ nguyên mã app¦Keep the app ID;App chạy, quảng cáo hiện¦It runs and shows ads
+google-mobile-ads-validate|file:App Android;App iOS|check:+Mã app đúng¦The app ID is right;+Có hỏi xin đồng ý¦It asks for consent;-Vẫn dùng quảng cáo thử¦Still shows test ads;!Android cần bản mới hơn¦Android needs an update
+data-manager-api-event-ingestion|table:Đơn¦Order,Tiền¦Paid;#102,$10;#103,$24|flow:Gom đơn vừa bán¦Collect new sales;Mã hóa email khách¦Scramble the emails;Gửi sang Google Ads¦Send to Google Ads;Đã nhận 2 trên 2¦2 of 2 received
+google-mobile-ads-get-started|chat:Đặt quảng cáo vào game của mình¦Put ads in my game|app:Rắn săn mồi¦Snake;Điểm: 120¦Score: 120;Chơi tiếp¦Play on;Đổi màu rắn¦Colours;Quảng cáo¦An ad
+data-manager-api-setup|chat:Chuẩn bị để gửi dữ liệu khách cho Google¦Get ready to send customer data to Google|check:+Đã cài thư viện¦The library is installed;+Đã bật API¦The API is on;+Đã đăng nhập¦You are signed in;+Gọi thử: được¦A test call works
+google-ads-api-quickstart|chat:Đọc số liệu Google Ads bằng code¦Read Google Ads numbers with code|flow:Xin developer token¦Get a developer token;Tạo quyền đăng nhập¦Set up the sign-in;Cài thư viện Python¦Install the Python library;Đọc chiến dịch đầu tiên¦Read your first campaign
+google-ads-api-mcp-setup|chat:Hỏi số liệu quảng cáo ngay trong khung chat¦Ask about my ads right in the chat|table:Chiến dịch¦Campaign,Đã chi¦Spent;Trà đào¦Peach tea,$120;Bánh mì¦Bread,$45;Nguồn¦Source,+Google Ads MCP
+google-ads-ios-app-promotion-developer|chat:Bấm quảng cáo phải mở đúng món trong app¦The ad should open the right item in the app|flow:Khách bấm quảng cáo¦They tap the ad;App mở đúng Trà đào¦The app opens Peach tea;Khách đặt món¦They order it;Google Ads tính 1 đơn¦Google Ads counts 1 sale
+data-manager-api-troubleshooting|code:gửi 3 đơn¦sent 3 orders;nhận 2 đơn¦received 2|flag:-Đơn #102 thiếu múi giờ¦Order #102 has no time zone;+Thêm +07:00 vào giờ mua¦Add +07:00 to its time;+Gửi lại: nhận đủ 3¦Sent again: all 3 received
+graph-flow-gnn|table:Từ¦From,Đến¦To,Tiền¦Paid;A,B,$20;B,C,$900;C,A,$880|flow:Biến bảng thành mạng lưới¦Turn tables into a graph;Học ai hay giao dịch với ai¦Learn who deals with whom;Dự đoán tài khoản đáng ngờ¦Predict odd accounts;C: 0.94, nên kiểm tra¦C: 0.94, check it
+cloud-databases-onboarding|chat:Dữ liệu này nên lưu ở đâu trên Google?¦Where on Google should this data live?|table:Dữ liệu¦Data,Hợp với¦Best in;Đơn hàng¦Orders,+Cloud SQL;Ghi chú trên app¦App notes,+Firestore;Tỷ dòng số đo¦Billions of readings,+Bigtable
+`);
+// Whole collections, which have no single SKILL.md, and a few more redrawn ones.
+addOfficialPictures("nexscope-ai",`
+eCommerce-Skills|chat:Tháng tới nên bán gì trên mạng?¦What should I sell online next month?|table:Sản phẩm¦Product,Lượt tìm¦Searches,Lời¦Margin;Quạt mini¦Mini fan,+Tăng 40%¦Up 40%,35%;Áo mưa¦Raincoat,+Tăng 22%¦Up 22%,28%;Ốp điện thoại¦Phone case,-Đang giảm¦Falling,12%
+`);
+addOfficialPictures("AgriciDaniel",`
+claude-seo|web:Cửa hàng giày¦Shoe shop;Giày chạy bộ¦Running shoes;Giày da¦Leather shoes|rank:SEO kỹ thuật¦Technical SEO,72,72/100;Nội dung¦Content,55,55/100;SEO địa phương¦Local SEO,40,40/100;Dữ liệu schema¦Schema data,15,15/100
+`);
+addOfficialPictures("LeadMagic",`
+gtm-skills|chat:Tháng sau ra mắt app, bán cho ai trước?¦We launch next month. Who do we sell to first?|flow:Hợp nhất: phòng khám nhỏ¦Best fit: small clinics;Viết lời giới thiệu 1 câu¦Write a one-line pitch;Gửi email 50 nơi đầu tiên¦Email the first 50;Theo dõi ai trả lời¦Track who replies
+`);
+addOfficialPictures("ericosiu",`
+ai-marketing-skills|chat:Hai tiêu đề này, cái nào bán tốt hơn?¦Two headlines. Which one sells more?|bars:Tiêu đề A¦Headline A,50,2.1%;Tiêu đề B¦Headline B,92,3.8%
+`);
+addOfficialPictures("louisblythe",`
+Sales-Skills|chat:Khách im lặng sau khi nhận báo giá¦The buyer went quiet after my quote|mail:Gửi anh Nam, lần 2¦To Nam, follow-up;Anh đang vướng giá hay thời gian?¦Is it the price or the timing?;Em có gói gọn hơn, đỡ 20%¦There is a lighter plan, 20% less;Anh chọn gói A hay B?¦Would you pick A or B?
+`);
+addOfficialPictures("Jakeschincariol",`
+youtube-agent-skill|web:YouTube;Video 20 phút¦A 20-minute video;Lượt xem đang giảm¦Views are falling|time:02:14,+Đoạn hay nhất: cắt làm Shorts¦Best bit: cut it as a Short;07:40,-Nhiều người bỏ xem ở đây¦Many viewers leave here;Tiêu đề¦Title,!Đổi: “Pha trà đào trong 3 phút”¦Try: “Peach tea in 3 minutes”
+`);
+addOfficialPictures("heygen-com",`
+skills|img:Ảnh của bạn¦Your photo|art:avatar;MC ảo giống bạn, nói tiếng Việt¦An AI presenter who looks like you;Video giới thiệu 30 giây¦A 30-second product video
+liveavatar-agent-skills|chat:“Áo này còn size M không?”¦“Is this shirt left in M?”|art:avatar;“Dạ còn 3 chiếc size M ạ!”¦“Yes, 3 left in size M!”;Avatar trả lời trực tiếp bằng giọng nói¦The avatar answers live, out loud
+`);
+addOfficialPictures("smixs",`
+visual-skills|chat:Tàu chạy qua cầu lúc hoàng hôn¦A train crosses a bridge at sunset|code:Wide shot, train on a bridge,;golden hour, slow dolly in,;35mm film, soft grain;→ dùng cho Kling, Veo, Runway¦→ for Kling, Veo, Runway
+`);
+addOfficialPictures("runwayml",`
+skills|chat:App của mình cần nút “Tạo video”¦My app needs a “Make a video” button|code:client.image_to_video.create(;  model="gen4_turbo",;  prompt_image=anh,¦  prompt_image=photo,;  prompt_text="…");→ video.mp4
+`);
+addOfficialPictures("elayadesign",`
+skills|chat:Landing page cho lớp yoga¦A landing page for a yoga class|web:Thở chậm lại, bắt đầu từ sáng mai¦Breathe slower, starting tomorrow;Lịch lớp¦Class times;Giáo viên¦Teachers;Học thử¦Free trial
+`);
+addOfficialPictures("WordPress",`
+agent-skills|chat:Thêm khối “Món hôm nay” cho web WordPress¦Add a “Today's dish” block to my WordPress site|flow:Tạo block mới¦Create the block;Lọc dữ liệu người dùng nhập¦Clean what people type;Chạy thử trong Playground¦Try it in Playground;Có sẵn trong trang soạn bài¦Ready in the editor
+`);
+addOfficialPictures("czlonkowski",`
+n8n-skills|chat:Có đơn mới thì báo lên Telegram¦Ping Telegram on each new order|flow:Webhook nhận đơn¦A webhook gets the order;Lọc đơn trên 500k¦Keep orders over $50;Gửi tin Telegram¦Send a Telegram message;Chạy thử: đã tới¦Test run: delivered
+`);
+addOfficialPictures("tmolavi",`
+n8n-agent-skills|code:Báo cáo ngày¦Daily report;lỗi ở nút 4¦error at node 4|flag:-Nút 4: sai tên cột¦Node 4: wrong column name;!Chưa có nhánh cho lúc lỗi¦No path for when it fails;+Đã sửa, chạy lại: 12 trên 12¦Fixed, ran again: 12 of 12
+`);
+addOfficialPictures("MiniMax-AI",`
+skills|chat:Làm slide giới thiệu quán cà phê¦Slides about my coffee shop|slides:Trang 1¦Slide 1:Quán nhỏ ở góc phố¦A small corner shop;Trang 2¦Slide 2:Rang hạt mỗi sáng¦Roasted each morning;Trang 3¦Slide 3:Menu và giá¦Menu and prices;Trang 4¦Slide 4:Ghé tụi mình nhé!¦Come and visit!
+`);
+addOfficialPictures("supabase",`
+agent-skills|code:select * from don¦select * from orders;where khach_id = 7¦where user_id = 7|bars:Lúc đầu¦Before,95,2.4s;Thêm index¦With index,10,0.02s
+`);
+addOfficialPictures("elementalsouls",`
+Claude-BugHunter|web:Web của bạn¦Your own site;Đăng nhập¦Login;Quên mật khẩu¦Reset password|table:Lỗ hổng¦Hole,Mức¦Level;Đoán mật khẩu không bị chặn¦Unlimited password tries,-Nặng¦High;Lộ email khách¦Customer emails leak,-Nặng¦High;Cách sửa¦How to fix,+Có kèm¦Included
+`);
+addOfficialPictures("affaan-m",`
+everything-claude-code|chat:Cài Claude Code cho đủ đồ nghề¦Give my Claude Code every tool|hub:Claude Code;Agent¦Agents;Lệnh¦Commands;Skill¦Skills;Rule: cách làm chung¦Rules to follow;Hook: tự chạy¦Hooks that run
+`);
+addOfficialPictures("prisma/skills",`
+prisma-orm-setup|code:DATABASE_URL;chưa có¦missing|flow:Tìm bản Prisma đang dùng¦Find your Prisma version;Điền địa chỉ database¦Fill in the database URL;Nối thử: được¦Test the link: works;App đọc được 3 khách¦The app reads 3 users
+`);
+addOfficialPictures("101-skills/superpowers",`
+infsh-cli|chat:Dùng nhiều mô hình AI mà chỉ gõ lệnh¦Use many AI models from one command|hub:infsh;FLUX: ảnh¦FLUX: image;Veo: video;Tavily: tìm¦Tavily: web;Hỏi Claude, Gemini¦Ask Claude, Gemini;Đăng lên X¦Post to X
+`);
+addOfficialPictures("google/skills",`
+earth-engine-basics|chat:Cài Google Earth Engine cho Python¦Set up Google Earth Engine for Python|check:+Đã cài thư viện¦The library is installed;+Đã đăng nhập Google¦You are signed in;+Đã đăng ký dự án¦The project is registered;+ee.Initialize(): chạy được¦ee.Initialize() works
+cloud-monitoring-chart-generation|chat:Vẽ biểu đồ CPU tuần này lên dashboard¦Put this week's CPU on the dashboard|line:30,42,38,55,47,78,52;CPU cao nhất 78%, thứ Bảy¦CPU peaked at 78% on Saturday;Có sẵn mã để dán vào dashboard¦Code ready for the dashboard
+bigquery-basics|chat:Tháng này món nào bán chạy nhất?¦What sold best this month?|table:Món¦Item,Đã bán¦Sold;Trà đào¦Peach tea,+1.204 ly¦1204;Cà phê sữa¦Milk coffee,860 ly¦860;Bánh mì¦Bread,412 ổ¦412
+datalineage-summary|chat:Số doanh thu này lấy từ đâu ra?¦Where does this revenue number come from?|flow:Bảng đơn hàng gốc¦The raw orders table;Bỏ đơn đã hủy¦Drop cancelled orders;Cộng theo ngày¦Add up by day;Báo cáo: $128¦The report: $128
+spanner-relational-to-graph|table:Khách¦Customer,Đơn¦Order;An,#1;Mai,#2;An,#3|hub:An;mua #1¦bought #1;mua #3¦bought #3;bạn của Mai¦friend of Mai;sống ở Huế¦lives in Hue
+google-cloud-release-radar|chat:Cloud Run và BigQuery tuần này có gì mới?¦What's new in Cloud Run and BigQuery?|time:Thứ Ba · Cloud Run¦Tue · Cloud Run,+Có tính năng mới¦A new feature;Thứ Năm · BigQuery¦Thu · BigQuery,!Sắp bỏ một hàm cũ¦An old function is going away;Sản phẩm khác¦Other products,Đã lọc bớt cho bạn¦Filtered out for you
+google-agents-cli-onboarding|chat:Muốn làm một agent, bắt đầu từ đâu?¦I want to build an agent. Where do I start?|flow:Cài agents-cli¦Install agents-cli;Tạo khung rồi viết code¦Scaffold, then write code;Chấm điểm câu trả lời¦Score its answers;Đưa lên mạng và theo dõi¦Deploy it and watch it
+`);
+addOfficialPictures("inhotel-io",`
+govisit-toolkit|chat:Đi Đà Lạt 2 ngày, chơi gì?¦Two days in Da Lat. What should I do?|time:Sáng thứ Bảy¦Saturday morning,+Đồi chè, còn chỗ¦Tea hills, places left;Tối thứ Bảy¦Saturday night,+Chợ đêm, mở tới 22:00¦Night market, open till 22:00;Sáng Chủ nhật¦Sunday morning,!Tour thác: còn 2 chỗ¦Waterfall tour: 2 places left
 `);
