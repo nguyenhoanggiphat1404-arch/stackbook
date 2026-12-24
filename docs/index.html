@@ -1091,6 +1091,9 @@
     .rising li > a:is(:hover,:focus-visible) { text-decoration:underline }
     .rising li > small { grid-column:2/-1; color:var(--ink-secondary); font-size:13px; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
     @media (max-width:900px) { .rising ol { columns:1 } }
+    .drawer-source { line-height:1.7; overflow-wrap:anywhere }
+    .drawer-source span { color:var(--ink-secondary) }
+    .drawer-source a { color:var(--link-blue) }
     .repo-gain { display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--radius-pill); background:color-mix(in srgb,#1f8f6b 15%,transparent); color:var(--ink); font:600 12px/1.55 var(--font-sans); white-space:nowrap }
     .repo-stars:hover,.repo-stars:focus-visible { text-decoration:underline; background:color-mix(in srgb,#e7a319 26%,transparent) }
     .skill-badges { display: flex; gap: 4px; align-items: center; flex: none; }
@@ -2596,6 +2599,10 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 .search-input:focus{box-shadow:0 -3px 0 0 var(--accent),0 3px 0 0 var(--accent),3px 0 0 0 var(--accent),-3px 0 0 0 var(--accent)!important}
 :is(.search-input,.text-input,.text-area,#palette-input,#popup-input){font-family:var(--font-px)!important;font-weight:500!important;font-size:21px!important;letter-spacing:.045em!important}
 :is(#community-hits,#personal-hits){font-family:var(--font-px)!important;font-weight:500!important;font-size:18px!important;letter-spacing:.045em!important}
+/* Small words around the skills (notes, counts, links, empty states) wear the pixel letters too. font-size-adjust keeps them easy to read. Only skill descriptions and code keep the reading letters. */
+:is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,.lab-mono,.lab-entry>b,.lab-scale span,#lab-layers button,#lab-layers small,#lab-outline,#lab-deep summary,.map-pager,.map-pager>*,.map-node span,.map-node small,.map-root small,.map-stats div,.map-stats strong,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a)):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
+:is(.kbd,.btn,.sort-btn,code,pre):not(.ai-stage *,.foryou-row-note code){font-size-adjust:none}
+:is(.skill-plug,#drawer-sub):not(.kbd,.ai-stage *){font-size-adjust:.56}
 .drawer-box{border:2px solid!important;border-color:var(--down)!important;box-shadow:none!important}
 .job-btn[aria-pressed="true"]{background:var(--bar)!important;color:var(--bar-ink)!important;box-shadow:none!important}
 .job-btn[aria-pressed="true"] *:not(.skill-ico *){color:var(--bar-ink)!important}
@@ -4594,7 +4601,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       };
 
       let repoIcons = {};
-      const ORG_LOGOS = {"101-skills": "https://avatars.githubusercontent.com/u/301088244?s=80&v=4", "wordpress": "https://avatars.githubusercontent.com/u/276006?s=80&v=4", "leadmagic": "https://avatars.githubusercontent.com/u/131629789?s=80&v=4", "anthropics": "https://avatars.githubusercontent.com/u/76263028?s=80&v=4", "browser-act": "https://avatars.githubusercontent.com/u/255086931?s=80&v=4", "better-auth": "https://avatars.githubusercontent.com/u/163827765?s=80&v=4", "amplitude": "https://avatars.githubusercontent.com/u/2291562?s=80&v=4", "browser-use": "https://avatars.githubusercontent.com/u/192012301?s=80&v=4", "cloudflare": "https://avatars.githubusercontent.com/u/314135?s=80&v=4", "composiohq": "https://avatars.githubusercontent.com/u/128464815?s=80&v=4", "callstackincubator": "https://avatars.githubusercontent.com/u/40356278?s=80&v=4", "convex": "https://avatars.githubusercontent.com/u/81530787?s=80&v=4", "firebase": "https://avatars.githubusercontent.com/u/1335026?s=80&v=4", "fal-ai-community": "https://avatars.githubusercontent.com/u/165324665?s=80&v=4", "designed-by-ai": "https://avatars.githubusercontent.com/u/324864681?s=80&v=4", "heygen-com": "https://avatars.githubusercontent.com/u/65394575?s=80&v=4", "googleworkspace": "https://avatars.githubusercontent.com/u/3708359?s=80&v=4", "firecrawl": "https://avatars.githubusercontent.com/u/135057108?s=80&v=4", "flowkit-labs": "https://avatars.githubusercontent.com/u/316082748?s=80&v=4", "larksuite": "https://avatars.githubusercontent.com/u/54944174?s=80&v=4", "higgsfield-ai": "https://avatars.githubusercontent.com/u/146205480?s=80&v=4", "nextlevelbuilder": "https://avatars.githubusercontent.com/u/246974152?s=80&v=4", "nexu-io": "https://avatars.githubusercontent.com/u/263625318?s=80&v=4", "nexscope-ai": "https://avatars.githubusercontent.com/u/265748764?s=80&v=4", "obsidianmd": "https://avatars.githubusercontent.com/u/65011256?s=80&v=4", "remotion-dev": "https://avatars.githubusercontent.com/u/85344006?s=80&v=4", "prisma": "https://avatars.githubusercontent.com/u/17219288?s=80&v=4", "prime-skills": "https://avatars.githubusercontent.com/u/304254504?s=80&v=4", "serpapi": "https://avatars.githubusercontent.com/u/34724717?s=80&v=4", "runwayml": "https://avatars.githubusercontent.com/u/37351293?s=80&v=4", "stablyai": "https://avatars.githubusercontent.com/u/127256420?s=80&v=4", "vercel-labs": "https://avatars.githubusercontent.com/u/108547162?s=80&v=4", "stripe": "https://avatars.githubusercontent.com/u/856813?s=80&v=4", "uizze": "https://avatars.githubusercontent.com/u/307993953?s=80&v=4", "veniceai": "https://avatars.githubusercontent.com/u/161416315?s=80&v=4", "squirrelscan": "https://avatars.githubusercontent.com/u/252655516?s=80&v=4", "typefully": "https://avatars.githubusercontent.com/u/74496113?s=80&v=4"};
+      const ORG_LOGOS = {"inference-sh": "https://avatars.githubusercontent.com/u/137005411?s=80&v=4", "wordpress": "https://avatars.githubusercontent.com/u/276006?s=80&v=4", "leadmagic": "https://avatars.githubusercontent.com/u/131629789?s=80&v=4", "anthropics": "https://avatars.githubusercontent.com/u/76263028?s=80&v=4", "browser-act": "https://avatars.githubusercontent.com/u/255086931?s=80&v=4", "better-auth": "https://avatars.githubusercontent.com/u/163827765?s=80&v=4", "amplitude": "https://avatars.githubusercontent.com/u/2291562?s=80&v=4", "browser-use": "https://avatars.githubusercontent.com/u/192012301?s=80&v=4", "cloudflare": "https://avatars.githubusercontent.com/u/314135?s=80&v=4", "composiohq": "https://avatars.githubusercontent.com/u/128464815?s=80&v=4", "callstackincubator": "https://avatars.githubusercontent.com/u/40356278?s=80&v=4", "convex": "https://avatars.githubusercontent.com/u/81530787?s=80&v=4", "firebase": "https://avatars.githubusercontent.com/u/1335026?s=80&v=4", "fal-ai-community": "https://avatars.githubusercontent.com/u/165324665?s=80&v=4", "designed-by-ai": "https://avatars.githubusercontent.com/u/324864681?s=80&v=4", "heygen-com": "https://avatars.githubusercontent.com/u/65394575?s=80&v=4", "googleworkspace": "https://avatars.githubusercontent.com/u/3708359?s=80&v=4", "firecrawl": "https://avatars.githubusercontent.com/u/135057108?s=80&v=4", "flowkit-labs": "https://avatars.githubusercontent.com/u/316082748?s=80&v=4", "larksuite": "https://avatars.githubusercontent.com/u/54944174?s=80&v=4", "higgsfield-ai": "https://avatars.githubusercontent.com/u/146205480?s=80&v=4", "nextlevelbuilder": "https://avatars.githubusercontent.com/u/246974152?s=80&v=4", "nexu-io": "https://avatars.githubusercontent.com/u/263625318?s=80&v=4", "nexscope-ai": "https://avatars.githubusercontent.com/u/265748764?s=80&v=4", "obsidianmd": "https://avatars.githubusercontent.com/u/65011256?s=80&v=4", "remotion-dev": "https://avatars.githubusercontent.com/u/85344006?s=80&v=4", "prisma": "https://avatars.githubusercontent.com/u/17219288?s=80&v=4", "prime-skills": "https://avatars.githubusercontent.com/u/304254504?s=80&v=4", "serpapi": "https://avatars.githubusercontent.com/u/34724717?s=80&v=4", "runwayml": "https://avatars.githubusercontent.com/u/37351293?s=80&v=4", "stablyai": "https://avatars.githubusercontent.com/u/127256420?s=80&v=4", "vercel-labs": "https://avatars.githubusercontent.com/u/108547162?s=80&v=4", "stripe": "https://avatars.githubusercontent.com/u/856813?s=80&v=4", "uizze": "https://avatars.githubusercontent.com/u/307993953?s=80&v=4", "veniceai": "https://avatars.githubusercontent.com/u/161416315?s=80&v=4", "squirrelscan": "https://avatars.githubusercontent.com/u/252655516?s=80&v=4", "typefully": "https://avatars.githubusercontent.com/u/74496113?s=80&v=4"};
       Object.assign(ORG_LOGOS, {"openai": "https://avatars.githubusercontent.com/u/14957082?v=4", "huggingface": "https://avatars.githubusercontent.com/u/25720743?v=4", "google-gemini": "https://avatars.githubusercontent.com/u/161781182?v=4"});
       const BRAND_ORGS = {"supabase": "supabase", "stripe": "stripe", "notion": "makenotion", "slack": "slackapi", "figma": "figma", "github": "github", "docker": "docker", "kubernetes": "kubernetes", "k8s": "kubernetes", "aws": "aws", "azure": "Azure", "gcp": "GoogleCloudPlatform", "firebase": "firebase", "vercel": "vercel", "nextjs": "vercel", "shopify": "Shopify", "wordpress": "WordPress", "n8n": "n8n-io", "cloudflare": "cloudflare", "sentry": "getsentry", "postgres": "postgres", "postgresql": "postgres", "prisma": "prisma", "openai": "openai", "anthropic": "anthropics", "playwright": "microsoft", "terraform": "hashicorp", "mongodb": "mongodb", "redis": "redis", "grafana": "grafana", "datadog": "DataDog", "linear": "linear", "jira": "atlassian", "confluence": "atlassian", "hubspot": "HubSpot", "salesforce": "salesforce", "twilio": "twilio", "remotion": "remotion-dev", "heygen": "heygen-com", "elevenlabs": "elevenlabs", "airtable": "Airtable", "zapier": "zapier", "tailwind": "tailwindlabs", "tailwindcss": "tailwindlabs", "react": "facebook", "langchain": "langchain-ai", "huggingface": "huggingface", "pytorch": "pytorch", "pandas": "pandas-dev", "dbt": "dbt-labs", "snowflake": "snowflakedb", "databricks": "databricks", "obsidian": "obsidianmd", "canva": "canva", "firecrawl": "firecrawl", "convex": "convex", "gemini": "google-gemini", "flutter": "flutter", "unity": "Unity-Technologies", "godot": "godotengine", "expo": "expo", "svelte": "sveltejs", "vue": "vuejs", "angular": "angular", "django": "django", "fastapi": "fastapi", "rails": "rails", "laravel": "laravel", "kafka": "apache", "airflow": "apache", "spark": "apache"};
       function skillLogo(skill) {
@@ -5494,10 +5501,10 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       let usingSample=false;
       function starLink(c) {
         if (!Number.isFinite(c.stars)) return '';
-        const label = c.repo + ' · ' + c.stars.toLocaleString('en-US') + ' GitHub stars · ' + starDate;
+        const label = (c.home || c.repo) + ' · ' + c.stars.toLocaleString('en-US') + ' GitHub stars · ' + starDate;
         const count = c.stars >= 1000 ? number(+(c.stars / 1000).toFixed(1)) + 'k' : c.stars;
         return '<a class="repo-stars" target="_blank" rel="noopener noreferrer" href="https://github.com/' +
-          esc(c.repo) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"><span aria-hidden="true">★</span>' + count + '</a>';
+          esc(c.home || c.repo) + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"><span aria-hidden="true">★</span>' + count + '</a>';
       }
 
       const compact = (n) => n >= 1000 ? number(+(n / 1000).toFixed(1)) + 'k' : number(n);
@@ -5540,7 +5547,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         if (searching) return rows;
         const seen = new Set(), first = [], rest = [];
         for (const row of rows) {
-          const {repo} = row.c;
+          const repo = packOf(row.c);
           if (row.c[key] > 0 && !seen.has(repo)) {
             seen.add(repo);
             first.push(row);
@@ -5550,12 +5557,13 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       }
 
       // A "plugin" in Community is the GitHub repo a skill ships in, or its aitmpl.com folder.
-      const packOf = (c) => c.repo || 'aitmpl / ' + c.author;
+      const packOf = (c) => (c.home || c.repo || 'aitmpl / ' + c.author);
       function packsOf(list) {
         const m = new Map();
         for (const c of list) { const k = packOf(c); if (!m.has(k)) m.set(k, { key: k, list: [] }); m.get(k).list.push(c); }
         return [...m.values()];
       }
+      const sourceLink = (label, repo) => '<div><span>' + esc(label) + '</span> <a target="_blank" rel="noopener noreferrer" href="https://github.com/' + esc(repo) + '">' + esc(repo) + ' ↗</a></div>';
       const packUrl = (key) => 'https://github.com/' + (key.startsWith('aitmpl / ') ? 'davila7/claude-code-templates/tree/main/cli-tool/components/skills/' + key.slice(9) : key);
       const packGithub = (key, cls) => '<a class="' + cls + '" target="_blank" rel="noopener noreferrer" href="' + esc(packUrl(key)) + '" aria-label="' + esc(packName(key)) + ' GitHub">GitHub ↗</a>';
       // Show the plugin name only. Repos just called "skills" or "cli" take their brand's name instead.
@@ -5606,7 +5614,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       // Apps get an Anatomy button only when a scene was drawn for them.
       const APP_SCENES = new Set(['community:gh:walidboulanouar/freefall']);
       const hasAnatomy = (c) => !c.app || APP_SCENES.has(c.id);
-      const packInstall = (pack) => pack.list[0].repo ? pack.list[0].install.replace(/ --skill .*/, '') : '';
+      const packInstall = (pack) => pack.list[0].repo ? [...new Set(pack.list.map((c) => c.install.replace(/ --skill .*/, '')))].join(' && ') : '';
 
       function renderPacks() {
         const sets = PACKS.map((p) => ({ ...p, list: p.skills.map((id) => COMMUNITY_SKILLS.find((s) => s.id === 'community:' + id)).filter(Boolean) })).filter((p) => p.list.length);
@@ -6204,6 +6212,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           (s.useVi && state.lang === 'vi' ? '<div><div class="drawer-lbl">Gợi ý ứng dụng</div><div class="drawer-box">' + esc(s.useVi) + '</div></div>' : '') +
           (s.note ? '<div><div class="drawer-lbl">' + esc(state.lang === 'vi' ? 'Được giới thiệu ở' : 'Recommended in') + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc(noteText(s.note)) + '</div></div>' : '') +
           '<div><div class="drawer-lbl">' + esc(t('drawerFull')) + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc((s.full && s.full[state.lang === 'vi' ? 1 : 0]) || s.description) + '</div></div>' +
+          (s.repo ? '<div><div class="drawer-lbl">' + words('Nguồn', 'Source') + '</div><div class="drawer-box drawer-source">' +
+            (s.home ? sourceLink(words('Repo chính', 'Main repo'), s.home) + sourceLink(words('Skill nằm ở', 'The skill lives in'), s.repo) : sourceLink('GitHub', s.repo)) + '</div></div>' : '') +
           (plats.length ? '<div><div class="drawer-lbl">' + esc(t('drawerPlatforms')) + '</div><div class="skill-tags">' + plats.map((p) => '<span class="platform-tag">' + platformIconHtml(p) + '<span>' + esc(p) + '</span></span>').join('') + '</div></div>' : '');
 
         if (kind === 'personal' && (s.tokens || Number.isFinite(s.uses))) {
@@ -6997,8 +7007,9 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         return {
           ...base,
           id: 'community:gh:' + g.path,
-          repo: g.repo.toLowerCase().replace(/^affaan-m\/everything-claude-code$/, 'affaan-m/ecc'), stars: repoStars[g.repo.toLowerCase()], gain: weekGain[g.repo.toLowerCase()],
-          author: g.repo + (g.official ? ' ✓' : ''),
+          repo: g.repo.toLowerCase(), home: g.home || '', // home: the product's main repo, when the skills sit in a side repo
+          stars: repoStars[(g.home || g.repo).toLowerCase()], gain: weekGain[(g.home || g.repo).toLowerCase()],
+          author: (g.home || g.repo) + (g.official ? ' ✓' : ''),
           logo: ORG_LOGOS[g.repo.split('/')[0].toLowerCase()] || '',
           platforms: ['Claude Code', 'Cursor', 'Codex'],
           scan: g.scan === 'review' ? 'review' : 'unscanned',

@@ -7,12 +7,13 @@ project's own npm package on jsDelivr, pinned to the same version. Usage:
 import json
 import sys
 from pathlib import Path
+from unicodedata import normalize
 
 out = Path(__file__).resolve().parents[1] / "docs" / "vnlogos-index.json"
 
 
 def main(repo):
-    load = lambda name: json.loads((repo / "data" / name).read_text(encoding="utf-8"))
+    load = lambda name: json.loads(normalize("NFC", (repo / "data" / name).read_text(encoding="utf-8")))
     tech = load("tech.json")
     names = {c["slug"]: c["name"] for c in tech["categories"]}
     join = lambda *words: " ".join(w for w in words if w)

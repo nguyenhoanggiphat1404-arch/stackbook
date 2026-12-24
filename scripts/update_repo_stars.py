@@ -49,7 +49,8 @@ def weekly(now, stars, history):
 
 
 def main():
-    repos = {s["repo"].lower() for s in json.loads((docs / "catalog-github.json").read_text(encoding="utf-8"))["skills"]}
+    skills = json.loads((docs / "catalog-github.json").read_text(encoding="utf-8"))["skills"]
+    repos = {r.lower() for s in skills for r in (s["repo"], s.get("home")) if r}
     repos.update(["ayghri/i-have-adhd", "uditakhourii/adhd"])
     stars = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:

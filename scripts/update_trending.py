@@ -46,7 +46,8 @@ def has_skill(repo, branch):
 
 def main():
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)))
-    listed = {s["repo"].lower() for s in json.loads((stars.docs / "catalog-github.json").read_text(encoding="utf-8"))["skills"]}
+    skills = json.loads((stars.docs / "catalog-github.json").read_text(encoding="utf-8"))["skills"]
+    listed = {r.lower() for s in skills for r in (s["repo"], s.get("home")) if r}
     found = {}
     for topic in TOPICS:
         for extra in ["", f" created:>{(now - NEW).date()}"]:

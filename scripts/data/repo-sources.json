@@ -1,0 +1,24 @@
+{
+ "_note": "renamed: GitHub moved the repo, so use the new address. home: a company's skills often sit in a small side repo; this is the product's main repo, whose stars and link the website shows. Only for repos that serve one product.",
+ "renamed": {
+  "101-skills/superpowers": "inference-sh/skills",
+  "xtieume/testcase": "xtieume/proveit",
+  "Bomx/super-video-maker-skill": "Bomx/OpenVideo",
+  "affaan-m/everything-claude-code": "affaan-m/ECC",
+  "affaan-m/ecc": "affaan-m/ECC",
+  "fahniazz/claude-shorts-skills": "fahniazz/shorts-studio-skills"
+ },
+ "home": {
+  "firecrawl/cli": "firecrawl/firecrawl",
+  "firecrawl/skills": "firecrawl/firecrawl",
+  "supabase/agent-skills": "supabase/supabase",
+  "prisma/skills": "prisma/orm",
+  "remotion-dev/skills": "remotion-dev/remotion",
+  "better-auth/skills": "better-auth/better-auth",
+  "convex/agent-skills": "convex/convex-backend",
+  "greensock/gsap-skills": "greensock/GSAP",
+  "WordPress/agent-skills": "WordPress/WordPress",
+  "squirrelscan/skills": "squirrelscan/squirrelscan",
+  "cel-expr/skills": "cel-expr/cel-spec"
+ }
+}

@@ -64,6 +64,21 @@ def read_repo(path):
     return found
 
 
+def settle_sources(skills):
+    """Point renamed repos at their new address and note the product's main repo. The path stays: links and Anatomy use it as the id."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "repo-sources.json"), encoding="utf-8") as f:
+        sources = json.load(f)
+    for s in skills:
+        old, new = s["repo"], sources["renamed"].get(s["repo"])
+        if new:
+            s["repo"] = new
+            for key in ("install", "url", "description"):
+                s[key] = s[key].replace(old, new)
+        if s["repo"] in sources["home"]:
+            s["home"] = sources["home"][s["repo"]]
+    return skills
+
+
 def app_entry(p):
     return {"path": p["repo"], "name": p["repo"].split("/")[1], "repo": p["repo"], "app": True,
             "description": p["description"], "installs": 0, "official": False, "scan": "unscanned",
@@ -160,6 +175,7 @@ def main():
                 entry["job"] = p["job"]
             skills.append(entry)
             by_name[entry["name"].lower()] = entry
+    settle_sources(skills)
     out = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "skills.sh all-time leaderboard + GitHub",
            "count": len(skills), "skills": skills}
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

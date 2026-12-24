@@ -1,9 +1,4 @@
 {
-  "101-skills/superpowers": {
-    "file": "av-101-skills.png",
-    "kind": "organization",
-    "source": "https://avatars.githubusercontent.com/u/301088244?s=120&v=4"
-  },
   "aaron-he-zhu/aaron-marketing-skills": {
     "file": "av-aaron-he-zhu.png",
     "kind": "author",
@@ -25,11 +20,6 @@
     "source": "https://avatars.githubusercontent.com/u/110953?s=120&v=4"
   },
   "affaan-m/ecc": {
-    "file": "art-affaan-m__ecc.svg",
-    "kind": "project",
-    "source": "https://raw.githubusercontent.com/affaan-m/ecc/main/assets/ecc-icon.svg"
-  },
-  "affaan-m/everything-claude-code": {
     "file": "art-affaan-m__ecc.svg",
     "kind": "project",
     "source": "https://raw.githubusercontent.com/affaan-m/ecc/main/assets/ecc-icon.svg"
@@ -79,7 +69,7 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/blader/humanizer/main/.codex-plugin/logo.png"
   },
-  "bomx/super-video-maker-skill": {
+  "bomx/openvideo": {
     "file": "av-bomx.jpg",
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/46754033?s=120&v=4"
@@ -328,6 +318,11 @@
     "file": "av-iart-ai.png",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/113883324?s=120&v=4"
+  },
+  "inference-sh/skills": {
+    "file": "av-inference-sh.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/137005411?v=4"
   },
   "intellectronica/agent-skills": {
     "file": "av-intellectronica.jpg",
@@ -709,7 +704,7 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/wyattblue/auto-editor/master/docs/src/favicon/apple-touch-icon.png"
   },
-  "xtieume/testcase": {
+  "xtieume/proveit": {
     "file": "av-xtieume.jpg",
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/107537167?s=120&v=4"

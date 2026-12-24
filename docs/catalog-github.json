@@ -224,46 +224,46 @@
 {
 "path": "101-skills/superpowers/ai-video-generation",
 "name": "ai-video-generation",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Generate AI videos with Google Veo, Seedance 2.5, Kling, HappyHorse, Wan, Grok and 40+ models via inference.sh CLI. Models: Veo 3.1, Seedance 2.5, Kling v4, Runway Gen-4.5, FLUX 3 Video, HappyHorse 1.0, Wan 2.7, Grok Imagine Video 1.5, P-Video 2, OmniHuman, Fabric. Capabilities: text-to-video, image-to-video, reference-to-video, video editing, lipsync, avatar animation, video upscaling, foley soun",
 "installs": 1160853,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill ai-video-generation",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill ai-video-generation",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/ai-image-generation",
 "name": "ai-image-generation",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Generate AI images with GPT-Image-2.6, FLUX, Gemini, Grok, Seedream, Reve and 50+ models via inference.sh CLI. Models: GPT-Image-2.6 Flare, GPT-Image-2.6 Sunburst, FLUX Dev LoRA, FLUX.2 Klein LoRA, Nano Banana 2.1, Gemini 3 Pro Image, Grok Imagine 2.0, Seedream 5.5, Reve, ImagineArt. Capabilities: text-to-image, image-to-image, inpainting, LoRA, image editing, upscaling, text rendering. Use for: A",
 "installs": 1157123,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill ai-image-generation",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill ai-image-generation",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/twitter-automation",
 "name": "twitter-automation",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Automate Twitter/X with posting, engagement, and user management via inference.sh CLI. Apps: x/post-create (text and media), x/post-like, x/post-retweet, x/dm-send, x/user-follow. Capabilities: post tweets, schedule content, like posts, retweet, send DMs, follow users, get profiles. Use for: social media automation, content scheduling, engagement bots, audience growth, X API. Triggers: twitter api",
 "installs": 1156467,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill twitter-automation",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill twitter-automation",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/ai-avatar-video",
 "name": "ai-avatar-video",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Create AI avatar and talking head videos via inference.sh CLI. Recommended: P-Video-Avatar (fastest, cheapest, built-in TTS). Also: OmniHuman, Fabric, PixVerse. Audio: Inworld TTS-2 (100+ languages, emotion steering for characters), ElevenLabs, Kokoro. Capabilities: audio-driven avatars, text-to-avatar, lipsync videos, talking head generation, virtual presenters, UGC content. Use for: AI presenter",
 "installs": 1156287,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill ai-avatar-video",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill ai-avatar-video",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "mattpocock/skills/domain-modeling",
@@ -289,7 +289,8 @@
 "whatVi": "Hướng dẫn AI agent lập trình video tự động bằng React/TypeScript theo các thực hành của Remotion.",
 "useVi": "Render hàng loạt TikTok, Reels hoặc Shorts về sản phẩm và tin tức tài chính.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
-"pick": true
+"pick": true,
+"home": "remotion-dev/remotion"
 },
 {
 "path": "mattpocock/skills/codebase-design",
@@ -399,7 +400,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-render",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-create",
@@ -410,7 +412,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-create",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-captions",
@@ -421,7 +424,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-captions",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-markup",
@@ -432,7 +436,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-markup",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-interactivity",
@@ -443,7 +448,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-interactivity",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-saas",
@@ -454,7 +460,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-saas",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-multimedia",
@@ -465,7 +472,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-multimedia",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-maps",
@@ -476,7 +484,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-maps",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "remotion-dev/skills/remotion-studio",
@@ -487,7 +496,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-studio",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "juliusbrussee/caveman/caveman-compress",
@@ -531,7 +541,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-postgres-setup",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "prisma/skills/prisma-driver-adapter-implementation",
@@ -542,7 +553,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-driver-adapter-implementation",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "prisma/skills/prisma-upgrade-v7",
@@ -553,7 +565,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-upgrade-v7",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "juliusbrussee/caveman/caveman-review",
@@ -619,7 +632,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-compute",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "larksuite/cli/lark-attendance",
@@ -641,7 +655,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-mongodb-upgrade",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "prime-skills/runcomfy-agent-skills/nano-banana-2",
@@ -949,7 +964,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/remotion-dev/skills --skill remotion-elements",
-"url": "https://github.com/remotion-dev/skills"
+"url": "https://github.com/remotion-dev/skills",
+"home": "remotion-dev/remotion"
 },
 {
 "path": "coreyhaines31/marketingskills/ad-creative",
@@ -1008,7 +1024,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/prisma/skills --skill prisma-orm-setup",
-"url": "https://github.com/prisma/skills"
+"url": "https://github.com/prisma/skills",
+"home": "prisma/orm"
 },
 {
 "path": "cloudflare/skills/web-perf",
@@ -1276,7 +1293,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/convex/agent-skills --skill convex-create-component",
-"url": "https://github.com/convex/agent-skills"
+"url": "https://github.com/convex/agent-skills",
+"home": "convex/convex-backend"
 },
 {
 "path": "coreyhaines31/marketingskills/churn-prevention",
@@ -1314,13 +1332,13 @@
 {
 "path": "101-skills/superpowers/web-search",
 "name": "web-search",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Web search and content extraction with Tavily and Exa via inference.sh CLI. Apps: Tavily Search, Tavily Extract, Exa Search, Exa Answer, Exa Extract. Capabilities: AI-powered search, content extraction, direct answers, research. Use for: research, RAG pipelines, fact-checking, content aggregation, agents. Triggers: web search, tavily, exa, search api, content extraction, research, internet search,",
 "installs": 146495,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill web-search",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill web-search",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "cloudflare/skills/cloudflare-email-service",
@@ -1336,35 +1354,35 @@
 {
 "path": "101-skills/superpowers/infsh-cli",
 "name": "infsh-cli",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Run AI apps via inference.sh CLI - image generation, video creation, LLMs, search, 3D, Twitter automation. Models: FLUX, Veo, Gemini, Grok, Claude, Seedance, OmniHuman, Tavily, Exa, and many more. Use when running AI apps, generating images/videos, calling LLMs, web search, or automating Twitter. Triggers: inference.sh, infsh, ai model, run ai, serverless ai, ai api, flux, veo, claude api, image g",
 "installs": 145775,
 "official": false,
 "scan": "review",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill infsh-cli",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill infsh-cli",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/agent-tools",
 "name": "agent-tools",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Run AI apps via inference.sh CLI - image generation, video creation, LLMs, search, 3D, Twitter automation. Models: FLUX, Veo, Gemini, Grok, Claude, Seedance, OmniHuman, Tavily, Exa, and many more. Use when running AI apps, generating images/videos, calling LLMs, web search, or automating Twitter. Triggers: inference.sh, infsh, ai model, run ai, serverless ai, ai api, flux, veo, claude api, image g",
 "installs": 145775,
 "official": false,
 "scan": "review",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill agent-tools",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill agent-tools",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/python-executor",
 "name": "python-executor",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Execute Python code in a safe sandboxed environment via [inference.sh](https://inference.sh). Pre-installed: NumPy, Pandas, Matplotlib, requests, BeautifulSoup, Selenium, Playwright, MoviePy, Pillow, OpenCV, trimesh, and 100+ more libraries. Use for: data processing, web scraping, image manipulation, video creation, 3D model processing, PDF generation, API calls, automation scripts. Triggers: pyth",
 "installs": 145759,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill python-executor",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill python-executor",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "firebase/agent-skills/firebase-remote-config-basics",
@@ -1419,7 +1437,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/better-auth/skills --skill better-auth-best-practices",
-"url": "https://github.com/better-auth/skills"
+"url": "https://github.com/better-auth/skills",
+"home": "better-auth/better-auth"
 },
 {
 "path": "cloudflare/skills/turnstile-spin",
@@ -1485,7 +1504,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/greensock/gsap-skills --skill gsap-core",
-"url": "https://github.com/greensock/gsap-skills"
+"url": "https://github.com/greensock/gsap-skills",
+"home": "greensock/GSAP"
 },
 {
 "path": "greensock/gsap-skills/gsap-timeline",
@@ -1496,7 +1516,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/greensock/gsap-skills --skill gsap-timeline",
-"url": "https://github.com/greensock/gsap-skills"
+"url": "https://github.com/greensock/gsap-skills",
+"home": "greensock/GSAP"
 },
 {
 "path": "obsidianmd/obsidian-skills/defuddle",
@@ -1540,7 +1561,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/firecrawl/cli --skill firecrawl-agent",
-"url": "https://github.com/firecrawl/cli"
+"url": "https://github.com/firecrawl/cli",
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "amplitude/mcp-marketplace/add-analytics-instrumentation",
@@ -1617,7 +1639,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/firecrawl/cli --skill firecrawl-crawl",
-"url": "https://github.com/firecrawl/cli"
+"url": "https://github.com/firecrawl/cli",
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "pbakaus/impeccable/impeccable",
@@ -1654,7 +1677,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/firecrawl/cli --skill firecrawl-map",
-"url": "https://github.com/firecrawl/cli"
+"url": "https://github.com/firecrawl/cli",
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "squirrelscan/skills/audit-website",
@@ -1665,7 +1689,8 @@
 "official": false,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/squirrelscan/skills --skill audit-website",
-"url": "https://github.com/squirrelscan/skills"
+"url": "https://github.com/squirrelscan/skills",
+"home": "squirrelscan/squirrelscan"
 },
 {
 "path": "jakubkrehel/make-interfaces-feel-better/make-interfaces-feel-better",
@@ -1698,7 +1723,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/firecrawl/cli --skill firecrawl-download",
-"url": "https://github.com/firecrawl/cli"
+"url": "https://github.com/firecrawl/cli",
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "emilkowalski/skills/gestures",
@@ -1839,13 +1865,13 @@
 {
 "path": "101-skills/superpowers/landing-page-design",
 "name": "landing-page-design",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Landing page conversion optimization with layout rules, hero section design, and CTA psychology. Covers above-the-fold formula, social proof placement, mobile design, and F-pattern reading. Use for: startup landing pages, product pages, SaaS marketing, conversion optimization. Triggers: landing page, hero section, above the fold, conversion optimization, landing page design, cta button, hero image",
 "installs": 74858,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill landing-page-design",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill landing-page-design",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "higgsfield-ai/skills/higgsfield-faceless-video",
@@ -1861,13 +1887,13 @@
 {
 "path": "101-skills/superpowers/product-photography",
 "name": "product-photography",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "AI product photography with studio lighting, lifestyle shots, and packshot conventions. Covers angles, backgrounds, shadow types, hero shots, and e-commerce image requirements. Use for: product photos, e-commerce images, Amazon listings, packshots, lifestyle photography. Triggers: product photography, product photo, packshot, e-commerce photography, product shot, product image, studio photography,",
 "installs": 73928,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill product-photography",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill product-photography",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "coreyhaines31/marketingskills/marketing-council",
@@ -1883,57 +1909,57 @@
 {
 "path": "101-skills/superpowers/app-store-screenshots",
 "name": "app-store-screenshots",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "App Store and Google Play screenshot creation with exact platform specs. Covers iOS/Android dimensions, gallery ordering, device mockups, and preview videos. Use for: app store optimization, ASO, app screenshots, app preview, play store listing. Triggers: app store screenshots, aso, app store optimization, play store screenshots, app preview, app listing, ios screenshots, android screenshots, app ",
 "installs": 73786,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill app-store-screenshots",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill app-store-screenshots",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/youtube-thumbnail-design",
 "name": "youtube-thumbnail-design",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "YouTube thumbnail design with specific dimensions, contrast rules, and mobile preview optimization. Covers safe zones, text placement, face expression psychology, and A/B testing. Use for: YouTube thumbnails, video cover images, click-through optimization. Triggers: youtube thumbnail, thumbnail design, video thumbnail, click through rate, ctr optimization, youtube cover, video cover image, thumbna",
 "installs": 73749,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill youtube-thumbnail-design",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill youtube-thumbnail-design",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/video-ad-specs",
 "name": "video-ad-specs",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Video ad creation with exact platform-specific specs for TikTok, Instagram, YouTube, Facebook, LinkedIn. Covers dimensions, duration limits, AIDA framework, and caption requirements. Use for: video ads, social media ads, paid media creative, video marketing, ad production. Triggers: video ad, social media ad, tiktok ad, instagram ad, youtube ad, facebook ad, linkedin ad, video creative, ad specs, ",
 "installs": 73747,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill video-ad-specs",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill video-ad-specs",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/storyboard-creation",
 "name": "storyboard-creation",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Film and video storyboarding with shot vocabulary, continuity rules, and panel layout. Covers shot types, camera angles, movement, 180-degree rule, and annotation format. Use for: video planning, film pre-production, ad storyboards, music video planning, animation. Triggers: storyboard, storyboarding, shot list, film planning, video planning, pre production, shot composition, camera angles, scene ",
 "installs": 73726,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill storyboard-creation",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill storyboard-creation",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "101-skills/superpowers/character-design-sheet",
 "name": "character-design-sheet",
-"repo": "101-skills/superpowers",
+"repo": "inference-sh/skills",
 "description": "Character consistency across AI-generated images with reference sheets and LoRA techniques. Covers turnaround views, expression sheets, color palettes, and style consistency tricks. Use for: character design, game art, illustration, animation, comics, visual novels. Triggers: character design, character sheet, character consistency, character reference, turnaround sheet, expression sheet, characte",
 "installs": 73717,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/101-skills/superpowers --skill character-design-sheet",
-"url": "https://github.com/101-skills/superpowers"
+"install": "npx skills add https://github.com/inference-sh/skills --skill character-design-sheet",
+"url": "https://github.com/inference-sh/skills"
 },
 {
 "path": "google-labs-code/stitch-skills/remotion",
@@ -1960,13 +1986,13 @@
 {
 "path": "affaan-m/ecc/video-editing",
 "name": "video-editing",
-"repo": "affaan-m/ecc",
+"repo": "affaan-m/ECC",
 "description": "AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline from raw capture through FFmpeg, Remotion, ElevenLabs, fal.ai, and final polish in Descript or CapCut. Use when the user wants to edit video, cut footage, create vlogs, or build video content.",
 "installs": 23278,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/affaan-m/ecc --skill video-editing",
-"url": "https://github.com/affaan-m/ecc"
+"install": "npx skills add https://github.com/affaan-m/ECC --skill video-editing",
+"url": "https://github.com/affaan-m/ECC"
 },
 {
 "path": "digitalsamba/agent-video-toolkit/ffmpeg",
@@ -2019,13 +2045,13 @@
 {
 "path": "affaan-m/ecc/remotion-video-creation",
 "name": "remotion-video-creation",
-"repo": "affaan-m/ecc",
+"repo": "affaan-m/ECC",
 "description": "Best practices for Remotion - Video creation in React. 29 domain-specific rules covering 3D, animations, audio, captions, charts, transitions, and more. Use when building video in React with Remotion — animations, audio, captions, charts, or transitions.",
 "installs": 13558,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/affaan-m/ecc --skill remotion-video-creation",
-"url": "https://github.com/affaan-m/ecc"
+"install": "npx skills add https://github.com/affaan-m/ECC --skill remotion-video-creation",
+"url": "https://github.com/affaan-m/ECC"
 },
 {
 "path": "iart-ai/motion-design-skills/beat-sync-editing",
@@ -2808,7 +2834,8 @@
 "whatVi": "Thực hiện thao tác trình duyệt liên tiếp, gồm nhấp, điền form, chuyển trang và xử lý bước đăng nhập.",
 "useVi": "Đăng nhập cổng đối tác, lấy báo cáo định kỳ và tổng hợp dữ liệu theo quy trình.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
-"pick": true
+"pick": true,
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "browser-use/browser-use/browser-use",
@@ -2838,7 +2865,8 @@
 "whatVi": "Lấy dữ liệu từ từng trang web và đưa nội dung đã làm sạch vào mã nguồn ứng dụng.",
 "useVi": "Thu thập tin tức, bảng giá và thông tin sản phẩm trên báo điện tử hoặc sàn thương mại điện tử Việt Nam.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
-"pick": true
+"pick": true,
+"home": "firecrawl/firecrawl"
 },
 {
 "path": "fal-ai-community/skills/commercial",
@@ -3353,13 +3381,13 @@
 {
 "path": "xtieume/testcase/testcase",
 "name": "testcase",
-"repo": "xtieume/testcase",
+"repo": "xtieume/proveit",
 "description": "Use when the user asks to write, create, generate, review, improve or check test cases or test scenarios from a requirement, spec, ticket, UI description, API spec, Figma design or code change; to turn them into runnable tests; to compare a screen against its Figma design; or to write up a bug from a failing case (テストケース, viết test case). Not for auditing documentation against a spec. Requires the",
 "installs": 0,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/xtieume/testcase --skill testcase",
-"url": "https://github.com/xtieume/testcase",
+"install": "npx skills add https://github.com/xtieume/proveit --skill testcase",
+"url": "https://github.com/xtieume/proveit",
 "whatVi": "Đưa requirement vào, AI viết test case (positive, negative, boundary…) rồi tự rà lại case còn thiếu, xuất CSV.",
 "useVi": "Viết test case cho dự án phần mềm, QA.",
 "note": "Nhóm FB AI Artworks VN (10 like, 14 chia sẻ)",
@@ -3368,13 +3396,13 @@
 {
 "path": "xtieume/testcase/docs-review",
 "name": "docs-review",
-"repo": "xtieume/testcase",
+"repo": "xtieume/proveit",
 "description": "Use when the user asks to review or audit documentation, check whether docs cover a spec, build a requirements traceability matrix, find gaps, stale sections or contradictions between a spec and its documents, investigate a question across a document set, or fix and update documents to match a spec (--fix). Requires the goalrun skill installed alongside, for its run context.",
 "installs": 0,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/xtieume/testcase --skill docs-review",
-"url": "https://github.com/xtieume/testcase",
+"install": "npx skills add https://github.com/xtieume/proveit --skill docs-review",
+"url": "https://github.com/xtieume/proveit",
 "whatVi": "Đối chiếu tài liệu với spec, chấm từng ý có, thiếu hay mâu thuẫn, kèm trích dẫn.",
 "useVi": "Rà tài liệu dự án so với yêu cầu.",
 "note": "Nhóm FB AI Artworks VN (10 like, 14 chia sẻ)",
@@ -3494,14 +3522,14 @@
 {
 "path": "Bomx/super-video-maker-skill",
 "name": "super-video-maker-skill",
-"repo": "Bomx/super-video-maker-skill",
+"repo": "Bomx/OpenVideo",
 "bundle": 0,
 "description": "End-to-end AI video production skill for agentic frameworks. Use when the user asks to make, edit, repurpose, caption, soundtrack, or export videos using HeyGen avatars, Seedance or ByteDance b-roll, OpenAI image generation and editing, AI UGC ads, Remotion, HyperFrames, screen recordings, FFmpeg, captions, ElevenLabs music, Suno, or social-video variants.",
 "installs": 0,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/Bomx/super-video-maker-skill",
-"url": "https://github.com/Bomx/super-video-maker-skill",
+"install": "npx skills add https://github.com/Bomx/OpenVideo",
+"url": "https://github.com/Bomx/OpenVideo",
 "whatVi": "Kết nối HeyGen avatar, tạo ảnh, Remotion, HyperFrames, FFmpeg, phụ đề và nhạc nền trong một pipeline video.",
 "useVi": "Vận hành quy trình sản xuất video bán hàng hoặc đào tạo từ đầu đến cuối cho doanh nghiệp.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
@@ -3649,7 +3677,8 @@
 "whatVi": "Bộ skill WordPress hướng dẫn phát triển block, theme và plugin theo các yêu cầu bảo mật.",
 "useVi": "Tùy biến, nâng cấp và tối ưu website doanh nghiệp hoặc trang tin WordPress tại Việt Nam.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
-"pick": true
+"pick": true,
+"home": "WordPress/WordPress"
 },
 {
 "path": "czlonkowski/n8n-skills",
@@ -3729,7 +3758,8 @@
 "whatVi": "Hướng dẫn thiết kế dữ liệu, viết truy vấn và tối ưu PostgreSQL trên Supabase.",
 "useVi": "Phát triển backend chi phí thấp, có khả năng mở rộng cho startup và ứng dụng tại Việt Nam.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
-"pick": true
+"pick": true,
+"home": "supabase/supabase"
 },
 {
 "path": "elementalsouls/Claude-BugHunter",
@@ -3750,14 +3780,14 @@
 {
 "path": "affaan-m/everything-claude-code",
 "name": "everything-claude-code",
-"repo": "affaan-m/everything-claude-code",
+"repo": "affaan-m/ECC",
 "bundle": 331,
-"description": "Bundle of 331 skills from affaan-m/everything-claude-code.",
+"description": "Bundle of 331 skills from affaan-m/ECC.",
 "installs": 0,
 "official": false,
 "scan": "review",
-"install": "npx skills add https://github.com/affaan-m/everything-claude-code",
-"url": "https://github.com/affaan-m/everything-claude-code",
+"install": "npx skills add https://github.com/affaan-m/ECC",
+"url": "https://github.com/affaan-m/ECC",
 "whatVi": "Bộ tổng hợp lớn gồm agent, lệnh, skill, rule và hook cho Claude Code.",
 "useVi": "Thiết lập Claude Code đầy đủ cho lập trình viên.",
 "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
@@ -6522,7 +6552,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-conformance-testing",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "cel-expr/skills/cel-debugging",
@@ -6533,7 +6564,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-debugging",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "cel-expr/skills/cel-lib-doc-generator",
@@ -6544,7 +6576,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-lib-doc-generator",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "cel-expr/skills/cel-optimize",
@@ -6555,7 +6588,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-optimize",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "cel-expr/skills/cel-testing",
@@ -6566,7 +6600,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-testing",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "cel-expr/skills/cel-authoring",
@@ -6577,7 +6612,8 @@
 "official": true,
 "scan": "unscanned",
 "install": "npx skills add https://github.com/cel-expr/skills --skill cel-authoring",
-"url": "https://github.com/cel-expr/skills"
+"url": "https://github.com/cel-expr/skills",
+"home": "cel-expr/cel-spec"
 },
 {
 "path": "openai/skills/define-goal",
@@ -6744,13 +6780,13 @@
 {
 "path": "fahniazz/claude-shorts-skills/cartoon-3d-short",
 "name": "cartoon-3d-short",
-"repo": "fahniazz/claude-shorts-skills",
+"repo": "fahniazz/shorts-studio-skills",
 "description": "Make a ~55-70 s vertical cartoon story short (\"2D characters in a 3D world\", rendered with three.js in Remotion). Looks - painted (rail, bridge, palace), PBR (court), diorama (our house style), Minecraft voxel. Use for any story short with cartoon characters in 3D, formula-B (mocked then proven right) or formula-C (how you invented X) stories, or \"use the cartoon short skill\".",
 "installs": 0,
 "official": false,
 "scan": "unscanned",
-"install": "npx skills add https://github.com/fahniazz/claude-shorts-skills --skill cartoon-3d-short",
-"url": "https://github.com/fahniazz/claude-shorts-skills",
+"install": "npx skills add https://github.com/fahniazz/shorts-studio-skills --skill cartoon-3d-short",
+"url": "https://github.com/fahniazz/shorts-studio-skills",
 "whatVi": "Làm video hoạt hình dọc 55-70 giây (nhân vật 2D trong thế giới 3D) bằng three.js và Remotion, không dùng AI tạo video.",
 "useVi": "Làm Shorts/TikTok kể chuyện dạng hoạt hình cho kênh cá nhân hoặc thương hiệu.",
 "note": "TikTok @nocode.joshua (12/2026)",
