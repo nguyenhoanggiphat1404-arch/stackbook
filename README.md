@@ -78,7 +78,7 @@ In a web or phone chat, the agent can't open your browser, so it sends you `stac
 
 ![Anatomy of the brainstorming skill: a small example you can tap, linked to line 32 of its SKILL.md](docs/readme/anatomy.png)
 
-Most people never read the file behind a skill. Anatomy turns it into a small animated example you can tap through. Almost every Community skill has one.
+Most people never read the file behind a skill. Anatomy turns it into a small animated example you can tap through. Every Community skill has one.
 
 - **Structure** shows what the skill does. The line of `SKILL.md` it came from is linked below, so you can check.
 - **SKILL.md** shows the file itself.

@@ -2406,7 +2406,9 @@
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
   <link rel="stylesheet" href="anatomy-interactions.css?v=b9565ff189">
-  <script defer src="anatomy-interactions.js?v=compare1"></script>
+  <script defer src="anatomy-official.js?v=1"></script>
+  <script defer src="anatomy-official-data.js?v=1"></script>
+  <script defer src="anatomy-interactions.js?v=official1"></script>
   <script defer src="anatomy-home.js?v=pixel1"></script>
   <script defer src="anatomy-structure.js?v=vnlogos1"></script>
 <!-- Pixel icons: pixelarticons, MIT License, Copyright (c) 2019 Gerrit Halfmann. Pixel font: Handjet, SIL Open Font License 1.1, Copyright 2018 The Handjet Project Authors. Full texts: licenses.txt -->
@@ -2600,7 +2602,7 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 :is(.search-input,.text-input,.text-area,#palette-input,#popup-input){font-family:var(--font-px)!important;font-weight:500!important;font-size:21px!important;letter-spacing:.045em!important}
 :is(#community-hits,#personal-hits){font-family:var(--font-px)!important;font-weight:500!important;font-size:18px!important;letter-spacing:.045em!important}
 /* Small words around the skills (notes, counts, links, empty states) wear the pixel letters too. font-size-adjust keeps them easy to read. Only skill descriptions and code keep the reading letters. */
-:is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,.lab-mono,.lab-entry>b,.lab-scale span,#lab-layers button,#lab-layers small,#lab-outline,#lab-deep summary,.map-pager,.map-pager>*,.map-node span,.map-node small,.map-root small,.map-stats div,.map-stats strong,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a)):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
+:is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,.lab-mono,.lab-entry>b,.lab-scale span,#lab-layers button,#lab-layers small,#lab-outline,#lab-deep summary,.map-pager,.map-pager>*,.map-node span,.map-node small,.map-root small,.map-stats div,.map-stats strong,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a),.ex-top>:is(p,small),.sample-bar>:first-child):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
 :is(.kbd,.btn,.sort-btn,code,pre):not(.ai-stage *,.foryou-row-note code){font-size-adjust:none}
 :is(.skill-plug,#drawer-sub):not(.kbd,.ai-stage *){font-size-adjust:.56}
 .drawer-box{border:2px solid!important;border-color:var(--down)!important;box-shadow:none!important}
@@ -2933,7 +2935,7 @@ const W={
  map:{light:1,tones:[['#ecd9a8','#fff6dc #a8cfe6 #f3b65a #b5d08a #ec9a7e #2f1d0c','#2f1d0c','#5a3a17'],['#cfe6d2','#f8fff4 #a4d0ee #f6cd72 #a2d59a #f3a794 #12301f','#12301f','#2c6447']],look:'o',
   top:c=>['A','B','C','D','E','F','G','H'].map(x=>'<span>'+x+'</span>').join(''),pin:1},
  lab:{tones:[['#1b1238','#f1ebff #8fb8ff #ffcf70 #74eac0 #ff8fb0 #170f30','#efe8ff','#6d5bd0'],['#06262b','#e8fffb #7cc7ff #ffd479 #6ff0c0 #ff9a9a #04191d','#dcfffa','#1f8f8c']],look:'k',scope:1,
-  top:c=>'<b>'+c.name+'</b><span class="w-knobs"><i></i><i></i><i></i></span>',bot:c=>'<span>Δt '+(c.n%9+1)+' ms</span><span>'+(c.n%40/10+1).toFixed(1)+' V</span><span class="w-dim">CH1</span>'},
+  top:c=>'<b>'+c.name+'</b><span class="w-knobs"><i></i><i></i><i></i></span>'},
  synth:{tones:[['#241018','#fff0e4 #8ec5ff #ffb84d #7ee8b0 #ff7a8a #1d0b12','#fff0e4','#0d0407'],['#101820','#ecf6ff #7fc4ff #ffc861 #7cecc0 #ff8c9a #0a1118','#ecf6ff','#04080c']],look:'k',
   top:c=>'<b>'+c.name+'</b><span class="w-eq">'+Array.from({length:18},(_,i)=>'<i style="--v:'+(2+(c.n%97*(i+3)>>2)%6)+'"></i>').join('')+'</span>',bot:()=>'<span class="w-pads">'+'<i></i>'.repeat(16)+'</span>'},
  press:{light:1,tones:[['#efe8d8','#fbf7ec #cfc9bb #e2d9c2 #d8d3c6 #e6b8a8 #17140f','#17140f','#17140f'],['#e6ebe6','#f8fbf6 #bccfd6 #ddd6b8 #c6d8c4 #e3b9ae #10201b','#10201b','#10201b']],look:'p',
@@ -2978,6 +2980,7 @@ const worldOf=(name,job,dark)=>{
  return [w,(n>>>7)%W[w].tones.length,n];
 };
 window.stackbookWorldOf=worldOf;
+const CALM=['desk','web','paint','note','sheet','press','map'];
 
 // ---- colour help ----
 const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),seen=new Map();
@@ -3089,11 +3092,14 @@ const dive=stage=>{
 };
 const dress=root=>{
  const oc=root.querySelector('.oc-stage'),ff=root.querySelector('.ff-stage');if(oc||ff){if(!(oc||ff).dataset.world)oc?board(oc):dive(ff);return}
- const stage=root.querySelector('.ai-stage,.st-example')||root.querySelector('.sr-nodes,.wf-paper,.ex-workbench,.ex-work');if(!stage||stage.dataset.world)return;
+ const stage=root.querySelector('.ai-stage,.st-example')||root.querySelector('.sr-nodes,.wf-paper,.ex-workbench,.ex-work:not(.ex-read)');if(!stage||stage.dataset.world)return;
  const name=window.stackbookWorldName?.()||'skill';
  if(stage.querySelector('.sbf')){stage.dataset.world='film';return}
  const drawn=!!stage.querySelector('.draw37');
- const [w,tone,n]=worldOf(name,window.stackbookWorldJob?.(),!drawn),world=W[w],[ground,six,on,line]=world.tones[tone],[paper,sky,sun,sea,rose,ink]=six.split(' ');
+ let [w,tone,n]=worldOf(name,window.stackbookWorldJob?.(),!drawn);
+ // before-and-after pictures get a quiet frame, so the example is the first thing seen
+ if(stage.querySelector('[data-calm]')&&!CALM.includes(w)){w=CALM[n%CALM.length];tone=(n>>>7)%W[w].tones.length}
+ const world=W[w],[ground,six,on,line]=world.tones[tone],[paper,sky,sun,sea,rose,ink]=six.split(' ');
  const c={name:esc(name),n,no:two(n%90+10)+'-'+'ABCDEF'[n%6],time:two(n%12+8)+':'+two(n%60)};
  const set=(e)=>{e.dataset.world=w;for(const [k,v] of Object.entries({ground,paper,sky,sun,sea,rose,ink,on,line}))e.style.setProperty('--w-'+k,v)};
  set(stage);stage.classList.add('w-stage');if(/^(brand-guidelines|theme-factory)$|font|typograph/.test(name))stage.dataset.fonts=''; /* lessons about typefaces keep theirs */stage.classList.toggle('w-drawn',drawn);stage.classList.toggle('w-light',!!world.light);
@@ -5288,9 +5294,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       const listTokens = (s) => s.listed === false ? 0 : Math.round(new Blob([s.name + ': ' + s.description.slice(0, 1536)]).size / 4);
       const number = (n) => n.toLocaleString(state.lang === 'vi' ? 'vi-VN' : 'en-US');
       const skillCount = (n) => number(n) + words(' skill', n === 1 ? ' skill' : ' skills');
-      // Where a skill was recommended is written in Vietnamese; English readers get the same line in English.
-      const NOTE_EN = [['Nhóm FB', 'Facebook group'], ['Bài FB', 'Facebook post by'], ['skill tăng nhanh nhất tuần', 'fastest-growing skills of the week'], ['skill nên cài', 'skills to install'], ['like', 'likes'], ['bình luận', 'comments'], ['chia sẻ', 'shares']];
-      const noteText = (note) => state.lang === 'vi' ? note : NOTE_EN.reduce((x, [vi, en]) => x.replace(vi, en), note);
       const daysAgo = (ms) => { const d = Math.floor((Date.now() - ms) / DAY); return d < 1 ? words('hôm nay', 'today') : d + words(' ngày trước', d > 1 ? ' days ago' : ' day ago'); };
       // Idle = no run in the last 30 days. Things added in the last 14 days get time to be tried first.
       const isIdle = (x) => Number.isFinite(x.uses) && x.added < Date.now() - 14 * DAY && x.last < Date.now() - 30 * DAY;
@@ -5892,7 +5895,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           const metaLine = (state.profile && rec.reasons.length) ? '<div class="skill-meta-line is-rec">✦ ' + esc(rec.reasons.join(' · ')) + '</div>' : '';
           // Stars, tags and platforms share one row, so every card has the same rhythm.
           const facts = '<div class="skill-facts">' + starLink(c) + gainPill(c) +
-            (c.pick ? '<span class="badge-pill badge-community" title="' + esc(noteText(c.note)) + '">' + words('Cộng đồng gợi ý', 'Community pick') + '</span>' : '') +
+            (c.pick ? '<span class="badge-pill badge-community">' + words('Cộng đồng gợi ý', 'Community pick') + '</span>' : '') +
             (c.app ? '<span class="badge-pill">App</span>' : '') +
             (c.bundle ? '<span class="badge-pill">' + words('Bộ ', '') + skillCount(c.bundle) + '</span>' : '') +
             '<span class="plat-row" role="img" aria-label="' + esc(c.platforms.join(', ')) + '" title="' + esc(c.platforms.join(', ')) + '">' + c.platforms.map(platformIconHtml).join('') + '</span></div>';
@@ -6232,7 +6235,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         body +=
           '<div><div class="drawer-lbl">' + esc(t('drawerWhat')) + '</div><div class="drawer-box intro-text">' + esc(skillWhat(s)) + '</div></div>' +
           (s.useVi && state.lang === 'vi' ? '<div><div class="drawer-lbl">Gợi ý ứng dụng</div><div class="drawer-box">' + esc(s.useVi) + '</div></div>' : '') +
-          (s.note ? '<div><div class="drawer-lbl">' + esc(state.lang === 'vi' ? 'Được giới thiệu ở' : 'Recommended in') + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc(noteText(s.note)) + '</div></div>' : '') +
           '<div><div class="drawer-lbl">' + esc(t('drawerFull')) + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc((s.full && s.full[state.lang === 'vi' ? 1 : 0]) || s.description) + '</div></div>' +
           (s.repo ? '<div><div class="drawer-lbl">' + words('Nguồn', 'Source') + '</div><div class="drawer-box drawer-source">' +
             (s.home ? sourceLink(words('Repo chính', 'Main repo'), s.home) + sourceLink(words('Skill nằm ở', 'The skill lives in'), s.repo) : sourceLink('GitHub', s.repo)) + '</div></div>' : '') +
@@ -7085,7 +7087,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           pop: g.installs || 0,
           whatVi: (DESC_FIX[g.path] && DESC_FIX[g.path][1]) || g.whatVi || VI_TEXT[g.name] || VI_BY_PATH[g.path] || '',
           useVi: g.useVi || '',
-          note: g.note || '',
           tags: g.tags || '', // extra words that count as part of the name in search
           pick: !!g.pick,
           bundle: g.bundle || 0
@@ -7103,7 +7104,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           // Never attach GitHub stars to an unrelated template with the same name.
           if (same && same.repo === g.repo) return;
           if (same && !same.repo && !Number.isFinite(g.stars)) {
-            if (g.pick) Object.assign(same, { pick: true, note: g.note, whatVi: g.whatVi || same.whatVi, useVi: g.useVi || same.useVi });
+            if (g.pick) Object.assign(same, { pick: true, whatVi: g.whatVi || same.whatVi, useVi: g.useVi || same.useVi });
             if (!same.logo && g.logo) same.logo = g.logo;
             return;
           }
@@ -7243,7 +7244,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
-      const libraryReady=fetch('anatomy-paths.json?v=12').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
+      const libraryReady=fetch('anatomy-paths.json?v=13').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
@@ -7635,6 +7636,12 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           if(changed||!overview.childElementCount||deep.dataset.preview!==String(!!overview.childElementCount))deep.open=!overview.childElementCount;
           deep.dataset.preview=String(!!overview.childElementCount);
           drawMap(d);showLayer(labIndex);
+          // A Community skill without its own drawing shows its SKILL.md, never the automatic outline.
+          if(labSelection.remote&&!labSelection.remote.app&&overview.querySelector('.ex-read')){
+            overview.innerHTML='<div class="ex-top"><h2>'+esc(v(labSelection.remote.whatVi||skillWhat(labSelection.remote),skillWhat(labSelection.remote)))+'</h2><p>'+v('Skill này chưa có hình minh họa. Dưới đây là nguyên văn hướng dẫn của tác giả.','This skill has no illustration yet. Below are the author’s own instructions.')+'</p></div>';
+            deep.hidden=lab('content').querySelector('.lab-switch').hidden=true;
+            lab('source').hidden=false;
+          }
         }
         if(enter)labEnter(lab(view),changed?0:Math.sign(direction)*16,changed?9:0);
         if(!lab('chooser').hidden)labResults();

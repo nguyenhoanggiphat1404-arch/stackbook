@@ -2356,7 +2356,7 @@ const sceneForDocument=(d,listing)=>{
   const alt=scenes.get(d.name+suffix);
   if(alt&&d.lines.some(line=>alt.anchor.test(line)))return alt;
  }
- return scenes.get(d.name);
+ return window.officialPicture?.(listing?.remote)||scenes.get(d.name);
 };
 {
 // Shared drawing tools. Every interaction below operates on fictional data in this page.
