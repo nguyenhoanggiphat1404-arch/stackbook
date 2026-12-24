@@ -772,3 +772,54 @@ taxonomy|notes:Mua hàng¦buy_item;mua_hang¦BuyItem;Click mua¦clicked buy|tabl
 addOfficialPictures("jakubkrehel/make-interfaces-feel-better",`
 make-interfaces-feel-better|web:Nút cứng đơ¦A stiff button;Bo góc lệch¦Uneven corners|vs:Trước¦Before:Bấm không phản hồi¦No feedback on tap,Góc trong ngoài lệch¦Corners clash;Sau¦After:Lún nhẹ khi bấm¦Presses in slightly,Bo góc khớp nhau¦Corners match
 `);
+// Skills the community recommended.
+addOfficialPictures("jimliu/baoyu-skills",`
+baoyu-translate|doc:Bài blog tiếng Anh¦English blog post;Let's break the ice;AI agent|doc:Bản dịch tiếng Việt¦Vietnamese version;“Làm quen một chút nhé”;Giữ nguyên từ: AI agent¦Kept as is: AI agent;Đọc lại lần hai cho tự nhiên¦Read again to sound natural
+`);
+addOfficialPictures("phuryn/pm-skills",`
+summarize-meeting|audio:Họp 45 phút¦A 45-minute meeting|doc:Biên bản họp¦Meeting notes;Chốt: mở bán ngày 1/7¦Decided: launch on 1 July;Lan viết bài, hạn thứ Sáu¦Lan writes the post by Friday;Còn treo: giá cho sinh viên¦Still open: the student price
+prioritization-frameworks|chat:Nên xếp ưu tiên bằng cách nào?¦How should we rank our ideas?|table:Cách¦Method,Hợp khi¦Best for;ICE,Chọn ý tưởng nhanh¦Quick picks;RICE,Ý tưởng cho đội lớn¦Larger teams;Kano,Hiểu khách mong gì¦What users expect;MoSCoW,Chốt yêu cầu¦Requirements
+survey-design|doc:Khảo sát nháp¦Draft survey;Bạn có thích app tuyệt vời này?¦Do you love our great app?|flag:-Câu gài: “tuyệt vời”¦Leading word: “great”;+Tuần qua bạn mở app mấy lần?¦How often did you open it last week?;!Cho 5 người làm thử trước¦Test it on 5 people first
+create-prd|chat:Thêm nút Đặt lại đơn cũ¦Add a Reorder button|doc:PRD: Đặt lại đơn cũ¦PRD: Reorder button;Mục tiêu: đặt lại trong 10 giây¦Goal: reorder in 10 seconds;Cho ai: khách mua mỗi tuần¦For: people who buy weekly;Bản đầu: nút ở trang đơn cũ¦First: a button on past orders;Chưa rõ: món đã hết hàng¦Open question: sold-out items
+swot-analysis|chat:SWOT cho quán cà phê của mình¦SWOT for my coffee shop|slides:Điểm mạnh¦Strengths:Khách quen đông¦Many regulars;Điểm yếu¦Weaknesses:Ít chỗ ngồi¦Few seats;Cơ hội¦Opportunities:Văn phòng mới mở gần đó¦New office next door;Thách thức¦Threats:Chuỗi lớn sắp đến¦A big chain is coming
+`);
+addOfficialPictures("deanpeters/Product-Manager-Skills",`
+stakeholder-mapping|notes:Giám đốc¦Director;Kế toán¦Finance;Đội kho¦Warehouse team|table:Ai¦Who,Nên làm gì¦What to do;Giám đốc¦Director,+Bàn sát từng bước¦Work closely;Kế toán¦Finance,Giữ họ hài lòng¦Keep satisfied;Đội kho¦Warehouse,!Nói giúp phần họ¦Give them a voice
+user-story|chat:Khách muốn biết khi hàng về lại¦Shoppers want to know when stock returns|doc:Báo khi có hàng¦Back-in-stock alert;Là khách, tôi muốn được báo tin¦As a shopper, I want an alert;để khỏi vào xem mỗi ngày¦so I can stop checking daily;Khi hàng về, tin gửi trong 5 phút¦When stock returns, send in 5 min
+problem-statement|chat:Khách cứ bỏ giỏ hàng!¦People keep leaving their cart!|doc:Vấn đề thật¦The real problem;Ai: người mua bằng điện thoại¦Who: people buying on a phone;Muốn: trả tiền trong 1 phút¦Wants: to pay in a minute;Vướng: phải gõ lại số thẻ¦Blocked: retyping the card;Cảm thấy: bực nên bỏ đi¦Feels: annoyed, so they quit
+user-story-mapping|chat:Khách đặt bánh từ đầu tới cuối ra sao?¦How do people order a cake, start to end?|table:Đợt¦When,Chọn bánh¦Choose,Đặt bánh¦Order;Bây giờ¦Now,Xem 5 mẫu¦See 5 cakes,Gọi điện¦By phone;Tiếp theo¦Next,Lọc giá¦Filter price,Trả online¦Pay online;Sau này¦Later,Tự vẽ mẫu¦Design it,Đặt định kỳ¦Repeat order
+`);
+addOfficialPictures("wondelai/skills",`
+mom-test|chat:Mình sẽ hỏi: “Bạn có mua app này không?”¦I'll ask: “Would you buy this app?”|vs:Đừng hỏi¦Don't ask:Bạn có mua không?¦Would you buy it?,Ý này hay chứ?¦Is it a good idea?;Nên hỏi¦Ask this:Lần gần nhất là khi nào?¦When did it last happen?,Lúc đó bạn làm gì?¦What did you do?
+made-to-stick|chat:Không ai nhớ khẩu hiệu của quán¦Nobody remembers our slogan|vs:Trước¦Before:Giải pháp giao trà tối ưu¦Optimised tea delivery;Sau¦After:Trà tới tay vẫn còn đá¦Your tea arrives still icy
+negotiation|chat:Mai mình xin tăng lương¦I'm asking for a raise tomorrow|doc:Lời nói cho ngày mai¦What to say tomorrow;“Có vẻ ngân sách đang căng.”¦“It seems the budget is tight.”;“Mình cần làm gì để đạt mức đó?”¦“What would it take to get there?”;Đừng vội chốt mức ở giữa¦Don't rush to meet in the middle
+`);
+addOfficialPictures("tt-a1i/archify",`
+archify|chat:Vẽ hệ thống đặt món của quán¦Map our ordering system|hub:Máy chủ đơn hàng¦Order server;App khách¦Customer app;Màn hình bếp¦Kitchen screen;Kho hàng¦Stock;Thanh toán¦Payments
+`);
+addOfficialPictures("cathrynlavery/diagram-design",`
+diagram-design|chat:Vẽ quy trình duyệt nghỉ phép¦Draw how leave gets approved|flow:Nhân viên gửi đơn¦Employee sends a request;Quản lý duyệt¦Manager approves;Nhân sự ghi sổ¦HR records it;Báo lại cho nhân viên¦Employee gets the answer
+`);
+addOfficialPictures("QingYunA/answer-me-with-html",`
+answer-me-with-html|chat:Vì sao có sấm?¦Why is there thunder?|web:Vì sao có sấm?¦Why is there thunder?;Hình từng bước¦Step by step picture;Bảng so sánh¦Compare table;Ý chính¦Key points
+`);
+addOfficialPictures("TiElixir/blender-anything",`
+blender-anything|file:Video quay phòng.mp4¦Room video.mp4|art:room;Phòng 3D đúng kích thước thật¦A 3D room at its real size;Mở và sửa trong Blender¦Open and edit it in Blender
+`);
+addOfficialPictures("RinNguyens/vnlogos",`
+vn-icon|chat:Vẽ icon chùa Một Cột¦Draw an icon of the One Pillar Pagoda|art:pagoda;Đúng dáng ngôi chùa ở Hà Nội¦Shaped like the real one in Hanoi;File SVG, rõ từ cỡ 16 px¦An SVG file, clear from 16 px
+vn-logo|chat:Logo cho quán phở mở từ 4 giờ sáng¦A logo for a phở shop open from 4 am|art:pho;Trăng sớm trên tô phở¦An early moon over the bowl;Kèm bản tối, một màu, favicon¦With dark, one-colour and favicon files
+vn-motion|chat:Cho đèn lồng đung đưa¦Make the lantern swing|art:lantern;Đèn đung đưa quanh móc treo¦It swings from its hook;Một file SVG, không cần thư viện¦One SVG file, no library needed
+`);
+addOfficialPictures("kaankiziltug/logo-design-skill",`
+logo-design|chat:Logo cho tiệm bánh Mây¦A logo for Cloud Bakery|art:logo;Ổ bánh mì hình đám mây¦A loaf shaped like a cloud;Thử bản lớn, một màu và 16 px¦Tested large, one-colour and at 16 px
+`);
+addOfficialPictures("virgiliojr94/book-to-skill",`
+book-to-skill|file:Sách bán hàng.pdf¦Sales book.pdf|file:SKILL.md;Tóm từng chương¦A file per chapter;Bảng tra nhanh¦Cheat sheet
+`);
+addOfficialPictures("nidhinjs/prompt-master",`
+prompt-master|chat:Mèo phi hành gia, vẽ bằng Midjourney¦A cat astronaut, for Midjourney|code:cat astronaut floating in space,;soft rim light, film look,;deep blue background;--ar 16:9
+`);
+addOfficialPictures("NVIDIA/SkillSpector",`
+skill-inspector|file:Skill vừa tải¦New skill;run.sh|flag:-run.sh gửi mật khẩu ra ngoài¦run.sh sends passwords out;!Xin đọc cả ổ đĩa¦Asks to read the whole disk;-Kết luận: đừng cài¦Verdict: don't install
+`);
