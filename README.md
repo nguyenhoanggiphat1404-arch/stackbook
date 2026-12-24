@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/readme-banner.svg" width="100%" alt="StackBook: see what's inside your AI stack. Run /stackbook.">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/readme-banner-light.svg">
+    <img src="docs/readme-banner.svg" width="100%" alt="StackBook: see what's inside your AI stack. Run /stackbook.">
+  </picture>
 </p>
 
 <p align="center"><em>You installed 300 skills. You remember six. StackBook remembers the rest.</em></p>
