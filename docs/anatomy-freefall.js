@@ -37,8 +37,8 @@ function markup(v,esc){
   '<rect width="560" height="26" fill="#0d1c3d"/><circle cx="18" cy="13" r="4.5" fill="'+SUN+'"/>'+text(30,18,v('Màn hình → model bạn chọn','Screen → the model you pick'),13,'fill="#fff"')+
   '<g class="ff-pill"><rect x="50" y="306" width="460" height="42" rx="21" fill="#0d1c3d"/><g class="ff-bars" transform="translate(70 327)" fill="#ffb36b">'+bars+'</g><text class="ff-say" x="116" y="332.5" font-size="16" font-weight="550" fill="#fff"></text></g></svg>';
  return '<section class="ff-stage"><h2>'+v('Bạn còn đang nói, Freefall đã bấm','Still talking? Freefall is already clicking')+'</h2>'+
-  '<div class="ff-asks" role="group" aria-label="'+v('Chọn câu lệnh','Pick a request')+'">'+takes(v).map((a,i)=>'<button type="button" data-ask="'+i+'" aria-pressed="false">'+esc(a.name)+'</button>').join('')+'</div>'+
-  '<div class="ff-screen">'+screen+'<div class="ff-confirm" role="group" aria-label="'+v('Freefall hỏi lại','Freefall asks first')+'" hidden><strong>'+v('Gửi thư này cho Lan?','Send this to Lan?')+'</strong><div><button type="button" data-answer="no">'+v('Không gửi','Don’t send')+'</button><button type="button" data-answer="yes">'+v('Gửi','Send')+'</button></div></div></div>'+
+  '<div class="ff-asks" role="group" aria-label="'+v('Chọn câu lệnh','Pick a request')+'"><button type="button" data-film aria-pressed="false">'+v('Phim 3D','3D film')+'</button>'+takes(v).map((a,i)=>'<button type="button" data-ask="'+i+'" aria-pressed="false">'+esc(a.name)+'</button>').join('')+'</div>'+
+  '<div class="ff-screen">'+screen+'<video class="ff-film" src="anatomy-freefall-film.mp4" muted playsinline preload="auto" aria-hidden="true" hidden></video><div class="ff-confirm" role="group" aria-label="'+v('Freefall hỏi lại','Freefall asks first')+'" hidden><strong>'+v('Gửi thư này cho Lan?','Send this to Lan?')+'</strong><div><button type="button" data-answer="no">'+v('Không gửi','Don’t send')+'</button><button type="button" data-answer="yes">'+v('Gửi','Send')+'</button></div></div></div>'+
   '<div class="ff-live" aria-hidden="true"><div><span>'+v('Màn hình','Screen')+'</span><span>'+v('Giọng nói','Voice')+'</span><span>'+v('Lệnh','Commands')+'</span></div><canvas></canvas></div>'+
   '<p class="ff-cap" role="status"></p>'+
   '<div class="ff-foot"><button type="button" class="ff-play"></button><button type="button" class="ff-esc"><kbd>Esc</kbd><kbd>Esc</kbd> '+v('Dừng hết','Stop everything')+'</button><a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">'+v('Theo README','From the README')+' ↗</a></div></section>';
@@ -113,14 +113,15 @@ window.freefallAnatomy=function(root,v,esc){
  root.classList.remove('sr-expanded');
  root.innerHTML=markup(v,esc);
  const stage=root.firstElementChild,$=s=>stage.querySelector(s),list=takes(v);
- const canvas=$('canvas'),play=$('.ff-play'),stop=$('.ff-esc'),confirm=$('.ff-confirm'),cap=$('.ff-cap');
+ const canvas=$('canvas'),play=$('.ff-play'),stop=$('.ff-esc'),confirm=$('.ff-confirm'),cap=$('.ff-cap'),film=$('.ff-film');
  stage.dataset.lang=lang;
- let ask=0,queue=[],mode='idle',tour=true,lastEsc=0,clock=0,last=0,raf=0,log={cmds:[],talk:[]}; // mode: idle, run, pause, wait, end
+ let ask=0,queue=[],mode='idle',tour=true,lastEsc=0,clock=0,last=0,raf=0,log={cmds:[],talk:[]}; // mode: idle, film, film-pause, run, pause, wait, end
 
  function setMode(next){
   mode=next;
-  play.textContent=next==='run'?v('Ⅱ Tạm dừng','Ⅱ Pause'):next==='pause'?v('▶ Tiếp tục','▶ Resume'):next==='idle'?v('▶ Chạy thử','▶ Play'):v('↻ Xem lại','↻ Replay');
-  stop.disabled=!['run','pause','wait'].includes(next);
+  play.textContent=['run','film'].includes(next)?v('Ⅱ Tạm dừng','Ⅱ Pause'):['pause','film-pause'].includes(next)?v('▶ Tiếp tục','▶ Resume'):next==='idle'?v('▶ Chạy thử','▶ Play'):v('↻ Xem lại','↻ Replay');
+  stop.disabled=!['film','film-pause','run','pause','wait'].includes(next);
+  $('[data-film]').setAttribute('aria-pressed',String(next.startsWith('film')));
   stage.toggleAttribute('data-paused',next==='pause');
   confirm.hidden=next!=='wait';
   cancelAnimationFrame(raf);
@@ -171,30 +172,59 @@ window.freefallAnatomy=function(root,v,esc){
    {t:end,talk:false},...later(take.steps,wake)].sort((a,b)=>a.t-b.t);
   setMode('run');
  }
+ // The opening film is a Blender render: the drop falls, opens its parachute and lands on Send.
+ function playFilm(){
+  tour=true;queue=[];clock=0;log={cmds:[],talk:[]};
+  stage.querySelectorAll('[data-ask]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  show({win:'',fx:'',say:'',query:'',body:'',talk:false,rest:true,zoom:null});
+  film.getAnimations().forEach(a=>a.cancel());
+  film.hidden=false;film.currentTime=0;
+  setMode('film');filmCap();drawLive(canvas,0,log);
+  rollFilm();
+ }
+ function rollFilm(){film.play().catch(()=>{if(mode==='film')restart(0,true)})} // no film, no problem: go straight to the scene
+ function filmCap(){
+  const s=film.currentTime<4?v('Bạn nói một câu, Freefall lao xuống màn hình.','You say one sentence and Freefall dives to your screen.'):v('Nó đáp đúng nút cần bấm, việc xong.','It lands on the right button. Done.');
+  if(cap.textContent!==s)cap.textContent=s;
+ }
+ function leaveFilm(){
+  if(film.hidden)return;
+  film.pause();
+  if(still()){film.hidden=true;return}
+  film.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).onfinish=()=>{film.hidden=true};
+ }
+ film.ontimeupdate=()=>{if(mode==='film')filmCap()};
+ film.onended=()=>{if(mode==='film')restart(0)};
+ film.onerror=()=>{if(mode==='film')restart(0,true)};
  function restart(i,intro){
+  leaveFilm();
   clock=0;log={cmds:[],talk:[]};begin(i,intro);
  }
  stage.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ask){tour=false;restart(Number(b.dataset.ask))}
+  if('film' in b.dataset)playFilm();
+  else if(b.dataset.ask){tour=false;restart(Number(b.dataset.ask))}
   else if(b.dataset.answer){queue=later(list[ask][b.dataset.answer],clock);setMode('run');play.focus({preventScroll:true})}
   else if(b===stop)halt();
   else if(b===play){
    if(mode==='run')setMode('pause');
    else if(mode==='pause')setMode('run');
+   else if(mode==='film'){film.pause();setMode('film-pause')}
+   else if(mode==='film-pause'){setMode('film');rollFilm()}
+   else if(tour&&!still())playFilm();
    else if(mode==='idle'||tour){tour=true;restart(0,true)}
    else restart(ask);
   }
  });
  stage.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||!['run','pause','wait'].includes(mode))return;
+  if(e.key!=='Escape'||stop.disabled)return;
   e.stopPropagation(); // Anatomy also uses Esc to close its panels
   if(e.timeStamp-lastEsc<1000)halt();
   lastEsc=e.timeStamp;
  });
  function halt(){
   const hadFocus=stage.contains(document.activeElement);
-  queue=[];
+  queue=[];leaveFilm();
   log.talk.forEach(p=>{p[1]=Math.min(p[1],clock)});
   log.cmds.forEach(c=>{c[1]=Math.min(c[1],clock-c[0])});
   setMode('end');
@@ -204,6 +234,7 @@ window.freefallAnatomy=function(root,v,esc){
  if(still()){
   show({win:0,fx:'',query:'',at:list[0].start,rest:true,cap:v('Bấm Chạy thử để xem Freefall làm gì.','Press Play to see what Freefall does.')});
   setMode('idle');requestAnimationFrame(()=>drawLive(canvas,0,log));
- }else restart(0,true);
+ }else if(old)restart(0); // language switched: no need to see the film again
+ else playFilm();
 };
 })();

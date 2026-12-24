@@ -6,6 +6,8 @@
 .ff-asks button[aria-pressed=true]{background:#ff9a5c;border-color:#ff9a5c;color:#1c1206;font-weight:600}
 .ff-screen{position:relative;max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid #3a4b78}
 .ff-screen>svg{display:block;width:100%;height:auto;font-family:var(--font-sans)}
+.ff-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#7ea3e6}
+.ff-film[hidden]{display:none}
 .ff-win,.ff-sent,.ff-note,.ff-title{opacity:0}
 .ff-win{transform:translateY(46px) scale(.94);transform-origin:280px 170px}
 .ff-stage[data-win="0"] .ff-w0,.ff-stage[data-win="1"] .ff-w1,.ff-stage[data-win="2"] .ff-w2{opacity:1;transform:none}

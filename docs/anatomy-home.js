@@ -285,7 +285,7 @@ const film=(stage,s,t)=>{
   }
   if(m===3&&u>2.9){
    const size=wide?min(W*.088,92):W*.135,y0=H*(wide?.45:.655);flat();g.font='700 '+size+'px '+font;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';
-   try{g.letterSpacing=-size*.045+'px'}catch{}
+   try{g.letterSpacing=size*.03+'px'}catch{}
    let x=wide?W*.49:W/2-g.measureText('StackBook').width/2;
    [...'StackBook'].forEach((c,i)=>{const k=settle(span(u,3+i*.06,4.1+i*.06)),w=g.measureText(c).width;if(k){g.save();g.beginPath();g.rect(x-size*.1,y0-size,w+size*.3,size*1.28);g.clip();g.globalAlpha=min(1,k*1.5);g.fillText(c,x,y0+(1-k)*size*1.05);g.restore()}x+=w});
    try{g.letterSpacing='0px'}catch{}
