@@ -751,5 +751,185 @@
   "whatVi": "App điều khiển máy tính bằng giọng nói: bạn nói, nó tự bấm và gõ thay bạn. Đây là app, không phải skill.",
   "useVi": "Dùng máy rảnh tay, hoặc nối vào Claude Code, Codex, Cursor qua MCP. Cần macOS 14+ chip Apple; Windows và Linux đang thử nghiệm. App xem được màn hình của bạn, nên đọc kỹ phần dữ liệu gửi đi trước khi cấp quyền.",
   "note": ""
+ },
+ {
+  "repo": "phuryn/pm-skills",
+  "skill": "create-prd",
+  "whatVi": "Viết tài liệu yêu cầu sản phẩm (PRD) gọn trong 8 mục: bối cảnh, mục tiêu, người dùng, giải pháp, kế hoạch phát hành.",
+  "useVi": "BA, PM cần chốt yêu cầu trước khi giao cho đội làm.",
+  "note": ""
+ },
+ {
+  "repo": "phuryn/pm-skills",
+  "skill": "summarize-meeting",
+  "whatVi": "Biến bản ghi cuộc họp thành biên bản: người dự, điểm chính, quyết định, việc cần làm kèm người phụ trách và hạn.",
+  "useVi": "Gửi biên bản ngay sau họp, không sót việc.",
+  "note": ""
+ },
+ {
+  "repo": "phuryn/pm-skills",
+  "skill": "swot-analysis",
+  "whatVi": "Phân tích SWOT rồi đề xuất việc nên làm cho từng điểm mạnh, yếu, cơ hội, rủi ro.",
+  "useVi": "Làm báo cáo chiến lược hoặc bài tập môn quản trị, marketing.",
+  "note": ""
+ },
+ {
+  "repo": "phuryn/pm-skills",
+  "skill": "survey-design",
+  "whatVi": "Soạn và soát bảng khảo sát: NPS, hài lòng khách hàng, giá, nghiên cứu thị trường.",
+  "useVi": "Lập khảo sát mà câu hỏi không dẫn dắt người trả lời.",
+  "note": "",
+  "job": "Research & planning"
+ },
+ {
+  "repo": "phuryn/pm-skills",
+  "skill": "prioritization-frameworks",
+  "whatVi": "So sánh 9 cách xếp ưu tiên (RICE, ICE, MoSCoW…), có công thức và mẫu điền sẵn.",
+  "useVi": "Có nhiều việc hay tính năng mà chưa biết làm cái nào trước.",
+  "note": ""
+ },
+ {
+  "repo": "deanpeters/Product-Manager-Skills",
+  "skill": "user-story",
+  "whatVi": "Viết user story theo mẫu Mike Cohn, kèm tiêu chí nghiệm thu dạng Given / When / Then.",
+  "useVi": "BA đưa yêu cầu vào backlog cho dev và tester.",
+  "note": ""
+ },
+ {
+  "repo": "deanpeters/Product-Manager-Skills",
+  "skill": "user-story-mapping",
+  "whatVi": "Dựng bản đồ user story: hoạt động, bước, việc nhỏ, rồi chia đợt làm trước, làm sau.",
+  "useVi": "Nhìn cả hành trình người dùng trước khi chia sprint.",
+  "note": ""
+ },
+ {
+  "repo": "deanpeters/Product-Manager-Skills",
+  "skill": "stakeholder-mapping",
+  "whatVi": "Xếp các bên liên quan lên hai ma trận để biết ai cần làm việc sát, ai chỉ cần báo tin.",
+  "useVi": "Chuẩn bị cho dự án có nhiều phòng ban.",
+  "note": ""
+ },
+ {
+  "repo": "deanpeters/Product-Manager-Skills",
+  "skill": "problem-statement",
+  "whatVi": "Viết câu mô tả vấn đề theo góc nhìn người dùng: ai bị kẹt, muốn làm gì, vì sao và cảm thấy ra sao.",
+  "useVi": "Làm rõ bài toán trước khi bàn giải pháp.",
+  "note": "",
+  "job": "Requirements & specs"
+ },
+ {
+  "repo": "wondelai/skills",
+  "skill": "negotiation",
+  "whatVi": "Chuẩn bị đàm phán theo sách Never Split the Difference: câu mở lời, điểm dừng, câu từ chối.",
+  "useVi": "Xin tăng lương, trả lời thư mời làm việc, thương lượng với nhà cung cấp.",
+  "note": ""
+ },
+ {
+  "repo": "wondelai/skills",
+  "skill": "mom-test",
+  "whatVi": "Viết và soát câu hỏi phỏng vấn khách hàng theo sách The Mom Test, để không nghe toàn lời khen xã giao.",
+  "useVi": "Kiểm tra ý tưởng có người cần thật hay không.",
+  "note": "",
+  "job": "Research & planning"
+ },
+ {
+  "repo": "wondelai/skills",
+  "skill": "made-to-stick",
+  "whatVi": "Sửa bài thuyết trình, khẩu hiệu, thông báo cho dễ nhớ theo sách Made to Stick.",
+  "useVi": "Bài nói đủ ý nhưng người nghe không nhớ gì.",
+  "note": ""
+ },
+ {
+  "repo": "cathrynlavery/diagram-design",
+  "skill": "diagram-design",
+  "whatVi": "Vẽ 54 loại sơ đồ đẹp như trong tạp chí: quy trình, swimlane, ERD, Gantt, sơ đồ tổ chức. Xuất HTML, SVG, PNG.",
+  "useVi": "Vẽ sơ đồ cho tài liệu hoặc slide, mở được cả file draw.io, Mermaid, Excalidraw.",
+  "note": ""
+ },
+ {
+  "repo": "tt-a1i/archify",
+  "skill": "archify",
+  "whatVi": "Biến ý tưởng, tài liệu hay code thành sơ đồ tương tác mở trên trình duyệt, xuất được ảnh và video.",
+  "useVi": "Giải thích một hệ thống hoặc quy trình cho người khác hiểu nhanh.",
+  "note": ""
+ },
+ {
+  "repo": "virgiliojr94/book-to-skill",
+  "skill": "book-to-skill",
+  "whatVi": "Biến sách hoặc tài liệu (PDF, EPUB, DOCX) thành một skill để AI áp dụng đúng phương pháp trong đó.",
+  "useVi": "Học một cuốn sách hay giáo trình rồi hỏi AI theo cuốn đó. Chỉ dùng với tài liệu bạn có quyền dùng.",
+  "note": "",
+  "job": "Docs & files"
+ },
+ {
+  "repo": "nidhinjs/prompt-master",
+  "skill": "prompt-master",
+  "whatVi": "Viết lại ý thô thành prompt đúng kiểu cho từng công cụ: ChatGPT, Midjourney, Cursor, AI làm video.",
+  "useVi": "Prompt ra kết quả không như ý và phải thử đi thử lại.",
+  "note": ""
+ },
+ {
+  "repo": "QingYunA/answer-me-with-html",
+  "skill": "answer-me-with-html",
+  "whatVi": "Trả lời câu hỏi khó bằng một trang HTML có hình, bảng và sơ đồ thay vì đoạn chữ dài.",
+  "useVi": "Đọc chữ nhiều thấy ngợp. Skill này hay tự chạy, nên nói rõ nếu bạn chỉ muốn chữ.",
+  "note": "",
+  "job": "Docs & files"
+ },
+ {
+  "repo": "kaankiziltug/logo-design-skill",
+  "skill": "logo-design",
+  "whatVi": "Thiết kế logo từ lúc hỏi nhu cầu tới file SVG, có thử ở cỡ nhỏ và bản một màu.",
+  "useVi": "Làm logo cho shop, dự án, app hoặc xin góp ý logo đang có.",
+  "note": ""
+ },
+ {
+  "repo": "NVIDIA/SkillSpector",
+  "skill": "skill-inspector",
+  "whatVi": "Soi một skill trước khi cài: có mã độc, xin quyền quá tay hay hành vi giấu không. Do NVIDIA làm.",
+  "useVi": "Gặp skill lạ trên mạng và chưa dám cài. Quét kỹ hơn nếu máy có cài thêm công cụ SkillSpector.",
+  "note": "",
+  "job": "Thinking & review"
+ },
+ {
+  "repo": "TiElixir/blender-anything",
+  "skill": "blender-anything",
+  "whatVi": "Quay một nơi bằng điện thoại, AI dựng lại trong Blender đúng kích thước thật.",
+  "useVi": "Dựng phòng, cửa hàng, đồ vật thành 3D. Cần Blender 5, ffmpeg và Python.",
+  "note": ""
+ },
+ {
+  "repo": "RinNguyens/vnlogos",
+  "skill": "vnlogos",
+  "whatVi": "Lấy logo ngân hàng, ví điện tử, thương hiệu, món ăn và địa danh Việt Nam để đưa vào app, web hay slide.",
+  "useVi": "Cần logo Vietcombank, Highlands, Phúc Long… bản nét, đúng màu.",
+  "note": "",
+  "job": "Design"
+ },
+ {
+  "repo": "RinNguyens/vnlogos",
+  "skill": "vn-logo",
+  "whatVi": "Thiết kế logo gốc cho quán, homestay, thương hiệu Việt từ câu chuyện thật, chữ có dấu đúng, kèm bộ nhận diện.",
+  "useVi": "Mở quán hoặc làm thương hiệu nhỏ và cần cả logo lẫn favicon, bảng màu.",
+  "note": "",
+  "description": "Designs an original logo for a Vietnamese business from its real story, with correct Vietnamese diacritics, and builds the full identity deck: symbol, wordmark, lockups, dark and one-colour versions, favicon and app icons."
+ },
+ {
+  "repo": "RinNguyens/vnlogos",
+  "skill": "vn-icon",
+  "whatVi": "Vẽ icon và minh họa nhỏ mang nét văn hóa Việt Nam bằng SVG, đúng với vật thật từng vùng.",
+  "useVi": "Cần icon chùa, món ăn, lễ hội mà không bị vẽ chung chung.",
+  "note": "",
+  "description": "Draws culturally accurate Vietnamese icons and small illustrations as hand-written SVG, researched from real photos and checked by a renderer.",
+  "job": "Design"
+ },
+ {
+  "repo": "RinNguyens/vnlogos",
+  "skill": "vn-motion",
+  "whatVi": "Cho icon Việt chuyển động: đèn lồng đung đưa, chuông rung, khói nhang bay, chỉ dùng SVG và CSS.",
+  "useVi": "Thêm chuyển động nhẹ cho web hoặc slide HTML.",
+  "note": "",
+  "description": "Animates Vietnamese line icons with pure SVG and CSS (draw-on, appear, swing, strike tremor, smoke), physically plausible and reduced-motion safe, with no runtime.",
+  "job": "Design"
  }
 ]

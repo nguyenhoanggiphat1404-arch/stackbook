@@ -6942,13 +6942,13 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       // Empty placeholder skills (no instructions inside).
       const DESC_HIDE = new Set(["development/cc-skill-continuous-learning", "development/cc-skill-strategic-compact"]);
       function mapAitmpl(row) {
-        const [path, name, category, description, severity, downloads] = row;
+        const [path, name, category, description, severity, downloads, setJob] = row;
         const hay = fold(name.replace(/-/g, ' ') + ' ' + category.replace(/-/g, ' ') + ' ' + description);
         const VIDEO_RX = /\b(video|videos|remotion|ffmpeg|hyperframes|youtube|tiktok|reels?|shorts|subtitles?|animation|animations|animate|motion|capcut|jianying|veo|seedance|clips|b-?roll|dubbing|transcri\w*|thumbnail|avatar|music|audio|podcast|speech|voice|tts|whisper|cinematic|storyboard|kinetic|gsap|manim|yt-dlp)\b/;
         const nameHay = fold(name.replace(/-/g, ' '));
         const whatHay = fold(cleanWhat(description)).replace(/\bvideo games?\b/g, '');
         const nameVideo = VIDEO_RX.test(nameHay.replace(/\bbrand voice\b/g, '').replace(/\bcaptions?\b/g, ''));
-        const job = (nameVideo || /\b(video|videos|remotion|ffmpeg|hyperframes|subtitles?|reels?)\b/.test(whatHay)) ? 'Video & audio'
+        const job = JOB_VI[setJob] ? setJob : (nameVideo || /\b(video|videos|remotion|ffmpeg|hyperframes|subtitles?|reels?)\b/.test(whatHay)) ? 'Video & audio'
           : CAT_JOB[category] || guessJob(name, cleanWhat(description), category.replace(/-/g, ' ') + ' ' + description);
         const roles = new Set(JOB_ROLES[job] || []);
         const useCases = new Set(JOB_CASES[job] || []);
@@ -6985,7 +6985,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       });
 
       function mapGithub(g) {
-        const base = mapAitmpl([g.path, g.name, g.repo.split('/')[0], g.description, '', g.installs]);
+        const base = mapAitmpl([g.path, g.name, g.repo.split('/')[0], g.description, '', g.installs, g.job]);
         return {
           ...base,
           id: 'community:gh:' + g.path,

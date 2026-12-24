@@ -129,7 +129,7 @@ def main():
                     by_name[name.lower()].update(extra)
                     continue
                 entry = {"path": f"{repo}/{want or name}", "name": name, "repo": repo,
-                         "description": re.sub(r"\s+", " ", meta.get("description", "")).strip()[:400],
+                         "description": re.sub(r"\s+", " ", p.get("description") or meta.get("description", "")).strip()[:400],
                          "installs": 0, "official": False, "scan": "review" if flagged else "unscanned",
                          "install": f"npx skills add https://github.com/{repo} --skill {want or name}",
                          "url": f"https://github.com/{repo}"}
@@ -154,6 +154,8 @@ def main():
                          "scan": "review" if flagged else "unscanned",
                          "install": f"npx skills add https://github.com/{repo}", "url": f"https://github.com/{repo}"}
             entry.update(extra)
+            if p.get("job"):  # the web guesses the job from the words; this settles a wrong guess
+                entry["job"] = p["job"]
             skills.append(entry)
             by_name[entry["name"].lower()] = entry
     out = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "skills.sh all-time leaderboard + GitHub",

@@ -6,6 +6,7 @@ New repos count from their creation day. Older ones need a snapshot from an earl
 import datetime
 import json
 import subprocess
+import time
 import urllib.parse
 
 import update_repo_stars as stars
@@ -50,7 +51,11 @@ def main():
     for topic in TOPICS:
         for extra in ["", f" created:>{(now - NEW).date()}"]:
             query = urllib.parse.quote(f"topic:{topic} archived:false{extra}")
-            page = api(f"search/repositories?q={query}&sort=stars&per_page=50")
+            path = f"search/repositories?q={query}&sort=stars&per_page=50"
+            page = api(path)
+            if page is None:  # without a token GitHub allows 10 searches a minute: wait it out once
+                time.sleep(61)
+                page = api(path)
             if page is None:
                 raise SystemExit("GitHub search failed, keeping previous board")
             found.update({r["full_name"].lower(): r for r in page["items"]})
