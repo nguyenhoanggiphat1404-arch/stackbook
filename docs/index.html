@@ -456,6 +456,15 @@
     .suggest-text strong { font-size: 14px; font-weight: 600; }
     .suggest-text span, .suggest-none { font-size: 12.5px; color: var(--ink-secondary); }
     .suggest-none { margin: 0; padding: 8px; }
+    .suggest-start { grid-column: 1 / -1; display: grid; gap: 4px; padding: 4px 8px 10px; }
+    .suggest-start .suggest-title { --tone: var(--accent); }
+    .suggest-start .quick-prompts { padding: 0 8px; }
+    .suggest-start .link-btn { margin-left: auto; }
+    .suggest-start [aria-selected=true] { outline: 3px solid var(--accent); outline-offset: 0; }
+    .search-input { scroll-margin: 130px 0 40px; }
+    .search-fix { grid-column: 1 / -1; flex-basis: 100%; margin: 0; padding: 6px 16px; font-size: 13px; color: var(--ink-secondary); }
+    .comm-summary-inline .search-fix { padding: 0; }
+    mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; box-shadow: 0 2px 0 0 var(--accent); }
     .suggest-all { width: 100%; min-height: 40px; padding: 8px; border: 0; border-radius: 12px; background: none; color: var(--tone); font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
     @media (max-width: 720px) {
       .suggest { grid-template-columns: minmax(0, 1fr); }
@@ -3690,6 +3699,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
     <span id="toast-msg"></span>
   </div>
 
+  <script src="search.js?v=1"></script>
   <script>
     (function () {
       /* ----------------------------------------------------------------------
@@ -4218,121 +4228,34 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         return [...new Set(raw.filter((w) => DOMAIN_ACRONYMS.has(w) || (w.length >= 3 && !STOP_WORDS.has(w))))];
       }
 
-      /* Search. Each idea in the query ("viết SQL" -> sql) is scored once per skill: its name counts most, then
-         a synonym in the name, then the description. Left side: what people type, right side: words skills use. */
-      const SEARCH_SYNONYMS = Object.entries({
-        'sql|truy van|co so du lieu|database|query': 'sql query queries postgres bigquery database',
-        'bieu do|do thi|truc quan|chart|charts': 'chart charts viz visualization dataviz plot infographic',
-        'dashboard|bang dieu khien': 'dashboard', 'bao cao|report': 'report reporting reports',
-        'slide|slides|lam slide|thuyet trinh|presentation|deck|powerpoint|pptx': 'slide slides deck pptx powerpoint presentation',
-        'tai lieu|van ban|document': 'doc docs document documents docx documentation', 'word|docx': 'docx word',
-        'excel|bang tinh|spreadsheet|xlsx': 'xlsx spreadsheet excel sheets csv',
-        'dac ta|yeu cau|prd|spec': 'prd spec specs srs brd requirements requirement',
-        'kiem thu|test|testing': 'test tests testing tdd qa', 'sua loi|go loi|bug|debug': 'debug debugging bug bugs',
-        'lap trinh|code': 'code coding', 'review code|duyet code': 'review reviewer code',
-        'giao dien|frontend': 'ui frontend interface', 'thiet ke|design': 'design designer ui ux',
-        'chinh anh|sua anh': 'image photo edit editing', 'bieu tuong': 'icon icons logo logos', 'hinh anh|tao anh|tam hinh|image': 'image images photo picture',
-        'video|lam phim|dung phim|quay phim': 'video videos', 'long tieng|giong noi|am thanh|nhac|audio': 'audio voice voiceover music sound',
-        'giong van|van phong|viet lai': 'writing voice tone style rewrite', 'email|mail|gmail|thu dien tu': 'email gmail newsletter',
-        'mang xa hoi|bai dang|dang bai|social': 'social post posts caption', 'quang cao|ads': 'ads ad advertising',
-        'dich|dich thuat|translate': 'translate translation translator localization', 'hoc tieng anh|hoc tieng trung|hoc ngoai ngu|learn english|learn chinese': 'flashcard flashcards tutor ielts hsk', 'on thi|hoc tap|study': 'study exam learning flashcard flashcards quiz',
-        'nghien cuu|research': 'research', 'so do|luu do|diagram': 'diagram diagrams flowchart mermaid bpmn uml',
-        'quy trinh|workflow': 'process workflow bpmn', 'ke hoach|len ke hoach|plan': 'plan plans planning roadmap',
-        'y tuong|len y tuong|brainstorm': 'brainstorm brainstorming ideation ideas idea', 'bao mat|security': 'security secure vulnerability',
-        'trien khai|deploy': 'deploy deployment', 'cuoc hop|bien ban|ghi chu hop|meeting': 'meeting meetings meet minutes',
-        'phan tich|analyze': 'analyze analysis analytics', 'du lieu|data': 'data dataset', 'khach hang|customer': 'customer customers client',
-        'quan ly du an|du an|project management': 'kanban jira linear trello sprint pm', 'tieng anh|english': 'english ielts language',
-        'google drive|gdrive': 'gws drive', 'google sheets|google sheet': 'gws sheets', 'google docs|google doc': 'gws docs', 'lich hen|lich hop|dat lich|calendar': 'calendar scheduling',
-        'viet cv|cv|ho so xin viec|xin viec|resume': 'cv resume cover job career', 'phong van': 'interview', 'tuyen dung': 'recruiting recruiter hiring',
-        'luan van|khoa luan|bai luan|essay': 'academic thesis essay paper scientific', 'trich dan': 'citation citations', 'doi thu|canh tranh': 'competitor competitors competitive',
-        'ban hang|sales': 'sales sale crm', 'tai chinh|ke toan|finance': 'finance financial accounting', 'doanh thu|revenue': 'revenue sales kpi', 'hop dong|phap ly|legal': 'legal contract contracts',
-        'tu dong hoa|automation': 'automation automate n8n zapier', 'trinh duyet|browser': 'browser browsers playwright chrome', 'widget': 'widget widgets artifact artifacts', 'ung dung|app': 'app apps mobile ios android', 'khao sat': 'survey surveys', 'nguoi dung': 'user users ux',
-        'tom tat|summary|summarize': 'summary summarize summarizes', 'trang web|website|web': 'web website landing', 'viet': 'write writer writing'
-      }).flatMap(([from, to]) => from.split('|').map((f) => [f, to.split(' ')])).sort((a, b) => b[0].length - a[0].length);
-      const SEARCH_SKIP = new Set([...STOP_WORDS, 'write', 'đọc', 'sửa', 'xem', 'vẽ', 'gửi', 'dùng', 'tìm', 'cần', 'muốn', 'chuyển', 'chỉnh', 'chạy', 'skill', 'skills', 'plugin', 'plugins', 'sếp', 'trả', 'lời', 'soạn', 'boss', 'make', 'giup', 'mot', 'gi', 'nao', 'de', 'la', 'co', 'a', 'an', 'to', 'of', 'in', 'my', 'i']);
       // Ready-made sets for office work. Their skills also rank first when the search asks for that kind of work.
       const PACKS = [
-        { id: 'meeting', icon: 'task', vi: 'Họp', en: 'Meetings', asks: 'hop|cuoc hop|bien ban|lich hop|meeting', skills: ['productivity/meeting-insights-analyzer', 'productivity/notion-meeting-intelligence', 'gh:googleworkspace/cli/gws-calendar'] },
+        { id: 'meeting', icon: 'task', vi: 'Họp', en: 'Meetings', asks: 'họp|cuoc hop|bien ban|lich hop|meeting', skills: ['productivity/meeting-insights-analyzer', 'productivity/notion-meeting-intelligence', 'gh:googleworkspace/cli/gws-calendar'] },
         { id: 'email', icon: 'pen', vi: 'Email', en: 'Email', asks: 'email|mail|gmail', skills: ['enterprise-communication/email-composer', 'gh:googleworkspace/cli/gws-gmail-triage', 'gh:blader/humanizer/humanizer'] },
         { id: 'slides', icon: 'pm', vi: 'Slide thuyết trình', en: 'Slides', asks: 'slide|slides|thuyet trinh|presentation|powerpoint', skills: ['gh:anthropics/skills/pptx', 'gh:anthropics/skills/theme-factory', 'gh:conardli/garden-skills/web-video-presentation'] },
         { id: 'reports', icon: 'ba-da', vi: 'Excel và báo cáo', en: 'Excel and reports', asks: 'excel|bang tinh|spreadsheet|bao cao', skills: ['gh:anthropics/skills/xlsx', 'enterprise-communication/excel-analysis', 'operations/weekly-ops-report'] },
-        { id: 'documents', icon: 'doc', vi: 'Tài liệu và dịch', en: 'Documents and translation', asks: 'tai lieu|van ban|dich|word|pdf|translate|document', skills: ['gh:jimliu/baoyu-skills/baoyu-translate', 'gh:anthropics/skills/docx', 'gh:anthropics/skills/pdf'] }
+        { id: 'documents', icon: 'doc', vi: 'Tài liệu và dịch', en: 'Documents and translation', asks: 'tai lieu|van ban|dịch|word|pdf|translate|document', skills: ['gh:jimliu/baoyu-skills/baoyu-translate', 'gh:anthropics/skills/docx', 'gh:anthropics/skills/pdf'] }
       ];
-      // Same cleanup with accents kept, so "họp" does not match "phù hợp".
-      const accented = (v) => ' ' + String(v ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
-      const plain = (v) => ' ' + fold(v).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
-
-      function parseQuery(query) {
-        const q = plain(query), ideas = [];
-        let rest = q;
-        for (const [from, to] of SEARCH_SYNONYMS) {
-          if (from !== 'viet' && rest.includes(' ' + from + ' ')) { ideas.push({ word: /^(dich|nhac)$/.test(from) ? to[0] : from, also: to }); rest = rest.replace(' ' + from + ' ', '  '); }
-        }
-        const typed = accented(query).trim().split(' '), hasAccents = typed.some((w) => fold(w) !== w);
-        const left = rest.split(' ').filter(Boolean), last = q.trim().split(' ').pop();
-        const useful = left.filter((w) => !SEARCH_SKIP.has(w) && !(hasAccents && typed.some((v) => fold(v) === w && SEARCH_SKIP.has(v))));
-        for (const w of useful.length || ideas.length ? useful : left) {
-          if (w.length < 2) continue;
-          // An unfinished last word still matches: "brain" finds brainstorming.
-          ideas.push({ word: w, also: w === 'viet' ? ['write', 'writer', 'writing'] : [], prefix: w.length > 2 || w === last, exact: hasAccents ? typed.find((v) => fold(v) === w) : '' });
-        }
-        // One Vietnamese syllable says little ("quản lý"), so it only counts next to the syllable typed beside it.
-        for (const idea of ideas) {
-          const at = typed.indexOf(idea.exact);
-          if (!idea.exact || fold(idea.exact) === idea.exact) continue;
-          const near = [typed[at - 1] && typed[at - 1] + ' ' + idea.exact, typed[at + 1] && idea.exact + ' ' + typed[at + 1]].filter(Boolean);
-          if (near.length && ideas.length > 1) idea.near = near;
-        }
-        return { q, ideas };
-      }
-
-      const searchText = new WeakMap();
-      function searchScore(skill, { q, ideas }) {
-        let x = searchText.get(skill);
-        if (!x || x.vi !== skill.whatVi) {
-          x = { vi: skill.whatVi, name: plain(skill.name), title: plain(skill.name + ' ' + (skill.tags || '')), job: plain((skill.job || '') + ' ' + (JOB_VI[skill.job] || '')),
-            body: plain([skill.what, skill.whatVi, skill.description, skill.when, skill.plugin, skill.author, ...(skill.keywords || [])].join(' ')),
-            raw: accented([skill.what, skill.whatVi, skill.description].join(' ')) };
-          searchText.set(skill, x);
-        }
-        let pts = 0, found = 0, solid = ideas.length < 2;
-        for (const { word, also, prefix, exact, near } of ideas) {
-          const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.title.includes(' ' + w + ' ')).length;
-          const body = exact ? x.raw : x.body, from = ' ' + (exact || word);
-          const n = x.title.includes(whole) ? 10 : prefix && x.title.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
-            : near ? (near.some((w) => x.raw.includes(' ' + w + ' ')) ? 4 : 0) : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
-            : x.job.includes(whole) ? 1.5 : 0;
-          if (!n && word === 'translate') return 0;
-          if (n) { found++; solid ||= word !== 'viet'; }
-          pts += n;
-        }
-        if (!pts || !solid) return 0;
-        if (x.name === q) pts += 20;
-        else if (x.name.includes(q.trimEnd())) pts += 5;
-        return pts * (0.4 + 0.6 * found / ideas.length);
-      }
-
-      // Skill -> score, best first. Anything far below the best match is noise and is left out.
-      const searchMemo = new WeakMap();
+      // Search itself lives in search.js. Skill -> score, best first; .info says how the query was read.
       function searchHits(list, query) {
-        const memo = searchMemo.get(list);
-        if (memo && memo.query === query) return memo.hits;
-        const parsed = parseQuery(query);
-        const asked = PACKS.filter((p) => p.asks.split('|').some((w) => parsed.q.includes(' ' + w + ' '))).flatMap((p) => p.skills.map((id) => 'community:' + id));
-        const found = list.map((s) => [s, searchScore(s, parsed)]).filter((r) => r[1] > 0);
-        const best = Math.max(0, ...found.map((r) => r[1]));
-        let kept = found.filter((r) => r[1] >= best * 0.35);
-        // One word with few name matches ("logo"): skills that only say it in their description are worth showing too.
-        if (parsed.ideas.length === 1 && kept.length < 12) kept = found.filter((r) => r[1] >= Math.min(4, best * 0.35));
-        const rows = kept.map(([s, n]) => [s, asked.includes(s.id) ? n * 1.6 : n]);
-        const hits = new Map(rows.sort((a, b) => b[1] - a[1]));
-        searchMemo.set(list, { query, hits });
-        return hits;
+        const asked = PACKS.filter((p) => p.asks.split('|').some((w) => stackSearch.says(query, w))).flatMap((p) => p.skills.map((id) => 'community:' + id));
+        return stackSearch.hits(list, query, new Set(asked));
       }
+      // "Showing excel instead of exel", with a way back to exactly what was typed.
+      const searchFix = (query) => {
+        const fixed = searchHits(COMMUNITY_SKILLS, query).info.fixed;
+        return !query.trim() || !fixed.length ? '' : '<p class="search-fix">' + words('Đang tìm ', 'Showing results for ') + fixed.map((f) => '<mark>' + esc(f[1]) + '</mark>').join(', ') + '. ' +
+          '<button type="button" class="link-btn" tabindex="-1" data-literal>' + words('Tìm đúng chữ ', 'Search ') + '“' + esc(fixed.map((f) => f[0]).join(' ')) + '”' + words('', ' instead') + '</button></p>';
+      };
+      const searchLiteral = (query) => stackSearch.literal.add(query);
+      const RECENT = 'stackbook-recent-searches';
+      const recentSearches = () => { try { const x = JSON.parse(localStorage.getItem(RECENT)); return Array.isArray(x) ? x.filter((q) => typeof q === 'string').slice(0, 5) : []; } catch { return []; } };
+      const rememberSearch = (query) => { const q = query.trim().slice(0, 80); if (q.length > 1) try { localStorage.setItem(RECENT, JSON.stringify([q, ...recentSearches().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 5))); } catch {} };
+      const SEARCH_IDEAS = { vi: ['viết biên bản họp', 'làm slide', 'soi hợp đồng', 'vẽ sơ đồ quy trình', 'phân tích Excel', 'đòi nợ khách'], en: ['meeting minutes', 'make slides', 'review a contract', 'process diagram', 'analyze Excel', 'chase an invoice'] };
 
       // A plugin fits when its own name fits, or when several of its skills do.
       function searchPlugins(kind, query) {
-        const parsed = parseQuery(query), hits = searchHits(kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, query);
+        const hits = searchHits(kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, query);
         const mine = new Set([...PERSONAL_SKILLS.map((s) => s.plugin), ...PERSONAL_PLUGINS.map((p) => p.name)].map((n) => n.toLowerCase()));
         const plugins = kind === 'personal'
           ? [...new Set([...PERSONAL_SKILLS.map((s) => s.plugin), ...PERSONAL_PLUGINS.map((p) => p.name)])].filter((n) => n !== 'personal')
@@ -4340,7 +4263,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           : packsOf(COMMUNITY_SKILLS).filter((x) => x.list.length > 1).map((x) => ({ key: x.key, name: packName(x.key), what: '', list: x.list, stars: packStars(x) })).filter((x) => !mine.has(x.name.toLowerCase()));
         const rows = plugins.map((x) => {
           const fit = x.list.filter((s) => hits.has(s)).sort((a, b) => hits.get(b) - hits.get(a));
-          const own = searchScore({ name: x.name, what: x.what }, parsed);
+          const own = stackSearch.score({ name: x.name, what: x.what, author: x.key }, hits.info);
           return { ...x, kind, type: 'plugin', fit, score: own < 7 && fit.length < 2 ? 0 : own + fit.slice(0, 3).reduce((n, s) => n + hits.get(s), 0) / 3 };
         }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || (b.stars || 0) - (a.stars || 0));
         return rows.filter((x) => x.score >= rows[0].score * 0.4);
@@ -5389,7 +5312,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         panel.querySelectorAll('[data-job]').forEach((b) => b.addEventListener('click', () => { state.pJob = state.pJob === b.dataset.job ? null : b.dataset.job; renderPersonalCatalog(); }));
 
         const q = state.pQuery.trim();
-        const hits = q ? searchHits(PERSONAL_SKILLS, q) : null;
+        const hits = q ? searchHits(PERSONAL_SKILLS, q) : null, hl = (v) => stackSearch.mark(v, hits?.info);
         const filtered = inPlugin
           .filter((s) => (!state.pOnlyOverlaps || (s.overlaps || []).length > 0))
           .map((s) => ({ s, score: q ? hits.get(s) || 0 : 1 }))
@@ -5397,7 +5320,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
 
         const visibleCount = filtered.filter((x) => !state.pJob || x.s.job === state.pJob).length;
         document.getElementById('personal-hits').textContent = q ? number(visibleCount) + ' / ' + number(PERSONAL_SKILLS.length) : '';
-        document.getElementById('personal-summary').innerHTML = '<strong>' + number(visibleCount) + '</strong> ' + esc(t('skillsShown')) + (q ? ' · “' + esc(q) + '”' : '');
+        document.getElementById('personal-summary').innerHTML = '<strong>' + number(visibleCount) + '</strong> ' + esc(t('skillsShown')) + (q ? ' · “' + esc(q) + '”' : '') + searchFix(q);
 
         let html = '';
         // Plugin view splits the cards by plugin; inside one plugin they split by job again.
@@ -5435,11 +5358,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
                 '<div class="skill-head">' +
                   '<div class="skill-id-wrap">' +
                     renderSkillIcon(s, 36) +
-                    '<div><button type="button" class="skill-name" data-open-personal="' + esc(s.id) + '">' + esc(s.name) + '</button><button type="button" class="skill-plug" data-plugin="' + esc(s.plugin) + '">' + esc(pluginLabel(s.plugin)) + '</button></div>' +
+                    '<div><button type="button" class="skill-name" data-open-personal="' + esc(s.id) + '">' + hl(s.name) + '</button><button type="button" class="skill-plug" data-plugin="' + esc(s.plugin) + '">' + esc(pluginLabel(s.plugin)) + '</button></div>' +
                   '</div>' +
                   (headerBadge ? '<div class="skill-badges">' + headerBadge + '</div>' : '') +
                 '</div>' +
-                '<p class="skill-desc">' + esc(skillWhat(s)) + '</p>' +
+                '<p class="skill-desc">' + hl(skillWhat(s)) + '</p>' +
                 metaLine +
                 '<div class="skill-foot">' + footLeft + '<button type="button" class="btn btn-sm" data-open-personal="' + esc(s.id) + '">' + esc(t('inspectBtn')) + '</button></div>' +
               '</article>';
@@ -5749,7 +5672,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         const coveredIds = new Set(analyzed.filter((x) => x.match).map((x) => x.c.id));
         const facetQ = state.cQuery.trim();
         const qHits = facetQ ? searchHits(COMMUNITY_SKILLS, facetQ) : null;
-        const qHit = (s) => qHits.has(s);
+        const qHit = (s) => qHits.has(s), hl = (v) => stackSearch.mark(v, qHits?.info);
         const facetPool = (skip) => COMMUNITY_SKILLS.filter((s) => facetOk(s, skip));
         const pluginMode = state.cGroup === 'plugin';
         // While browsing plugins, filters count plugins; inside one plugin they count its skills.
@@ -5846,7 +5769,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         document.getElementById('community-summary').innerHTML =
           '<span><strong>' + number(visible.length) + '</strong> ' + esc(t('skillsShown')) +
           (state.profile && state.cSort === 'recommended' ? ' · ' + esc(t('rankedSuffix')) : '') + '</span>' +
-          (hasCommFilters ? ' <button type="button" class="link-btn" id="comm-clear-filters">' + esc(t('clearFilters')) + '</button>' : '');
+          (hasCommFilters ? ' <button type="button" class="link-btn" id="comm-clear-filters">' + esc(t('clearFilters')) + '</button>' : '') + searchFix(q);
 
         const clearBtn = document.getElementById('comm-clear-filters');
         if (clearBtn) {
@@ -5906,11 +5829,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             '<div class="skill-head">' +
               '<div class="skill-id-wrap">' +
                 renderSkillIcon(c, 36) +
-                '<div><button type="button" class="skill-name" data-open-comm="' + esc(c.id) + '">' + esc(c.name) + '</button><div class="skill-plug" title="' + esc(c.author) + '">' + esc(c.author) + ' · ' + esc(jobLabel(c.job)) + '</div></div>' +
+                '<div><button type="button" class="skill-name" data-open-comm="' + esc(c.id) + '">' + hl(c.name) + '</button><div class="skill-plug" title="' + esc(c.author) + '">' + esc(c.author) + ' · ' + esc(jobLabel(c.job)) + '</div></div>' +
               '</div>' +
               (badge ? '<div class="skill-badges">' + badge + '</div>' : '') +
             '</div>' +
-            '<p class="skill-desc">' + esc(skillWhat(c)) + '</p>' +
+            '<p class="skill-desc">' + hl(skillWhat(c)) + '</p>' +
             metaLine + facts +
             '<div class="skill-foot">' +
               footLeft +
@@ -5922,7 +5845,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           '</article>';
         }).join('') ||
           '<div class="empty-state">' +
-            '<span>' + esc(t('noMatchCommunity')) + '</span>' +
+            '<span>' + (q && !qHits.size ? words('Không có skill nào khớp “', 'No skill matches “') + esc(q) + words('”. Thử một câu khác:', '”. Try another search:') : esc(t('noMatchCommunity'))) + '</span>' +
+            (q && !qHits.size ? '<div class="quick-prompts">' + SEARCH_IDEAS[state.lang].slice(0, 4).map((x) => '<button type="button" class="quick-prompt-btn" data-search="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
             (() => {
               const vi = state.lang === 'vi';
               const drops = [];
@@ -6314,19 +6238,21 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           .concat(q ? ['personal', 'community'].filter((k) => scope === 'all' || scope === k).flatMap((k) => searchPlugins(k, q).slice(0, 3)) : [])
           .filter((x) => x.score > 0)
           .sort((a, b) => b.score - a.score);
+        const total = combined.length, info = q ? searchHits(COMMUNITY_SKILLS, q).info : null;
+        combined.length = Math.min(total, 60); // the rest is a search away, and drawing thousands of rows is slow
 
         if (paletteIdx >= combined.length) paletteIdx = 0;
         const list = document.getElementById('palette-list');
-        document.getElementById('palette-count').textContent = number(combined.length) + ' ' + t('paletteMatches');
-        list.innerHTML = combined.map((item, idx) => item.type === 'plugin'
+        document.getElementById('palette-count').textContent = number(total) + ' ' + t('paletteMatches');
+        list.innerHTML = searchFix(q) + combined.map((item, idx) => item.type === 'plugin'
           ? '<button type="button" class="palette-item" role="option" tabindex="-1" id="result-' + idx + '" aria-selected="false" data-pkind="' + item.kind + '" data-plugin-key="' + esc(item.key) + '"><span class="palette-left">' + hitIcon(item, 26) +
-              '<div><div style="font-weight:600; font-size:13.5px;">' + esc(item.name) + '</div><div style="font-size:12px; color:var(--ink-secondary);">' + esc(pluginHitText(item)) + '</div></div></span>' +
+              '<div><div style="font-weight:600; font-size:13.5px;">' + stackSearch.mark(item.name, info) + '</div><div style="font-size:12px; color:var(--ink-secondary);">' + esc(pluginHitText(item)) + '</div></div></span>' +
               '<span class="badge-pill ' + (item.kind === 'personal' ? 'badge-personal' : 'badge-community') + '">Plugin</span></button>'
           : '<button type="button" class="palette-item" role="option" tabindex="-1" id="result-' + idx + '" aria-selected="' + (idx === paletteIdx) + '" data-pkind="' + item.kind + '" data-pid="' + esc(item.s.id) + '">' +
             '<span class="palette-left">' +
               renderSkillIcon(item.s, 26) +
-              '<div><div style="font-weight:600; font-size:13.5px;">' + esc(item.s.name) + '</div>' +
-              '<div style="font-size:12px; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(skillWhat(item.s)) + '</div></div>' +
+              '<div><div style="font-weight:600; font-size:13.5px;">' + stackSearch.mark(item.s.name, info) + '</div>' +
+              '<div style="font-size:12px; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + stackSearch.mark(skillWhat(item.s), info) + '</div></div>' +
             '</span>' +
             '<div style="display:flex; align-items:center; gap:6px; flex:none;">' +
               scanBadgeHtml(item.s.scan || 'unscanned') +
@@ -6337,6 +6263,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
 
         list.querySelectorAll('.palette-item').forEach((btn) => {
           btn.addEventListener('click', () => {
+            rememberSearch(q);
             closePalette();
             if (btn.dataset.pluginKey) return openPlugin(btn.dataset.pkind, btn.dataset.pluginKey);
             switchSection(btn.dataset.pkind, { skipScroll: true });
@@ -6412,18 +6339,33 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           if (on) { input.setAttribute('aria-activedescendant', on.id); on.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
         };
         const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); mark(-1); };
+        // Nothing typed yet: earlier searches first, then a few to try.
+        const start = () => {
+          const chip = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" class="quick-prompt-btn" data-type="try" data-key="' + esc(x) + '">' + esc(x) + '</button>';
+          const part = (title, list, end = '') => list.length ? '<div class="suggest-start" role="group" aria-label="' + title + '"><div class="suggest-title"><span class="eyebrow-dot"></span>' + title + end + '</div><div class="quick-prompts">' + list.map(chip).join('') + '</div></div>' : '';
+          const recent = recentSearches();
+          open(part(words('Vừa tìm', 'Recent'), recent, '<button type="button" class="link-btn" tabindex="-1" data-forget>' + words('Xóa', 'Clear') + '</button>') +
+            part(words('Thử tìm theo việc', 'Search by the job'), SEARCH_IDEAS[state.lang].filter((x) => !recent.includes(x))));
+        };
+        const open = (html) => {
+          box.setAttribute('aria-label', words('Gợi ý', 'Suggestions'));
+          box.innerHTML = html;
+          options().forEach((o, i) => { o.id = box.id + '-' + i; });
+          box.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+          mark(-1);
+        };
         const show = () => {
           const q = input.value.trim();
-          if (!q) return close();
+          if (!q) return start();
           const row = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" class="suggest-row" data-kind="' + x.kind + '" data-type="' + x.type + '" data-key="' + esc(x.type === 'plugin' ? x.key : x.s.id) + '">' +
-            hitIcon(x, 30) + '<span class="suggest-text"><strong>' + esc(x.type === 'plugin' ? x.name : x.s.name) + '</strong><span>' + esc(x.type === 'plugin' ? pluginHitText(x) : skillWhat(x.s)) + '</span></span>' +
+            hitIcon(x, 30) + '<span class="suggest-text"><strong>' + stackSearch.mark(x.type === 'plugin' ? x.name : x.s.name, info) + '</strong><span>' + (x.type === 'plugin' ? esc(pluginHitText(x)) : stackSearch.mark(skillWhat(x.s), info)) + '</span></span>' +
             (x.type === 'plugin' ? '<span class="badge-pill">Plugin</span>' : '') + '</button>';
-          const alone = here === 'community' && !PERSONAL_SKILLS.length;
+          const info = searchHits(COMMUNITY_SKILLS, q).info, alone = here === 'community' && !PERSONAL_SKILLS.length;
           const column = (kind) => {
             const list = kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, hits = searchHits(list, q), names = new Set();
-            // Between equal matches the more starred repo wins; skills you already have are in the other column.
-            const rank = (s) => hits.get(s) + (kind === 'community' ? Math.log10(Math.max(1, s.stars || 1)) * 0.4 : 0);
-            const skills = [...hits.keys()].filter((s) => kind === 'personal' || !findPersonalMatch(s)).sort((a, b) => rank(b) - rank(a))
+            // Skills you already have are in the other column.
+            const skills = [...hits.keys()].filter((s) => kind === 'personal' || !findPersonalMatch(s))
               .filter((s) => !names.has(s.name) && names.add(s.name));
             const plugins = searchPlugins(kind, q).slice(0, alone ? 5 : 2);
             const found = (n) => skills.slice(0, n).map((s) => ({ kind, type: 'skill', s }));
@@ -6434,14 +6376,10 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             const title = kind === 'personal' ? words('Của bạn', 'Yours') : PERSONAL_SKILLS.length ? words('Community · chưa cài', 'Community · not installed') : 'Community';
             return col(title, rows, all);
           };
-          box.setAttribute('aria-label', words('Gợi ý', 'Suggestions'));
-          box.innerHTML = (alone ? [here] : [here, here === 'personal' ? 'community' : 'personal']).map(column).join('');
-          options().forEach((o, i) => { o.id = box.id + '-' + i; });
-          box.hidden = false;
-          input.setAttribute('aria-expanded', 'true');
-          mark(-1);
+          open(searchFix(q) + (alone ? [here] : [here, here === 'personal' ? 'community' : 'personal']).map(column).join(''));
         };
         input.addEventListener('input', show);
+        input.addEventListener('focus', () => { if (box.hidden) show(); });
         input.addEventListener('click', () => { if (box.hidden) show(); });
         input.addEventListener('keydown', (e) => {
           const all = options();
@@ -6450,14 +6388,17 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             else if (all.length) mark((at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + all.length) % all.length);
             e.preventDefault();
           } else if (e.key === 'Escape' && !box.hidden) { e.preventDefault(); close(); }
-          else if (e.key === 'Enter' && !e.isComposing && !box.hidden) { e.preventDefault(); (all[at] || box.querySelector('.is-' + here + ' .suggest-all') || all[0])?.click(); }
+          else if (e.key === 'Enter' && !e.isComposing && !box.hidden) { e.preventDefault(); (all[at] || (input.value.trim() ? box.querySelector('.is-' + here + ' .suggest-all') || all[0] : null))?.click(); }
         });
         input.addEventListener('blur', close);
         box.addEventListener('mousedown', (e) => e.preventDefault());
         box.addEventListener('click', (e) => {
+          if (e.target.closest('[data-forget]')) { try { localStorage.removeItem(RECENT); } catch {} return start(); }
           const b = e.target.closest('[role=option]');
           if (!b) return;
           const { kind, type, key } = b.dataset, q = input.value;
+          if (type === 'try') { rememberSearch(key); input.value = key; input.dispatchEvent(new Event('input')); return; }
+          rememberSearch(q);
           close();
           if (type === 'skill') openDrawer(kind, key);
           else if (type === 'plugin') openPlugin(kind, key);
@@ -6510,6 +6451,16 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       cSearch.addEventListener('input', () => { state.cQuery = cSearch.value; state.cLimit = 60; renderCommunity(); });
       setupSuggest(pSearch, 'personal');
       setupSuggest(cSearch, 'community');
+      // "Search exactly this" and the examples under an empty result work the same everywhere on the page.
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-literal],[data-search]');
+        if (!b) return;
+        const input = b.closest('.palette') ? document.getElementById('palette-input') : state.section === 'personal' ? pSearch : cSearch;
+        if (b.dataset.search) input.value = b.dataset.search; else searchLiteral(input.value.trim()).add(input.value);
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+      [pSearch, cSearch].forEach((input) => input.addEventListener('change', () => { if (searchHits(input === pSearch ? PERSONAL_SKILLS : COMMUNITY_SKILLS, input.value).size) rememberSearch(input.value); }));
       document.getElementById('comm-sort').addEventListener('change', (e) => {
         state.cSort = e.target.value;
         renderCommunity();
@@ -6651,7 +6602,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         hero.addEventListener('pointerleave',()=>graphic.style.translate='');
       });
       [pSearch,cSearch].forEach((input,i)=>input.addEventListener('keydown',e=>{
-        if(e.key==='Enter'&&!e.isComposing)document.querySelector(i?'#foryou-section + .section':'#personal-catalog').scrollIntoView({behavior:allowMotion.matches?'smooth':'instant'});
+        if(e.key==='Enter'&&!e.isComposing&&!e.defaultPrevented&&input.value.trim())document.querySelector(i?'#foryou-section + .section':'#personal-catalog').scrollIntoView({behavior:allowMotion.matches?'smooth':'instant'});
       }));
       // Animate changed results only. Leave the list still during text entry.
       for(const list of document.querySelectorAll('#community-cards,#personal-cards,#popup-output,.modal-body')){
@@ -7665,17 +7616,17 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('title').focus({preventScroll:true});
       }
       function labResults(){
-        const q=fold(lab('search').value.trim());
+        const q=lab('search').value.trim(),hits=q&&{personal:searchHits(PERSONAL_SKILLS,q),community:searchHits(COMMUNITY_SKILLS,q)};
         const ranked=rankRepos(COMMUNITY_SKILLS.map(c=>({c,rec:{score:0}})));
         const rows=[
           ...PERSONAL_SKILLS.map(skill=>({skill,kind:'personal',name:skill.name})),
           ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name}))];
-        const found=rows.filter(r=>fold([r.name,r.skill?.author,r.skill?.plugin].join(' ')).includes(q))
-          .sort((a,b)=>Number(fold(b.name)===q)-Number(fold(a.name)===q));
+        const score=r=>hits[r.kind].get(r.skill)||0;
+        const found=q?rows.filter(score).sort((a,b)=>score(b)-score(a)):rows;
         const groups={personal:[],community:[]};
         found.forEach((r,i)=>{
           const detail=r.kind==='personal'?r.skill.plugin:r.skill.author;
-          const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+esc(r.name)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
+          const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+stackSearch.mark(r.name,q?hits[r.kind].info:null)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
           groups[r.kind].push(row);
         });
         function group(kind,label){

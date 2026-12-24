@@ -212,17 +212,29 @@ class PlatformFilesTest(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "needs node")
 class WebSearchTest(unittest.TestCase):
     def test_search_finds_the_right_skill(self):
-        html = open(os.path.join(os.path.dirname(__file__), "..", "docs", "index.html"), encoding="utf-8").read()
-        cut = lambda a, b: html[html.index(a):html.index(b, html.index(a))]
-        js = (cut("const fold = ", "\n") + "\n" + cut("const STOP_WORDS", "const DOMAIN_ACRONYMS") + "const JOB_VI = {};\n"
-              + cut("const SEARCH_SYNONYMS", "// A plugin fits when") + """
+        js = (open(os.path.join(os.path.dirname(__file__), "..", "docs", "search.js"), encoding="utf-8").read() + """
 const list = [['write-query', 'Write optimized SQL.'], ['content-audit', 'Audit social data and content.'], ['brainstorming', 'Explore ideas.'],
   ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.'], ['pdf', 'Read files.'], ['jira', 'Boards.', ['pm']],
   ['handoff', 'Đọc và chuyển giao dịch vụ.', ['pm', 'ops-legal']], ['logo-design', 'Draw a mark.'], ['vnlogos', 'A library.', [], 'logo Vietcombank'],
   ['brand-guidelines', 'Apply colours, logo and type.']].map(([name, what, roles, tags]) => ({ name, what, roles, tags }));
-console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy', 'viết hợp đồng', 'logo', 'vietcombank'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
+console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy', 'viết hợp đồng', 'logo', 'vietcombank'].map((q) => [...stackSearch.hits(list, q).keys()].map((s) => s.name))));""")
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], [], [], ["logo-design", "vnlogos", "brand-guidelines"], ["vnlogos"]])
+
+    def test_real_queries_and_typos_on_the_real_catalog(self):
+        docs = os.path.join(os.path.dirname(__file__), "..", "docs")
+        want = {"ecc": "everything-claude-code", "đòi nợ khách": "invoice-chase", "doi no khach": "invoice-chase", "exel": "xlsx",
+                "powerpont": "pptx", "playright": "playwright", "frontned design": "frontend-design", "soi hợp đồng": "review-contract",
+                "bien ban hop": "board-minutes", "anthropic slide": "pptx", "skill openai về bảo mật": "security-threat-model", "xóa nền ảnh": "image-edit"}
+        js = """const fs = require('fs'), [dir, queries] = process.argv.slice(1);
+eval(fs.readFileSync(dir + '/search.js', 'utf8'));
+const list = JSON.parse(fs.readFileSync(dir + '/catalog-github.json', 'utf8')).skills, run = (q) => [...stackSearch.hits(list, q).keys()].slice(0, 8).map((s) => s.name);
+console.log(JSON.stringify({ found: Object.fromEntries(JSON.parse(queries).map((q) => [q, run(q)])), nothing: run('asdfgh'),
+  html: stackSearch.mark('<b>SQL</b> họp', stackSearch.hits(list, 'sql').info) }));"""
+        out = subprocess.run(["node", "-e", js, docs, json.dumps(list(want))], capture_output=True, text=True, encoding="utf-8")
+        got = json.loads(out.stdout or out.stderr)
+        self.assertEqual({q: n for q, n in want.items() if n not in got["found"][q]}, {})
+        self.assertEqual((got["nothing"], got["html"]), ([], "&lt;b&gt;<mark>SQL</mark>&lt;/b&gt; họp"))
 
     def test_office_packs_exist_in_the_catalog_and_lead_their_search(self):
         root = os.path.join(os.path.dirname(__file__), "..", "docs")
