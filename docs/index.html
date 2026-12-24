@@ -2406,7 +2406,7 @@
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
   <link rel="stylesheet" href="anatomy-interactions.css?v=b9565ff189">
-  <script defer src="anatomy-interactions.js?v=pixel1"></script>
+  <script defer src="anatomy-interactions.js?v=compare1"></script>
   <script defer src="anatomy-home.js?v=pixel1"></script>
   <script defer src="anatomy-structure.js?v=vnlogos1"></script>
 <!-- Pixel icons: pixelarticons, MIT License, Copyright (c) 2019 Gerrit Halfmann. Pixel font: Handjet, SIL Open Font License 1.1, Copyright 2018 The Handjet Project Authors. Full texts: licenses.txt -->
@@ -3165,6 +3165,28 @@ const start=()=>{
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();
 </script>
+<style id="hero-art">
+/* header pictures: they stand still in reduced motion, and every move is one beat of what the tab does */
+.stack-art .drop{transform:translateY(29px)}
+.stack-art .flip{opacity:0}
+@media(min-width:960px) and (prefers-reduced-motion:no-preference){
+ .stack-art .drop{animation:hdrop 6s steps(1) infinite}
+ .stack-art .press{animation:hpress 6s steps(1) infinite}
+ .stack-art .lamp{animation:hblink 1.2s steps(1) infinite}
+ .stack-art .twinkle{animation:hblink 2.4s steps(1) infinite}
+ .stack-art .flip{animation:hflip 5s steps(1) infinite}
+ .stack-art .part{animation:hpart 5s steps(6) infinite alternate}
+ .stack-art .hop{animation:hhop 1.8s steps(1) infinite}
+ .stack-art .feed{animation:hfeed 3.6s steps(1) infinite}
+}
+@keyframes hdrop{0%,14%{transform:none}16%{transform:translateY(3px)}18%{transform:translateY(9px)}20%{transform:translateY(18px)}22%{transform:translateY(31px)}24%{transform:translateY(27px)}26%,96%{transform:translateY(29px)}}
+@keyframes hpress{0%{transform:translateY(1px);}6%,to{transform:none}}
+@keyframes hblink{50%{opacity:.25}}
+@keyframes hflip{0%{opacity:1}50%,to{opacity:0}}
+@keyframes hpart{0%,30%{transform:none}80%,to{transform:translateY(var(--up))}}
+@keyframes hfeed{0%,to{transform:none}50%{transform:translateY(-2px)}}
+@keyframes hhop{0%{opacity:.25}22%,to{opacity:1}}
+</style>
 </head>
 <body>
   <!-- Slim Sticky Top Navigation -->
@@ -6561,18 +6583,62 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         const art=document.createElement('div');
         art.className='stack-art';
         art.setAttribute('aria-hidden','true');
-        const tray=[['bars','cobalt'],['palette-frame','orange'],['feather-pen','emerald'],['play-frame','crimson'],['mail','amber'],['database','cobalt']];
-        const at=(svg,x,y,w)=>svg.replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" ');
-        const win=(x,y,w,h,title,body)=>`<g transform="translate(${x} ${y})"><path fill="var(--drop)" d="M8 8h${w}v${h}H8z"/><path fill="var(--px)" d="M-2-2h${w+4}v${h+4}H-2z"/><path fill="var(--lo)" d="M0 0h${w}v${h}H0z"/><path fill="var(--hi)" d="M0 0h${w-2}v${h-2}H0z"/><path fill="var(--surface-card)" d="M2 2h${w-4}v${h-4}H2z"/>
-          <path fill="var(--bar)" d="M2 2h${w-4}v24H2z"/><text class="t" x="9" y="19">${title}</text>${[0,1,2].map(n=>`<path fill="#e9ebf2" d="M${w-58+n*18} 6h15v15h-15z"/><path fill="#141a30" d="${['M'+(w-55)+' 16h8v2h-8z','M'+(w-37)+' 9h9v9h-9zm2 3v4h5v-4z','M'+(w-19)+' 9h2v2h2v2h2v-2h2V9h2v2h-2v2h-2v2h2v2h2v2h-2v-2h-2v-2h-2v2h-2v2h-2v-2h2v-2h2v-2h-2v-2h-2z'][n]}"/>`).join('')}${body}</g>`;
-        const label={claude:'Claude',cursor:'Cursor',mcp:'MCP',codex:'Codex'},spot={claude:[42,52],mcp:[42,170],cursor:[420,52],codex:[420,170]};
-        art.innerHTML=`<svg viewBox="0 0 460 290" shape-rendering="crispEdges">
-          ${agents.map(([key,x,y,color],n)=>`<g transform="translate(${spot[key]})"><g class="agent" style="--delay:${130+n*50}ms;--tile:var(--surface-card);color:${color}">
-            ${at(pixelTile(''),-27,-27,54)}${VNLOGOS_MONO_SVGS[key].replace('<svg ','<svg x="-12" y="-15" width="24" height="24" shape-rendering="auto" ')}<text y="46" text-anchor="middle">${label[key]}</text></g></g>`).join('')}
-          <g class="plate" style="--delay:40ms">${win(134,14,214,176,'skills','')}</g>
-          <g class="plate" style="--delay:120ms">${win(110,40,218,170,'StackBook',tray.map(([k,tone],n)=>`<g class="tone-${tone}" style="${tone==='amber'?'':'color:#fff'}">${at(pixelTile(k),26+n%3*60,40+(n>2?64:0),45)}</g>`).join(''))}</g>
-          <g class="plate" style="--delay:220ms">${win(186,186,190,72,'17 / 18',`<path fill="var(--lo)" d="M12 38h166v20H12z"/><path fill="var(--surface-card)" d="M14 40h162v16H14z"/>`+Array.from({length:12},(_,n)=>`<path class="load" style="animation-delay:${(n*.22).toFixed(2)}s" fill="var(--accent)" d="M${17+n*13} 43h10v10h-10z"/>`).join(''))}</g>
-          <g class="point" transform="translate(372 246) scale(2)"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2H7v1H5v-1H4v-2H3v1H2v1H1v1H0z" fill="#111831"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v3h1v2H5v-2H4v-2H3v1H2v1H1z" fill="#fff"/></g></svg>`;
+        // One picture per tab, drawn on a 184 x 116 grid. Community: a vending machine that hands you the right skill.
+        // Personal: the handbook, with a switch for each skill. Anatomy: a SKILL.md goes in the player and comes out on the screen.
+        const P=(c,...r)=>`<path style="fill:${c}" d="${r.map(([x,y,w,h])=>`M${x} ${y}h${w}v${h}h-${w}z`).join('')}"/>`;
+        const A='var(--accent)',O='#0b0d16',shade=(n,c='#000')=>`color-mix(in srgb,var(--accent) ${n}%,${c})`;
+        const box=(x,y,w,h,face,lit,dim)=>P(O,[x+1,y-1,w-2,h+2],[x-1,y+1,w+2,h-2],[x,y,w,h])+P(face,[x,y,w,h])+P(lit,[x,y,w,1],[x,y,1,h-1])+P(dim,[x,y+h-2,w,2],[x+w-1,y+1,1,h-1]);
+        const tile=(k,tone,x,y,extra='')=>`<g class="tone-${tone}" style="${tone==='amber'?'':'color:#fff'}"><g ${extra}>${pixelTile(k).replace('<svg ',`<svg x="${x}" y="${y}" width="18" height="18" `)}</g></g>`;
+        const say=(x,y,t,size,color,more='')=>`<text x="${x}" y="${y}" style="fill:${color};font:620 ${size}px var(--font-px);letter-spacing:.06em" ${more}>${t}</text>`;
+        const logo=(k,x,y,w,color)=>`<g style="color:${color}">${VNLOGOS_MONO_SVGS[k].replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w}" shape-rendering="auto" `)}</g>`;
+        const hand=(x,y)=>`<g class="point" transform="translate(${x} ${y})"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2H7v1H5v-1H4v-2H3v1H2v1H1v1H0z" fill="#111831"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v3h1v2H5v-2H4v-2H3v1H2v1H1z" fill="#fff"/></g>`;
+        const spark=(x,y,c,n)=>`<g class="twinkle" style="animation-delay:${n}s">${P(c,[x,y-3,1,7],[x-3,y,7,1],[x-1,y-1,3,3])}</g>`;
+        const community=()=>{
+          const goods=[['bars','cobalt'],['mail','amber'],['feather-pen','emerald'],['play-frame','crimson'],['database','cobalt'],['doc-text','emerald'],['palette-frame','orange'],['calendar','orange']];
+          const lamps=Array.from({length:13},(_,n)=>`<g class="lamp" style="animation-delay:${n%2*.6}s">${P('#ffe08a',[31+n*9.5|0,8,2,2])}</g>`).join('');
+          return P('var(--drop)',[26,9,138,106])+P(O,[32,109,14,5],[134,109,14,5])+box(22,3,136,107,A,shade(55,'#fff'),shade(62))
+            +box(28,6,124,16,shade(38),shade(24),shade(50))+lamps+say(90,20,'SKILLS',11,'#fff','text-anchor="middle"')
+            +box(28,26,92,60,'#141826','#05070d','#2a3148')+P('#fff2',[32,29,3,20],[37,29,1,20])
+            +[0,1].map(r=>P('#8b93ab',[29,49+r*30,90,2])+P('#4a5168',[29,51+r*30,90,2])+[0,1,2,3].map(c=>P('#fff',[36+c*22,50+r*30,9,3])+P(O,[38+c*22,51+r*30,5,1])).join('')).join('')
+            +goods.map(([k,t],n)=>n===6?'':tile(k,t,32+n%4*22,n>3?60:30)).join('')
+            +box(28,90,92,16,'#0d101a','#05070d',shade(70))+P('#1d2233',[30,92,88,3])
+            +tile('palette-frame','orange',76,60,'class="drop"')
+            +P(shade(62),[28,107,92,1])
+            +['claude','cursor','mcp','codex'].map((k,n)=>`<g class="press" style="animation-delay:${n*1.5}s">${box(125,26+n*15,27,12,'#f4f1ea','#fff','#b4afa4')}${logo(k,134,27.5+n*15,9,k==='claude'?'#d4623c':k==='codex'?'#2f6be0':'#14161f')}</g>`).join('')
+            +box(125,90,27,16,'#141826','#05070d','#2a3148')+P('#5df28a',[129,94,2,2],[133,94,2,2],[137,94,2,2])+P('#8b93ab',[129,100,19,2])
+            +spark(12,24,A,.2)+spark(170,40,A,1.1)+spark(9,78,A,1.8)+hand(147,34);
+        };
+        const personal=()=>{
+          const page='#f6f3e6',line='#c9c3ab',ink='#23281f',tones=['#2f74ee','#e2592a','#d8374f','#e8a81c','#178a4c'];
+          const kept=[['bars','cobalt'],['mail','amber'],['feather-pen','emerald'],['database','cobalt'],['play-frame','crimson'],['palette-frame','orange'],['calendar','orange'],['doc-text','emerald'],['shield','cobalt']];
+          return P('var(--drop)',[16,14,158,102])+tones.map((c,n)=>box(164,20+n*17,11,13,c,'#fff8','#0004')).join('')
+            +box(11,7,156,104,shade(78),shade(70,'#fff'),shade(45))
+            +P(O,[15,10,148,97])+P('#d8d3bd',[16,11,72,95],[91,11,72,95])+P(page,[16,11,71,92],[92,11,70,92])
+            +P('#e4dfca',[83,11,4,92],[92,11,3,92])
+            +kept.map(([k,t],n)=>tile(k,t,20+n%3*21,29+(n/3|0)*24)).join('')+say(20,24,'SKILLS',11,ink)+P(line,[20,26,60,1])
+            +say(98,24,'ON / OFF',11,ink)+P(line,[98,26,60,1])
+            +tones.map((c,n)=>{const y=32+n*14,off=n===4;return P(c,[98,y,7,7])+P('#fff7',[98,y,7,1])+P(off?line:'#7d8274',[109,y+1,[22,16,24,19,14][n],2])+P(line,[109,y+5,[14,20,12,15,18][n],1])
+              +P(O,[139,y-1,19,9])+(off?`${P('#aeb0a4',[140,y,17,7])}${P('#fff',[141,y+1,6,5])}<g class="flip">${P('#22a45a',[140,y,17,7])}${P('#fff',[150,y+1,6,5])}</g>`:P('#22a45a',[140,y,17,7])+P('#fff',[150,y+1,6,5]))}).join('')
+            +Array.from({length:9},(_,n)=>P(O,[83,15+n*10,13,4])+P('#c8cddb',[84,16+n*10,11,2])+P('#fff',[84,16+n*10,11,1])).join('')
+            +hand(150,92)+spark(6,34,A,.4)+spark(178,8,A,1.4);
+        };
+        const anatomy=()=>{
+          const g='#7fb0ff',sheet=(x,y,extra)=>`<g ${extra}>${P(O,[x-1,y-1,38,48],[x,y,36,46])}${P('#fff',[x,y,28,46],[x,y+8,36,38])}${P('#b9cdf2',[x+28,y,1,8],[x+28,y+7,8,1],[x+29,y+3,2,4],[x+31,y+5,3,2])}${say(x+4,y+17,'.md',12,'#1f55c9')}${P('#2f74ee',[x+4,y+21,20,2])}${P('#a9b6cf',[x+4,y+26,28,2],[x+4,y+30,24,2],[x+4,y+34,27,2],[x+4,y+38,16,2])}</g>`;
+          const layer=(y,c,n)=>`<g class="part" style="--up:${n}px">${P(O,[96,y+4,46,1],[100,y+2,38,5],[106,y,26,9])}${P(c,[101,y+3,36,3],[107,y+1,24,7])}${P('#fff6',[107,y+1,24,1])}</g>`;
+          return P('var(--drop)',[66,14,114,102])+P(O,[96,-5,5,5],[99,-2,5,5],[102,1,5,6],[133,-5,5,5],[130,-2,5,5],[127,1,5,6],[108,3,18,4])+P('#aab7d4',[97,-4,3,3],[100,-1,3,3],[103,2,3,4],[134,-4,3,3],[131,-1,3,3],[128,2,3,4])+P('#5d6b8e',[109,4,16,3])
+            +box(62,7,112,77,shade(80),shade(65,'#fff'),shade(48))+box(68,12,82,66,'#0c1c4e','#050b22','#2f57b4')
+            +P('#1b367f',...[0,1,2,3,4,5,6].map(n=>[74+n*12,13,1,64]),...[0,1,2,3,4].map(n=>[69,20+n*12,80,1]))
+            +layer(56,'#2f74ee',5)+layer(47,'#e2592a',2)+layer(38,'#e8a81c',-1)
+            +`<g class="part" style="--up:-6px">${tile('play-frame','crimson',110,16)}</g>`
+            +P(g,[74,18,6,1],[74,18,1,5],[138,18,6,1],[143,18,1,5],[74,72,6,1],[74,68,1,5],[138,72,6,1],[143,68,1,5])
+            +P(O,[154,16,15,15],[154,35,15,15])+P('#dfe7fa',[155,17,13,13],[155,36,13,13])+P(O,[161,18,2,6],[157,42,6,2])+P(shade(45),...[0,1,2,3,4].map(n=>[155,56+n*4,13,2]))
+            +P(O,[76,85,8,4],[152,85,8,4])
+            +box(54,90,126,20,'#1b2338','#46527a','#0c111f')+P(O,[60,95,52,9])+P('#33406a',[60,95,52,1])+`<g class="lamp">${P('#ff4a3d',[118,95,4,4])}</g>`+say(126,103,'PLAY',11,'#7dffb0')+P('#7dffb0',[154,96,2,8],[156,97,2,6],[158,98,2,4],[160,99,1,2])
+            +sheet(8,50,'class="feed"')+[[25,42],[25,36],[25,30],[31,30],[37,30],[43,30]].map(([x,y],n)=>`<g class="hop" style="animation-delay:${n*.2}s">${P(A,[x,y,4,4])}</g>`).join('')+P(A,[49,25,2,14],[51,27,2,10],[53,29,2,6],[55,31,2,2])
+            +spark(12,16,A,.3)+spark(44,10,A,1.2);
+        };
+        const lab=hero.classList.contains('lab-heading');
+        art.innerHTML=`<svg viewBox="0 0 184 116" shape-rendering="crispEdges">${lab?anatomy():i?community():personal()}</svg>`;
         hero.append(art);
         const graphic=art.firstElementChild;
         hero.addEventListener('pointermove',e=>{

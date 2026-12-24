@@ -11194,27 +11194,29 @@ draw('ponytail-help',/^## Levels/i,'Tra nhanh ba mức hỗ trợ của Ponytail
  'Mức tối đa hỏi trước xem người dùng gặp khó khăn gì với liên kết hiện có.¦Ultra first asks what difficulty people have with the existing download link.'],choose];
 });
 
-// A sailing school's booking page. The mast stays at the same point throughout the design process.
-draw('frontend-design',/review that plan against the brief/i,'Thiết kế trang đặt buổi học thuyền buồm¦Design a sailing school booking page','Chạm cánh buồm để đi từ bản phác thảo đến trang có thể đặt lịch.¦Tap the sail to move from sketch to booking page.',(m,t,b,n)=>{
- const blue='#174462',white='#fffdeb',hull='#0f344f',red='#c64030',gray='#64717b';
- const water=m?'#22798b':'#b1c1ca',label='Học lái thuyền¦Sailing lessons';
- const glass=R(9,10,462,219,blue,17)+R(9,6,462,218,m?'#b8e3ed':'#e9eced',17)+R(9,6,462,29,white,12)+
- n(3,i=>C(29+14*i,21,4,[red,'#d89225','#267c6b'][i]))+R(162,16,154,10,'#d7dfda',5)+
- (m?M(C(382,97,43,'#f5b637'),'grow')+fill86('M14 145Q90 104 171 154T469 146V213H14Z','#7fb9c5'):
- P('M250 51H448V166H250ZM250 51L448 166M448 51L250 166','#97a8b4',1.5))+
- fill86('M9 162Q116 149 230 167T471 151V207Q471 224 454 224H26Q9 224 9 207Z',water)+
- n(5,i=>P('M'+(217+44*i)+' '+(204-8*(i%2))+'q8 4 18 0',m?'#86cad2':'#d4dbde',2))+
- (m?'<g style="font-family:Georgia,serif">'+t(117,77,'Đón gió¦Catch the',blue,33)+t(117,121,'ra khơi¦wind',blue,33)+'</g>':
- t(120,82,label,gray,21)+P('M43 102H193M43 115H139','#a6b5ba',5))+
- (m===2?M(R(36,148,171,45,red,23)+t(122,176,'Đặt buổi học¦Book a lesson',white,18),'sweep'):
- R(42,148,151,40,m?'#eef3db':'#d2d9df',m?19:5)+t(117,174,'Xem thêm¦Learn more',m?blue:gray,17));
- const boat=P('M91 6V120',m?hull:gray,4)+fill86('M84 15L12 107H84Z',m?white:'#9daab3')+
- fill86('M99 24Q148 56 159 107H99Z',m?red:'#c4cfd7')+P('M102 77Q124 75 143 80',m?white:'#edf1f3',3)+
- fill86('M9 115H178L147 137H38Z',m?hull:gray)+P('M28 121H158',m?'#f4bc64':'#b9c5cd',3)+n(3,i=>C(76+15*i,129,2.3,white));
- return [glass,b(257,40,192,156,'Xem bản thiết kế tiếp theo¦See next design pass','<g class="'+(m?'sailAnth':'')+'">'+boat+'</g>'),
- ['Người mới học cần đặt được buổi đầu tiên. Bản phác thảo dành chỗ cho chiếc thuyền và lời mời đăng ký.¦A beginner needs to book a first lesson. The sketch makes room for the boat and a booking invitation.',
- 'Màu nước, dáng buồm và tiêu đề gợi cảm giác ra khơi. Khi xem lại, nút “Xem thêm” vẫn chưa nói rõ khách cần làm gì.¦Water colors, a curved sail and a new headline evoke a day at sea. On review, “Learn more” still leaves the next step unclear.',
- 'Nút “Đặt buổi học” nổi bật trên nền biển và nói rõ việc tiếp theo. Đây là trang mẫu.¦The booking button now stands out against the sea and names the next action. This is a sample page.'],3];
+// One request, two pages: the same sailing school without the skill and with it. The chips compare one difference at a time.
+draw('frontend-design',/review that plan against the brief/i,'Cùng một yêu cầu, hai trang web khác nhau¦One request, two different web pages','Chạm một điểm bên dưới để so sánh hai trang.¦Tap a point below to compare the two pages.',(m,t,b,n,choose)=>{
+ const white='#fffdeb',navy='#174462',red='#c64030',gray='#64717b',cream='#f4f1ea';
+ const page=(x,c,label,body)=>R(x,37,226,155,c,10)+body+R(x,37,226,23,white,8)+t(x+113,53,label,navy,15);
+ const plain=page(4,cream,'Không có skill¦Without the skill',
+ t(117,84,'Chào mừng bạn!¦Welcome!',gray,18)+
+ n(3,i=>R(20+66*i,97,58,46,'#ffffff',8)+C(49+66*i,111,7,'#c9c5ee')+P('M'+(32+66*i)+' 126h34M'+(32+66*i)+' 134h22','#d5d1c8',3))+
+ R(67,154,100,28,'#7a68d8',8)+t(117,173,'Xem thêm¦Learn more','#ffffff',15));
+ const boat=P('M421 68V146',navy,4)+fill86('M417 74L376 138H417Z',white)+fill86('M426 80Q452 102 458 138H426Z',red)+fill86('M370 143H466L450 160H386Z','#0f344f');
+ const own=page(250,'#b8e3ed','Có skill¦With the skill',
+ C(446,86,19,'#f5b637')+fill86('M250 146Q300 134 350 146T476 142V184Q476 192 468 192H258Q250 192 250 184Z','#22798b')+(m===1?M(boat,'sway'):boat)+
+ t(312,87,'Đón gió¦Catch',navy,22)+t(312,113,'ra khơi¦the wind',navy,22)+
+ R(262,154,108,28,red,8)+t(316,173,'Đặt buổi học¦Book a lesson',white,15));
+ const ring=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#e0218a" stroke-width="4"/>';
+ const marks=[[[12,93,210,55],[366,63,106,102]],[[34,65,166,27],[258,65,108,56]],[[59,147,116,42],[254,147,124,42]]][m-1];
+ const chips=['Màu và hình¦Color, picture','Tiêu đề¦Headline','Nút bấm¦Button'];
+ return [R(70,0,340,25,navy,8)+t(240,17,'“Làm web cho trường dạy lái thuyền buồm”¦“Make a website for a sailing school”',white,15)+
+ plain+own+(marks?M(marks.map(a=>ring(...a)).join(''),'pop'):''),
+ n(3,i=>b(6+160*i,206,148,33,chips[i],R(0,0,148,33,m===i+1?'#f5b637':white,8)+t(74,21,chips[i],navy,15),i+1)),
+ ['Cả hai trang đều làm từ câu ở trên. Bên phải, skill bắt AI chọn thiết kế theo đúng chủ đề. Đây là hai trang mẫu.¦Both pages come from the request above. On the right, the skill made the AI design around the subject. These are sample pages.',
+ 'Ba thẻ trắng bên trái đem dùng cho quán cà phê cũng được. Bên phải lấy màu biển và chiếc thuyền từ chính trường học.¦The three white cards would suit a coffee shop just as well. The right page takes its sea colors and boat from the school itself.',
+ '“Chào mừng bạn!” trang nào cũng viết được. “Đón gió ra khơi” chỉ hợp với trường dạy thuyền buồm.¦Any site could say “Welcome!”. “Catch the wind” belongs to a sailing school.',
+ '“Xem thêm” không nói bấm vào sẽ được gì. “Đặt buổi học” nói đúng việc khách cần làm.¦“Learn more” does not say what you get. “Book a lesson” names exactly what the visitor came to do.'],choose];
 });
 
 draw('pdf',/^#### Split PDF/i,'Tách một trang PDF rồi xử lý riêng¦Take one page out of a PDF and work on its copy','Chạm trang gốc để sao ra bên phải. Chạm vào bản sao để thử đọc chữ, lấy bảng hoặc xoay trang.¦Tap an original page to make a copy. Tap the copy to read text, extract a table or rotate the page.',(m,t,b,n,choose)=>{
