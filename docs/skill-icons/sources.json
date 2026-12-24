@@ -44,6 +44,36 @@
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/2291562?s=120&v=4"
   },
+  "anthropics/claude-for-legal": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "anthropics/claude-plugins-official": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "anthropics/financial-services": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "anthropics/healthcare": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "anthropics/knowledge-work-plugins": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
+  "anthropics/life-sciences": {
+    "file": "av-anthropics.png",
+    "kind": "organization",
+    "source": "https://avatars.githubusercontent.com/u/76263028?s=120&v=4"
+  },
   "anthropics/skills": {
     "file": "av-anthropics.png",
     "kind": "organization",

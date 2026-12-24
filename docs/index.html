@@ -5593,7 +5593,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       function basePackName(key) {
         if (key.startsWith('aitmpl / ')) return key.slice(9);
         const [owner, repo] = key.split('/');
-        if (!/^((ai|agent)-)?skills?$|^(ai|cli|agents|mcp-marketplace)$/.test(repo)) return repo;
+        if (!/^((ai|agent)-)?skills?$|^(ai|cli|agents|plugins|mcp-marketplace)$/.test(repo)) return repo;
         const brand = PACK_BRANDS[owner] || owner.replace(/-(dev|com|io|ai)$/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
         return brand + (repo === 'cli' ? ' CLI' : '');
       }
@@ -7129,7 +7129,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           if (!res.ok) return;
           const data = await res.json();
           catalogInfo.ghAt = data.generatedAt || '';
-          GITHUB_SKILLS = [...(data.skills || []), ...extraRepos].filter((g) => g && g.path && g.name && (g.app === true ? /^[\w.-]+\/[\w.-]+$/.test(g.repo) : g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --skill [\w.:-]+)?$/.test(g.install))).map(mapGithub);
+          GITHUB_SKILLS = [...(data.skills || []), ...extraRepos].filter((g) => g && g.path && g.name && (g.app === true ? /^[\w.-]+\/[\w.-]+$/.test(g.repo) : g.install && /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+( --full-depth)?( --skill [\w.:-]+)?$/.test(g.install))).map(mapGithub);
           setCatalog();
           renderStaticI18n();
           renderAll();
@@ -7243,7 +7243,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         setCatalog(okCache ? cached.rows : AITMPL_FALLBACK);
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
-      const libraryReady=fetch('anatomy-paths.json?v=11').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
+      const libraryReady=fetch('anatomy-paths.json?v=12').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;

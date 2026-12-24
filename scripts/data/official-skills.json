@@ -1,0 +1,4121 @@
+[
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/ai-inventory/SKILL.md",
+"whatVi": "Kiểm kê từng hệ thống AI theo Đạo luật AI của EU: vai trò, mức rủi ro, nghĩa vụ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/aia-generation/SKILL.md",
+"whatVi": "Làm đánh giá tác động AI: hỏi thông tin, phân tích rủi ro, xếp loại theo quy định."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/policy-monitor/SKILL.md",
+"whatVi": "Rà hằng tuần để chính sách AI không lệch với thực tế đang làm."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/policy-starter/SKILL.md",
+"whatVi": "Soạn bản nháp chính sách dùng AI cho công ty từ các mẫu đã công bố."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/reg-gap-analysis/SKILL.md",
+"whatVi": "So quy định AI mới với cách quản trị hiện tại, chỉ ra chỗ thiếu và việc ưu tiên."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/use-case-triage/SKILL.md",
+"whatVi": "Xếp loại một ý tưởng dùng AI: được duyệt, duyệt có điều kiện hay từ chối."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ai-governance-legal/skills/vendor-ai-review/SKILL.md",
+"whatVi": "Soi điều khoản AI của nhà cung cấp, nhất là việc dùng dữ liệu của bạn để huấn luyện."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/amendment-history/SKILL.md",
+"whatVi": "Lần theo hợp đồng đã đổi những gì qua bản gốc và các phụ lục."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/escalation-flagger/SKILL.md",
+"whatVi": "Chuyển vấn đề hợp đồng đến đúng người có quyền duyệt."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/nda-review/SKILL.md",
+"whatVi": "Phân loại nhanh NDA gửi đến thành xanh, vàng, đỏ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/renewal-tracker/SKILL.md",
+"whatVi": "Nhắc trước hạn báo hủy của các hợp đồng sắp tự gia hạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/review-proposals/SKILL.md",
+"whatVi": "Duyệt hoặc từ chối các đề xuất sửa cẩm nang đàm phán hợp đồng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/review/SKILL.md",
+"whatVi": "Soi hợp đồng nhà cung cấp, NDA hoặc gói SaaS theo cẩm nang của bạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/saas-msa-review/SKILL.md",
+"whatVi": "Soi hợp đồng thuê phần mềm: tự gia hạn, tăng giá, dữ liệu, thoát hợp đồng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/stakeholder-summary/SKILL.md",
+"whatVi": "Viết lại kết quả soi hợp đồng thành bản tóm tắt hai phút cho bên kinh doanh."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "commercial-legal/skills/vendor-agreement-review/SKILL.md",
+"whatVi": "Soi hợp đồng nhà cung cấp gửi đến theo cẩm nang của đội."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/ai-tool-handoff/SKILL.md",
+"whatVi": "Chuyển phần trích điều khoản số lượng lớn sang Luminance hoặc Kira rồi kiểm lại."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/board-minutes/SKILL.md",
+"whatVi": "Soạn biên bản họp hội đồng quản trị hoặc ủy ban theo mẫu của công ty."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/closing-checklist/SKILL.md",
+"whatVi": "Theo dõi danh sách việc phải xong trước ngày chốt thương vụ và chỗ đang tắc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/deal-team-summary/SKILL.md",
+"whatVi": "Gom kết quả thẩm định thành bản tóm tắt đúng tầm cho từng nhóm người đọc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/diligence-issue-extraction/SKILL.md",
+"whatVi": "Đọc hồ sơ phòng dữ liệu và rút ra các vấn đề theo mức trọng yếu."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/entity-compliance/SKILL.md",
+"whatVi": "Theo dõi hạn nộp hồ sơ và tình trạng tuân thủ của từng pháp nhân."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/integration-management/SKILL.md",
+"whatVi": "Theo dõi việc sáp nhập sau thương vụ: kế hoạch từng giai đoạn, xin chấp thuận, báo cáo tuần."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/material-contract-schedule/SKILL.md",
+"whatVi": "Lập phụ lục hợp đồng trọng yếu từ kết quả thẩm định."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/tabular-review/SKILL.md",
+"whatVi": "Lập bảng rà tài liệu: mỗi dòng một văn bản, mỗi ô có trích nguồn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "corporate-legal/skills/written-consent/SKILL.md",
+"whatVi": "Soạn nghị quyết bằng văn bản của hội đồng theo mẫu công ty."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/expansion-kickoff/SKILL.md",
+"whatVi": "Mở kế hoạch tuyển dụng sang một nước mới, so thuê qua EOR với lập pháp nhân."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/expansion-update/SKILL.md",
+"whatVi": "Cập nhật tiến độ mở rộng sang nước mới và việc nào đã hết tắc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/handbook-updates/SKILL.md",
+"whatVi": "So bản sửa sổ tay nhân viên với bản hiện tại, chỉ ra ảnh hưởng dây chuyền."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/hiring-review/SKILL.md",
+"whatVi": "Soi thư mời làm việc và điều khoản hạn chế theo luật từng nơi."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/internal-investigation/SKILL.md",
+"whatVi": "Khung quản lý điều tra nội bộ từ lúc nhận việc đến bản ghi nhớ cuối."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/international-expansion/SKILL.md",
+"whatVi": "Khung lập kế hoạch tuyển người ở nước ngoài."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/investigation-add/SKILL.md",
+"whatVi": "Thêm tài liệu, ghi chú phỏng vấn vào hồ sơ điều tra đang mở."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/investigation-memo/SKILL.md",
+"whatVi": "Soạn hoặc cập nhật bản ghi nhớ điều tra từ nhật ký vụ việc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/investigation-open/SKILL.md",
+"whatVi": "Mở một vụ điều tra nội bộ mới và lập danh sách nguồn cần thu."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/investigation-query/SKILL.md",
+"whatVi": "Hỏi đáp trên nhật ký điều tra: ai nói gì, chỗ nào mâu thuẫn, còn thiếu gì."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/investigation-summary/SKILL.md",
+"whatVi": "Viết bản tóm tắt điều tra riêng cho nhân sự, lãnh đạo hoặc luật sư ngoài."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/leave-tracker/SKILL.md",
+"whatVi": "Theo dõi các đơn nghỉ dài hạn đang mở, chỉ báo cái cần xử lý."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/log-leave/SKILL.md",
+"whatVi": "Ghi một đơn nghỉ mới vào sổ để bắt đầu theo dõi hạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/policy-drafting/SKILL.md",
+"whatVi": "Soạn chính sách lao động kèm phần bổ sung cho nơi có luật khác."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/termination-review/SKILL.md",
+"whatVi": "Soi hồ sơ cho thôi việc: rủi ro cao, trợ cấp, hạn trả lương cuối."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/wage-hour-qa/SKILL.md",
+"whatVi": "Trả lời câu hỏi về lương, giờ làm, làm thêm, nghỉ phép theo từng bang của Mỹ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "employment-legal/skills/worker-classification/SKILL.md",
+"whatVi": "Xác định người làm là nhân viên, cộng tác viên hay lao động thuê ngoài."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/cease-desist/SKILL.md",
+"whatVi": "Soạn thư yêu cầu ngừng vi phạm, hoặc xử lý thư bạn nhận được."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/clearance/SKILL.md",
+"whatVi": "Tra sơ bộ xem tên thương hiệu có đụng nhãn hiệu đã có không."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/fto-triage/SKILL.md",
+"whatVi": "Xem sơ bộ sáng chế nào có thể cản sản phẩm của bạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/infringement-triage/SKILL.md",
+"whatVi": "Xem sơ bộ dấu hiệu xâm phạm nhãn hiệu, bản quyền, sáng chế, bí mật kinh doanh."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/invention-intake/SKILL.md",
+"whatVi": "Sàng lọc ý tưởng sáng chế: tính mới, tính hiển nhiên, hạn nộp đơn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/ip-clause-review/SKILL.md",
+"whatVi": "Soi điều khoản sở hữu trí tuệ: chuyển nhượng, cấp phép, bồi thường."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/oss-review/SKILL.md",
+"whatVi": "Kiểm giấy phép mã nguồn mở của các thư viện trong dự án."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/portfolio/SKILL.md",
+"whatVi": "Theo dõi danh mục nhãn hiệu, sáng chế và hạn gia hạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "ip-legal/skills/takedown/SKILL.md",
+"whatVi": "Soạn thông báo gỡ nội dung theo DMCA hoặc phản hồi thông báo nhận được."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/bar-prep-questions/SKILL.md",
+"whatVi": "Luyện câu hỏi thi luật sư, nhắm vào môn bạn yếu."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/case-brief/SKILL.md",
+"whatVi": "Tóm tắt án lệ theo mẫu bạn thích, có chế độ tự nêu phán quyết trước."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/cold-call-prep/SKILL.md",
+"whatVi": "Đoán câu thầy cô sẽ hỏi trên lớp và luyện trả lời trước."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/exam-forecast/SKILL.md",
+"whatVi": "Phân tích đề cũ của một giảng viên để tìm dạng hay ra."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/flashcards/SKILL.md",
+"whatVi": "Tạo và ôn thẻ ghi nhớ lý thuyết luật theo lịch lặp lại."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/irac-practice/SKILL.md",
+"whatVi": "Chấm bài viết IRAC về cấu trúc, tìm vấn đề và lập luận, không viết hộ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/legal-writing/SKILL.md",
+"whatVi": "Góp ý cấu trúc và lập luận cho bài viết pháp lý của sinh viên."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/outline-builder/SKILL.md",
+"whatVi": "Dựng đề cương môn học từ ghi chú và giáo trình."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/session/SKILL.md",
+"whatVi": "Chạy một buổi ôn N câu theo môn và ghi lại kết quả."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/socratic-drill/SKILL.md",
+"whatVi": "Luyện hỏi đáp kiểu Socrates: hỏi vặn, không đưa đáp án ngay."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "law-student/skills/study-plan/SKILL.md",
+"whatVi": "Lập kế hoạch ôn thi dài hạn, ưu tiên môn yếu."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/auto-updater/SKILL.md",
+"whatVi": "Kiểm bản cập nhật của các skill cộng đồng đã cài, cho xem khác biệt trước khi áp dụng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/registry-browser/SKILL.md",
+"whatVi": "Tìm skill pháp lý trong các kho cộng đồng đang theo dõi."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/related-skills-surfacer/SKILL.md",
+"whatVi": "Gợi ý skill cộng đồng dựa trên việc bạn vừa làm."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/skill-installer/SKILL.md",
+"whatVi": "Cài skill cộng đồng sau khi cho bạn xem nguyên văn file."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/skill-manager/SKILL.md",
+"whatVi": "Hướng dẫn gỡ, tắt, bật lại skill cộng đồng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-builder-hub/skills/skills-qa/SKILL.md",
+"whatVi": "Chấm một skill pháp lý theo mười ba tiêu chí thiết kế."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/build-guide/SKILL.md",
+"whatVi": "Giúp giảng viên phòng khám luật soạn hướng dẫn cho từng mảng việc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/client-comms-log/SKILL.md",
+"whatVi": "Ghi nhật ký liên lạc với khách: gọi điện, email, thư, gặp mặt."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/client-intake/SKILL.md",
+"whatVi": "Phỏng vấn đầu vào theo mẫu, soi vấn đề và xung đột lợi ích."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/client-letter/SKILL.md",
+"whatVi": "Viết thư thường lệ cho khách: hẹn gặp, xin tài liệu, báo đã nộp đơn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/deadlines/SKILL.md",
+"whatVi": "Theo dõi hạn của mọi vụ việc và nhắc trước."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/draft/SKILL.md",
+"whatVi": "Soạn nháp đơn từ thường gặp ở phòng khám luật."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/memo/SKILL.md",
+"whatVi": "Dựng khung bản phân tích vụ việc và đánh dấu chỗ cần tra cứu."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/ramp/SKILL.md",
+"whatVi": "Hướng dẫn sinh viên mới vào phòng khám luật đầu học kỳ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/research-start/SKILL.md",
+"whatVi": "Lập lộ trình tra cứu cho một vấn đề pháp lý."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/semester-handoff/SKILL.md",
+"whatVi": "Viết ghi chú bàn giao vụ việc cuối học kỳ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/status/SKILL.md",
+"whatVi": "Tóm tắt tình trạng vụ việc cho khách, giảng viên hoặc tòa."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "legal-clinic/skills/supervisor-review-queue/SKILL.md",
+"whatVi": "Hàng chờ giảng viên duyệt bài trước khi gửi khách hoặc tòa."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/brief-section-drafter/SKILL.md",
+"whatVi": "Soạn một phần bản biện hộ, mọi dữ kiện đều có trích nguồn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/chronology/SKILL.md",
+"whatVi": "Dựng dòng thời gian vụ việc từ tài liệu, loại trùng và gắn mức quan trọng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/claim-chart/SKILL.md",
+"whatVi": "Lập bảng đối chiếu yếu tố cho sáng chế hoặc yêu cầu dân sự."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/demand-draft/SKILL.md",
+"whatVi": "Soạn thư đòi quyền lợi từ hồ sơ đầu vào đã đủ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/demand-intake/SKILL.md",
+"whatVi": "Thu thập thông tin trước khi viết thư đòi quyền lợi."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/demand-received/SKILL.md",
+"whatVi": "Phân tích thư đòi quyền lợi bạn nhận được và nêu các cách trả lời."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/deposition-prep/SKILL.md",
+"whatVi": "Soạn đề cương lấy lời khai cho một nhân chứng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/legal-hold/SKILL.md",
+"whatVi": "Phát, làm mới hoặc gỡ lệnh giữ tài liệu cho vụ kiện."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/matter-briefing/SKILL.md",
+"whatVi": "Tóm tắt sâu một vụ: đang ở đâu, vừa đổi gì, hạn kế tiếp."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/matter-close/SKILL.md",
+"whatVi": "Đóng vụ việc, ghi kết quả và bài học rồi lưu trữ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/matter-intake/SKILL.md",
+"whatVi": "Nhận vụ mới bằng bộ câu hỏi thống nhất."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/matter-update/SKILL.md",
+"whatVi": "Thêm sự kiện mới vào lịch sử vụ việc."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/oc-status/SKILL.md",
+"whatVi": "Soạn email hỏi tiến độ gửi luật sư ngoài hằng tuần."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/portfolio-status/SKILL.md",
+"whatVi": "Tổng hợp mọi vụ việc: rủi ro, hạn sắp tới, vụ lâu không động tới."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/privilege-log-review/SKILL.md",
+"whatVi": "Rà lượt đầu danh sách tài liệu được miễn tiết lộ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "litigation-legal/skills/subpoena-triage/SKILL.md",
+"whatVi": "Phân tích trát đòi tài liệu gửi đến công ty."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "privacy-legal/skills/dpa-review/SKILL.md",
+"whatVi": "Soi thỏa thuận xử lý dữ liệu theo cẩm nang của bạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "privacy-legal/skills/dsar-response/SKILL.md",
+"whatVi": "Xử lý yêu cầu xem hoặc xóa dữ liệu cá nhân và soạn thư trả lời."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "privacy-legal/skills/pia-generation/SKILL.md",
+"whatVi": "Soạn đánh giá tác động quyền riêng tư cho tính năng mới."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "product-legal/skills/feature-risk-assessment/SKILL.md",
+"whatVi": "Đánh giá sâu rủi ro pháp lý của một tính năng."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "product-legal/skills/is-this-a-problem/SKILL.md",
+"whatVi": "Trả lời nhanh câu “cái này có sao không?” về pháp lý sản phẩm."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "product-legal/skills/launch-review/SKILL.md",
+"whatVi": "Rà pháp lý trước khi ra mắt sản phẩm."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "product-legal/skills/marketing-claims-review/SKILL.md",
+"whatVi": "Soi câu quảng cáo nào cần bằng chứng, sửa hoặc bỏ."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/comments/SKILL.md",
+"whatVi": "Theo dõi các đợt lấy ý kiến dự thảo quy định và hạn góp ý."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/gap-surfacer/SKILL.md",
+"whatVi": "Khung theo dõi lỗ hổng tuân thủ và góp ý dự thảo."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/gaps/SKILL.md",
+"whatVi": "Danh sách lỗ hổng tuân thủ chưa xử lý xong."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/policy-diff/SKILL.md",
+"whatVi": "So một thay đổi quy định với kho chính sách của bạn."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/policy-redraft/SKILL.md",
+"whatVi": "Đề xuất bản sửa chính sách để lấp lỗ hổng đã tìm ra."
+},
+{
+"repo": "anthropics/claude-for-legal",
+"file": "regulatory-legal/skills/reg-feed-watcher/SKILL.md",
+"whatVi": "Xem quy định mới từ lần kiểm trước, lọc theo mức quan trọng."
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/climb/SKILL.md",
+"whatVi": "Xem một người hay đội đang ở bậc nào khi dùng AI và nên thử gì tiếp.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/faq/SKILL.md",
+"whatVi": "Gom câu hỏi lặp lại thành bài hỏi đáp ghim sẵn.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/hackathon/SKILL.md",
+"whatVi": "Lên kế hoạch hackathon từ việc tồn thật hoặc chơi tự do với Claude Code.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/maturity/SKILL.md",
+"whatVi": "Chấm mức trưởng thành về AI của tổ chức, xuất báo cáo HTML.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/office-hours/SKILL.md",
+"whatVi": "Mở và chạy buổi giải đáp Claude Code cho cả đội.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/patterns/SKILL.md",
+"whatVi": "Tìm cách làm hay và lỗi lặp lại từ các PR gần đây.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/champion-kit/skills/routines/SKILL.md",
+"whatVi": "Đặt lịch các việc định kỳ cho người dẫn dắt AI trong đội.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md",
+"whatVi": "Đọc codebase rồi gợi ý hook, subagent, skill, MCP nên dùng.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/breakdown-diagnosis/SKILL.md",
+"whatVi": "Chẩn đoán máy hỏng từ dữ liệu cảm biến và lịch sử bảo trì.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/breakdown-to-next-report/SKILL.md",
+"whatVi": "Từ lúc máy hỏng đến khi chẩn đoán vào báo cáo sản xuất hôm sau.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/custom-connector/SKILL.md",
+"whatVi": "Kết nối với hệ thống nhà máy chưa có sẵn MCP.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/customer-inquiry-intake/SKILL.md",
+"whatVi": "Đọc yêu cầu báo giá của khách dù là PDF, bảng tính hay ảnh chụp.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/daily-production-report/SKILL.md",
+"whatVi": "Báo cáo sản xuất buổi sáng: sản lượng so kế hoạch, OEE, dừng máy.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/data-consolidate/SKILL.md",
+"whatVi": "Gộp dữ liệu ERP, đơn hàng, cảm biến của nhà máy thành một bộ.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/design-space-explore/SKILL.md",
+"whatVi": "Tạo loạt biến thể CAD trong Autodesk Fusion từ một mẫu có sẵn.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/inspection-to-capa/SKILL.md",
+"whatVi": "Đi trọn chuỗi chất lượng: từ lỗi kiểm tra đến hành động khắc phục.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/morning-plant-pulse/SKILL.md",
+"whatVi": "Chạy qua đêm để báo cáo sản xuất sẵn sàng lúc sáng.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/ncr-writeup/SKILL.md",
+"whatVi": "Viết báo cáo không phù hợp, trích đúng yêu cầu bị vi phạm.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/quote-build/SKILL.md",
+"whatVi": "Lập báo giá theo đơn đặt hàng, mỗi con số đều có nguồn.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/rfq-to-quote/SKILL.md",
+"whatVi": "Đi trọn từ yêu cầu báo giá đến bản báo giá hoàn chỉnh.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/root-cause-capa/SKILL.md",
+"whatVi": "Tìm nguyên nhân gốc trên một dòng thời gian đã kiểm chứng.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/supplier-escape-to-alternate-source/SKILL.md",
+"whatVi": "Từ lỗi vật tư mua vào đến yêu cầu báo giá nhà cung cấp thay thế.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/supplier-quote-request/SKILL.md",
+"whatVi": "Soạn bộ hồ sơ hỏi giá gửi nhà cung cấp.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-for-manufacturing/skills/trade-study-report/SKILL.md",
+"whatVi": "Biến bảng so phương án thành điểm số và bản đề xuất quyết định.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-md-management/skills/claude-md-improver/SKILL.md",
+"whatVi": "Rà và cải thiện file CLAUDE.md trong repo.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-security/skills/attack-surface-analysis/SKILL.md",
+"whatVi": "Rà bề mặt tấn công của dự án qua ba giai đoạn.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-security/skills/claude-security/SKILL.md",
+"whatVi": "Quét lỗ hổng bảo mật của cả repo hoặc phần vừa đổi.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-security/skills/hosted/SKILL.md",
+"whatVi": "Xem các phát hiện của Claude Security bản chạy trên máy chủ.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/claude-security/skills/threat-model/SKILL.md",
+"whatVi": "Tạo hoặc cập nhật mô hình mối đe dọa của repo.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/cwc-makers/skills/cardputer-buddy/SKILL.md",
+"whatVi": "Sửa tiếp app MicroPython trên máy Cardputer-Adv.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/cwc-makers/skills/m5-onboard/SKILL.md",
+"whatVi": "Cài đặt từ đầu cho thiết bị M5Stack ESP32 mới cắm.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/frontend-design/skills/frontend-design/SKILL.md",
+"whatVi": "Hướng dẫn thiết kế giao diện có cá tính, không ra kiểu mẫu chung.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/hookify/skills/writing-rules/SKILL.md",
+"whatVi": "Viết luật cho hookify để chặn hoặc nhắc hành vi của AI.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/math-olympiad/skills/math-olympiad/SKILL.md",
+"whatVi": "Giải toán thi đấu (IMO, Putnam) và tự phản biện để bắt lỗi.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/math-proof/skills/siege/SKILL.md",
+"whatVi": "Giải một bài toán khó theo nhiều vòng với nhiều AI độc lập.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/math-proof/skills/solo/SKILL.md",
+"whatVi": "Giải một bài toán khó một mình, ghi lại từng bước đã chắc.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/mcp-server-dev/skills/build-mcp-app/SKILL.md",
+"whatVi": "Làm MCP app có giao diện tương tác trong khung chat.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/mcp-server-dev/skills/build-mcp-server/SKILL.md",
+"whatVi": "Dựng MCP server để Claude nối với một API.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/mcp-server-dev/skills/build-mcpb/SKILL.md",
+"whatVi": "Đóng gói MCP server chạy trên máy thành một file cài.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/playground/skills/playground/SKILL.md",
+"whatVi": "Tạo trang HTML một file để chỉnh thông số và xem kết quả ngay.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/agent-development/SKILL.md",
+"whatVi": "Hướng dẫn viết agent cho plugin Claude Code.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/command-development/SKILL.md",
+"whatVi": "Hướng dẫn tạo slash command cho Claude Code.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/hook-development/SKILL.md",
+"whatVi": "Hướng dẫn viết hook như PreToolUse, PostToolUse, Stop.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/mcp-integration/SKILL.md",
+"whatVi": "Gắn MCP server vào plugin Claude Code.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/plugin-settings/SKILL.md",
+"whatVi": "Lưu cấu hình riêng của người dùng cho plugin.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/plugin-structure/SKILL.md",
+"whatVi": "Cấu trúc thư mục và manifest của một plugin.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/plugin-dev/skills/skill-development/SKILL.md",
+"whatVi": "Hướng dẫn viết skill cho plugin.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/project-artifact/skills/project-artifact/SKILL.md",
+"whatVi": "Tạo trang tình trạng dự án có nhiều tab để chia sẻ.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/receipts/skills/receipts/SKILL.md",
+"whatVi": "Báo cáo bạn đã dùng Claude Code vào việc gì và được gì.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/session-report/skills/session-report/SKILL.md",
+"whatVi": "Báo cáo HTML về token, bộ nhớ đệm, subagent của các phiên Claude Code.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/claude-plugins-official",
+"file": "plugins/skill-creator/skills/skill-creator/SKILL.md",
+"whatVi": "Tạo, sửa và đo chất lượng skill.",
+"fullDepth": true
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/catalyst-calendar/SKILL.md",
+"whatVi": "Lịch các sự kiện sắp tác động đến cổ phiếu theo dõi: báo cáo lãi, hội nghị, ra mắt."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/earnings-analysis/SKILL.md",
+"whatVi": "Viết báo cáo cập nhật sau kết quả quý, dài 8–12 trang."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/earnings-preview/SKILL.md",
+"whatVi": "Phân tích trước kỳ báo cáo lãi với các kịch bản và chỉ số cần xem."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/idea-generation/SKILL.md",
+"whatVi": "Sàng lọc cổ phiếu và tìm ý tưởng đầu tư có hệ thống."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/initiating-coverage/SKILL.md",
+"whatVi": "Viết báo cáo phân tích lần đầu về một công ty qua năm bước."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/model-update/SKILL.md",
+"whatVi": "Cập nhật mô hình tài chính khi có số liệu hoặc dự báo mới."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/morning-note/SKILL.md",
+"whatVi": "Bản tin sáng ngắn: diễn biến qua đêm, ý tưởng, sự kiện chính."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/sector-overview/SKILL.md",
+"whatVi": "Báo cáo toàn cảnh ngành: quy mô, cạnh tranh, công ty dẫn đầu."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/equity-research/skills/thesis-tracker/SKILL.md",
+"whatVi": "Theo dõi luận điểm đầu tư của từng mã đang giữ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/3-statement-model/SKILL.md",
+"whatVi": "Điền và nối mô hình ba báo cáo: lãi lỗ, cân đối, dòng tiền."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/audit-xls/SKILL.md",
+"whatVi": "Soi công thức và lỗi thường gặp trong file Excel."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/clean-data-xls/SKILL.md",
+"whatVi": "Dọn dữ liệu Excel lộn xộn: khoảng trắng, chữ hoa, số lưu dạng chữ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/competitive-analysis/SKILL.md",
+"whatVi": "Khung làm slide phân tích cạnh tranh."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/comps-analysis/SKILL.md",
+"whatVi": "Định giá so sánh với các công ty tương đương."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/dcf-model/SKILL.md",
+"whatVi": "Dựng mô hình định giá chiết khấu dòng tiền (DCF)."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/deck-refresh/SKILL.md",
+"whatVi": "Thay số liệu mới vào bộ slide có sẵn."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/ib-check-deck/SKILL.md",
+"whatVi": "Kiểm slide ngân hàng đầu tư: số khớp nhau, câu chữ, định dạng."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/lbo-model/SKILL.md",
+"whatVi": "Hoàn thiện mô hình mua lại bằng vay nợ (LBO) trong Excel."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/ppt-template-creator/SKILL.md",
+"whatVi": "Biến file PowerPoint mẫu của bạn thành một skill dùng lại."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/pptx-author/SKILL.md",
+"whatVi": "Tạo file .pptx trực tiếp mà không cần mở PowerPoint."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/skill-creator/SKILL.md",
+"whatVi": "Hướng dẫn tạo skill hiệu quả."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/financial-analysis/skills/xlsx-author/SKILL.md",
+"whatVi": "Tạo file .xlsx trực tiếp mà không cần mở Excel."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/accrual-schedule/SKILL.md",
+"whatVi": "Lập bảng trích trước cuối kỳ kèm bút toán và chứng từ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/break-trace/SKILL.md",
+"whatVi": "Lần nguyên nhân chênh lệch đối soát về tận giao dịch gốc."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/gl-recon/SKILL.md",
+"whatVi": "Đối chiếu sổ cái với sổ chi tiết theo ngày hoặc kỳ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/nav-tieout/SKILL.md",
+"whatVi": "Khớp sao kê của nhà đầu tư với bộ số NAV của quỹ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/roll-forward/SKILL.md",
+"whatVi": "Lập bảng số dư đầu kỳ, phát sinh, cuối kỳ cho một tài khoản."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/fund-admin/skills/variance-commentary/SKILL.md",
+"whatVi": "Viết giải thích cho các khoản biến động vượt ngưỡng."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/buyer-list/SKILL.md",
+"whatVi": "Lập danh sách bên có thể mua lại công ty."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/cim-builder/SKILL.md",
+"whatVi": "Dựng bản ghi nhớ thông tin mật cho thương vụ bán công ty."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/datapack-builder/SKILL.md",
+"whatVi": "Dựng bộ dữ liệu tài chính từ hồ sơ chào bán và các nguồn."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/deal-tracker/SKILL.md",
+"whatVi": "Theo dõi nhiều thương vụ: cột mốc, hạn, việc cần làm."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/merger-model/SKILL.md",
+"whatVi": "Phân tích sáp nhập làm EPS tăng hay loãng."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/pitch-deck/SKILL.md",
+"whatVi": "Điền số liệu vào mẫu slide chào hàng ngân hàng đầu tư."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/process-letter/SKILL.md",
+"whatVi": "Soạn thư quy trình và hướng dẫn chào giá mua công ty."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/strip-profile/SKILL.md",
+"whatVi": "Làm trang hồ sơ công ty ngắn gọn cho slide."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/investment-banking/skills/teaser/SKILL.md",
+"whatVi": "Viết bản giới thiệu một trang giấu tên công ty."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/operations/skills/kyc-doc-parse/SKILL.md",
+"whatVi": "Đọc hồ sơ khách hàng và rút các trường KYC."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/operations/skills/kyc-rules/SKILL.md",
+"whatVi": "Áp bảng quy tắc KYC/AML để xếp mức rủi ro."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/ai-readiness/SKILL.md",
+"whatVi": "Tìm công ty nào trong danh mục nên dùng AI trước."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/dd-checklist/SKILL.md",
+"whatVi": "Lập và theo dõi danh sách thẩm định theo ngành."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/dd-meeting-prep/SKILL.md",
+"whatVi": "Chuẩn bị câu hỏi cho buổi họp thẩm định."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/deal-screening/SKILL.md",
+"whatVi": "Sàng nhanh thương vụ gửi đến theo tiêu chí của quỹ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/deal-sourcing/SKILL.md",
+"whatVi": "Tìm công ty mục tiêu và soạn email tiếp cận người sáng lập."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/ic-memo/SKILL.md",
+"whatVi": "Soạn tờ trình cho hội đồng đầu tư."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/portfolio-monitoring/SKILL.md",
+"whatVi": "Theo dõi kết quả công ty trong danh mục so với kế hoạch."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/returns-analysis/SKILL.md",
+"whatVi": "Bảng độ nhạy IRR và MOIC cho thương vụ."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/unit-economics/SKILL.md",
+"whatVi": "Phân tích LTV/CAC, giữ chân khách, thời gian hoàn vốn."
+},
+{
+"repo": "anthropics/financial-services",
+"file": "plugins/vertical-plugins/private-equity/skills/value-creation-plan/SKILL.md",
+"whatVi": "Lập kế hoạch tăng giá trị công ty sau khi mua."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/clinical-note-extract/SKILL.md",
+"whatVi": "Rút dữ liệu có cấu trúc từ ghi chú lâm sàng, chỉ rõ đoạn gốc."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/clinical-trial-protocol/SKILL.md",
+"whatVi": "Soạn đề cương thử nghiệm lâm sàng cho thuốc hoặc thiết bị."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/contracts/SKILL.md",
+"whatVi": "Trả lời câu hỏi trên nhiều hợp đồng, có trích dẫn đã kiểm."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/doc-extract/SKILL.md",
+"whatVi": "Lấy chữ thuần từ PDF, Word, Excel, PowerPoint."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/fhir-developer/SKILL.md",
+"whatVi": "Hướng dẫn viết API y tế theo chuẩn FHIR."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/fhir/SKILL.md",
+"whatVi": "Kết nối máy chủ FHIR của bệnh viện như Epic, Cerner."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/fraud-detection/SKILL.md",
+"whatVi": "Rà hồ sơ Medicare/Medicaid để tìm dấu hiệu gian lận."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/icd10-cm/SKILL.md",
+"whatVi": "Rút mã chẩn đoán ICD-10-CM từ ghi chú lâm sàng."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/prior-auth/SKILL.md",
+"whatVi": "Hỗ trợ bên bảo hiểm duyệt yêu cầu phê duyệt trước."
+},
+{
+"repo": "anthropics/healthcare",
+"file": "plugins/healthcare/skills/procedure-coding/SKILL.md",
+"whatVi": "Gán mã thủ thuật CPT và HCPCS từ hồ sơ khám."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "bio-research/skills/instrument-data-to-allotrope/SKILL.md",
+"whatVi": "Chuyển dữ liệu máy phòng thí nghiệm sang chuẩn Allotrope."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "bio-research/skills/nextflow-development/SKILL.md",
+"whatVi": "Chạy quy trình tin sinh học nf-core trên dữ liệu giải trình tự."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "bio-research/skills/scientific-problem-selection/SKILL.md",
+"whatVi": "Giúp nhà khoa học chọn đề tài nghiên cứu và gỡ bí."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "bio-research/skills/scvi-tools/SKILL.md",
+"whatVi": "Phân tích tế bào đơn bằng học sâu với scvi-tools."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "bio-research/skills/single-cell-rna-qc/SKILL.md",
+"whatVi": "Kiểm chất lượng dữ liệu RNA tế bào đơn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "cowork-plugin-management/skills/cowork-plugin-customizer/SKILL.md",
+"whatVi": "Chỉnh plugin cho khớp công cụ và quy trình của công ty bạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "cowork-plugin-management/skills/create-cowork-plugin/SKILL.md",
+"whatVi": "Dẫn từng bước để tạo một plugin mới."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "customer-support/skills/customer-escalation/SKILL.md",
+"whatVi": "Đóng gói vụ khách hàng khẩn để chuyển kỹ thuật hoặc lãnh đạo."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "customer-support/skills/customer-research/SKILL.md",
+"whatVi": "Tìm câu trả lời cho khách từ nhiều nguồn, có dẫn nguồn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "customer-support/skills/draft-response/SKILL.md",
+"whatVi": "Soạn câu trả lời khách hàng hợp hoàn cảnh."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "customer-support/skills/kb-article/SKILL.md",
+"whatVi": "Viết bài trợ giúp từ vụ việc đã giải quyết."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "customer-support/skills/ticket-triage/SKILL.md",
+"whatVi": "Phân loại và xếp ưu tiên phiếu hỗ trợ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/analyze/SKILL.md",
+"whatVi": "Trả lời câu hỏi về dữ liệu, từ tra nhanh đến phân tích đầy đủ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/build-dashboard/SKILL.md",
+"whatVi": "Dựng dashboard HTML có biểu đồ, bộ lọc và bảng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/create-viz/SKILL.md",
+"whatVi": "Vẽ biểu đồ đẹp bằng Python từ kết quả truy vấn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/data-context-extractor/SKILL.md",
+"whatVi": "Gom kiến thức ngầm của đội dữ liệu thành skill riêng cho công ty."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/data-visualization/SKILL.md",
+"whatVi": "Chọn và vẽ biểu đồ bằng matplotlib, seaborn, plotly."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/explore-data/SKILL.md",
+"whatVi": "Xem qua bộ dữ liệu mới: hình dạng, chất lượng, quy luật."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/sql-queries/SKILL.md",
+"whatVi": "Viết SQL đúng và nhanh cho Snowflake, BigQuery, Postgres…"
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/statistical-analysis/SKILL.md",
+"whatVi": "Thống kê mô tả, xu hướng, điểm bất thường, kiểm định giả thuyết."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/validate-data/SKILL.md",
+"whatVi": "Kiểm lại bài phân tích trước khi chia sẻ: cách làm, số liệu, thiên lệch."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "data/skills/write-query/SKILL.md",
+"whatVi": "Biến câu hỏi thường ngày thành câu SQL tối ưu."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/accessibility-review/SKILL.md",
+"whatVi": "Kiểm giao diện theo chuẩn tiếp cận WCAG 2.1 AA."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/design-critique/SKILL.md",
+"whatVi": "Góp ý thiết kế về dễ dùng, thứ bậc và nhất quán."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/design-handoff/SKILL.md",
+"whatVi": "Viết đặc tả bàn giao thiết kế cho lập trình viên."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/design-system/SKILL.md",
+"whatVi": "Rà, ghi tài liệu hoặc mở rộng design system."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/research-synthesis/SKILL.md",
+"whatVi": "Gom nghiên cứu người dùng thành chủ đề và đề xuất."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/user-research/SKILL.md",
+"whatVi": "Lên kế hoạch, câu hỏi và tổng hợp nghiên cứu người dùng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "design/skills/ux-copy/SKILL.md",
+"whatVi": "Viết chữ trên giao diện: nút, báo lỗi, màn hình trống."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/architecture/SKILL.md",
+"whatVi": "Viết hoặc đánh giá quyết định kiến trúc (ADR)."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/code-review/SKILL.md",
+"whatVi": "Soát thay đổi code về bảo mật, tốc độ, đúng sai."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/debug/SKILL.md",
+"whatVi": "Gỡ lỗi có trình tự: tái hiện, khoanh vùng, chẩn đoán, sửa."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/deploy-checklist/SKILL.md",
+"whatVi": "Danh sách kiểm trước khi đưa bản mới lên."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/documentation/SKILL.md",
+"whatVi": "Viết và cập nhật tài liệu kỹ thuật."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/incident-response/SKILL.md",
+"whatVi": "Xử lý sự cố: phân loại, thông báo, viết tổng kết."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/standup/SKILL.md",
+"whatVi": "Soạn cập nhật họp đứng từ việc vừa làm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/system-design/SKILL.md",
+"whatVi": "Thiết kế hệ thống, dịch vụ và kiến trúc."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/tech-debt/SKILL.md",
+"whatVi": "Tìm, phân loại và xếp ưu tiên nợ kỹ thuật."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "engineering/skills/testing-strategy/SKILL.md",
+"whatVi": "Lập chiến lược và kế hoạch kiểm thử."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "enterprise-search/skills/digest/SKILL.md",
+"whatVi": "Tổng hợp hoạt động theo ngày hoặc tuần từ mọi nguồn đã nối."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "enterprise-search/skills/knowledge-synthesis/SKILL.md",
+"whatVi": "Gộp kết quả tìm kiếm nhiều nguồn thành một câu trả lời có dẫn nguồn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "enterprise-search/skills/search-strategy/SKILL.md",
+"whatVi": "Tách câu hỏi thành các truy vấn cho từng nguồn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "enterprise-search/skills/search/SKILL.md",
+"whatVi": "Tìm một lần trên mọi nguồn đã nối."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "enterprise-search/skills/source-management/SKILL.md",
+"whatVi": "Quản lý các nguồn MCP dùng cho tìm kiếm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/audit-support/SKILL.md",
+"whatVi": "Hỗ trợ kiểm soát SOX 404: cách kiểm, chọn mẫu, hồ sơ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/close-management/SKILL.md",
+"whatVi": "Quản lý việc khóa sổ cuối tháng theo thứ tự và phụ thuộc."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/financial-statements/SKILL.md",
+"whatVi": "Lập báo cáo tài chính có so sánh giữa các kỳ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/journal-entry-prep/SKILL.md",
+"whatVi": "Chuẩn bị bút toán cuối tháng kèm chứng từ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/journal-entry/SKILL.md",
+"whatVi": "Lập bút toán đúng nợ, có, kèm chi tiết."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/reconciliation/SKILL.md",
+"whatVi": "Đối chiếu số dư sổ cái với sổ chi tiết hoặc ngân hàng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/sox-testing/SKILL.md",
+"whatVi": "Chọn mẫu và lập giấy tờ kiểm thử SOX."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "finance/skills/variance-analysis/SKILL.md",
+"whatVi": "Tách chênh lệch tài chính theo nguyên nhân, có biểu đồ thác nước."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/comp-analysis/SKILL.md",
+"whatVi": "Phân tích lương: so thị trường, xếp bậc, cổ phần."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/draft-offer/SKILL.md",
+"whatVi": "Soạn thư mời làm việc kèm lương và điều khoản."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/interview-prep/SKILL.md",
+"whatVi": "Lập kế hoạch phỏng vấn, câu hỏi theo năng lực và phiếu chấm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/onboarding/SKILL.md",
+"whatVi": "Danh sách việc và lịch tuần đầu cho người mới."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/org-planning/SKILL.md",
+"whatVi": "Lập kế hoạch nhân sự và cơ cấu đội."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/people-report/SKILL.md",
+"whatVi": "Báo cáo số nhân sự, nghỉ việc, đa dạng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/performance-review/SKILL.md",
+"whatVi": "Dựng bản đánh giá hiệu suất cho nhân viên và quản lý."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/policy-lookup/SKILL.md",
+"whatVi": "Tìm và giải thích chính sách công ty bằng lời dễ hiểu."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "human-resources/skills/recruiting-pipeline/SKILL.md",
+"whatVi": "Theo dõi các vòng tuyển dụng và ứng viên."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/brief/SKILL.md",
+"whatVi": "Tóm tắt cho đội pháp lý: hằng ngày, theo chủ đề hoặc sự cố."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/compliance-check/SKILL.md",
+"whatVi": "Kiểm một việc sắp làm có vướng quy định nào không."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/legal-response/SKILL.md",
+"whatVi": "Trả lời câu hỏi pháp lý thường gặp theo mẫu."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/legal-risk-assessment/SKILL.md",
+"whatVi": "Xếp loại rủi ro pháp lý theo mức nặng và khả năng xảy ra."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/meeting-briefing/SKILL.md",
+"whatVi": "Chuẩn bị họp có yếu tố pháp lý và theo dõi việc sau họp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/review-contract/SKILL.md",
+"whatVi": "Soi hợp đồng theo cẩm nang đàm phán và đề xuất chỗ sửa."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/signature-request/SKILL.md",
+"whatVi": "Chuẩn bị và gửi tài liệu đi ký điện tử."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/triage-nda/SKILL.md",
+"whatVi": "Phân loại nhanh NDA: duyệt, cần luật sư xem, hay rà kỹ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "legal/skills/vendor-check/SKILL.md",
+"whatVi": "Xem các hợp đồng hiện có với một nhà cung cấp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/brand-review/SKILL.md",
+"whatVi": "Soi nội dung có đúng giọng và quy chuẩn thương hiệu không."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/campaign-plan/SKILL.md",
+"whatVi": "Lập kế hoạch chiến dịch: mục tiêu, khách, kênh, lịch, chỉ số."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/competitive-brief/SKILL.md",
+"whatVi": "So đối thủ về định vị, thông điệp, chỗ còn trống."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/content-creation/SKILL.md",
+"whatVi": "Viết nội dung marketing cho blog, mạng xã hội, email, landing page."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/draft-content/SKILL.md",
+"whatVi": "Soạn nháp nội dung đúng định dạng từng kênh."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/email-sequence/SKILL.md",
+"whatVi": "Thiết kế chuỗi email: nội dung, thời điểm, rẽ nhánh."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/performance-report/SKILL.md",
+"whatVi": "Báo cáo kết quả marketing và việc nên làm tiếp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "marketing/skills/seo-audit/SKILL.md",
+"whatVi": "Kiểm SEO toàn diện: từ khóa, trang, kỹ thuật, đối thủ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/capacity-plan/SKILL.md",
+"whatVi": "Tính khối lượng việc và sức làm của đội."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/change-request/SKILL.md",
+"whatVi": "Soạn yêu cầu thay đổi, có phân tích tác động và cách quay lại."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/compliance-tracking/SKILL.md",
+"whatVi": "Theo dõi yêu cầu tuân thủ và mức sẵn sàng kiểm toán."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/process-doc/SKILL.md",
+"whatVi": "Ghi lại quy trình: lưu đồ, RACI, SOP."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/process-optimization/SKILL.md",
+"whatVi": "Tìm chỗ chậm và cải tiến quy trình."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/risk-assessment/SKILL.md",
+"whatVi": "Nhận diện, chấm điểm và giảm rủi ro vận hành."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/runbook/SKILL.md",
+"whatVi": "Viết sổ tay cho một việc vận hành lặp lại."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/status-report/SKILL.md",
+"whatVi": "Báo cáo tình hình: KPI, rủi ro, việc cần làm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "operations/skills/vendor-review/SKILL.md",
+"whatVi": "Đánh giá nhà cung cấp: chi phí, rủi ro, đề xuất."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "pdf-viewer/skills/view-pdf/SKILL.md",
+"whatVi": "Mở PDF trong khung xem tương tác để ghi chú cùng Claude."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/metrics-review/SKILL.md",
+"whatVi": "Rà chỉ số sản phẩm, xu hướng và điều rút ra."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/product-brainstorming/SKILL.md",
+"whatVi": "Động não ý tưởng sản phẩm và phản biện giả định."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/roadmap-update/SKILL.md",
+"whatVi": "Cập nhật hoặc xếp lại ưu tiên roadmap."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/sprint-planning/SKILL.md",
+"whatVi": "Lên sprint: phạm vi, sức làm, mục tiêu."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/stakeholder-update/SKILL.md",
+"whatVi": "Viết cập nhật đúng tầm cho từng nhóm người nhận."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/synthesize-research/SKILL.md",
+"whatVi": "Gom phỏng vấn, khảo sát, góp ý thành điều rút ra."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "product-management/skills/write-spec/SKILL.md",
+"whatVi": "Viết đặc tả tính năng hoặc PRD từ một ý tưởng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "productivity/skills/memory-management/SKILL.md",
+"whatVi": "Giúp Claude nhớ viết tắt, biệt danh, tên dự án của bạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "productivity/skills/task-management/SKILL.md",
+"whatVi": "Quản lý việc bằng một file TASKS.md chung."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "productivity/skills/update/SKILL.md",
+"whatVi": "Đồng bộ việc và làm mới bộ nhớ từ hoạt động gần đây."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/account-context/SKILL.md",
+"whatVi": "Nhìn toàn cảnh một khách: CRM, email, tài liệu, cuộc gọi."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/account-plan/SKILL.md",
+"whatVi": "Lập kế hoạch chiến lược cho một khách hàng lớn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/account-research/SKILL.md",
+"whatVi": "Tìm hiểu công ty và người liên hệ trước khi tiếp cận."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/account-tiering/SKILL.md",
+"whatVi": "Chấm và xếp hạng danh sách khách để ưu tiên."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/call-prep/SKILL.md",
+"whatVi": "Tóm tắt trước cuộc gọi: người dự, lịch sử, việc còn mở."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/call-summary/SKILL.md",
+"whatVi": "Biến bản ghi cuộc gọi thành email theo dõi và tóm tắt nội bộ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/close-plan/SKILL.md",
+"whatVi": "Dựng lý do mua, ROI và kế hoạch chốt cùng khách."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/competitive-intelligence/SKILL.md",
+"whatVi": "Cách đối đầu với đối thủ cụ thể trong thương vụ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/create-an-asset/SKILL.md",
+"whatVi": "Làm slide, tờ một trang gửi khách từ dữ liệu của bạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/crm-hygiene-check/SKILL.md",
+"whatVi": "Rà CRM tìm ô trống, ngày cũ, sai giai đoạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/customer-health/SKILL.md",
+"whatVi": "Xem khách có đang ổn không và chuẩn bị họp quý."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/customer-voice/SKILL.md",
+"whatVi": "Trích nguyên lời khách nói về một chủ đề."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/daily-briefing/SKILL.md",
+"whatVi": "Bản tin sáng cho người bán: lịch họp, thương vụ, khách đang chờ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/deal-advance-gap/SKILL.md",
+"whatVi": "Chỉ ra còn thiếu gì để thương vụ sang bước kế."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/deal-review/SKILL.md",
+"whatVi": "Soi sâu một thương vụ: sức khỏe, rủi ro, việc nên làm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/deal-signals/SKILL.md",
+"whatVi": "Canh các dấu hiệu: thương vụ im lặng, trễ hạn, đổi người."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/deal-slip-scenario/SKILL.md",
+"whatVi": "Tính ảnh hưởng nếu thương vụ trễ, nhỏ đi hoặc mất."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/draft-outreach/SKILL.md",
+"whatVi": "Viết email tiếp cận riêng cho từng khách tiềm năng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/end-of-day/SKILL.md",
+"whatVi": "Dọn việc cuối ngày: cuộc gọi, CRM, lời hứa với khách."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/expansion-whitespace/SKILL.md",
+"whatVi": "Tìm chỗ còn bán thêm được cho khách hiện có."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/forecast/SKILL.md",
+"whatVi": "Viết dự báo doanh số để họp với quản lý."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/handle-objection/SKILL.md",
+"whatVi": "Xử lý lời từ chối hoặc so sánh với đối thủ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/inbox-sweep/SKILL.md",
+"whatVi": "Phân loại email khách chưa đọc và soạn sẵn trả lời."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/lead-triage/SKILL.md",
+"whatVi": "Chấm điểm và chuyển khách tiềm năng đúng người."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/log-activity/SKILL.md",
+"whatVi": "Ghi cuộc gọi, buổi họp, email vào CRM."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/pipeline-review/SKILL.md",
+"whatVi": "Rà sức khỏe pipeline theo từng giai đoạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/renewal-radar/SKILL.md",
+"whatVi": "Hợp đồng sắp gia hạn: thời điểm, rủi ro, cơ hội tăng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/rep-context/SKILL.md",
+"whatVi": "Chuẩn bị cho quản lý trước buổi 1:1 với nhân viên bán."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/route-lead/SKILL.md",
+"whatVi": "Quyết định ai nhận khách chưa có người phụ trách."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/schedule-meeting/SKILL.md",
+"whatVi": "Tìm giờ, soạn lời mời và đặt lịch họp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/stakeholder-map/SKILL.md",
+"whatVi": "Vẽ bản đồ người quyết định trong thương vụ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/team-pipeline/SKILL.md",
+"whatVi": "Tổng hợp pipeline của cả đội cho quản lý."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/update-opportunity/SKILL.md",
+"whatVi": "Cập nhật thương vụ: giai đoạn, ngày chốt, bước kế."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/weekly-wrap/SKILL.md",
+"whatVi": "Tổng kết tuần bán hàng: chốt gì, trễ gì, tuần sau có gì."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "sales/skills/win-loss-review/SKILL.md",
+"whatVi": "Tìm quy luật thắng thua từ các thương vụ vừa đóng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/ad-manager/SKILL.md",
+"whatVi": "Đọc kết quả quảng cáo trả tiền và đề xuất chỉnh."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/ap-processor/SKILL.md",
+"whatVi": "Xử lý chồng hóa đơn phải trả từ đầu đến cuối."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/brand-style/SKILL.md",
+"whatVi": "Đặt màu sắc, giao diện thương hiệu cho mọi tài liệu."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/build-agent/SKILL.md",
+"whatVi": "Biến việc hay làm tay thành một skill gọi tên là chạy."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/build-connector/SKILL.md",
+"whatVi": "Nối Claude với công cụ chưa có kết nối chính thức."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/business-pulse/SKILL.md",
+"whatVi": "Một trang tình hình kinh doanh: tiền mặt, bán hàng, việc gấp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/call-list/SKILL.md",
+"whatVi": "Danh sách năm khách nên gọi hôm nay kèm ý để nói."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/canva-creator/SKILL.md",
+"whatVi": "Biến brief đã duyệt thành lịch đăng và mẫu Canva."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/cash-flow-snapshot/SKILL.md",
+"whatVi": "Dự báo dòng tiền từ sổ sách và các khoản cố định."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/close-month/SKILL.md",
+"whatVi": "Khóa sổ tháng rồi biến thành quyết định cần làm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/content-strategy/SKILL.md",
+"whatVi": "Chọn nội dung nên đẩy dựa trên hàng bán chạy và mùa vụ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/contract-review/SKILL.md",
+"whatVi": "Soi NDA, hợp đồng nhà cung cấp cho tiệm nhỏ không có luật sư."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/crm-autopilot/SKILL.md",
+"whatVi": "Tự giữ CRM luôn mới từ email và lịch họp."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/grant-rfp-writer/SKILL.md",
+"whatVi": "Tìm gói tài trợ, thầu phù hợp và soạn hồ sơ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/grow-pipeline/SKILL.md",
+"whatVi": "Lấp đầy phễu khách: từ đọc thị trường đến tiếp cận."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/growth-pulse/SKILL.md",
+"whatVi": "Trả lời một câu: việc kinh doanh có đang tăng thật không."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/hiring-screener/SKILL.md",
+"whatVi": "Biến chồng hồ sơ ứng tuyển thành danh sách xếp hạng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/inbox-manager/SKILL.md",
+"whatVi": "Rút hộp thư đầy thành vài email thật sự cần bạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/inventory-planner/SKILL.md",
+"whatVi": "Tính nên nhập lại hàng gì và khi nào."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/invoice-chase/SKILL.md",
+"whatVi": "Soạn email nhắc hóa đơn quá hạn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/job-post-builder/SKILL.md",
+"whatVi": "Làm trọn bộ tuyển dụng: tin tuyển, câu hỏi, thư mời."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/lead-finder/SKILL.md",
+"whatVi": "Lập danh sách khách tiềm năng đáng liên hệ, có xếp hạng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/marketing-monday/SKILL.md",
+"whatVi": "Bản tin tăng trưởng thứ Hai cho chủ tiệm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/monday-brief/SKILL.md",
+"whatVi": "Bản tin sáng thứ Hai về toàn bộ công việc."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/month-end-prep/SKILL.md",
+"whatVi": "Đối chiếu sổ kế toán với cổng thanh toán cuối tháng."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/outreach-composer/SKILL.md",
+"whatVi": "Viết email chào khách giọng như chính bạn viết."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/pay-the-bills/SKILL.md",
+"whatVi": "Từ hộp thư hóa đơn đến đợt trả tiền chờ duyệt."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/payroll-prep/SKILL.md",
+"whatVi": "Chuẩn bị bảng lương từ bảng chấm công."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/plan-payroll/SKILL.md",
+"whatVi": "Kiểm tiền có đủ trả lương không trước kỳ lương."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/proposal-builder/SKILL.md",
+"whatVi": "Biến buổi trao đổi với khách thành báo giá, đề xuất."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/reactivate/SKILL.md",
+"whatVi": "Tìm và mời lại khách đã lâu không mua."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/report-builder/SKILL.md",
+"whatVi": "Mô tả báo cáo bằng lời, nhận báo cáo chạy lại được."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/report-pack/SKILL.md",
+"whatVi": "Gửi bộ báo cáo định kỳ của riêng bạn đúng hẹn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/restock/SKILL.md",
+"whatVi": "Từ hàng đang bán chạy đến đơn đặt nhập thêm."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/review-reputation/SKILL.md",
+"whatVi": "Gom đánh giá của khách và soạn cách phản hồi."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/seo-ai-visibility/SKILL.md",
+"whatVi": "Kiểm bạn có hiện trên Google và câu trả lời của AI không."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/smb-onboard/SKILL.md",
+"whatVi": "Hướng dẫn chủ tiệm nối hai công cụ đầu tiên."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/smb-router/SKILL.md",
+"whatVi": "Nghe bạn cần gì rồi chuyển đúng skill cho tiệm nhỏ."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/social-content-engine/SKILL.md",
+"whatVi": "Duy trì lịch đăng mạng xã hội đều đặn."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/speed-to-lead/SKILL.md",
+"whatVi": "Không để khách mới hỏi mà không ai trả lời."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/tax-prep/SKILL.md",
+"whatVi": "Chuẩn bị hồ sơ thuế sau khi sổ đã khóa."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/tax-season-organizer/SKILL.md",
+"whatVi": "Gom giấy tờ mùa thuế cho kế toán (theo thuế Mỹ)."
+},
+{
+"repo": "anthropics/knowledge-work-plugins",
+"file": "small-business/skills/ticket-deflector/SKILL.md",
+"whatVi": "Đọc email khách, tra đơn và soạn câu trả lời."
+},
+{
+"repo": "anthropics/life-sciences",
+"file": "asset-comps/SKILL.md",
+"whatVi": "Lập bản đồ cạnh tranh cho một loại thuốc đang phát triển."
+},
+{
+"repo": "anthropics/life-sciences",
+"file": "binder-gauntlet/SKILL.md",
+"whatVi": "Kiểm tra protein thiết kế mới có gắn đích và dùng được không."
+},
+{
+"repo": "anthropics/life-sciences",
+"file": "clinical-trial-forecast/SKILL.md",
+"whatVi": "Dự báo khả năng thành công của một thử nghiệm lâm sàng."
+},
+{
+"repo": "anthropics/life-sciences",
+"file": "clinical-trial-protocol-skill/SKILL.md",
+"whatVi": "Soạn đề cương thử nghiệm lâm sàng cho thuốc hoặc thiết bị."
+},
+{
+"repo": "anthropics/life-sciences",
+"file": "scientific-problem-selection/SKILL.md",
+"whatVi": "Giúp nhà khoa học chọn đề tài nghiên cứu và gỡ bí."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/academy-guide/SKILL.md",
+"whatVi": "Gợi ý khóa học, hướng dẫn chính thức khi bạn hỏi cách dùng Claude."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/algorithmic-art/SKILL.md",
+"whatVi": "Tạo tranh thuật toán bằng p5.js, có thanh chỉnh thông số."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/claude-api/SKILL.md",
+"whatVi": "Tra cứu Claude API: mã model, giá, tham số, streaming, dùng công cụ."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/discernment-nudge/SKILL.md",
+"whatVi": "Nhắc bạn chỗ nên tự kiểm tra lại trong câu trả lời của AI."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/doc-coauthoring/SKILL.md",
+"whatVi": "Cùng viết tài liệu theo từng bước: gom ý, chỉnh, thử với người đọc."
+},
+{
+"repo": "anthropics/skills",
+"file": "skills/webapp-testing/SKILL.md",
+"whatVi": "Kiểm thử web app chạy trên máy bằng Playwright."
+},
+{
+"repo": "google-gemini/gemini-skills",
+"file": "skills/gemini-api-cli/SKILL.md",
+"whatVi": "Gọi Gemini API từ dòng lệnh: tạo ảnh, giọng nói, văn bản."
+},
+{
+"repo": "google-gemini/gemini-skills",
+"file": "skills/gemini-api-dev/SKILL.md",
+"whatVi": "Viết code gọi Gemini API cho chat, công cụ, dữ liệu có cấu trúc."
+},
+{
+"repo": "google-gemini/gemini-skills",
+"file": "skills/gemini-live-api-dev/SKILL.md",
+"whatVi": "Dựng app nói chuyện, video hai chiều theo thời gian thực."
+},
+{
+"repo": "google-gemini/gemini-skills",
+"file": "skills/gemini-omni-flash-api/SKILL.md",
+"whatVi": "Tạo và sửa video bằng Gemini Omni Flash."
+},
+{
+"repo": "google-gemini/gemini-skills",
+"file": "skills/genie-4-live-world/SKILL.md",
+"whatVi": "Dựng thế giới ảo tương tác thời gian thực với Genie 4."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-build/skills/react-components/SKILL.md",
+"whatVi": "Biến thiết kế Stitch thành component React.",
+"name": "react-components"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-build/skills/react-native/SKILL.md",
+"whatVi": "Biến thiết kế Stitch thành component React Native.",
+"name": "react-native"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-build/skills/react-vite-dashboard/SKILL.md",
+"whatVi": "Biến thiết kế Stitch thành dashboard React + Vite."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-build/skills/shadcn-ui/SKILL.md",
+"whatVi": "Hướng dẫn dùng shadcn/ui để dựng app."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/code-to-design/SKILL.md",
+"whatVi": "Đưa giao diện từ code trở lại thành thiết kế Stitch.",
+"name": "code-to-design"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/extract-design-md/SKILL.md",
+"whatVi": "Rút design system từ code thành file DESIGN.md.",
+"name": "extract-design-md"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/extract-static-html/SKILL.md",
+"whatVi": "Xuất trang web thành một file HTML tĩnh.",
+"name": "extract-static-html"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/generate-design/SKILL.md",
+"whatVi": "Tạo màn hình mới từ câu lệnh hoặc ảnh.",
+"name": "generate-design"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/manage-design-system/SKILL.md",
+"whatVi": "Tạo, sửa, áp design system trong Stitch.",
+"name": "manage-design-system"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-design/skills/upload-to-stitch/SKILL.md",
+"whatVi": "Tải ảnh, mockup, HTML lên dự án Stitch.",
+"name": "upload-to-stitch"
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-utilities/skills/design-md/SKILL.md",
+"whatVi": "Tóm design system của dự án Stitch thành DESIGN.md."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-utilities/skills/enhance-prompt/SKILL.md",
+"whatVi": "Biến ý tưởng giao diện mơ hồ thành câu lệnh rõ cho Stitch."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-utilities/skills/site-md/SKILL.md",
+"whatVi": "Viết bản mô tả gốc của dự án web để AI bám theo."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-utilities/skills/stitch-loop/SKILL.md",
+"whatVi": "Cho AI tự dựng web qua nhiều vòng với Stitch."
+},
+{
+"repo": "google-labs-code/stitch-skills",
+"file": "plugins/stitch-utilities/skills/taste-design/SKILL.md",
+"whatVi": "Tạo DESIGN.md giúp giao diện có gu, bớt đại trà."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-admin-reports/SKILL.md",
+"whatVi": "Xem nhật ký kiểm tra và mức dùng Google Workspace."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-calendar-insert/SKILL.md",
+"whatVi": "Tạo sự kiện mới trên Google Calendar."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-chat-send/SKILL.md",
+"whatVi": "Gửi tin nhắn vào Google Chat."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-chat/SKILL.md",
+"whatVi": "Quản lý phòng và tin nhắn Google Chat."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-classroom/SKILL.md",
+"whatVi": "Quản lý lớp, danh sách, bài tập trên Google Classroom."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-docs-write/SKILL.md",
+"whatVi": "Thêm chữ vào một Google Docs."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-docs/SKILL.md",
+"whatVi": "Đọc và viết Google Docs."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-drive-upload/SKILL.md",
+"whatVi": "Tải file lên Google Drive."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-events-renew/SKILL.md",
+"whatVi": "Gia hạn đăng ký nhận sự kiện Google Workspace."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-events-subscribe/SKILL.md",
+"whatVi": "Đăng ký nhận sự kiện Workspace theo thời gian thực."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-events/SKILL.md",
+"whatVi": "Đăng ký theo dõi sự kiện Google Workspace."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-forms/SKILL.md",
+"whatVi": "Đọc và tạo Google Forms."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-gmail-forward/SKILL.md",
+"whatVi": "Chuyển tiếp một email Gmail."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-gmail-read/SKILL.md",
+"whatVi": "Đọc nội dung một email Gmail."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-gmail-reply-all/SKILL.md",
+"whatVi": "Trả lời tất cả trong một email Gmail."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-gmail-reply/SKILL.md",
+"whatVi": "Trả lời một email Gmail."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-gmail-watch/SKILL.md",
+"whatVi": "Theo dõi email mới đến theo thời gian thực."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-keep/SKILL.md",
+"whatVi": "Quản lý ghi chú Google Keep."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-meet/SKILL.md",
+"whatVi": "Quản lý cuộc họp Google Meet."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-modelarmor-create-template/SKILL.md",
+"whatVi": "Tạo mẫu lọc nội dung Model Armor."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-modelarmor-sanitize-prompt/SKILL.md",
+"whatVi": "Lọc câu lệnh người dùng qua Model Armor."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-modelarmor-sanitize-response/SKILL.md",
+"whatVi": "Lọc câu trả lời của AI qua Model Armor."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-modelarmor/SKILL.md",
+"whatVi": "Lọc nội dung không an toàn bằng Google Model Armor."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-people/SKILL.md",
+"whatVi": "Quản lý danh bạ Google."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-script-push/SKILL.md",
+"whatVi": "Đẩy file trên máy lên dự án Apps Script."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-script/SKILL.md",
+"whatVi": "Quản lý dự án Google Apps Script."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-shared/SKILL.md",
+"whatVi": "Quy tắc chung về đăng nhập và tham số của gws CLI."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-sheets-append/SKILL.md",
+"whatVi": "Thêm một dòng vào Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-sheets-read/SKILL.md",
+"whatVi": "Đọc giá trị từ Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-slides/SKILL.md",
+"whatVi": "Đọc và viết Google Slides."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-tasks/SKILL.md",
+"whatVi": "Quản lý việc trong Google Tasks."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-workflow-email-to-task/SKILL.md",
+"whatVi": "Biến một email thành việc trong Google Tasks."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-workflow-file-announce/SKILL.md",
+"whatVi": "Báo file Drive mới trong phòng Google Chat."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-workflow-meeting-prep/SKILL.md",
+"whatVi": "Chuẩn bị cuộc họp kế: nội dung, người dự, tài liệu."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-workflow-standup-report/SKILL.md",
+"whatVi": "Tóm tắt họp hôm nay và việc đang mở."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/gws-workflow-weekly-digest/SKILL.md",
+"whatVi": "Tóm tắt tuần: các cuộc họp và số email chưa đọc."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-content-creator/SKILL.md",
+"whatVi": "Vai người làm nội dung trên Google Workspace."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-customer-support/SKILL.md",
+"whatVi": "Vai hỗ trợ khách: theo dõi yêu cầu, trả lời, chuyển cấp."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-event-coordinator/SKILL.md",
+"whatVi": "Vai tổ chức sự kiện: lịch, thư mời, hậu cần."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-exec-assistant/SKILL.md",
+"whatVi": "Vai trợ lý lãnh đạo: lịch, hộp thư, liên lạc."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-hr-coordinator/SKILL.md",
+"whatVi": "Vai nhân sự: đón người mới, thông báo."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-it-admin/SKILL.md",
+"whatVi": "Vai quản trị IT: theo dõi bảo mật, cấu hình Workspace."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-project-manager/SKILL.md",
+"whatVi": "Vai quản lý dự án: việc, họp, tài liệu."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-researcher/SKILL.md",
+"whatVi": "Vai nghiên cứu: tài liệu tham khảo, ghi chú."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-sales-ops/SKILL.md",
+"whatVi": "Vai vận hành bán hàng: thương vụ, cuộc gọi, khách."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/persona-team-lead/SKILL.md",
+"whatVi": "Vai trưởng nhóm: họp đứng, phân việc, trao đổi."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-backup-sheet-as-csv/SKILL.md",
+"whatVi": "Lưu Google Sheets thành file CSV."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-batch-invite-to-event/SKILL.md",
+"whatVi": "Mời nhiều người vào một sự kiện lịch."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-block-focus-time/SKILL.md",
+"whatVi": "Đặt khung giờ tập trung lặp lại trên lịch."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-bulk-download-folder/SKILL.md",
+"whatVi": "Tải hết file trong một thư mục Drive."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-collect-form-responses/SKILL.md",
+"whatVi": "Lấy và xem câu trả lời của Google Form."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-compare-sheet-tabs/SKILL.md",
+"whatVi": "So hai tab Google Sheets tìm chỗ khác."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-copy-sheet-for-new-month/SKILL.md",
+"whatVi": "Nhân bản tab mẫu cho tháng mới."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-classroom-course/SKILL.md",
+"whatVi": "Tạo lớp Google Classroom và mời học sinh."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-doc-from-template/SKILL.md",
+"whatVi": "Tạo tài liệu từ mẫu Google Docs rồi chia sẻ."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-events-from-sheet/SKILL.md",
+"whatVi": "Tạo loạt sự kiện lịch từ Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-expense-tracker/SKILL.md",
+"whatVi": "Tạo bảng theo dõi chi tiêu trên Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-feedback-form/SKILL.md",
+"whatVi": "Tạo form góp ý và gửi qua Gmail."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-gmail-filter/SKILL.md",
+"whatVi": "Tạo bộ lọc Gmail tự gắn nhãn, gắn sao."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-meet-space/SKILL.md",
+"whatVi": "Tạo phòng Google Meet và gửi link."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-presentation/SKILL.md",
+"whatVi": "Tạo bài Google Slides mới có vài slide đầu."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-shared-drive/SKILL.md",
+"whatVi": "Tạo Drive dùng chung và thêm thành viên."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-task-list/SKILL.md",
+"whatVi": "Tạo danh sách việc mới trên Google Tasks."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-create-vacation-responder/SKILL.md",
+"whatVi": "Bật trả lời tự động khi nghỉ phép."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-draft-email-from-doc/SKILL.md",
+"whatVi": "Lấy nội dung Google Docs làm email."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-email-drive-link/SKILL.md",
+"whatVi": "Chia sẻ file Drive và gửi link qua email."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-find-free-time/SKILL.md",
+"whatVi": "Tìm giờ trống chung của nhiều người."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-find-large-files/SKILL.md",
+"whatVi": "Tìm file lớn đang chiếm chỗ trên Drive."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-forward-labeled-emails/SKILL.md",
+"whatVi": "Chuyển tiếp mọi email có một nhãn."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-generate-report-from-sheet/SKILL.md",
+"whatVi": "Viết báo cáo Google Docs từ số liệu Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-label-and-archive-emails/SKILL.md",
+"whatVi": "Gắn nhãn và lưu trữ email cho gọn hộp thư."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-log-deal-update/SKILL.md",
+"whatVi": "Ghi tiến độ thương vụ vào Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-organize-drive-folder/SKILL.md",
+"whatVi": "Tạo cây thư mục Drive và xếp file vào."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-plan-weekly-schedule/SKILL.md",
+"whatVi": "Xem lịch tuần và lấp chỗ trống."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-post-mortem-setup/SKILL.md",
+"whatVi": "Tạo tài liệu tổng kết sự cố, đặt lịch và báo nhóm."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-reschedule-meeting/SKILL.md",
+"whatVi": "Dời cuộc họp và báo mọi người."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-review-meet-participants/SKILL.md",
+"whatVi": "Xem ai dự Google Meet và trong bao lâu."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-review-overdue-tasks/SKILL.md",
+"whatVi": "Tìm việc quá hạn trong Google Tasks."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-save-email-attachments/SKILL.md",
+"whatVi": "Lưu file đính kèm Gmail vào Drive."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-save-email-to-doc/SKILL.md",
+"whatVi": "Lưu nội dung email thành Google Docs."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-schedule-recurring-event/SKILL.md",
+"whatVi": "Tạo sự kiện lặp lại có người dự."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-send-team-announcement/SKILL.md",
+"whatVi": "Gửi thông báo cho đội qua Gmail và Chat."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-share-doc-and-notify/SKILL.md",
+"whatVi": "Chia sẻ Google Docs và email cho người cộng tác."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-share-event-materials/SKILL.md",
+"whatVi": "Chia sẻ tài liệu cho mọi người dự sự kiện."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-share-folder-with-team/SKILL.md",
+"whatVi": "Chia sẻ cả thư mục Drive cho đội."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-sync-contacts-to-sheet/SKILL.md",
+"whatVi": "Xuất danh bạ Google ra Google Sheets."
+},
+{
+"repo": "googleworkspace/cli",
+"file": "skills/recipe-watch-drive-changes/SKILL.md",
+"whatVi": "Nhận báo khi file Drive thay đổi."
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/ios-app-intents/SKILL.md",
+"whatVi": "Đưa hành động của app iOS vào Siri, Phím tắt, Spotlight.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/ios-debugger-agent/SKILL.md",
+"whatVi": "Build, chạy và gỡ lỗi app iOS trên Simulator.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/ios-ettrace-performance/SKILL.md",
+"whatVi": "Đo app iOS chậm ở đâu bằng ETTrace.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/ios-memgraph-leaks/SKILL.md",
+"whatVi": "Tìm rò rỉ bộ nhớ trong app iOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/ios-simulator-browser/SKILL.md",
+"whatVi": "Xem iOS Simulator ngay trong trình duyệt của Codex.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/swiftui-liquid-glass/SKILL.md",
+"whatVi": "Làm giao diện Liquid Glass cho iOS 26 trở lên.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/swiftui-performance-audit/SKILL.md",
+"whatVi": "Tìm lý do màn hình SwiftUI giật, chậm.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/swiftui-ui-patterns/SKILL.md",
+"whatVi": "Mẫu dựng giao diện SwiftUI: điều hướng, trạng thái, thành phần.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-ios-apps/skills/swiftui-view-refactor/SKILL.md",
+"whatVi": "Tách file SwiftUI dài thành cấu trúc gọn, dễ test.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/appkit-interop/SKILL.md",
+"whatVi": "Nối SwiftUI với AppKit trên macOS khi thật sự cần.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/build-run-debug/SKILL.md",
+"whatVi": "Build, chạy và gỡ lỗi app macOS từ dòng lệnh.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/liquid-glass/SKILL.md",
+"whatVi": "Làm giao diện Liquid Glass cho app macOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/packaging-notarization/SKILL.md",
+"whatVi": "Đóng gói và xin Apple công chứng app macOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/signing-entitlements/SKILL.md",
+"whatVi": "Kiểm chữ ký, quyền và Gatekeeper của app macOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/swiftpm-macos/SKILL.md",
+"whatVi": "Build và test gói Swift trên macOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/swiftui-patterns/SKILL.md",
+"whatVi": "Mẫu dựng app macOS bằng SwiftUI: cửa sổ, menu, lệnh.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/telemetry/SKILL.md",
+"whatVi": "Thêm nhật ký chạy gọn nhẹ cho app macOS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/test-triage/SKILL.md",
+"whatVi": "Khoanh vùng test hỏng trên Xcode và SwiftPM.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/view-refactor/SKILL.md",
+"whatVi": "Tách màn hình SwiftUI trên macOS cho gọn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-macos-apps/skills/window-management/SKILL.md",
+"whatVi": "Tùy chỉnh cửa sổ app macOS: khung, vùng kéo, vị trí.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/frontend-app-builder/SKILL.md",
+"whatVi": "Dựng web app, dashboard, game, trang giới thiệu đẹp từ đầu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/frontend-testing-debugging/SKILL.md",
+"whatVi": "Kiểm thử và sửa giao diện web trên trình duyệt thật.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/react-best-practices/SKILL.md",
+"whatVi": "Quy tắc tối ưu tốc độ React và Next.js của Vercel.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/shadcn-best-practices/SKILL.md",
+"whatVi": "Thêm, sửa, phối các thành phần shadcn/ui.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/stripe-best-practices/SKILL.md",
+"whatVi": "Chọn đúng API Stripe cho thanh toán của bạn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-apps/skills/supabase-best-practices/SKILL.md",
+"whatVi": "Cách viết và tối ưu Postgres theo Supabase.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/accessibility-and-inclusive-visualization/SKILL.md",
+"whatVi": "Làm biểu đồ ai cũng đọc được, kể cả người mù màu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/canvas2d-data-visualization/SKILL.md",
+"whatVi": "Vẽ biểu đồ nhiều điểm bằng Canvas2D cho nhanh.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/d3-data-visualization/SKILL.md",
+"whatVi": "Vẽ biểu đồ tùy biến bằng D3.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/dashboards-and-real-time-visualization/SKILL.md",
+"whatVi": "Thiết kế dashboard và biểu đồ cập nhật trực tiếp.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/data-visualization/SKILL.md",
+"whatVi": "Chọn hướng làm biểu đồ web phù hợp với yêu cầu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/gantt-chart-visualization/SKILL.md",
+"whatVi": "Thiết kế và dựng biểu đồ Gantt, lịch dự án.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/geospatial-and-cartographic-visualization/SKILL.md",
+"whatVi": "Làm bản đồ và biểu đồ theo vị trí địa lý.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/grammar-of-graphics-and-declarative-visualization/SKILL.md",
+"whatVi": "Vẽ biểu đồ kiểu khai báo với Vega-Lite, Observable Plot.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/node-link-and-diagram-layout/SKILL.md",
+"whatVi": "Tự sắp xếp sơ đồ nút và đường nối cho dễ nhìn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/react-and-nextjs-data-visualization/SKILL.md",
+"whatVi": "Gắn biểu đồ vào app React và Next.js.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/reports-pdfs-and-slide-automation/SKILL.md",
+"whatVi": "Dàn trang và xuất báo cáo nhiều số liệu ra PDF, slide.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/scrollytelling-and-parallax-data-visualization/SKILL.md",
+"whatVi": "Kể chuyện bằng dữ liệu khi cuộn trang.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/statistical-and-uncertainty-visualization/SKILL.md",
+"whatVi": "Vẽ biểu đồ trung thực về độ không chắc chắn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/testing-data-visualizations/SKILL.md",
+"whatVi": "Kiểm thử biểu đồ và dashboard.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/threejs-data-visualization/SKILL.md",
+"whatVi": "Vẽ dữ liệu bằng Three.js và WebGL.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/typescript-data-visualization-engineering/SKILL.md",
+"whatVi": "Viết biểu đồ bằng TypeScript chặt kiểu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/uml-and-software-architecture-visualization/SKILL.md",
+"whatVi": "Đọc, viết và vẽ sơ đồ UML, kiến trúc phần mềm.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/build-web-data-visualization/skills/visualization-strategy-and-critique/SKILL.md",
+"whatVi": "Chọn, bố cục và góp ý biểu đồ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/assess-patch-risk/SKILL.md",
+"whatVi": "Đánh giá bản vá có rủi ro gì, có nên tự gộp không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/attack-path-analysis/SKILL.md",
+"whatVi": "Phân tích kẻ tấn công có thể đi đường nào tới lỗ hổng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/check-skills/SKILL.md",
+"whatVi": "Kiểm skill có an toàn không trước khi cài.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/cloud-findings/SKILL.md",
+"whatVi": "Đọc phát hiện bảo mật từ Codex Security trên đám mây.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/deep-security-scan/SKILL.md",
+"whatVi": "Quét bảo mật nhiều lượt cho kỹ hơn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/define-security-policy/SKILL.md",
+"whatVi": "Viết hoặc cập nhật SECURITY.md cho dự án.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/finding-discovery/SKILL.md",
+"whatVi": "Tìm chỗ nghi có lỗ hổng trong lượt quét.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/fix-finding/SKILL.md",
+"whatVi": "Sửa và kiểm lại một lỗ hổng đã xác nhận.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/propose-security-hardening/SKILL.md",
+"whatVi": "Đề xuất cách gia cố bảo mật từ cấu trúc, có bằng chứng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/publish-findings/SKILL.md",
+"whatVi": "Nhập phát hiện từ công cụ quét khác vào một chỗ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/resolve-dependency-alert/SKILL.md",
+"whatVi": "Xử lý cảnh báo thư viện có lỗ hổng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/security-diff-scan/SKILL.md",
+"whatVi": "Soi PR hoặc commit xem có lỗ hổng bảo mật không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/security-scan/SKILL.md",
+"whatVi": "Quét lỗ hổng trong cả repo hoặc phần bạn chọn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/threat-model-visualize/SKILL.md",
+"whatVi": "Biến mô hình mối đe dọa thành sơ đồ bấm được.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/threat-model/SKILL.md",
+"whatVi": "Lập mô hình mối đe dọa cho dự án.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/track-findings/SKILL.md",
+"whatVi": "Tạo việc theo dõi lỗ hổng trên Linear, Jira, GitHub.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/triage-finding/SKILL.md",
+"whatVi": "Xếp ưu tiên các phát hiện bảo mật.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/validation/SKILL.md",
+"whatVi": "Kiểm xem phát hiện bảo mật có đúng thật không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/verify-fix/SKILL.md",
+"whatVi": "Kiểm bản sửa đã hết lỗ hổng chưa.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/codex-security/skills/vulnerability-writeup/SKILL.md",
+"whatVi": "Viết báo cáo lỗ hổng rõ ràng từ ghi chú.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/creative-production/skills/intake/SKILL.md",
+"whatVi": "Hỏi yêu cầu trước khi làm hình ảnh sáng tạo.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/creative-production/skills/produce/SKILL.md",
+"whatVi": "Tạo, chỉnh và duyệt hình ảnh cho quảng cáo, chiến dịch.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/analyze-data-quality/SKILL.md",
+"whatVi": "Kiểm dữ liệu có đủ tin để dùng không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/build-dashboard/SKILL.md",
+"whatVi": "Dựng dashboard có dẫn nguồn để theo dõi kết quả.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/build-report/SKILL.md",
+"whatVi": "Viết báo cáo phân tích cho lãnh đạo hoặc đội kỹ thuật.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/build-report/report-to-google-doc/SKILL.md",
+"whatVi": "Chuyển báo cáo sang Google Docs.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/build-report/report-to-google-slides/SKILL.md",
+"whatVi": "Chuyển báo cáo sang Google Slides.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/build-report/report-to-pdf/SKILL.md",
+"whatVi": "Chuyển báo cáo sang PDF.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/create-data-context/SKILL.md",
+"whatVi": "Lưu định nghĩa bảng, chỉ số để lần sau AI hiểu đúng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/design-kpis/SKILL.md",
+"whatVi": "Thiết kế bộ KPI: định nghĩa, mục tiêu, cách đo.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/gather-business-context/SKILL.md",
+"whatVi": "Gom bối cảnh kinh doanh trước khi phân tích.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/jupyter-notebooks/SKILL.md",
+"whatVi": "Tạo và kiểm notebook SQL, Python chạy lại được.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/kpi-reporting/SKILL.md",
+"whatVi": "Soạn báo cáo KPI tuần, tháng, quý.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/market-sizing/SKILL.md",
+"whatVi": "Ước lượng quy mô thị trường với giả định rõ ràng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/metric-diagnostics/SKILL.md",
+"whatVi": "Tìm lý do một chỉ số tăng giảm bất thường.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/product-business-analysis/SKILL.md",
+"whatVi": "Phân tích dữ liệu sản phẩm để ra quyết định.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/publish-artifact-to-sites/SKILL.md",
+"whatVi": "Đăng báo cáo hoặc dashboard thành trang web.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/validate-data/SKILL.md",
+"whatVi": "Kiểm bài phân tích có đúng và dùng được không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/data-analytics/skills/visualize-data/SKILL.md",
+"whatVi": "Thiết kế và kiểm biểu đồ số liệu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/defense-factory/skills/chain-findings/SKILL.md",
+"whatVi": "Xem nhiều lỗ hổng ghép lại có nguy hiểm hơn không.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/defense-factory/skills/encryption-pqc-audit/SKILL.md",
+"whatVi": "Rà mã hóa trong repo và mức sẵn sàng hậu lượng tử.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/defense-factory/skills/fix-finding-multipass/SKILL.md",
+"whatVi": "Sửa một lỗ hổng qua nhiều vòng chỉnh.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/defense-factory/skills/optimize-container/SKILL.md",
+"whatVi": "Tối ưu Dockerfile và thử ảnh thay thế.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/defense-factory/skills/security-references/SKILL.md",
+"whatVi": "Kho hướng dẫn, mẫu dùng chung cho các skill bảo mật.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/game-playtest/SKILL.md",
+"whatVi": "Chơi thử và kiểm giao diện game trên trình duyệt.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/game-studio/SKILL.md",
+"whatVi": "Chọn công nghệ và lên quy trình làm game web.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/game-ui-frontend/SKILL.md",
+"whatVi": "Thiết kế thanh máu, menu, giao diện cho game web.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/phaser-2d-game/SKILL.md",
+"whatVi": "Làm game 2D trên trình duyệt bằng Phaser.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/react-three-fiber-game/SKILL.md",
+"whatVi": "Làm game 3D trong React bằng React Three Fiber.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/sprite-pipeline/SKILL.md",
+"whatVi": "Tạo và chuẩn hóa hoạt ảnh nhân vật 2D.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/three-webgl-game/SKILL.md",
+"whatVi": "Làm game 3D bằng Three.js thuần.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/web-3d-asset-pipeline/SKILL.md",
+"whatVi": "Chuẩn bị và nén mô hình 3D GLB, glTF cho game web.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/game-studio/skills/web-game-foundations/SKILL.md",
+"whatVi": "Dựng kiến trúc game web trước khi viết code.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/google-drive/skills/google-docs/SKILL.md",
+"whatVi": "Tạo và sửa Google Docs theo mẫu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/google-drive/skills/google-drive-comments/SKILL.md",
+"whatVi": "Viết, trả lời, đóng bình luận trên Google Drive.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/google-drive/skills/google-drive/SKILL.md",
+"whatVi": "Tìm và làm việc với file trên Google Drive.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/google-drive/skills/google-sheets/SKILL.md",
+"whatVi": "Phân tích và sửa Google Sheets đúng từng ô.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/google-drive/skills/google-slides/SKILL.md",
+"whatVi": "Tạo và sửa Google Slides theo mẫu có sẵn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/alphafold-skill/SKILL.md",
+"whatVi": "Tra cấu trúc protein dự đoán trên AlphaFold.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/bgee-skill/SKILL.md",
+"whatVi": "Tra biểu hiện gene ở mô khỏe mạnh trên Bgee.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/bindingdb-skill/SKILL.md",
+"whatVi": "Tra độ gắn giữa phân tử và đích trên BindingDB.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/biobankjapan-phewas-skill/SKILL.md",
+"whatVi": "Tra một biến thể liên quan bệnh gì trong BioBank Japan.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/biorxiv-skill/SKILL.md",
+"whatVi": "Tra bài bản thảo trên bioRxiv và medRxiv.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/biostudies-arrayexpress-skill/SKILL.md",
+"whatVi": "Tìm bộ dữ liệu trên BioStudies và ArrayExpress.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/cbioportal-skill/SKILL.md",
+"whatVi": "Tra đột biến và dữ liệu ung thư trên cBioPortal.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/cellxgene-skill/SKILL.md",
+"whatVi": "Tìm bộ dữ liệu tế bào đơn trên CELLxGENE.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/chebi-skill/SKILL.md",
+"whatVi": "Tra hợp chất hóa sinh trên ChEBI.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/chembl-skill/SKILL.md",
+"whatVi": "Tra hoạt tính, phân tử, đích thuốc trên ChEMBL.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/civic-skill/SKILL.md",
+"whatVi": "Tra ý nghĩa biến thể ung thư trên CIViC.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/clinicaltrials-skill/SKILL.md",
+"whatVi": "Tìm thử nghiệm lâm sàng trên ClinicalTrials.gov.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/clinvar-variation-skill/SKILL.md",
+"whatVi": "Tra biến thể gene và ý nghĩa lâm sàng trên ClinVar.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/efo-ontology-skill/SKILL.md",
+"whatVi": "Tra thuật ngữ bệnh và tính trạng trong EFO.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/encode-skill/SKILL.md",
+"whatVi": "Tra dữ liệu vùng điều hòa gene trên ENCODE.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ensembl-skill/SKILL.md",
+"whatVi": "Tra gene, vùng gene, biến thể trên Ensembl.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/epigraphdb-skill/SKILL.md",
+"whatVi": "Tra bằng chứng nhân quả gene, bệnh, thuốc trên EpiGraphDB.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/eqtl-catalogue-skill/SKILL.md",
+"whatVi": "Tra biến thể ảnh hưởng biểu hiện gene trong eQTL Catalogue.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/eva-skill/SKILL.md",
+"whatVi": "Tra biến thể đã lưu trong kho EVA.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/finngen-phewas-skill/SKILL.md",
+"whatVi": "Tra một biến thể liên quan bệnh gì trong FinnGen.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/genebass-gene-burden-skill/SKILL.md",
+"whatVi": "Tra gánh nặng biến thể hiếm theo gene trên Genebass.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/gnomad-graphql-skill/SKILL.md",
+"whatVi": "Tra tần suất biến thể trong dân số trên gnomAD.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/gtex-eqtl-skill/SKILL.md",
+"whatVi": "Tra biến thể ảnh hưởng gene theo từng mô trên GTEx.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/gwas-catalog-skill/SKILL.md",
+"whatVi": "Tra các nghiên cứu liên kết toàn hệ gene (GWAS).",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/hmdb-skill/SKILL.md",
+"whatVi": "Tra chất chuyển hóa ở người trên HMDB.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/human-protein-atlas-skill/SKILL.md",
+"whatVi": "Tra protein có ở mô nào trên Human Protein Atlas.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ipd-skill/SKILL.md",
+"whatVi": "Tra alen HLA trên cơ sở dữ liệu IPD.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/locus-to-gene-mapper-skill/SKILL.md",
+"whatVi": "Từ vùng GWAS suy ra gene ứng viên có xếp hạng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/metabolights-skill/SKILL.md",
+"whatVi": "Tìm nghiên cứu chuyển hóa trên MetaboLights.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/mgnify-skill/SKILL.md",
+"whatVi": "Tra nghiên cứu hệ vi sinh trên MGnify.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ncbi-blast-skill/SKILL.md",
+"whatVi": "So trình tự DNA hoặc protein bằng NCBI BLAST.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ncbi-clinicaltables-skill/SKILL.md",
+"whatVi": "Tra nhanh gene người qua NCBI Clinical Tables.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ncbi-datasets-skill/SKILL.md",
+"whatVi": "Tra bộ gene và phân loại loài trên NCBI Datasets.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ncbi-entrez-skill/SKILL.md",
+"whatVi": "Tra PubMed, Gene, Protein qua NCBI Entrez.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ncbi-pmc-skill/SKILL.md",
+"whatVi": "Xem bài báo mở nào có trên PubMed Central.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/opentargets-skill/SKILL.md",
+"whatVi": "Tra liên hệ giữa đích thuốc và bệnh trên Open Targets.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/pharmgkb-skill/SKILL.md",
+"whatVi": "Tra gene ảnh hưởng đáp ứng thuốc trên PharmGKB.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/pride-skill/SKILL.md",
+"whatVi": "Tìm dự án protein học trên PRIDE.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/proteomexchange-skill/SKILL.md",
+"whatVi": "Tìm dữ liệu khối phổ protein trên ProteomeXchange.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/pubchem-pug-skill/SKILL.md",
+"whatVi": "Tra tính chất hợp chất trên PubChem.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/quickgo-skill/SKILL.md",
+"whatVi": "Tra chức năng gene theo thuật ngữ GO.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/rcsb-pdb-skill/SKILL.md",
+"whatVi": "Tra cấu trúc 3D protein trên RCSB PDB.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/reactome-skill/SKILL.md",
+"whatVi": "Tra con đường sinh học trên Reactome.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/research-router-skill/SKILL.md",
+"whatVi": "Chuyển câu hỏi khoa học sự sống đến đúng skill tra cứu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/rhea-skill/SKILL.md",
+"whatVi": "Tra phản ứng sinh hóa trên Rhea.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/rnacentral-skill/SKILL.md",
+"whatVi": "Tra RNA không mã hóa trên RNAcentral.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/string-skill/SKILL.md",
+"whatVi": "Tra mạng tương tác protein trên STRING.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/tpmi-phewas-skill/SKILL.md",
+"whatVi": "Tra một biến thể liên quan bệnh gì trong dữ liệu TPMI Đài Loan.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/ukb-topmed-phewas-skill/SKILL.md",
+"whatVi": "Tra một biến thể liên quan bệnh gì trong UK Biobank.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/life-science-research/skills/uniprot-skill/SKILL.md",
+"whatVi": "Tra thông tin và trình tự protein trên UniProt.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-amplicon-microbiome/SKILL.md",
+"whatVi": "Phân tích hệ vi sinh từ dữ liệu 16S, 18S, ITS.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-analysis-router/SKILL.md",
+"whatVi": "Chọn đúng quy trình cho dữ liệu giải trình tự.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-atacseq-peaks-qc/SKILL.md",
+"whatVi": "Kiểm chất lượng và tìm đỉnh ATAC-seq.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-bcl-to-fastq/SKILL.md",
+"whatVi": "Chuyển dữ liệu máy Illumina BCL sang FASTQ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-bulk-rnaseq-counts-qc/SKILL.md",
+"whatVi": "Từ FASTQ ra bảng đếm RNA-seq và kiểm chất lượng.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-bulk-rnaseq-differential-expression/SKILL.md",
+"whatVi": "Tìm gene biểu hiện khác nhau giữa các nhóm.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-bulk-rnaseq/SKILL.md",
+"whatVi": "Chuyển yêu cầu RNA-seq đến đúng bước xử lý.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-chip-cutrun-peaks-qc/SKILL.md",
+"whatVi": "Kiểm và tìm đỉnh ChIP-seq, CUT&RUN, CUT&Tag.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-dna-germline-variants/SKILL.md",
+"whatVi": "Tìm biến thể di truyền từ WGS, WES.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-dna-somatic-variants/SKILL.md",
+"whatVi": "Tìm đột biến ung thư từ mẫu khối u.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-dna-umi-panel-variants/SKILL.md",
+"whatVi": "Tìm biến thể từ panel DNA có mã UMI.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-dna-variant-calling/SKILL.md",
+"whatVi": "Chuyển yêu cầu tìm biến thể DNA đến đúng skill.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-epigenomics-peaks/SKILL.md",
+"whatVi": "Chuyển dữ liệu biểu sinh đến đúng skill xử lý.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-fastq-qc/SKILL.md",
+"whatVi": "Kiểm chất lượng file FASTQ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-runtime-env/SKILL.md",
+"whatVi": "Kiểm công cụ giải trình tự đã có sẵn chưa trước khi cài.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-scrna-seq/SKILL.md",
+"whatVi": "Từ FASTQ tế bào đơn ra bảng đếm.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/ngs-shotgun-metagenomics/SKILL.md",
+"whatVi": "Phân tích hệ gene vi sinh từ dữ liệu shotgun.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/ngs-analysis/skills/scrna-seq-qc/SKILL.md",
+"whatVi": "Kiểm, gán nhãn và vẽ dữ liệu RNA tế bào đơn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-ads-conversions/skills/openai-ads-conversions-setup/SKILL.md",
+"whatVi": "Gắn mã đo chuyển đổi quảng cáo OpenAI vào web.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-developers/skills/agents-sdk/SKILL.md",
+"whatVi": "Dựng và chạy app với OpenAI Agents SDK.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-developers/skills/build-chatgpt-app/SKILL.md",
+"whatVi": "Dựng app chạy trong ChatGPT bằng Apps SDK.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md",
+"whatVi": "Chuẩn bị hồ sơ gửi duyệt app ChatGPT.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-developers/skills/openai-api-troubleshooting/SKILL.md",
+"whatVi": "Tìm lý do gọi OpenAI API bị lỗi.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/openai-developers/skills/openai-platform-api-key/SKILL.md",
+"whatVi": "Thiết lập khóa API OpenAI cho dự án.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/plugin-eval/skills/evaluate-plugin/SKILL.md",
+"whatVi": "Chấm một plugin Codex trên máy và giải thích.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/plugin-eval/skills/evaluate-skill/SKILL.md",
+"whatVi": "Chấm một skill Codex trên máy và giải thích.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/plugin-eval/skills/improve-skill/SKILL.md",
+"whatVi": "Biến kết quả chấm thành yêu cầu sửa skill.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/plugin-eval/skills/metric-pack-designer/SKILL.md",
+"whatVi": "Thiết kế bộ tiêu chí chấm riêng cho đội.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/plugin-eval/skills/plugin-eval/SKILL.md",
+"whatVi": "Chấm skill hoặc plugin và chỉ ra nên sửa gì trước.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/audit/SKILL.md",
+"whatVi": "Soi luồng sản phẩm: đăng ký, thanh toán, cài đặt.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/design-qa/SKILL.md",
+"whatVi": "So bản dựng với thiết kế gốc để tìm chỗ lệch.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/get-context/SKILL.md",
+"whatVi": "Làm rõ sản phẩm và mục tiêu trước khi thiết kế.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/ideate/SKILL.md",
+"whatVi": "Tạo nhiều hướng thiết kế bằng hình từ một brief.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/image-to-code/SKILL.md",
+"whatVi": "Dựng giao diện giống một ảnh hoặc mockup.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/research/SKILL.md",
+"whatVi": "Tìm nhanh vấn đề người dùng hay gặp, có dẫn nguồn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/share/SKILL.md",
+"whatVi": "Đưa bản mẫu lên mạng để chia sẻ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/product-design/skills/url-to-code/SKILL.md",
+"whatVi": "Dựng lại một trang web đang chạy thành app trên máy.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/catalyst-calendar/SKILL.md",
+"whatVi": "Lập lịch sự kiện có thể tác động đến cổ phiếu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/company-tearsheet/SKILL.md",
+"whatVi": "Làm trang tóm tắt một công ty niêm yết, có nguồn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/comps-valuation/SKILL.md",
+"whatVi": "Định giá so sánh với công ty tương đương.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/dcf-model-builder/SKILL.md",
+"whatVi": "Dựng file Excel định giá DCF có công thức.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/deck-report-qc/SKILL.md",
+"whatVi": "Kiểm lượt đầu slide, báo cáo đầu tư.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/earnings-deep-dive/SKILL.md",
+"whatVi": "Phân tích kết quả quý sau khi công bố.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/earnings-preview/SKILL.md",
+"whatVi": "Viết báo cáo trước kỳ công bố lãi.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/economic-impact-report/SKILL.md",
+"whatVi": "Tính tác động của sự kiện, chính sách đến cổ phiếu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/equity-model-update/SKILL.md",
+"whatVi": "Cập nhật mô hình Excel của công ty niêm yết an toàn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/event-driven-analyzer/SKILL.md",
+"whatVi": "Phân tích sự kiện theo xác suất và mức lời lỗ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/financials-normalizer/SKILL.md",
+"whatVi": "Chuẩn hóa số liệu tài chính từ hồ sơ công ty.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/idea-generation/SKILL.md",
+"whatVi": "Sàng lọc ý tưởng cổ phiếu.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/initiating-coverage/SKILL.md",
+"whatVi": "Viết báo cáo phân tích lần đầu về một công ty.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/long-short-pitch/SKILL.md",
+"whatVi": "Soạn bài thuyết trình mua hoặc bán khống cho quản lý quỹ.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/meeting-prep/SKILL.md",
+"whatVi": "Chuẩn bị họp với công ty hoặc nhà đầu tư.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/memo-builder/SKILL.md",
+"whatVi": "Soạn hoặc soát bản ghi nhớ đầu tư.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/model-audit-tieout/SKILL.md",
+"whatVi": "Kiểm mô hình tài chính và đối chiếu với nguồn.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/portfolio-risk-management/SKILL.md",
+"whatVi": "Tính quy mô vị thế và cách phòng hộ rủi ro.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/public-equity-investing/SKILL.md",
+"whatVi": "Chọn đúng quy trình phân tích cổ phiếu niêm yết.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/scenario-sensitivity-generator/SKILL.md",
+"whatVi": "Dựng kịch bản và bảng độ nhạy.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/thesis-tracker/SKILL.md",
+"whatVi": "Theo dõi luận điểm đầu tư theo thời gian.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/public-equity-investing/skills/three-statement-model-builder/SKILL.md",
+"whatVi": "Dựng mô hình ba báo cáo tài chính trong Excel.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/sentry/skills/sentry/SKILL.md",
+"whatVi": "Xem lỗi gần đây trên Sentry và tóm tắt.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/test-android-apps/skills/android-emulator-qa/SKILL.md",
+"whatVi": "Kiểm app Android trên máy ảo bằng adb.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/test-android-apps/skills/android-performance/SKILL.md",
+"whatVi": "Đo tốc độ app Android bằng Simpleperf, Perfetto.",
+"fullDepth": true
+},
+{
+"repo": "openai/plugins",
+"file": "plugins/zotero/skills/zotero/SKILL.md",
+"whatVi": "Tìm, trích dẫn tài liệu trong thư viện Zotero trên máy.",
+"fullDepth": true
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/aspnet-core/SKILL.md",
+"whatVi": "Dựng và soát web app ASP.NET Core theo hướng dẫn chính thức."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/chatgpt-apps/SKILL.md",
+"whatVi": "Dựng app chạy trong ChatGPT với MCP server và giao diện."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/cloudflare-deploy/SKILL.md",
+"whatVi": "Đưa app lên Cloudflare Workers, Pages."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-code-connect-components/SKILL.md",
+"whatVi": "Nối thành phần Figma với thành phần trong code."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-create-design-system-rules/SKILL.md",
+"whatVi": "Viết luật design system cho codebase từ Figma."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-generate-design/SKILL.md",
+"whatVi": "Đưa một trang app từ code lên Figma."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-generate-library/SKILL.md",
+"whatVi": "Dựng thư viện design system trong Figma từ code."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-implement-design/SKILL.md",
+"whatVi": "Biến thiết kế Figma thành code giống từng chi tiết."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma-use/SKILL.md",
+"whatVi": "Nền bắt buộc trước khi AI chỉnh sửa trong Figma."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/figma/SKILL.md",
+"whatVi": "Lấy thiết kế, ảnh, biến từ Figma rồi viết thành code."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/gh-address-comments/SKILL.md",
+"whatVi": "Xử lý góp ý trên PR GitHub đang mở."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/gh-fix-ci/SKILL.md",
+"whatVi": "Tìm và sửa lỗi kiểm tra GitHub Actions của PR."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/hatch-pet/SKILL.md",
+"whatVi": "Tạo thú cưng hoạt hình cho Codex."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/jupyter-notebook/SKILL.md",
+"whatVi": "Tạo và sửa Jupyter notebook cho thử nghiệm, hướng dẫn."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/linear/SKILL.md",
+"whatVi": "Đọc, tạo, cập nhật việc trên Linear."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/migrate-to-codex/SKILL.md",
+"whatVi": "Chuyển skill, agent, MCP từ công cụ khác sang Codex."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/netlify-deploy/SKILL.md",
+"whatVi": "Đưa web lên Netlify bằng CLI."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/notion-knowledge-capture/SKILL.md",
+"whatVi": "Ghi trao đổi và quyết định thành trang Notion."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/notion-meeting-intelligence/SKILL.md",
+"whatVi": "Chuẩn bị tài liệu họp từ Notion."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/notion-research-documentation/SKILL.md",
+"whatVi": "Tìm trong Notion và viết thành tài liệu."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/notion-spec-to-implementation/SKILL.md",
+"whatVi": "Biến đặc tả trên Notion thành kế hoạch và việc cần làm."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/openai-docs/SKILL.md",
+"whatVi": "Tra tài liệu chính thức của OpenAI về API, Codex, model."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/pdf/SKILL.md",
+"whatVi": "Đọc, tạo và soát PDF, có xem lại hình trang."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/playwright-interactive/SKILL.md",
+"whatVi": "Giữ trình duyệt mở để sửa giao diện nhanh từng chút."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/playwright/SKILL.md",
+"whatVi": "Điều khiển trình duyệt thật từ dòng lệnh."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/render-deploy/SKILL.md",
+"whatVi": "Đưa app lên Render, tự tạo render.yaml."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/screenshot/SKILL.md",
+"whatVi": "Chụp màn hình máy tính, cửa sổ hoặc một vùng."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/security-best-practices/SKILL.md",
+"whatVi": "Soát code theo cách viết an toàn của từng ngôn ngữ."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/security-ownership-map/SKILL.md",
+"whatVi": "Vẽ ai đang nắm phần code nào và rủi ro khi họ nghỉ."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/security-threat-model/SKILL.md",
+"whatVi": "Lập mô hình mối đe dọa dựa trên chính repo."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/sentry/SKILL.md",
+"whatVi": "Xem lỗi gần đây trên Sentry và tóm tắt."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/speech/SKILL.md",
+"whatVi": "Đọc văn bản thành giọng nói."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/transcribe/SKILL.md",
+"whatVi": "Chuyển âm thanh thành chữ, có tách người nói."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/vercel-deploy/SKILL.md",
+"whatVi": "Đưa web lên Vercel."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/winui-app/SKILL.md",
+"whatVi": "Dựng app Windows bằng WinUI 3 và C#."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.curated/yeet/SKILL.md",
+"whatVi": "Commit, đẩy và mở PR GitHub trong một lượt."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.system/imagegen/SKILL.md",
+"whatVi": "Tạo hoặc sửa ảnh bằng AI."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.system/plugin-creator/SKILL.md",
+"whatVi": "Tạo khung thư mục plugin cho Codex."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.system/skill-creator/SKILL.md",
+"whatVi": "Hướng dẫn tạo skill cho Codex."
+},
+{
+"repo": "openai/skills",
+"file": "skills/.system/skill-installer/SKILL.md",
+"whatVi": "Cài skill cho Codex từ danh sách hoặc repo GitHub."
+}
+]

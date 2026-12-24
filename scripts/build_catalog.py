@@ -3,9 +3,10 @@
 Input is a skills.sh leaderboard export (a JSON list of {source, skill_id, installs, is_official}).
 Each GitHub repo is cloned shallowly (SKILL.md files only), so names and descriptions come from
 the skills themselves. --picks adds community-recommended skills (Facebook AI groups, curated
-lists) with a Vietnamese description and a note on where they were recommended. Usage:
+lists) with a Vietnamese description and a note on where they were recommended. --official adds
+the skills Anthropic, OpenAI and Google keep inside their plugin repos. Usage:
     python3 scripts/build_catalog.py scripts/data/skills-sh-leaderboard.json \
-        --picks scripts/data/community-picks.json -o docs/catalog-github.json
+        --picks scripts/data/community-picks.json --official scripts/data/official-skills.json -o docs/catalog-github.json
 """
 import argparse, json, os, re, subprocess, sys, tempfile, time
 
@@ -42,6 +43,18 @@ def clone(repo, dest):
     return True
 
 
+def read_skill(root, files):
+    """(frontmatter, flagged) of one skill folder."""
+    with open(os.path.join(root, "SKILL.md"), encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    extra = ""
+    for name in files:
+        if name.endswith((".sh", ".py")) and os.path.isfile(os.path.join(root, name)):
+            with open(os.path.join(root, name), encoding="utf-8", errors="replace") as f:
+                extra += f.read()[:200000]
+    return frontmatter(text), bool(RISKY.search(text + extra))
+
+
 def read_repo(path):
     """Map skill folder name and frontmatter name -> (meta, flagged)."""
     found = {}
@@ -49,15 +62,8 @@ def read_repo(path):
         dirs[:] = [d for d in dirs if d not in (".git", "tests", "test", "fixtures", "__fixtures__")]
         if "SKILL.md" not in files:
             continue
-        with open(os.path.join(root, "SKILL.md"), encoding="utf-8", errors="replace") as f:
-            text = f.read()
-        meta = frontmatter(text)
-        extra = ""
-        for name in files:
-            if name.endswith((".sh", ".py")):
-                with open(os.path.join(root, name), encoding="utf-8", errors="replace") as f:
-                    extra += f.read()[:200000]
-        entry = (meta, bool(RISKY.search(text + extra)))
+        entry = read_skill(root, files)
+        meta = entry[0]
         for key in (os.path.basename(root), meta.get("name", "")):
             if key:
                 found.setdefault(key.lower(), entry)
@@ -79,6 +85,31 @@ def settle_sources(skills):
     return skills
 
 
+def add_official(skills, wanted, folder_of):
+    """Add the skills big companies keep deep inside their plugin repos, each read from its own file."""
+    have = {s["path"].lower() for s in skills}
+    for w in wanted:
+        repo = w["repo"]
+        file = os.path.join(folder_of(repo), w["file"])
+        if not os.path.isfile(file):
+            continue
+        folder = os.path.dirname(file)
+        meta, flagged = read_skill(folder, os.listdir(folder))
+        real = meta.get("name") or os.path.basename(folder)
+        name = w.get("name") or real
+        path = f"{repo}/{name}"
+        if path.lower() in have or not meta.get("description"):
+            continue
+        have.add(path.lower())
+        # The skills CLI stops at the first skills folder it knows, so some repos need the deep search.
+        deep = " --full-depth" if w.get("fullDepth") else ""
+        skills.append({"path": path, "name": name, "repo": repo,
+                       "description": re.sub(r"\s+", " ", meta["description"]).strip()[:400],
+                       "installs": 0, "official": True, "scan": "review" if flagged else "unscanned",
+                       "install": f"npx skills add https://github.com/{repo}{deep} --skill {real}",
+                       "url": f"https://github.com/{repo}", "whatVi": w.get("whatVi", "")})
+
+
 def app_entry(p):
     return {"path": p["repo"], "name": p["repo"].split("/")[1], "repo": p["repo"], "app": True,
             "description": p["description"], "installs": 0, "official": False, "scan": "unscanned",
@@ -90,11 +121,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("leaderboard")
     ap.add_argument("--picks", help="JSON list of {repo, skill|null, whatVi, useVi, note}")
+    ap.add_argument("--official", help="JSON list of {repo, file, whatVi, name?, fullDepth?}")
     ap.add_argument("-o", "--out", default="docs/catalog-github.json")
     a = ap.parse_args()
     items = json.load(open(a.leaderboard, encoding="utf-8"))
     picks = json.load(open(a.picks, encoding="utf-8")) if a.picks else []
-    repos = sorted({i["source"] for i in items if GITHUB_REPO.match(i["source"])} |
+    official = json.load(open(a.official, encoding="utf-8")) if a.official else []
+    repos = sorted({w["repo"] for w in official} | {i["source"] for i in items if GITHUB_REPO.match(i["source"])} |
                    {p["repo"] for p in picks if GITHUB_REPO.match(p["repo"])})
     skills, seen = [], set()
     with tempfile.TemporaryDirectory() as tmp:
@@ -175,6 +208,7 @@ def main():
                 entry["job"] = p["job"]
             skills.append(entry)
             by_name[entry["name"].lower()] = entry
+        add_official(skills, official, lambda repo: os.path.join(tmp, repo.replace("/", "__")))
     settle_sources(skills)
     out = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "skills.sh all-time leaderboard + GitHub",
            "count": len(skills), "skills": skills}
