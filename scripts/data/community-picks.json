@@ -905,7 +905,8 @@
   "useVi": "Cần logo Vietcombank, Highlands, Phúc Long… cho app, web hay slide. Bấm Anatomy để tìm và lấy file ngay.",
   "note": "",
   "job": "Design",
-  "description": "A ready-made library of almost 3,000 logos and icons: 78 Vietnamese banks, 719 brands, 38 dishes, 525 province icons and 1,629 tech logos, mostly SVG. Use when you need the logo of a bank, brand, language or tool, or an icon of a Vietnamese dish or place, in an app, website or slide."
+  "description": "A ready-made library of almost 3,000 logos and icons: 78 Vietnamese banks, 719 brands, 38 dishes, 525 province icons and 1,629 tech logos, mostly SVG. Use when you need the logo of a bank, brand, language or tool, or an icon of a Vietnamese dish or place, in an app, website or slide.",
+  "tags": "logo logos icon icons svg ngân hàng thương hiệu Vietcombank Techcombank BIDV VietinBank Agribank MB Bank ACB VPBank TPBank MoMo ZaloPay VNPAY Highlands Phúc Long Shopee Grab Vinamilk Viettel Vietjet"
  },
  {
   "repo": "RinNguyens/vnlogos",

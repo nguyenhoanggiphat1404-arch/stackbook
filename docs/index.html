@@ -4196,7 +4196,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         'kiem thu|test|testing': 'test tests testing tdd qa', 'sua loi|go loi|bug|debug': 'debug debugging bug bugs',
         'lap trinh|code': 'code coding', 'review code|duyet code': 'review reviewer code',
         'giao dien|frontend': 'ui frontend interface', 'thiet ke|design': 'design designer ui ux',
-        'chinh anh|sua anh': 'image photo edit editing', 'hinh anh|tao anh|tam hinh|image': 'image images photo picture',
+        'chinh anh|sua anh': 'image photo edit editing', 'bieu tuong': 'icon icons logo logos', 'hinh anh|tao anh|tam hinh|image': 'image images photo picture',
         'video|lam phim|dung phim|quay phim': 'video videos', 'long tieng|giong noi|am thanh|nhac|audio': 'audio voice voiceover music sound',
         'giong van|van phong|viet lai': 'writing voice tone style rewrite', 'email|mail|gmail|thu dien tu': 'email gmail newsletter',
         'mang xa hoi|bai dang|dang bai|social': 'social post posts caption', 'quang cao|ads': 'ads ad advertising',
@@ -4255,16 +4255,16 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       function searchScore(skill, { q, ideas }) {
         let x = searchText.get(skill);
         if (!x || x.vi !== skill.whatVi) {
-          x = { vi: skill.whatVi, name: plain(skill.name), job: plain((skill.job || '') + ' ' + (JOB_VI[skill.job] || '')),
+          x = { vi: skill.whatVi, name: plain(skill.name), title: plain(skill.name + ' ' + (skill.tags || '')), job: plain((skill.job || '') + ' ' + (JOB_VI[skill.job] || '')),
             body: plain([skill.what, skill.whatVi, skill.description, skill.when, skill.plugin, skill.author, ...(skill.keywords || [])].join(' ')),
             raw: accented([skill.what, skill.whatVi, skill.description].join(' ')) };
           searchText.set(skill, x);
         }
         let pts = 0, found = 0, solid = ideas.length < 2;
         for (const { word, also, prefix, exact, near } of ideas) {
-          const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.name.includes(' ' + w + ' ')).length;
+          const start = ' ' + word, whole = start + ' ', named = also.filter((w) => x.title.includes(' ' + w + ' ')).length;
           const body = exact ? x.raw : x.body, from = ' ' + (exact || word);
-          const n = x.name.includes(whole) ? 10 : prefix && x.name.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
+          const n = x.title.includes(whole) ? 10 : prefix && x.title.includes(start) ? 8 : named ? 5 + 2 * Math.min(named, 2)
             : near ? (near.some((w) => x.raw.includes(' ' + w + ' ')) ? 4 : 0) : body.includes(from + ' ') ? 4 : prefix && body.includes(from) ? 3 : also.some((w) => x.body.includes(' ' + w + ' ')) ? 2.5
             : x.job.includes(whole) ? 1.5 : 0;
           if (!n && word === 'translate') return 0;
@@ -4286,7 +4286,10 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         const asked = PACKS.filter((p) => p.asks.split('|').some((w) => parsed.q.includes(' ' + w + ' '))).flatMap((p) => p.skills.map((id) => 'community:' + id));
         const found = list.map((s) => [s, searchScore(s, parsed)]).filter((r) => r[1] > 0);
         const best = Math.max(0, ...found.map((r) => r[1]));
-        const rows = found.filter((r) => r[1] >= best * 0.35).map(([s, n]) => [s, asked.includes(s.id) ? n * 1.6 : n]);
+        let kept = found.filter((r) => r[1] >= best * 0.35);
+        // One word with few name matches ("logo"): skills that only say it in their description are worth showing too.
+        if (parsed.ideas.length === 1 && kept.length < 12) kept = found.filter((r) => r[1] >= Math.min(4, best * 0.35));
+        const rows = kept.map(([s, n]) => [s, asked.includes(s.id) ? n * 1.6 : n]);
         const hits = new Map(rows.sort((a, b) => b[1] - a[1]));
         searchMemo.set(list, { query, hits });
         return hits;
@@ -7006,6 +7009,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           whatVi: (DESC_FIX[g.path] && DESC_FIX[g.path][1]) || g.whatVi || VI_TEXT[g.name] || VI_BY_PATH[g.path] || '',
           useVi: g.useVi || '',
           note: g.note || '',
+          tags: g.tags || '', // extra words that count as part of the name in search
           pick: !!g.pick,
           bundle: g.bundle || 0
         };

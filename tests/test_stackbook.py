@@ -218,10 +218,11 @@ class WebSearchTest(unittest.TestCase):
               + cut("const SEARCH_SYNONYMS", "// A plugin fits when") + """
 const list = [['write-query', 'Write optimized SQL.'], ['content-audit', 'Audit social data and content.'], ['brainstorming', 'Explore ideas.'],
   ['meet', 'Biến ghi chú họp thành biên bản.'], ['api-design', 'Các hệ thống phối hợp thế nào.'], ['pdf', 'Read files.'], ['jira', 'Boards.', ['pm']],
-  ['handoff', 'Đọc và chuyển giao dịch vụ.', ['pm', 'ops-legal']]].map(([name, what, roles]) => ({ name, what, roles }));
-console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy', 'viết hợp đồng'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
+  ['handoff', 'Đọc và chuyển giao dịch vụ.', ['pm', 'ops-legal']], ['logo-design', 'Draw a mark.'], ['vnlogos', 'A library.', [], 'logo Vietcombank'],
+  ['brand-guidelines', 'Apply colours, logo and type.']].map(([name, what, roles, tags]) => ({ name, what, roles, tags }));
+console.log(JSON.stringify(['viết SQL', 'brain', 'họp', 'đọc pdf', 'quản lý dự án', 'hợp đồng', 'dịch', 'xyzzy', 'viết hợp đồng', 'logo', 'vietcombank'].map((q) => [...searchHits(list, q).keys()].map((s) => s.name))));""")
         out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], [], []])
+        self.assertEqual(json.loads(out.stdout or out.stderr), [["write-query"], ["brainstorming"], ["meet"], ["pdf"], ["jira"], [], [], [], [], ["logo-design", "vnlogos", "brand-guidelines"], ["vnlogos"]])
 
     def test_office_packs_exist_in_the_catalog_and_lead_their_search(self):
         root = os.path.join(os.path.dirname(__file__), "..", "docs")

@@ -154,6 +154,8 @@ def main():
                          "scan": "review" if flagged else "unscanned",
                          "install": f"npx skills add https://github.com/{repo}", "url": f"https://github.com/{repo}"}
             entry.update(extra)
+            if p.get("tags"):  # words people search for that the name does not contain
+                entry["tags"] = p["tags"]
             if p.get("job"):  # the web guesses the job from the words; this settles a wrong guess
                 entry["job"] = p["job"]
             skills.append(entry)
