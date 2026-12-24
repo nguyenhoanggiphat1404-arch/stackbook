@@ -901,24 +901,25 @@
  {
   "repo": "RinNguyens/vnlogos",
   "skill": "vnlogos",
-  "whatVi": "Lấy logo ngân hàng, ví điện tử, thương hiệu, món ăn và địa danh Việt Nam để đưa vào app, web hay slide.",
-  "useVi": "Cần logo Vietcombank, Highlands, Phúc Long… bản nét, đúng màu.",
+  "whatVi": "Kho gần 3.000 logo và icon có sẵn: 78 ngân hàng, 719 thương hiệu, 38 món ăn, 525 icon tỉnh thành, 1.629 logo công nghệ. Đa số là SVG.",
+  "useVi": "Cần logo Vietcombank, Highlands, Phúc Long… cho app, web hay slide. Bấm Anatomy để tìm và lấy file ngay.",
   "note": "",
-  "job": "Design"
+  "job": "Design",
+  "description": "A ready-made library of almost 3,000 logos and icons: 78 Vietnamese banks, 719 brands, 38 dishes, 525 province icons and 1,629 tech logos, mostly SVG. Use when you need the logo of a bank, brand, language or tool, or an icon of a Vietnamese dish or place, in an app, website or slide."
  },
  {
   "repo": "RinNguyens/vnlogos",
   "skill": "vn-logo",
-  "whatVi": "Thiết kế logo gốc cho quán, homestay, thương hiệu Việt từ câu chuyện thật, chữ có dấu đúng, kèm bộ nhận diện.",
-  "useVi": "Mở quán hoặc làm thương hiệu nhỏ và cần cả logo lẫn favicon, bảng màu.",
+  "whatVi": "Vẽ logo mới cho quán, homestay, thương hiệu Việt từ câu chuyện thật, chữ có dấu đúng, kèm bộ nhận diện.",
+  "useVi": "Mở quán hoặc làm thương hiệu nhỏ. Cần logo có sẵn của ngân hàng, thương hiệu thì dùng skill vnlogos.",
   "note": "",
   "description": "Designs an original logo for a Vietnamese business from its real story, with correct Vietnamese diacritics, and builds the full identity deck: symbol, wordmark, lockups, dark and one-colour versions, favicon and app icons."
  },
  {
   "repo": "RinNguyens/vnlogos",
   "skill": "vn-icon",
-  "whatVi": "Vẽ icon và minh họa nhỏ mang nét văn hóa Việt Nam bằng SVG, đúng với vật thật từng vùng.",
-  "useVi": "Cần icon chùa, món ăn, lễ hội mà không bị vẽ chung chung.",
+  "whatVi": "Vẽ icon và minh họa mới mang nét văn hóa Việt Nam bằng SVG, đúng với vật thật từng vùng.",
+  "useVi": "Cần icon chùa, món ăn, lễ hội mà kho vnlogos chưa có.",
   "note": "",
   "description": "Draws culturally accurate Vietnamese icons and small illustrations as hand-written SVG, researched from real photos and checked by a renderer.",
   "job": "Design"
@@ -927,7 +928,7 @@
   "repo": "RinNguyens/vnlogos",
   "skill": "vn-motion",
   "whatVi": "Cho icon Việt chuyển động: đèn lồng đung đưa, chuông rung, khói nhang bay, chỉ dùng SVG và CSS.",
-  "useVi": "Thêm chuyển động nhẹ cho web hoặc slide HTML.",
+  "useVi": "Thêm chuyển động nhẹ cho icon lấy từ kho vnlogos.",
   "note": "",
   "description": "Animates Vietnamese line icons with pure SVG and CSS (draw-on, appear, swing, strike tremor, smoke), physically plausible and reduced-motion safe, with no runtime.",
   "job": "Design"
