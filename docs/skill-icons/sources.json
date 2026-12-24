@@ -4,15 +4,20 @@
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/139607425?s=120&v=4"
   },
+  "aaryan1524/visualize": {
+    "file": "art-aaryan1524__visualize.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/Aaryan1524/Visualize/main/gallery/previews/turbofan-studio.webp"
+  },
   "abubakrchan/product-launch-motion": {
-    "file": "av-abubakrchan.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/89600478?s=120&v=4"
+    "file": "art-abubakrchan__product-launch-motion.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/abubakrchan/product-launch-motion/main/examples/film-preview.webp"
   },
   "addyosmani/agent-skills": {
-    "file": "av-addyosmani.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/110953?s=120&v=4"
+    "file": "art-addyosmani__agent-skills.png",
+    "kind": "project",
+    "source": "https://addyosmani.com/assets/images/addys-agent-skills.jpg"
   },
   "addyosmani/web-quality-skills": {
     "file": "av-addyosmani.jpg",
@@ -125,9 +130,9 @@
     "source": "https://brand.composio.dev/logos/Logomark-Black.svg"
   },
   "conardli/garden-skills": {
-    "file": "av-conardli.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/30708545?s=120&v=4"
+    "file": "art-conardli__garden-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/conardli/garden-skills/main/dist/imgs/covers/motion-showreel.webp"
   },
   "convex/agent-skills": {
     "file": "av-convex.png",
@@ -140,9 +145,14 @@
     "source": "https://avatars.githubusercontent.com/u/34802794?s=120&v=4"
   },
   "czlonkowski/n8n-skills": {
-    "file": "av-czlonkowski.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/56956555?s=120&v=4"
+    "file": "art-czlonkowski__n8n-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/czlonkowski/n8n-skills/main/skills.png"
+  },
+  "danielwh2/ply2d": {
+    "file": "art-danielwh2__ply2d.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/danielwh2/ply2d/main/media/hero-dark.png"
   },
   "davila7/claude-code-templates": {
     "file": "av-davila7.jpg",
@@ -180,9 +190,9 @@
     "source": "https://avatars.githubusercontent.com/u/218383883?s=120&v=4"
   },
   "elementalsouls/claude-bughunter": {
-    "file": "av-elementalsouls.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/49252733?s=120&v=4"
+    "file": "art-elementalsouls__claude-bughunter.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/elementalsouls/Claude-BugHunter/main/assets/banner-v2.svg"
   },
   "elevenlabs/skills": {
     "file": "av-elevenlabs.png",
@@ -195,9 +205,9 @@
     "source": "https://raw.githubusercontent.com/emilkowalski/skills/main/.claude-plugin/icon.png"
   },
   "emily2040/seedance-2.0": {
-    "file": "av-emily2040.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/191656017?s=120&v=4"
+    "file": "art-emily2040__seedance-2.0.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/emily2040/seedance-2.0/main/assets/hero-dark.svg"
   },
   "ericosiu/ai-marketing-skills": {
     "file": "av-ericosiu.jpg",
@@ -208,6 +218,11 @@
     "file": "av-fabriqaai.png",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/251339068?s=120&v=4"
+  },
+  "fahniazz/shorts-studio-skills": {
+    "file": "art-fahniazz__shorts-studio-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/fahniazz/shorts-studio-skills/main/docs/demo/invented-electricity.gif"
   },
   "fal-ai-community/skills": {
     "file": "av-fal-ai-community.png",
@@ -280,9 +295,9 @@
     "source": "https://raw.githubusercontent.com/heygen-com/skills/master/assets/icon.png"
   },
   "heyman333/agent-notion-template-docs": {
-    "file": "av-heyman333.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/22214150?s=120&v=4"
+    "file": "art-heyman333__agent-notion-template-docs.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/heyman333/agent-notion-template-docs/main/docs/hero.jpg"
   },
   "higgsfield-ai/skills": {
     "file": "art-higgsfield-ai__skills.svg",
@@ -335,14 +350,14 @@
     "source": "https://avatars.githubusercontent.com/u/196724947?s=120&v=4"
   },
   "jakubkrehel/make-interfaces-feel-better": {
-    "file": "av-jakubkrehel.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/87530089?s=120&v=4"
+    "file": "art-jakubkrehel__make-interfaces-feel-better.png",
+    "kind": "project",
+    "source": "https://ho1jr3x2dcwdu3t5.public.blob.vercel-storage.com/og-readme.png"
   },
   "jimliu/baoyu-skills": {
-    "file": "av-jimliu.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/648674?s=120&v=4"
+    "file": "art-jimliu__baoyu-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/jimliu/baoyu-skills/main/screenshots/xhs-images-styles/cute.webp"
   },
   "josiahsiegel/claude-plugin-marketplace": {
     "file": "av-josiahsiegel.png",
@@ -394,10 +409,15 @@
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/16284775?s=120&v=4"
   },
+  "mankidev/antialgorithm": {
+    "file": "art-mankidev__antialgorithm.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/mankidev/antialgorithm/main/.claude-plugin/icon.png"
+  },
   "mattpocock/skills": {
-    "file": "matt-pocock.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/28293365?s=120&v=4"
+    "file": "art-mattpocock__skills.png",
+    "kind": "project",
+    "source": "https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png"
   },
   "melvynx/video-agent-skills": {
     "file": "av-melvynx.png",
@@ -405,9 +425,9 @@
     "source": "https://avatars.githubusercontent.com/u/56388157?s=120&v=4"
   },
   "mengto/skills": {
-    "file": "av-mengto.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/1065452?s=120&v=4"
+    "file": "art-mengto__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/mengto/skills/main/assets/landing-page-skills.gif"
   },
   "miemieeeee/comfyui-agent-skill": {
     "file": "av-miemieeeee.png",
@@ -425,9 +445,9 @@
     "source": "https://avatars.githubusercontent.com/u/194880281?s=120&v=4"
   },
   "moh4696/cinematic-skill": {
-    "file": "av-moh4696.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/110087282?s=120&v=4"
+    "file": "art-moh4696__cinematic-skill.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/moh4696/cinematic-skill/main/examples/film-cold-open.webp"
   },
   "mvanhorn/last30days-skill": {
     "file": "art-mvanhorn__last30days-skill.svg",
@@ -435,9 +455,9 @@
     "source": "https://raw.githubusercontent.com/mvanhorn/last30days-skill/main/assets/icon.svg"
   },
   "nateherkai/herk-edit-kit": {
-    "file": "av-nateherkai.png",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/253835467?s=120&v=4"
+    "file": "art-nateherkai__herk-edit-kit.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/nateherkai/herk-edit-kit/main/assets/AIS%20Logo%20PNG.png"
   },
   "nexscope-ai/amazon-skills": {
     "file": "av-nexscope-ai.png",
@@ -530,9 +550,9 @@
     "source": "https://avatars.githubusercontent.com/u/85344006?s=120&v=4"
   },
   "renezander030/capcut-cli": {
-    "file": "av-renezander030.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/96420681?s=120&v=4"
+    "file": "art-renezander030__capcut-cli.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/renezander030/capcut-cli/master/media/og-card.png"
   },
   "rinnguyens/vnlogos": {
     "file": "art-rinnguyens__vnlogos.png",
@@ -564,15 +584,20 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/scenario-labs/skills/main/resources/scenario-logo.png"
   },
+  "scrolltide/ai-studio-skill": {
+    "file": "art-scrolltide__ai-studio-skill.png",
+    "kind": "organization",
+    "source": "https://github.com/scrolltide.png"
+  },
   "serpapi/skills": {
     "file": "av-serpapi.png",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/34724717?s=120&v=4"
   },
   "smixs/visual-skills": {
-    "file": "av-smixs.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/32239508?s=120&v=4"
+    "file": "art-smixs__visual-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/smixs/visual-skills/main/assets/hero.webp"
   },
   "social-media-skills/skills": {
     "file": "av-social-media-skills.png",
@@ -600,9 +625,9 @@
     "source": "https://avatars.githubusercontent.com/u/856813?s=120&v=4"
   },
   "sunwood-ai-labs/hyperframes-motion-reel-skill": {
-    "file": "av-sunwood-ai-labs.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/108736814?s=120&v=4"
+    "file": "art-sunwood-ai-labs__hyperframes-motion-reel-skill.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/Sunwood-ai-labs/hyperframes-motion-reel-skill/main/docs/public/logo.svg"
   },
   "supabase/agent-skills": {
     "file": "av-supabase.png",
