@@ -20,7 +20,7 @@ Build the handbook and give it to the user.
 
 ## Fallback without a shell
 
-Build `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name` (without the `plugin:` prefix), `plugin` (that prefix, or "personal" when there is none), `description` (copy it as given) and `job` (one of Docs & files, Social & content, Video & audio, Design, Data & charts, Requirements & specs, Research & planning, Writing, Other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.
+Build `stackbook.json` yourself from the skills listed in your own context: a JSON array, one object per skill with `name` (without the `plugin:` prefix), `plugin` (that prefix, or "personal" when there is none), `description` (copy it as given) and `job` (one of: Documents & writing; Email & meetings; Data & charts; Product & projects; Marketing & social; Sales & support; Finance & accounting; Legal & compliance; HR & careers; Operations; Design & UI; Images, video & audio; Research & learning; Science & health; Web, app & game dev; Testing & code review; Cloud & databases; Security; AI models & apps; Agents & automation; Everyday & other). Give it as a downloadable file if you can create files, otherwise in one code block. Then reply with the same 3 short lines as step 3.
 
 ## Turning the popup off or on
 

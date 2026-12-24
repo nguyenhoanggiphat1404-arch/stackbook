@@ -9,7 +9,7 @@
  {
   "repo": "AgriciDaniel/claude-seo",
   "skill": "claude-seo",
-  "whatVi": "Tập hợp 26 sub-skill và 19 sub-agent để rà soát SEO kỹ thuật, E-E-A-T, Schema, Local SEO và SEO thương mại điện tử.",
+  "whatVi": "Bộ skill rà soát SEO kỹ thuật, E-E-A-T, Schema, Local SEO và SEO thương mại điện tử.",
   "useVi": "Tối ưu website thương mại điện tử và khả năng tìm kiếm địa phương cho chuỗi cửa hàng tại Việt Nam.",
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
@@ -261,7 +261,7 @@
  {
   "repo": "heygen-com/skills",
   "skill": "skills",
-  "whatVi": "Tạo AI Avatar cá nhân hóa và tự động sản xuất video thông qua HeyGen v3 Video Agent.",
+  "whatVi": "Tạo video có MC ảo nói theo kịch bản của bạn qua HeyGen.",
   "useVi": "Dùng MC ảo nói tiếng Việt cho giới thiệu sản phẩm, đào tạo và bản tin hằng ngày.",
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
@@ -483,17 +483,10 @@
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
  {
-  "repo": "elayadesign/skills",
-  "skill": "figma-designer",
-  "whatVi": "Hỗ trợ agent lên bố cục trong Figma và phát triển thành thiết kế landing page hoàn chỉnh.",
-  "useVi": "Rút ngắn khâu làm mockup web, app trước khi chuyển sang lập trình.",
-  "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
- },
- {
   "repo": "anthropics/skills",
   "skill": "brand-guidelines",
-  "whatVi": "Áp dụng quy chuẩn thương hiệu về màu, logo và phông chữ vào các sản phẩm AI tạo ra.",
-  "useVi": "Giữ tài liệu, hình ảnh thống nhất với nhận diện công ty, chẳng hạn Welhome hoặc Khổng Khôi.",
+  "whatVi": "Áp màu và phông chữ thương hiệu chính thức của Anthropic vào file, trang hoặc hình.",
+  "useVi": "Dùng làm mẫu để viết bộ quy chuẩn cho thương hiệu của bạn: thay màu và phông của Anthropic bằng của bạn.",
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
  {
@@ -569,8 +562,8 @@
  {
   "repo": "JuliusBrussee/caveman",
   "skill": "caveman",
-  "whatVi": "Kết hợp skill và local proxy để nén đầu ra công cụ, rút gọn phản hồi, tiết kiệm token và vẫn khôi phục được bản gốc.",
-  "useVi": "Giảm lượng token và chi phí API khi vận hành AI agent thường xuyên.",
+  "whatVi": "Trả lời cực gọn: vào thẳng đáp án, bỏ lời thừa, giữ đủ ý kỹ thuật.",
+  "useVi": "Bật khi muốn câu trả lời ngắn và tốn ít token hơn.",
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
  {
@@ -618,7 +611,7 @@
  {
   "repo": "MiniMax-AI/skills",
   "skill": "skills",
-  "whatVi": "Bộ 11 kỹ năng cho AI agent phát triển phần mềm và tạo tài liệu, nội dung đa phương tiện.",
+  "whatVi": "Bộ skill cho AI agent phát triển phần mềm và tạo tài liệu, nội dung đa phương tiện.",
   "useVi": "Mở rộng khả năng lập trình và xử lý tài liệu trong hệ sinh thái mô hình MiniMax.",
   "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)"
  },
@@ -671,7 +664,7 @@
  {
   "repo": "elementalsouls/Claude-BugHunter",
   "skill": null,
-  "whatVi": "Bộ 85 skill săn lỗi bảo mật và red-team cho Claude Code.",
+  "whatVi": "Bộ skill săn lỗi bảo mật và red-team cho Claude Code.",
   "useVi": "Dành cho người làm bảo mật, bug bounty. Chỉ dùng trên hệ thống bạn được phép kiểm thử.",
   "note": "Nhóm FB Claude: 5 skill tăng nhanh nhất tuần (41 like, 103 bình luận)",
   "fb": true
@@ -778,8 +771,7 @@
   "skill": "survey-design",
   "whatVi": "Soạn và soát bảng khảo sát: NPS, hài lòng khách hàng, giá, nghiên cứu thị trường.",
   "useVi": "Lập khảo sát mà câu hỏi không dẫn dắt người trả lời.",
-  "note": "",
-  "job": "Research & planning"
+  "note": ""
  },
  {
   "repo": "phuryn/pm-skills",
@@ -814,8 +806,7 @@
   "skill": "problem-statement",
   "whatVi": "Viết câu mô tả vấn đề theo góc nhìn người dùng: ai bị kẹt, muốn làm gì, vì sao và cảm thấy ra sao.",
   "useVi": "Làm rõ bài toán trước khi bàn giải pháp.",
-  "note": "",
-  "job": "Requirements & specs"
+  "note": ""
  },
  {
   "repo": "wondelai/skills",
@@ -829,8 +820,7 @@
   "skill": "mom-test",
   "whatVi": "Viết và soát câu hỏi phỏng vấn khách hàng theo sách The Mom Test, để không nghe toàn lời khen xã giao.",
   "useVi": "Kiểm tra ý tưởng có người cần thật hay không.",
-  "note": "",
-  "job": "Research & planning"
+  "note": ""
  },
  {
   "repo": "wondelai/skills",
@@ -858,8 +848,7 @@
   "skill": "book-to-skill",
   "whatVi": "Biến sách hoặc tài liệu (PDF, EPUB, DOCX) thành một skill để AI áp dụng đúng phương pháp trong đó.",
   "useVi": "Học một cuốn sách hay giáo trình rồi hỏi AI theo cuốn đó. Chỉ dùng với tài liệu bạn có quyền dùng.",
-  "note": "",
-  "job": "Docs & files"
+  "note": ""
  },
  {
   "repo": "nidhinjs/prompt-master",
@@ -873,8 +862,7 @@
   "skill": "answer-me-with-html",
   "whatVi": "Trả lời câu hỏi khó bằng một trang HTML có hình, bảng và sơ đồ thay vì đoạn chữ dài.",
   "useVi": "Đọc chữ nhiều thấy ngợp. Skill này hay tự chạy, nên nói rõ nếu bạn chỉ muốn chữ.",
-  "note": "",
-  "job": "Docs & files"
+  "note": ""
  },
  {
   "repo": "kaankiziltug/logo-design-skill",
@@ -888,8 +876,7 @@
   "skill": "skill-inspector",
   "whatVi": "Soi một skill trước khi cài: có mã độc, xin quyền quá tay hay hành vi giấu không. Do NVIDIA làm.",
   "useVi": "Gặp skill lạ trên mạng và chưa dám cài. Quét kỹ hơn nếu máy có cài thêm công cụ SkillSpector.",
-  "note": "",
-  "job": "Thinking & review"
+  "note": ""
  },
  {
   "repo": "TiElixir/blender-anything",
@@ -904,7 +891,6 @@
   "whatVi": "Kho gần 3.000 logo và icon có sẵn: 78 ngân hàng, 719 thương hiệu, 38 món ăn, 525 icon tỉnh thành, 1.629 logo công nghệ. Đa số là SVG.",
   "useVi": "Cần logo Vietcombank, Highlands, Phúc Long… cho app, web hay slide. Bấm Anatomy để tìm và lấy file ngay.",
   "note": "",
-  "job": "Design",
   "description": "A ready-made library of almost 3,000 logos and icons: 78 Vietnamese banks, 719 brands, 38 dishes, 525 province icons and 1,629 tech logos, mostly SVG. Use when you need the logo of a bank, brand, language or tool, or an icon of a Vietnamese dish or place, in an app, website or slide.",
   "tags": "logo logos icon icons svg ngân hàng thương hiệu Vietcombank Techcombank BIDV VietinBank Agribank MB Bank ACB VPBank TPBank MoMo ZaloPay VNPAY Highlands Phúc Long Shopee Grab Vinamilk Viettel Vietjet"
  },
@@ -922,8 +908,7 @@
   "whatVi": "Vẽ icon và minh họa mới mang nét văn hóa Việt Nam bằng SVG, đúng với vật thật từng vùng.",
   "useVi": "Cần icon chùa, món ăn, lễ hội mà kho vnlogos chưa có.",
   "note": "",
-  "description": "Draws culturally accurate Vietnamese icons and small illustrations as hand-written SVG, researched from real photos and checked by a renderer.",
-  "job": "Design"
+  "description": "Draws culturally accurate Vietnamese icons and small illustrations as hand-written SVG, researched from real photos and checked by a renderer."
  },
  {
   "repo": "RinNguyens/vnlogos",
@@ -931,7 +916,13 @@
   "whatVi": "Cho icon Việt chuyển động: đèn lồng đung đưa, chuông rung, khói nhang bay, chỉ dùng SVG và CSS.",
   "useVi": "Thêm chuyển động nhẹ cho icon lấy từ kho vnlogos.",
   "note": "",
-  "description": "Animates Vietnamese line icons with pure SVG and CSS (draw-on, appear, swing, strike tremor, smoke), physically plausible and reduced-motion safe, with no runtime.",
-  "job": "Design"
+  "description": "Animates Vietnamese line icons with pure SVG and CSS (draw-on, appear, swing, strike tremor, smoke), physically plausible and reduced-motion safe, with no runtime."
+ },
+ {
+  "repo": "inhotel-io/govisit-toolkit",
+  "skill": null,
+  "whatVi": "Tra điểm đến, địa điểm và trải nghiệm du lịch trên GoVisit, xem chỗ còn trống để đặt.",
+  "useVi": "Lên lịch trình một chuyến đi: tìm chỗ tham quan, giờ mở cửa, khách sạn, nhà hàng, tour.",
+  "note": "Gộp 28 skill GoVisit của cùng một nơi phát hành"
  }
 ]

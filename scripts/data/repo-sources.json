@@ -1,12 +1,15 @@
 {
- "_note": "renamed: GitHub moved the repo, so use the new address. home: a company's skills often sit in a small side repo; this is the product's main repo, whose stars and link the website shows. Only for repos that serve one product.",
+ "_note": "renamed: GitHub moved the repo, or an account reposts another publisher's skills, so use the real address. home: a company's skills often sit in a small side repo; this is the product's main repo, whose stars and link the website shows. Only for repos that serve one product. fix: fields checked by hand, by catalogue path, that win over what the build finds (a command that installs the wrong skill, a count the installer disagrees with).",
  "renamed": {
   "101-skills/superpowers": "inference-sh/skills",
   "xtieume/testcase": "xtieume/proveit",
   "Bomx/super-video-maker-skill": "Bomx/OpenVideo",
   "affaan-m/everything-claude-code": "affaan-m/ECC",
   "affaan-m/ecc": "affaan-m/ECC",
-  "fahniazz/claude-shorts-skills": "fahniazz/shorts-studio-skills"
+  "fahniazz/claude-shorts-skills": "fahniazz/shorts-studio-skills",
+  "prime-skills/runcomfy-agent-skills": "runcomfy-com/skills",
+  "gencraft-labs/skills": "runcomfy-com/skills",
+  "designed-by-ai/skills": "sleekdotdesign/agent-skills"
  },
  "home": {
   "firecrawl/cli": "firecrawl/firecrawl",
@@ -20,5 +23,68 @@
   "WordPress/agent-skills": "WordPress/WordPress",
   "squirrelscan/skills": "squirrelscan/squirrelscan",
   "cel-expr/skills": "cel-expr/cel-spec"
+ },
+ "fix": {
+  "openai/plugins/agents-sdk": {
+   "install": "npx skills add https://github.com/openai/plugins/tree/main/plugins/openai-developers/skills/agents-sdk"
+  },
+  "designed-by-ai/skills/design-mobile-apps": {
+   "install": "npx skills add https://github.com/sleekdotdesign/agent-skills --skill sleek-design-mobile-apps"
+  },
+  "AgriciDaniel/claude-youtube/claude-youtube": {
+   "install": "npx skills add https://github.com/AgriciDaniel/claude-youtube --skill youtube"
+  },
+  "browser-act/skills/youtube-api-skill": {
+   "install": "npx skills add https://github.com/browser-act/skills --full-depth --skill youtube-api-skill"
+  },
+  "heygen-com/skills": {
+   "name": "heygen-video",
+   "bundle": 0,
+   "install": "npx skills add https://github.com/heygen-com/skills/tree/master/heygen-video",
+   "description": "Generate HeyGen presenter videos via the v3 Video Agent pipeline — handles Frame Check (aspect ratio correction), prompt engineering, avatar resolution, and voice selection. Required for any HeyGen video generation. Replaces deprecated endpoints with v3. Use when: (1) generating any HeyGen video (via API or otherwise), (2) sending a personalized video message (outreach, update, announcement, pitch"
+  },
+  "mattpocock/skills/code-review": {
+   "whatVi": "Review thay đổi kể từ một mốc (commit, nhánh, tag) theo hai trục: đúng chuẩn code của repo và đúng yêu cầu ban đầu."
+  },
+  "cloudflare/security-audit-skill/security-audit": {
+   "whatVi": "Trả lời câu hỏi bảo mật, soát lỗ hổng một thay đổi hoặc kiểm tra bảo mật toàn bộ codebase, API, dịch vụ."
+  },
+  "anthropics/claude-for-legal/use-case-triage": {
+   "install": "npx skills add https://github.com/anthropics/claude-for-legal/tree/main/ai-governance-legal/skills/use-case-triage"
+  },
+  "anthropics/claude-for-legal/reg-gap-analysis": {
+   "install": "npx skills add https://github.com/anthropics/claude-for-legal/tree/main/ai-governance-legal/skills/reg-gap-analysis"
+  },
+  "anthropics/claude-for-legal/policy-monitor": {
+   "install": "npx skills add https://github.com/anthropics/claude-for-legal/tree/main/ai-governance-legal/skills/policy-monitor"
+  },
+  "nexscope-ai/eCommerce-Skills": {
+   "bundle": 100,
+   "description": "Bundle of 100 skills from nexscope-ai/eCommerce-Skills."
+  },
+  "AgriciDaniel/claude-seo": {
+   "bundle": 30,
+   "description": "Bundle of 30 skills from AgriciDaniel/claude-seo."
+  },
+  "ericosiu/ai-marketing-skills": {
+   "bundle": 49,
+   "description": "Bundle of 49 skills from ericosiu/ai-marketing-skills."
+  },
+  "stablyai/orca": {
+   "bundle": 11,
+   "description": "Bundle of 11 skills from stablyai/orca."
+  },
+  "MiniMax-AI/skills": {
+   "bundle": 18,
+   "description": "Bundle of 18 skills from MiniMax-AI/skills."
+  },
+  "elementalsouls/Claude-BugHunter": {
+   "bundle": 88,
+   "description": "Bundle of 88 skills from elementalsouls/Claude-BugHunter."
+  },
+  "affaan-m/everything-claude-code": {
+   "bundle": 330,
+   "description": "Bundle of 330 skills from affaan-m/ECC."
+  }
  }
 }

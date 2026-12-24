@@ -7,17 +7,26 @@ import argparse, datetime, glob, html, json, os, re, unicodedata, webbrowser
 
 # Keep in step with JOB_RULES in docs/index.html (a test compares them).
 JOB_RULES = [
-    ("Data & charts", re.compile(r"\b(sql|data|analytic|analy[sz]e|chart|dashboard|excel|csv|pandas|database|bigquery|visuali[sz]|viz\b|metric|kpi|statistic)")),
-    ("Requirements & specs", re.compile(r"\b(prd\b|srs\b|brd\b|urd\b|spec\b|specs\b|specification|requirement|user ?stor|use ?cases?\b|roadmap|product manag|backlog|acceptance|sprint|stakeholder|bpmn|erd\b|diagram|swimlane|user flow|jira|nghiep vu|dac ta|so do|quy trinh|yeu cau)")),
-    ("Docs & files", re.compile(r"\b(pdf|docx?\b|docs\b|word doc|pptx|powerpoint|slides?\b|presentation|spreadsheet|xlsx|document|handoff|confluence|tai lieu)")),
-    ("Design", re.compile(r"\b(design|ui\b|ux\b|figma|canva\b|css|tailwind|frontend|typograph|canvas|art\b|wireframe|mockup|prototype|thumbnail|flyer|graphics?\b)")),
-    ("Code & git", re.compile(r"\b(git\b|github|code review|code\b|debug|bugs?\b|test|tdd|refactor|lint|commit|security|vulnerab|codebase|pull request|triage|issues?\b|react|next\.?js|typescript|worktree)")),
-    ("Writing", re.compile(r"\b(writ|copy\b|copywrit|blog|newsletter|email|humaniz|proofread|caption writer|hook writer|script\b|storytelling|tone\b|voice builder)")),
-    ("Social & content", re.compile(r"\b(social|marketing|linkedin|twitter|tiktok|instagram|facebook|pinterest|youtube|threads?\b|reels?\b|reddit|seo|ads?\b|campaign|content|hashtag|influencer|creator|audience|viral|trend|engagement|livestream|carousel|brand)")),
-    ("Research & planning", re.compile(r"\b(research|paper|scien|literature|study|plans?\b|planning|bio|chem|genom|protein|grill|brainstorm|ideas?\b|ideation|decision|domain model|teach|learn|competit|strategy|argu|objection)")),
-    ("Build & agents", re.compile(r"\b(agents?\b|mcp|api\b|deploy|docker|kubernetes|backend|cli\b|automat|workflow|server|cloud|python|sandbox|sdk|firebase|android|iphone|ios\b|flutter|mobile|browser|playwright|scrap|crawl|widget|plugin|skill (creator|popup)|writing skills)")),
-    ("Personal & ops", re.compile(r"\b(career|travel|productiv|resume|job interview|finance|calendar|task|note|memory|morning)")),
-    ("Video & audio", re.compile(r"\b(videos?\b|audio|music|podcast|images?\b|media\b|speech|voiceover|voice\b|remotion|animat|motion|captions\b|avatar|sound)")),
+    ("Finance & accounting", re.compile(r"\b(financ|account(ing|ant)|invoic|budget|cash ?flow|tax(es)?\b|payroll|ledger|reconcil|valuation|equity|earnings|invest|dcf\b|lbo\b|journal entr|expense|stocks?\b|bookkeep|ke toan|tai chinh|hoa don)")),
+    ("Legal & compliance", re.compile(r"\b(legal|laws?\b|lawyer|contracts?\b|nda\b|complian|gdpr|privacy|litigat|patent|trademark|regulat|attorney|statut|phap ly|hop dong|luat)")),
+    ("HR & careers", re.compile(r"\b(resumes?\b|cv\b|careers?\b|jobs? (application|search|interview|descri|post|offer)|cover letter|hiring|recruit|candidate|interview (prep|question)|performance review|salary|employee|nhan su|tuyen dung|xin viec)")),
+    ("Email & meetings", re.compile(r"\b(emails?\b|gmail|inbox|outlook|calendar|meetings?\b|meet\b|minutes|standup|slack|google chat|to ?dos?\b|tasks? list|reminders?\b|notes\b|agenda|cuoc hop|bien ban|lich hop)")),
+    ("Product & projects", re.compile(r"\b(prd\b|srs\b|brd\b|urd\b|specs?\b|specification|requirement|user ?stor|use ?cases?\b|roadmap|product (manag|owner|strateg)|backlog|acceptance|sprint|agile|scrum|stakeholder|jira|linear\b|okrs?\b|plans?\b|planning|project (manag|status|track)|brainstorm|ideation|prioriti|swot|nghiep vu|dac ta|quy trinh|yeu cau|ke hoach)")),
+    ("Data & charts", re.compile(r"\b(sql\b|data\b|datasets?\b|dataframes?|analytics?\b|analy[sz]e\b|charts?\b|dashboards?\b|excel\b|xlsx|csv|spreadsheets?|google sheets?|pandas|bigquery|visuali[sz]|viz\b|plot|metrics?\b|kpis?\b|statistic|diagrams?\b|flowcharts?|mermaid|bpmn|erd\b|swimlane|d3\b|so do|bieu do|du lieu)")),
+    ("Documents & writing", re.compile(r"\b(docx?\b|docs\b|documents?\b|documentation|word\b|pdfs?\b|pptx|powerpoint|slides?\b|presentation|markdown|obsidian|google drive|confluence|writ(e|ing|er)\b|rewrit|proofread|translat|humaniz|tone\b|essays?\b|readme|storytelling|tai lieu|van ban|dich thuat)")),
+    ("Sales & support", re.compile(r"\b(sales?\b|crm\b|leads?\b|prospect|outreach|pipeline review|deals?\b|customers?\b|buyers?\b|support ticket|churn|quotes?\b|proposals?\b|negotiat|ecommerce|e commerce|ban hang|khach hang)")),
+    ("Marketing & social", re.compile(r"\b(marketing|social|linkedin|twitter|x growth|tiktok|instagram|facebook|pinterest|threads?\b|reddit|seo\b|ads?\b|advertis|campaigns?\b|hashtag|influencer|creators?\b|audience|viral|trend|engagement|brands?\b|copywrit|content (strateg|calendar|plan|creat|pillar|audit|recycl)|captions? writ|hook writ|newsletter|landing page|conversion|growth|livestream|carousel)")),
+    ("Operations", re.compile(r"\b(operations?\b|sops?\b|runbook|vendors?\b|suppliers?\b|inventory|manufactur|logistics|supply chain|capacity plan|kaizen|plant\b|warehouse|procure|van hanh|san xuat|ton kho)")),
+    ("Images, video & audio", re.compile(r"\b(videos?\b|audio|music|podcast|images?\b|photos?\b|speech|voice ?overs?|voice\b|remotion|ffmpeg|hyperframes|captions\b|subtitles?|avatars?\b|sound|thumbnails?|reels?\b|shorts\b|youtube|transcri|gifs?\b|films?\b|cinema|storyboard|motion graphics|suno|kling|runway|veo)")),
+    ("Design & UI", re.compile(r"\b(design|ui\b|ux\b|figma|canva\b|canvas\b|css|typograph|wireframe|mockups?|prototyp|logos?\b|icons?\b|graphics?\b|posters?\b|flyers?\b|art\b|palette|theme|accessibility|a11y|animations?\b|shaders?\b|templates?\b|thiet ke|giao dien)")),
+    ("Science & health", re.compile(r"\b(scien(ce|tific)|bio|chem|genom|genes?\b|genetic|protein|clinical|medical|health|drugs?\b|molecul|rna|dna|sequencing|quantum|physics|math|patients?\b|disease|pathway|variants?\b|single cell|omics|astro)")),
+    ("Security", re.compile(r"\b(secur|vulnerab|pentest|penetration|threats?\b|exploit|attacks?\b|malware|secrets?\b|owasp|xss\b|injection|privilege|bao mat)")),
+    ("AI models & apps", re.compile(r"\b(llms?\b|rag\b|embeddings?|fine ?tun|inference|transformers?\b|vector (database|store|search)|gemini|openai|claude api|anthropic sdk|langchain|machine learning|neural|gpus?\b|tpus?\b|hugging ?face|genai|ai (apps?|agents?|models?|api)|agent platform|training|quanti[sz]|models?\b)")),
+    ("Cloud & databases", re.compile(r"\b(cloud|aws\b|azure|gcp\b|gke\b|kubernetes|k8s|docker|terraform|deploy|devops|ci.?cd\b|infrastructure|servers?\b|serverless|databases?\b|postgres|mysql|mongodb|redis|supabase|firebase|monitoring|observab|incident|vercel|netlify|cloudflare|clusters?\b|vms?\b|storage)")),
+    ("Testing & code review", re.compile(r"\b(tests?\b|testing|tdd\b|qa\b|debug|bugs?\b|code review|review(s|ing)? (code|prs?|pull)|pull requests?|prs?\b|lint|refactor|clean code|git\b|github|commits?\b|worktree|codebase|tech(nical)? debt|playwright|kiem thu|sua loi)")),
+    ("Web, app & game dev", re.compile(r"\b(react|next\.?js|vue|svelte|angular|typescript|javascript|python\b|rust\b|golang|java\b|swift|kotlin|flutter|php\b|ruby|android|ios\b|iphone|macos|mobile app|web ?apps?\b|web pages?\b|websites?\b|web artifacts?|widgets?\b|frontend|backend|full ?stack|apis?\b|sdk\b|tailwind|shadcn|games?\b|three\.?js|extensions?\b|cli\b|programming|architecture|lap trinh)")),
+    ("Agents & automation", re.compile(r"\b(agents?\b|subagents?|mcp\b|skills?\b|plugins?\b|hooks?\b|slash commands?|claude code|cowork|codex|automat|workflows?\b|n8n|zapier|browser|computer use|memory|context window|tokens?\b|prompts?\b)")),
+    ("Research & learning", re.compile(r"\b(research|search\b|scrap|crawl|literature|stud(y|ies|ying)\b|learn|teach|tutor|flashcards?|exams?\b|quiz|citations?|papers?\b|knowledge|summari[sz]|explain|decisions?\b|think|argu|objections?|critique|steelman|eli5|hoc tap|nghien cuu|on thi)")),
 ]
 STOP = set("a an and or the to of for in on with when use this that is are be it as by from your you any into its their them like such who what which user users skill skills claude".split())
 
@@ -268,7 +277,7 @@ def job_of(s):
     """Best-scoring job: the name counts most, then what it does, the plugin it came in, and when to use it."""
     plugin = "" if s["plugin"] == "personal" else s["plugin"]
     parts = [(fold(t), w) for t, w in ((s["name"], 3), (s["what"], 2), (plugin, 1), (s["when"], 0.5))]
-    best, top = "Other", 0
+    best, top = "Everyday & other", 0
     for job, rx in JOB_RULES:
         hits = [(len(set(rx.findall(t))), w) for t, w in parts]
         score = sum(w * (0.75 + min(n, 3) / 4) for n, w in hits if n)

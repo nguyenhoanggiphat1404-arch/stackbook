@@ -45,12 +45,12 @@ class JobTest(unittest.TestCase):
         return stackbook.job_of({"name": name, "what": what, "when": "", "plugin": plugin})
 
     def test_name_beats_a_passing_mention(self):
-        self.assertEqual(self.job("caption-writer", "Write social media captions."), "Writing")
-        self.assertEqual(self.job("pdf", "Read and merge files, with charts."), "Docs & files")
+        self.assertEqual(self.job("caption-writer", "Write social media captions."), "Documents & writing")
+        self.assertEqual(self.job("pdf", "Read and merge files, with charts."), "Documents & writing")
 
     def test_vietnamese_and_plugin_fallback(self):
-        self.assertEqual(self.job("state", "S\u01a1 \u0111\u1ed3 tr\u1ea1ng th\u00e1i"), "Requirements & specs")
-        self.assertEqual(self.job("zzz", "Nothing to go on.", "social-media-skills"), "Social & content")
+        self.assertEqual(self.job("state", "S\u01a1 \u0111\u1ed3 tr\u1ea1ng th\u00e1i"), "Data & charts")
+        self.assertEqual(self.job("zzz", "Nothing to go on.", "social-media-skills"), "Marketing & social")
 
     def test_same_rules_as_the_website(self):
         import re
@@ -142,7 +142,7 @@ class CollectTest(unittest.TestCase):
             self.assertEqual(set(s), {"brainstorm", "product-brainstorming", "xlsx"})
             self.assertEqual(s["brainstorm"]["when"], "Use when starting a project.")
             self.assertIn("personal:product-brainstorming", s["brainstorm"]["overlaps"])
-            self.assertEqual(s["xlsx"]["job"], "Docs & files")
+            self.assertEqual(s["xlsx"]["job"], "Data & charts")
 
 
     def test_unsafe_names_dropped_and_block_descriptions_read(self):
@@ -187,7 +187,54 @@ class AutoRefreshTest(unittest.TestCase):
                 suggest.CACHE, suggest.HANDBOOK, stackbook.DEFAULT_ROOTS = old
 
 
+class CatalogTest(unittest.TestCase):
+    """The lists the website ships: every skill in a known group, none that was removed as fake, broken or copied."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+    def load(self, *path):
+        with open(os.path.join(self.root, *path), encoding="utf-8") as f:
+            return json.load(f)
+
+    def setUp(self):
+        with open(os.path.join(self.root, "docs", "index.html"), encoding="utf-8") as f:
+            self.page = f.read()
+        self.tree = re.findall(r"\['([^']+)', '[^']+', '[\w-]+'\]", self.page.split("const JOB_TREE = [")[1].split("\n      ];")[0])
+        self.rows = {r["path"]: r for r in self.load("docs", "community-snapshot.json")}
+        self.rows.update({"gh:" + s["path"]: s for s in self.load("docs", "catalog-github.json")["skills"]})
+
+    def test_every_skill_has_a_group_from_the_filter(self):
+        self.assertEqual(len(self.tree), len(set(self.tree)))
+        self.assertEqual({k: r.get("job") for k, r in self.rows.items() if r.get("job") not in self.tree}, {})
+        self.assertLessEqual({job for job, _ in stackbook.JOB_RULES}, set(self.tree))
+
+    def test_the_offline_page_uses_the_same_groups(self):
+        with open(os.path.join(self.root, "skills", "stackbook", "scripts", "template.html"), encoding="utf-8") as f:
+            page = f.read()
+        order = re.findall(r"'([^']+)'", page.split("const JOB_ORDER = [")[1].split("];")[0])
+        used = re.findall(r": '([^']+)'", page.split("const JOB_OVERRIDES = {")[1].split("};")[0])
+        self.assertEqual((order, set(used) - set(self.tree)), (self.tree, set()))
+
+    def test_removed_skills_stay_out_and_their_originals_stay_in(self):
+        removed = self.load("scripts", "data", "removed-skills.json")
+        offline = json.JSONDecoder().raw_decode(self.page.split("const AITMPL_FALLBACK = ")[1])[0]
+        self.assertEqual([k for k in removed if k in self.rows or k in {r[0] for r in offline}], [])
+        self.assertEqual({k: r["keep"] for k, r in removed.items() if r.get("keep") and r["keep"] not in self.rows}, {})
+
+    def test_every_install_command_passes_the_check_on_the_page(self):
+        rx = re.compile(re.search(r"const INSTALL_RX = /(.+)/;", self.page)[1].replace("\\/", "/"))
+        self.assertEqual([r["install"] for r in self.rows.values() if "install" in r and not r.get("app") and not rx.match(r["install"])], [])
+
+
 class CatalogBuildTest(unittest.TestCase):
+    def test_a_rebuild_keeps_groups_and_drops_removed_skills(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+        import build_catalog
+        entry = lambda path, **more: {"path": path, "repo": path.rsplit("/", 1)[0], "install": "npx " + path, "url": "", "description": "", **more}
+        got = build_catalog.apply_fixes([entry("a/b/fake"), entry("a/b/good"), entry("a/b/new", job="Set by hand"), entry("a/b/wrong")],
+                                        {"gh:a/b/fake": {"why": "empty"}}, {"a/b/wrong": {"install": "npx right"}}, {"a/b/good": "Security", "a/b/new": "Old"})
+        self.assertEqual([(s["path"], s.get("job"), s["install"]) for s in got],
+                         [("a/b/good", "Security", "npx a/b/good"), ("a/b/new", "Set by hand", "npx a/b/new"), ("a/b/wrong", None, "npx right")])
+
     def test_reads_folded_descriptions_and_flags_pipe_to_shell(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
         import build_catalog

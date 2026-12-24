@@ -1,0 +1,653 @@
+{
+ "ai-research/deep-research": {
+  "why": "broken: the scripts it runs are not in the folder"
+ },
+ "ai-research/dispatching-parallel-agents": {
+  "why": "copy",
+  "keep": "development/dispatching-parallel-agents"
+ },
+ "ai-research/openai-docs": {
+  "why": "copy",
+  "keep": "gh:openai/skills/openai-docs"
+ },
+ "ai-research/subagent-driven-development": {
+  "why": "copy",
+  "keep": "development/subagent-driven-development"
+ },
+ "business-marketing/brand-guidelines-anthropic": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/brand-guidelines"
+ },
+ "business-marketing/brand-guidelines-community": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/brand-guidelines"
+ },
+ "business-marketing/programmatic-seo": {
+  "why": "copy",
+  "keep": "gh:coreyhaines31/marketingskills/programmatic-seo"
+ },
+ "business-marketing/seo-audit": {
+  "why": "copy",
+  "keep": "gh:coreyhaines31/marketingskills/seo-audit"
+ },
+ "business-marketing/x-twitter-scraper": {
+  "why": "copy",
+  "keep": "marketing/x-twitter-scraper"
+ },
+ "creative-design/algorithmic-art": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/algorithmic-art"
+ },
+ "creative-design/canvas-design": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/canvas-design"
+ },
+ "creative-design/figma": {
+  "why": "copy",
+  "keep": "gh:openai/skills/figma"
+ },
+ "creative-design/figma-implement-design": {
+  "why": "copy",
+  "keep": "gh:openai/skills/figma-implement-design"
+ },
+ "creative-design/frontend-design": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/frontend-design"
+ },
+ "creative-design/imagegen": {
+  "why": "copy",
+  "keep": "gh:openai/skills/imagegen"
+ },
+ "creative-design/remotion-best-practices": {
+  "why": "copy",
+  "keep": "gh:remotion-dev/skills/remotion-best-practices"
+ },
+ "creative-design/slack-gif-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/slack-gif-creator"
+ },
+ "creative-design/theme-factory": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/theme-factory"
+ },
+ "creative-design/ui-ux-pro-max": {
+  "why": "copy",
+  "keep": "gh:nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max"
+ },
+ "creative-design/web-design-guidelines": {
+  "why": "copy",
+  "keep": "gh:vercel-labs/agent-skills/web-design-guidelines"
+ },
+ "database/alloydb-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/alloydb-basics"
+ },
+ "database/bigquery-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/bigquery-basics"
+ },
+ "database/cloud-sql-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/cloud-sql-basics"
+ },
+ "database/postgres-schema-design": {
+  "why": "copy",
+  "keep": "database/postgresql"
+ },
+ "database/supabase-postgres-best-practices": {
+  "why": "copy",
+  "keep": "gh:openai/plugins/supabase-postgres-best-practices"
+ },
+ "development/accessibility": {
+  "why": "copy",
+  "keep": "gh:addyosmani/web-quality-skills/accessibility"
+ },
+ "development/artifacts-builder": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/web-artifacts-builder"
+ },
+ "development/brainstorming": {
+  "why": "copy",
+  "keep": "gh:obra/superpowers/brainstorming"
+ },
+ "development/cc-skill-continuous-learning": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/cc-skill-strategic-compact": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/claude-api": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/claude-api"
+ },
+ "development/cloud-run-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/cloud-run-basics"
+ },
+ "development/cloudflare-deploy": {
+  "why": "copy",
+  "keep": "gh:openai/skills/cloudflare-deploy"
+ },
+ "development/command-development": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/command-development"
+ },
+ "development/firebase-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/firebase-basics"
+ },
+ "development/gh-address-comments": {
+  "why": "copy",
+  "keep": "gh:openai/skills/gh-address-comments"
+ },
+ "development/gh-fix-ci": {
+  "why": "copy",
+  "keep": "gh:openai/skills/gh-fix-ci"
+ },
+ "development/github-workflow-automation": {
+  "why": "copy",
+  "keep": "workflow-automation/github-workflow-automation"
+ },
+ "development/gke-basics": {
+  "why": "copy",
+  "keep": "gh:google/skills/gke-basics"
+ },
+ "development/google-cloud-networking-observability": {
+  "why": "copy",
+  "keep": "gh:google/skills/google-cloud-networking-observability"
+ },
+ "development/google-cloud-waf-cost-optimization": {
+  "why": "copy",
+  "keep": "gh:google/skills/google-cloud-waf-cost-optimization"
+ },
+ "development/google-cloud-waf-reliability": {
+  "why": "copy",
+  "keep": "gh:google/skills/google-cloud-waf-reliability"
+ },
+ "development/hook-development": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/hook-development"
+ },
+ "development/jupyter-notebook": {
+  "why": "copy",
+  "keep": "gh:openai/skills/jupyter-notebook"
+ },
+ "development/mcp-builder": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/mcp-builder"
+ },
+ "development/mcp-integration": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/mcp-integration"
+ },
+ "development/netlify-deploy": {
+  "why": "copy",
+  "keep": "gh:openai/skills/netlify-deploy"
+ },
+ "development/playwright": {
+  "why": "copy",
+  "keep": "gh:openai/skills/playwright"
+ },
+ "development/plugin-settings": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/plugin-settings"
+ },
+ "development/plugin-structure": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/plugin-structure"
+ },
+ "development/postgres-best-practices": {
+  "why": "copy",
+  "keep": "gh:openai/plugins/supabase-postgres-best-practices"
+ },
+ "development/react-best-practices": {
+  "why": "copy",
+  "keep": "gh:vercel-labs/agent-skills/vercel-react-best-practices"
+ },
+ "development/render-deploy": {
+  "why": "copy",
+  "keep": "gh:openai/skills/render-deploy"
+ },
+ "development/senior-architect": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-backend": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-computer-vision": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-data-engineer": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-data-scientist": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-devops": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-fullstack": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-ml-engineer": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-prompt-engineer": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-qa": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-secops": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/senior-security": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "development/skill-creation-guide": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "development/skill-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "development/skill-development": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "development/skill-installer": {
+  "why": "copy",
+  "keep": "gh:openai/skills/skill-installer"
+ },
+ "development/vercel-deploy": {
+  "why": "copy",
+  "keep": "gh:openai/skills/vercel-deploy"
+ },
+ "development/web-artifacts-builder": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/web-artifacts-builder"
+ },
+ "development/webapp-testing": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/webapp-testing"
+ },
+ "document-processing/docx": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/docx"
+ },
+ "document-processing/docx-official": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/docx"
+ },
+ "document-processing/pdf": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pdf"
+ },
+ "document-processing/pdf-anthropic": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pdf"
+ },
+ "document-processing/pdf-official": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pdf"
+ },
+ "document-processing/pdf-processing": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pdf"
+ },
+ "document-processing/pdf-processing-pro": {
+  "why": "broken: the scripts it runs are not in the folder"
+ },
+ "document-processing/pptx": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pptx"
+ },
+ "document-processing/pptx-official": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/pptx"
+ },
+ "document-processing/xlsx": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/xlsx"
+ },
+ "document-processing/xlsx-official": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/xlsx"
+ },
+ "enterprise-communication/brand-guidelines": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/brand-guidelines"
+ },
+ "enterprise-communication/capa-officer": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/fda-consultant-specialist": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/gdpr-dsgvo-expert": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/information-security-manager-iso27001": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/internal-comms": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/internal-comms"
+ },
+ "enterprise-communication/internal-comms-anthropic": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/internal-comms"
+ },
+ "enterprise-communication/internal-comms-community": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/internal-comms"
+ },
+ "enterprise-communication/isms-audit-expert": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/mdr-745-specialist": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/qms-audit-expert": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/quality-documentation-manager": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/quality-manager-qmr": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/quality-manager-qms-iso13485": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/risk-management-specialist": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "enterprise-communication/slack-gif-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/slack-gif-creator"
+ },
+ "gh:101-skills/superpowers/agent-tools": {
+  "why": "copy",
+  "keep": "gh:101-skills/superpowers/infsh-cli"
+ },
+ "gh:anthropics/claude-plugins-official/frontend-design": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/frontend-design"
+ },
+ "gh:anthropics/claude-plugins-official/skill-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "gh:anthropics/financial-services/skill-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "gh:anthropics/healthcare/clinical-trial-protocol-skill": {
+  "why": "copy",
+  "keep": "gh:anthropics/life-sciences/clinical-trial-protocol-skill"
+ },
+ "gh:anthropics/knowledge-work-plugins/scientific-problem-selection": {
+  "why": "copy",
+  "keep": "gh:anthropics/life-sciences/scientific-problem-selection"
+ },
+ "gh:elayadesign/skills": {
+  "why": "mislabelled: sold as a Figma skill, the repo is a copy of anthropics/skills"
+ },
+ "gh:google/skills/developer-device-platform-basics": {
+  "why": "retired by its author"
+ },
+ "gh:google/skills/google-cloud-solution-agentic-ai-data-science-workflow": {
+  "why": "retired by its author"
+ },
+ "gh:iart-ai/tiktok-video-skills/lower-thirds": {
+  "why": "retired by its author"
+ },
+ "gh:openai/plugins/react-best-practices": {
+  "why": "copy",
+  "keep": "gh:vercel-labs/agent-skills/vercel-react-best-practices"
+ },
+ "gh:openai/plugins/sentry": {
+  "why": "copy",
+  "keep": "gh:openai/skills/sentry"
+ },
+ "gh:openai/skills/chatgpt-apps": {
+  "why": "copy",
+  "keep": "gh:openai/plugins/build-chatgpt-app"
+ },
+ "media/screenshot": {
+  "why": "copy",
+  "keep": "gh:openai/skills/screenshot"
+ },
+ "media/speech": {
+  "why": "copy",
+  "keep": "gh:openai/skills/speech"
+ },
+ "media/transcribe": {
+  "why": "copy",
+  "keep": "gh:openai/skills/transcribe"
+ },
+ "productivity/academy-guide": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/academy-guide"
+ },
+ "productivity/claude-code-sessions": {
+  "why": "broken: the scripts it runs are not in the folder"
+ },
+ "productivity/discernment-nudge": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/discernment-nudge"
+ },
+ "productivity/doc-coauthoring": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/doc-coauthoring"
+ },
+ "productivity/executing-plans": {
+  "why": "copy",
+  "keep": "development/executing-plans"
+ },
+ "productivity/humanizer": {
+  "why": "copy",
+  "keep": "gh:blader/humanizer/humanizer"
+ },
+ "productivity/linear": {
+  "why": "copy",
+  "keep": "gh:openai/skills/linear"
+ },
+ "productivity/notion-knowledge-capture": {
+  "why": "copy",
+  "keep": "gh:openai/skills/notion-knowledge-capture"
+ },
+ "productivity/notion-meeting-intelligence": {
+  "why": "copy",
+  "keep": "gh:openai/skills/notion-meeting-intelligence"
+ },
+ "productivity/notion-research-documentation": {
+  "why": "copy",
+  "keep": "gh:openai/skills/notion-research-documentation"
+ },
+ "productivity/notion-spec-to-implementation": {
+  "why": "copy",
+  "keep": "gh:openai/skills/notion-spec-to-implementation"
+ },
+ "productivity/skill-creator": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/skill-creator"
+ },
+ "productivity/writing-plans": {
+  "why": "copy",
+  "keep": "development/writing-plans"
+ },
+ "productivity/writing-rules": {
+  "why": "copy",
+  "keep": "gh:anthropics/claude-plugins-official/writing-hookify-rules"
+ },
+ "productivity/writing-skills": {
+  "why": "copy",
+  "keep": "development/writing-skills"
+ },
+ "scientific/pptx-posters": {
+  "why": "mislabelled: same LaTeX text as latex-posters, makes no PowerPoint",
+  "keep": "scientific/latex-posters"
+ },
+ "security/google-cloud-auth": {
+  "why": "copy",
+  "keep": "gh:google/skills/google-cloud-recipe-auth"
+ },
+ "security/google-cloud-waf-security": {
+  "why": "copy",
+  "keep": "gh:google/skills/google-cloud-waf-security"
+ },
+ "security/security-best-practices": {
+  "why": "copy",
+  "keep": "gh:openai/skills/security-best-practices"
+ },
+ "security/security-ownership-map": {
+  "why": "copy",
+  "keep": "gh:openai/skills/security-ownership-map"
+ },
+ "security/security-threat-model": {
+  "why": "copy",
+  "keep": "gh:openai/skills/security-threat-model"
+ },
+ "security/webapp-testing": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/webapp-testing"
+ },
+ "travel/govisit-get-blog-post": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-category-overview": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-category-section": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-collection-overview": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-collection-section": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-destination-overview": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-destination-section": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-documentation-page": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-page-faq": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-place-overview": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-place-section": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-place-visit-facts": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-get-statistics": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-category-places": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-collection-places": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-destination-activities": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-destination-categories": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-destination-highlights": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-destination-places": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-list-related-places": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-search-availability": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-search-blog-posts": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-search-destinations": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-search-documentation": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "travel/govisit-search-places": {
+  "why": "copy",
+  "keep": "gh:inhotel-io/govisit-toolkit"
+ },
+ "utilities/template-skill": {
+  "why": "empty: no real instructions, or scripts that only print success"
+ },
+ "utilities/using-superpowers": {
+  "why": "copy",
+  "keep": "development/using-superpowers"
+ },
+ "utilities/web-artifacts-builder": {
+  "why": "copy",
+  "keep": "gh:anthropics/skills/web-artifacts-builder"
+ },
+ "video/ffmpeg-skill": {
+  "why": "copy",
+  "keep": "gh:kajisho5/ffmpeg-skill/ffmpeg-skill"
+ },
+ "web-development/react-best-practices": {
+  "why": "copy",
+  "keep": "gh:vercel-labs/agent-skills/vercel-react-best-practices"
+ },
+ "web-development/shadcn": {
+  "why": "copy",
+  "keep": "gh:openai/plugins/shadcn"
+ },
+ "web-development/tailwind-design-system": {
+  "why": "copy",
+  "keep": "gh:wshobson/agents/tailwind-design-system"
+ },
+ "workflow-automation/planning-with-files": {
+  "why": "copy",
+  "keep": "productivity/planning-with-files"
+ },
+ "workflow-automation/yeet": {
+  "why": "copy",
+  "keep": "gh:openai/skills/yeet"
+ }
+}

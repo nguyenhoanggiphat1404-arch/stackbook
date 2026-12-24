@@ -48,10 +48,10 @@ Three sections, each with its own colour. The buttons at the top switch between 
 
 ### Community (orange): find a skill
 
-2,400+ skills and plugins, plus an app, collected from aitmpl.com and GitHub.
+2,200+ skills and plugins, plus an app, collected from aitmpl.com and GitHub.
 
 - **Ready-made sets** for common office work: meetings, email, slides, Excel and reports, documents and translation. One button copies the install command for all three skills in a set.
-- **Filters** by role, job and platform. Set up a profile and the list is ranked for your work.
+- **Filters** by role, job and platform. Jobs come in two levels: pick a group such as Business, then a job inside it. Set up a profile and the list is ranked for your work.
 - **Plugin view** groups skills by the repo they come from, with the big AI companies first. **Look inside** lists what a plugin holds.
 - **Source** on every GitHub skill links to the repo it lives in. When a company keeps its skills in a small side repo, the product's main repo and its stars are shown too.
 - **Hot this week** sorts by GitHub stars gained in the last seven days. It also shows **Breaking out this week**, a board of fast-rising repos that StackBook has not listed or checked. Look before you install.
@@ -187,6 +187,8 @@ Only install StackBook from `nguyenhoanggiphat1404-arch/stackbook` on GitHub.
 - **Stars** and the **Breaking out this week** board are set to refresh every Sunday night, Vietnam time, through a [GitHub Action](.github/workflows/weekly-stars.yml).
 - **Skill files** in Anatomy are read from their public GitHub repos when you open them.
 
+On 24 December 2026 every listed skill was compared with its file on GitHub. Skills that were empty, broken or copied were taken out and stay out: the list, with a reason for each, is in [`removed-skills.json`](scripts/data/removed-skills.json).
+
 StackBook does not check these skills for safety. An Anatomy page explains a skill, it doesn't vouch for it. Read a skill before you install it, and [report one](https://github.com/nguyenhoanggiphat1404-arch/stackbook/issues/new/choose) that looks wrong.
 
 ## Privacy
@@ -230,7 +232,7 @@ python3 scripts/update_trending.py
 
 1. Add an entry to `scripts/data/community-picks.json`.
 2. Find a logo or image in the repo's README. Save it in `docs/skill-icons/` and list it in `docs/skill-icons/sources.json`. Every added repo needs one.
-3. If the skills sit in a side repo of a bigger product, or the repo was renamed, add it to `scripts/data/repo-sources.json`.
+3. If the skills sit in a side repo of a bigger product, or the repo was renamed, add it to `scripts/data/repo-sources.json`. The same file holds fields corrected by hand, such as an install command that would pick the wrong skill.
 4. Rebuild the GitHub part of the catalogue, then refresh the stars:
 
 ```bash

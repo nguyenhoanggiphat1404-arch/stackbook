@@ -85,6 +85,16 @@ def settle_sources(skills):
     return skills
 
 
+def apply_fixes(skills, removed, fix, jobs):
+    """Keep what was checked by hand: skills that were fake, broken or copied stay out, wrong fields stay right, groups stay set."""
+    kept = [s for s in skills if "gh:" + s["path"] not in removed]
+    for s in kept:
+        if s["path"] in jobs:
+            s.setdefault("job", jobs[s["path"]])
+        s.update(fix.get(s["path"], {}))
+    return kept
+
+
 def add_official(skills, wanted, folder_of):
     """Add the skills big companies keep deep inside their plugin repos, each read from its own file."""
     have = {s["path"].lower() for s in skills}
@@ -210,6 +220,16 @@ def main():
             by_name[entry["name"].lower()] = entry
         add_official(skills, official, lambda repo: os.path.join(tmp, repo.replace("/", "__")))
     settle_sources(skills)
+    data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+    with open(os.path.join(data, "removed-skills.json"), encoding="utf-8") as f:
+        removed = json.load(f)
+    with open(os.path.join(data, "repo-sources.json"), encoding="utf-8") as f:
+        fix = json.load(f)["fix"]
+    jobs = {}
+    if os.path.exists(a.out):  # groups set by hand live in the last catalogue
+        with open(a.out, encoding="utf-8") as f:
+            jobs = {s["path"]: s["job"] for s in json.load(f)["skills"] if "job" in s}
+    skills = apply_fixes(skills, removed, fix, jobs)
     out = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "skills.sh all-time leaderboard + GitHub",
            "count": len(skills), "skills": skills}
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

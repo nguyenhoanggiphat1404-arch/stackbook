@@ -194,11 +194,6 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/deanpeters/product-manager-skills/main/docs/announcements/deanpeters.sending-ladder-down-post.banner-image.png"
   },
-  "designed-by-ai/skills": {
-    "file": "av-designed-by-ai.png",
-    "kind": "organization",
-    "source": "https://avatars.githubusercontent.com/u/324864681?s=120&v=4"
-  },
   "dietrichgebert/ponytail": {
     "file": "ponytail.png",
     "kind": "project",
@@ -213,11 +208,6 @@
     "file": "av-ecliptic-ai.jpg",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/202462386?s=120&v=4"
-  },
-  "elayadesign/skills": {
-    "file": "av-elayadesign.jpg",
-    "kind": "author",
-    "source": "https://avatars.githubusercontent.com/u/218383883?s=120&v=4"
   },
   "elementalsouls/claude-bughunter": {
     "file": "art-elementalsouls__claude-bughunter.png",
@@ -278,11 +268,6 @@
     "file": "av-flowkit-labs.png",
     "kind": "organization",
     "source": "https://avatars.githubusercontent.com/u/316082748?s=120&v=4"
-  },
-  "gencraft-labs/skills": {
-    "file": "av-gencraft-labs.png",
-    "kind": "organization",
-    "source": "https://avatars.githubusercontent.com/u/338605454?s=120&v=4"
   },
   "google-labs-code/stitch-skills": {
     "file": "av-google-labs-code.png",
@@ -554,11 +539,6 @@
     "kind": "project",
     "source": "https://raw.githubusercontent.com/phuryn/pm-skills/main/.docs/images/plugins.png"
   },
-  "prime-skills/runcomfy-agent-skills": {
-    "file": "av-prime-skills.png",
-    "kind": "organization",
-    "source": "https://avatars.githubusercontent.com/u/304254504?s=120&v=4"
-  },
   "prisma/skills": {
     "file": "av-prisma.png",
     "kind": "organization",
@@ -768,5 +748,20 @@
     "file": "av-zc277584121.jpg",
     "kind": "author",
     "source": "https://avatars.githubusercontent.com/u/17022025?s=120&v=4"
+  },
+  "runcomfy-com/skills": {
+    "file": "art-runcomfy-com__skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/runcomfy-com/skills/main/plugins/runcomfy/assets/logo.png"
+  },
+  "sleekdotdesign/agent-skills": {
+    "file": "art-sleekdotdesign__agent-skills.png",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/sleekdotdesign/agent-skills/main/assets/hero.png"
+  },
+  "inhotel-io/govisit-toolkit": {
+    "file": "art-inhotel-io__govisit-toolkit.svg",
+    "kind": "project",
+    "source": "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/main/config/plugin-icons/govisit.svg"
   }
 }

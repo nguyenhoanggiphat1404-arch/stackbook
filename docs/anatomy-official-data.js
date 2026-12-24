@@ -823,3 +823,6 @@ prompt-master|chat:Mèo phi hành gia, vẽ bằng Midjourney¦A cat astronaut, 
 addOfficialPictures("NVIDIA/SkillSpector",`
 skill-inspector|file:Skill vừa tải¦New skill;run.sh|flag:-run.sh gửi mật khẩu ra ngoài¦run.sh sends passwords out;!Xin đọc cả ổ đĩa¦Asks to read the whole disk;-Kết luận: đừng cài¦Verdict: don't install
 `);
+addOfficialPictures("designed-by-ai/skills",`
+design-mobile-apps|chat:Vẽ giúp mình app đặt sân cầu lông¦Design me a badminton court booking app|app:Đặt sân¦Book a court;Sân 1, 18:00¦Court 1, 18:00;Sân 2, 19:00¦Court 2, 19:00;+Đặt ngay¦Book now
+`);
