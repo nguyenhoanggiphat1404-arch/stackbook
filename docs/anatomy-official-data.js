@@ -238,7 +238,7 @@ claude-api|chat:Gọi Claude bằng Python thế nào?¦How do I call Claude fro
 `);
 addOfficialPictures("anthropics/knowledge-work-plugins",`
 instrument-data-to-allotrope|file:Máy đo A.csv¦Reader A.csv;Máy đo B.txt¦Reader B.txt|table:Mẫu¦Sample,Đo¦Reading,Đơn vị¦Unit;S1,0.42,OD;S2,0.57,OD;Chuẩn¦Format,+Allotrope,
-nextflow-development|dna:Dữ liệu giải trình tự thô¦Raw sequencing data|flow:Kiểm chất lượng¦Quality check;So với bộ gene chuẩn¦Align to reference;Đếm gene¦Count genes;Báo cáo¦Report
+nextflow-development|dna:Dữ liệu giải trình tự thô¦Raw sequencing data|flow:Kiểm tra chất lượng¦Quality check;So với bộ gene chuẩn¦Align to reference;Đếm gene¦Count genes;Báo cáo¦Report
 scientific-problem-selection|notes:Ý A: dễ, ít giá trị¦Idea A: easy, small;Ý B: khó, giá trị lớn¦Idea B: hard, big;Ý C: vừa sức, có ích¦Idea C: doable, useful|rank:Ý C¦Idea C,90,Làm¦Do it;Ý B¦Idea B,60,Để sau¦Later;Ý A¦Idea A,30,Bỏ¦Drop
 scvi-tools|data:10.000 tế bào từ 2 lần đo¦10,000 cells from 2 runs|art:clusters;Mỗi màu là một loại tế bào¦Each colour is a cell type;Hai lần đo đã khớp nhau¦The two runs now line up
 single-cell-rna-qc|data:10.000 tế bào thô¦10,000 raw cells|bins:Giữ¦Keep:8.900 tế bào khỏe¦8900 healthy;Bỏ¦Drop:700 tế bào chết¦700 dying,400 dính đôi¦400 doublets
@@ -569,7 +569,7 @@ ngs-atacseq-peaks-qc|dna:Dữ liệu ATAC-seq¦ATAC-seq reads|art:track;Đỉnh:
 ngs-bcl-to-fastq|file:Dữ liệu máy Illumina (BCL)¦Illumina output (BCL)|file:Mau_A.fastq.gz¦Sample_A.fastq.gz;Mau_B.fastq.gz¦Sample_B.fastq.gz;Mau_C.fastq.gz¦Sample_C.fastq.gz
 ngs-bulk-rnaseq-counts-qc|file:mau.fastq¦sample.fastq|table:Gene,A,B;TP53,820,790;INS,3,+940;Khớp¦Aligned,+92%,+91%
 ngs-bulk-rnaseq-differential-expression|table:Gene,Khỏe¦Well,Bệnh¦Sick;INS,940,120;TP53,800,810|art:volcano;Góc trái: giảm mạnh. Góc phải: tăng mạnh¦Left: far down. Right: far up
-ngs-bulk-rnaseq|chat:Có dữ liệu RNA, muốn so bệnh và khỏe¦RNA data, compare sick and well|flow:Kiểm chất lượng¦Quality check;Đếm từng gene¦Count each gene;Tìm gene khác nhau¦Find what differs
+ngs-bulk-rnaseq|chat:Có dữ liệu RNA, muốn so bệnh và khỏe¦RNA data, compare sick and well|flow:Kiểm tra chất lượng¦Quality check;Đếm từng gene¦Count each gene;Tìm gene khác nhau¦Find what differs
 ngs-chip-cutrun-peaks-qc|dna:Dữ liệu CUT&RUN¦CUT&RUN reads|art:track;Đỉnh: chỗ protein bám vào DNA¦Peaks: where the protein sits
 ngs-dna-germline-variants|dna:DNA từ mẫu máu¦DNA from blood|table:Vị trí¦Position,Chuẩn¦Ref,Bạn¦Yours;chr7 117.5M,G,!A;chr13 32.3M,T,+T
 ngs-dna-somatic-variants|dna:Khối u và máu¦Tumour and blood|table:Đột biến¦Mutation,Máu¦Blood,U¦Tumour;KRAS G12D,0%,-38%;TP53 R175H,0%,-52%;rs671,50%,+50%
@@ -665,7 +665,7 @@ generate-design|chat:Màn hình đặt trà, tông xanh lá¦A tea order screen 
 manage-design-system|chat:Đổi màu chính sang cam¦Switch the main colour to orange|art:brand;Mọi màn hình trong dự án đổi theo¦Every screen in the project follows
 upload-to-stitch|file:mockup.png;trang.html¦page.html|slides:Dự án Stitch¦Stitch project:2 màn hình mới¦2 new screens;Sửa tiếp¦Keep editing:Ngay trên Stitch¦Right in Stitch
 design-md|img:Dự án Stitch của bạn¦Your Stitch project|code:# DESIGN.md;Không khí: ấm, thủ công¦Mood: warm, handmade;Màu: cam đất, kem¦Colours: terracotta, cream;Nút: bo tròn, đậm¦Buttons: round, bold
-enhance-prompt|chat:Làm trang đăng nhập đẹp¦A nice login page|doc:Câu lệnh rõ hơn¦A clearer prompt;Trang đăng nhập quán trà, tông kem¦Tea shop login, cream tones;1 ô email, 1 nút cam lớn¦One email field, one big orange button;Ảnh lá trà bên phải¦Tea leaves on the right
+enhance-prompt|chat:Làm trang đăng nhập đẹp¦A nice login page|doc:Prompt rõ hơn¦A clearer prompt;Trang đăng nhập quán trà, tông kem¦Tea shop login, cream tones;1 ô email, 1 nút cam lớn¦One email field, one big orange button;Ảnh lá trà bên phải¦Tea leaves on the right
 site-md|chat:Web quán trà, 4 trang, vui vẻ¦Tea shop site, 4 pages, cheerful|code:# SITE.md;Cho ai: sinh viên¦For: students;Trang: Nhà, Menu, Đặt, Về¦Pages: Home, Menu, Order, About;Giọng: vui, ngắn¦Voice: cheerful, short
 stitch-loop|chat:Tự dựng cả web quán trà¦Build the whole tea site yourself|flow:Vòng 1: trang chủ¦Round 1: home page;Tự xem lại, sửa¦Checks and fixes itself;Vòng 2: trang menu¦Round 2: menu page;Web xong¦Site complete
 taste-design|web:Chào mừng!¦Welcome!;Nền tím chuyển màu¦Purple gradient;3 thẻ giống nhau¦3 equal cards|code:# DESIGN.md;Cấm: nền tím chuyển màu¦Never: purple gradients;Cấm: 3 thẻ đều nhau¦Never: 3 equal cards;Nên: ảnh thật, chữ to¦Do: real photos, big type

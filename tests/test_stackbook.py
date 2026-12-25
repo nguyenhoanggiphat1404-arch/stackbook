@@ -340,6 +340,13 @@ class PartsTest(unittest.TestCase):
                           "console.log(JSON.stringify(['Common Pitfalls & Solutions','Step 2: Interpret the response','constructor','Zorble'].map(window.anatomyHeading)))")
         self.assertEqual(got, ["Lỗi hay gặp và cách giải", "Bước 2: Đọc hiểu phản hồi", "", ""])
 
+    def test_vietnamese_reads_as_vietnamese(self):
+        """Word-for-word copies of English ("hard gate", "output discipline") that nobody understands when read alone."""
+        copied = re.compile(r"[Cc]ổng cứng|[Kk]ỷ luật (?:kết quả|kiểm|dọn|ghi)|[Cc]am kết (?:đầu vào|kết quả)|[Bb]ề mặt tấn công|(?:Chọn|Xem) dấu vết|véc-tơ|trang đích|cháy chữ|[Đđ]iều cấm cứng|Kiểm (?:chất lượng|chữ ký|SEO|giao diện)")
+        docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+        for name in ("anatomy-vi.json", "anatomy-language.js", "anatomy-parts.js", "catalog-github.json", "index.html"):
+            self.assertEqual(copied.findall(open(os.path.join(docs, name), encoding="utf-8").read()), [], name)
+
 
 @unittest.skipUnless(shutil.which("node"), "needs node")
 class PictureLanguageTest(unittest.TestCase):

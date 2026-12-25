@@ -2281,7 +2281,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/browser-use/video-use --skill video-use",
 "url": "https://github.com/browser-use/video-use",
-"whatVi": "Cho coding agent chỉnh video bằng bộ lọc màu grade.py, hoạt họa và hiệu ứng FFmpeg.",
+"whatVi": "Cho AI chỉnh màu, thêm hoạt họa và hiệu ứng cho video bằng FFmpeg.",
 "useVi": "Chỉnh màu, chèn hiệu ứng cho nhiều video ngắn trước khi xuất bản.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -2369,8 +2369,8 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/kajisho5/ffmpeg-skill --skill ffmpeg-skill",
 "url": "https://github.com/kajisho5/ffmpeg-skill",
-"whatVi": "Dùng FFmpeg cục bộ để AI coding agent xây dựng đồ thị cắt ghép và kiểm soát quá trình dựng video.",
-"useVi": "Tự động biên tập trên máy cá nhân, gồm iMac, với công cụ miễn phí và không cần dịch vụ dựng cloud.",
+"whatVi": "Cho AI dựng video, âm thanh bằng FFmpeg ngay trên máy: cắt, ghép, đổi khung hình, phụ đề, bỏ đoạn im lặng.",
+"useVi": "Tự động dựng video trên máy cá nhân, miễn phí, không cần dịch vụ dựng trên cloud.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
 "job": "Images, video & audio"
@@ -3883,8 +3883,8 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/MieMieeeee/comfyui-agent-skill",
 "url": "https://github.com/MieMieeeee/comfyui-agent-skill",
-"whatVi": "Gọi quy trình ComfyUI trên máy chủ cục bộ qua CLI và nhận kết quả ở định dạng JSON.",
-"useVi": "Chạy hàng loạt ảnh, video bằng GPU tại chỗ với Flux, SDXL, Wan mà không phải trả phí API.",
+"whatVi": "Chạy quy trình ComfyUI trên máy của bạn qua CLI và nhận kết quả dạng JSON.",
+"useVi": "Chạy hàng loạt ảnh, video bằng GPU của máy bạn với Flux, SDXL, Wan mà không phải trả phí API.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
 "job": "Images, video & audio"
@@ -3953,7 +3953,7 @@
 "install": "npx skills add https://github.com/czlonkowski/n8n-skills",
 "url": "https://github.com/czlonkowski/n8n-skills",
 "whatVi": "Hướng dẫn viết Custom Code Tool, cấu hình node và xây quy trình n8n cho công việc thực tế.",
-"useVi": "Tự thiết kế quy trình báo cáo, mạng xã hội và CRM trên n8n, gồm môi trường iMac.",
+"useVi": "Tự thiết kế quy trình báo cáo, mạng xã hội và CRM trên n8n.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
 "job": "Agents & automation"
@@ -8383,7 +8383,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-for-legal --skill oss-review",
 "url": "https://github.com/anthropics/claude-for-legal",
-"whatVi": "Kiểm giấy phép mã nguồn mở của các thư viện trong dự án.",
+"whatVi": "Kiểm tra giấy phép mã nguồn mở của các thư viện trong dự án.",
 "job": "Legal & compliance"
 },
 {
@@ -8565,7 +8565,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-for-legal --skill auto-updater",
 "url": "https://github.com/anthropics/claude-for-legal",
-"whatVi": "Kiểm bản cập nhật của các skill cộng đồng đã cài, cho xem khác biệt trước khi áp dụng.",
+"whatVi": "Kiểm tra bản cập nhật của các skill cộng đồng đã cài, cho xem khác biệt trước khi áp dụng.",
 "job": "Agents & automation"
 },
 {
@@ -8825,7 +8825,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-for-legal --skill claim-chart",
 "url": "https://github.com/anthropics/claude-for-legal",
-"whatVi": "Lập bảng đối chiếu yếu tố cho sáng chế hoặc yêu cầu dân sự.",
+"whatVi": "Lập bảng đối chiếu từng yếu tố của bằng sáng chế hoặc vụ kiện với bằng chứng, chỉ ra chỗ còn thiếu.",
 "job": "Legal & compliance"
 },
 {
@@ -9163,7 +9163,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-for-legal --skill reg-feed-watcher",
 "url": "https://github.com/anthropics/claude-for-legal",
-"whatVi": "Xem quy định mới từ lần kiểm trước, lọc theo mức quan trọng.",
+"whatVi": "Xem quy định mới từ lần kiểm tra trước, lọc theo mức quan trọng.",
 "job": "Legal & compliance"
 },
 {
@@ -9501,7 +9501,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-plugins-official --full-depth --skill attack-surface-analysis",
 "url": "https://github.com/anthropics/claude-plugins-official",
-"whatVi": "Rà bề mặt tấn công của dự án qua ba giai đoạn.",
+"whatVi": "Tìm những chỗ dự án có thể bị tấn công, qua ba giai đoạn.",
 "job": "Security"
 },
 {
@@ -10021,7 +10021,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill ib-check-deck",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Kiểm slide ngân hàng đầu tư: số khớp nhau, câu chữ, định dạng.",
+"whatVi": "Kiểm tra slide ngân hàng đầu tư: số khớp nhau, câu chữ, định dạng.",
 "job": "Finance & accounting"
 },
 {
@@ -10229,7 +10229,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill pitch-deck",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Điền số liệu vào mẫu slide chào hàng ngân hàng đầu tư.",
+"whatVi": "Điền số liệu vào mẫu slide chào khách của ngân hàng đầu tư.",
 "job": "Finance & accounting"
 },
 {
@@ -10593,7 +10593,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill single-cell-rna-qc",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm chất lượng dữ liệu RNA tế bào đơn.",
+"whatVi": "Kiểm tra chất lượng dữ liệu RNA tế bào đơn.",
 "job": "Science & health"
 },
 {
@@ -10827,7 +10827,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill accessibility-review",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm giao diện theo chuẩn tiếp cận WCAG 2.1 AA.",
+"whatVi": "Kiểm tra giao diện theo chuẩn tiếp cận WCAG 2.1 AA.",
 "job": "Design & UI"
 },
 {
@@ -10957,7 +10957,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill deploy-checklist",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Danh sách kiểm trước khi đưa bản mới lên.",
+"whatVi": "Danh sách kiểm tra trước khi đưa bản mới lên.",
 "job": "Cloud & databases"
 },
 {
@@ -11347,7 +11347,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill compliance-check",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm một việc sắp làm có vướng quy định nào không.",
+"whatVi": "Kiểm tra một việc sắp làm có vướng quy định nào không.",
 "job": "Legal & compliance"
 },
 {
@@ -11542,7 +11542,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill seo-audit",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm SEO toàn diện: từ khóa, trang, kỹ thuật, đối thủ.",
+"whatVi": "Kiểm tra SEO toàn diện: từ khóa, trang, kỹ thuật, đối thủ.",
 "job": "Marketing & social"
 },
 {
@@ -12634,7 +12634,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill plan-payroll",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm tiền có đủ trả lương không trước kỳ lương.",
+"whatVi": "Kiểm tra tiền có đủ trả lương không trước kỳ lương.",
 "job": "Finance & accounting"
 },
 {
@@ -12725,7 +12725,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill seo-ai-visibility",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Kiểm bạn có hiện trên Google và câu trả lời của AI không.",
+"whatVi": "Kiểm tra bạn có hiện trên Google và câu trả lời của AI không.",
 "job": "Marketing & social"
 },
 {
@@ -14532,7 +14532,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill signing-entitlements",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm chữ ký, quyền và Gatekeeper của app macOS.",
+"whatVi": "Kiểm tra chữ ký, quyền và Gatekeeper của app macOS.",
 "job": "Web, app & game dev"
 },
 {
@@ -14844,7 +14844,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill statistical-and-uncertainty-visualization",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Vẽ biểu đồ trung thực về độ không chắc chắn.",
+"whatVi": "Vẽ biểu đồ thống kê thể hiện rõ sai số và mức độ chắc chắn.",
 "job": "Data & charts"
 },
 {
@@ -14948,7 +14948,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill check-skills",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm skill có an toàn không trước khi cài.",
+"whatVi": "Kiểm tra skill có an toàn không trước khi cài.",
 "job": "Security"
 },
 {
@@ -15039,7 +15039,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill publish-findings",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Nhập phát hiện từ công cụ quét khác vào một chỗ.",
+"whatVi": "Gom kết quả từ các công cụ quét bảo mật về một chỗ, đăng phần bạn chọn lên Codex Security.",
 "job": "Security"
 },
 {
@@ -15143,7 +15143,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill validation",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm xem phát hiện bảo mật có đúng thật không.",
+"whatVi": "Kiểm tra xem phát hiện bảo mật có đúng thật không.",
 "job": "Security"
 },
 {
@@ -15156,7 +15156,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill verify-fix",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm bản sửa đã hết lỗ hổng chưa.",
+"whatVi": "Kiểm tra bản sửa đã hết lỗ hổng chưa.",
 "job": "Security"
 },
 {
@@ -15208,7 +15208,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill analyze-data-quality",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm dữ liệu có đủ tin để dùng không.",
+"whatVi": "Kiểm tra dữ liệu có đủ tin để dùng không.",
 "job": "Data & charts"
 },
 {
@@ -15325,7 +15325,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill jupyter-notebooks",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Tạo và kiểm notebook SQL, Python chạy lại được.",
+"whatVi": "Tạo và kiểm tra notebook SQL, Python chạy lại được.",
 "job": "Data & charts"
 },
 {
@@ -15403,7 +15403,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill validate-data",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm bài phân tích có đúng và dùng được không.",
+"whatVi": "Kiểm tra bài phân tích có đúng và dùng được không.",
 "job": "Data & charts"
 },
 {
@@ -15416,7 +15416,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill visualize-data",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Thiết kế và kiểm biểu đồ số liệu.",
+"whatVi": "Thiết kế và kiểm tra biểu đồ số liệu.",
 "job": "Data & charts"
 },
 {
@@ -15468,7 +15468,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill optimize-container",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Tối ưu Dockerfile và thử ảnh thay thế.",
+"whatVi": "Tối ưu Dockerfile và thử image thay thế.",
 "job": "Cloud & databases"
 },
 {
@@ -15494,7 +15494,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill game-playtest",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Chơi thử và kiểm giao diện game trên trình duyệt.",
+"whatVi": "Chơi thử và kiểm tra giao diện game trên trình duyệt.",
 "job": "Web, app & game dev"
 },
 {
@@ -16352,7 +16352,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-atacseq-peaks-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm chất lượng và tìm đỉnh ATAC-seq.",
+"whatVi": "Kiểm tra chất lượng và tìm đỉnh ATAC-seq.",
 "job": "Science & health"
 },
 {
@@ -16378,7 +16378,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-bulk-rnaseq-counts-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Từ FASTQ ra bảng đếm RNA-seq và kiểm chất lượng.",
+"whatVi": "Từ FASTQ ra bảng đếm RNA-seq và kiểm tra chất lượng.",
 "job": "Science & health"
 },
 {
@@ -16417,7 +16417,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-chip-cutrun-peaks-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm và tìm đỉnh ChIP-seq, CUT&RUN, CUT&Tag.",
+"whatVi": "Kiểm tra và tìm đỉnh ChIP-seq, CUT&RUN, CUT&Tag.",
 "job": "Science & health"
 },
 {
@@ -16495,7 +16495,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-fastq-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm chất lượng tệp FASTQ.",
+"whatVi": "Kiểm tra chất lượng tệp FASTQ.",
 "job": "Science & health"
 },
 {
@@ -16508,7 +16508,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-runtime-env",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm công cụ giải trình tự đã có sẵn chưa trước khi cài.",
+"whatVi": "Kiểm tra công cụ giải trình tự đã có sẵn chưa trước khi cài.",
 "job": "Science & health"
 },
 {
@@ -16859,7 +16859,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill deck-report-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm lượt đầu slide, báo cáo đầu tư.",
+"whatVi": "Kiểm tra lượt đầu slide, báo cáo đầu tư.",
 "job": "Finance & accounting"
 },
 {
@@ -17015,7 +17015,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill model-audit-tieout",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm mô hình tài chính và đối chiếu với nguồn.",
+"whatVi": "Kiểm tra mô hình tài chính và đối chiếu với nguồn.",
 "job": "Finance & accounting"
 },
 {
@@ -17093,7 +17093,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill android-emulator-qa",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm app Android trên máy ảo bằng adb.",
+"whatVi": "Kiểm tra app Android trên máy ảo bằng adb.",
 "job": "Testing & code review"
 },
 {
@@ -17223,7 +17223,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/skills --skill figma-use",
 "url": "https://github.com/openai/skills",
-"whatVi": "Nền bắt buộc trước khi AI chỉnh sửa trong Figma.",
+"whatVi": "Phải nạp trước mỗi lần AI chỉnh sửa trong Figma, để tránh lỗi khó tìm.",
 "job": "Design & UI"
 },
 {

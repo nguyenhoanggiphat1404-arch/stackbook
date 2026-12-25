@@ -92,7 +92,7 @@ for(const [key,value] of Object.entries({
  "capabilities": "Khả năng",
  "metric": "Chỉ số",
  "field": "Trường dữ liệu",
- "authoritative foundations": "Cơ sở tham chiếu",
+ "authoritative foundations": "Nguồn làm căn cứ",
  "category": "Nhóm",
  "severity": "Mức độ nghiêm trọng",
  "file": "Tệp",
@@ -264,7 +264,7 @@ for(const [key,value] of Object.entries({
  "signals": "Dấu hiệu",
  "likely cause": "Nguyên nhân có thể",
  "advanced topics": "Chủ đề nâng cao",
- "vector": "Véc-tơ",
+ "vector": "Vector",
  "gateway tool": "Công cụ kết nối",
  "mark": "Đánh dấu",
  "usage examples": "Ví dụ sử dụng",
@@ -617,7 +617,7 @@ for(const [key,value] of Object.entries({
  "step 4: resolve the linked bigquery dataset and execute bq query": "Bước 4. Xác định tập dữ liệu BigQuery được liên kết và chạy truy vấn",
  "bigquery search": "Tìm kiếm trong BigQuery",
  "bigquery asset impact analysis": "Phân tích tác động của thay đổi trong BigQuery",
- "2. optional bigquery public dataset mode": "2. Tuỳ chọn dùng tập dữ liệu công khai của BigQuery",
+ "2. optional bigquery public dataset mode": "2. Tùy chọn dùng tập dữ liệu công khai của BigQuery",
  "bigquery basics": "Kiến thức cơ bản về BigQuery",
  "bigquery basics skill: skill.md file for core bigquery": "Tệp SKILL.md hướng dẫn các thao tác cơ bản trong BigQuery",
  "bigquery query templates": "Mẫu truy vấn BigQuery",
@@ -993,9 +993,9 @@ for(const [key,value] of Object.entries({
  "ollama": "Ollama",
  "print intro": "In phần giới thiệu",
  "create section index": "Tạo mục lục",
- "escolha do vector db": "Chọn cơ sở dữ liệu véc-tơ",
+ "escolha do vector db": "Chọn cơ sở dữ liệu vector",
  "pgvector": "Pgvector",
- "estrutura de prompt de elite": "Cấu trúc lời nhắc hiệu quả",
+ "estrutura de prompt de elite": "Cấu trúc prompt hiệu quả",
  "cache semantico": "Bộ nhớ đệm theo ngữ nghĩa",
  "comandos": "Các lệnh",
  "lambda stack": "Lambda Stack",
@@ -1022,7 +1022,7 @@ for(const [key,value] of Object.entries({
  "web ui (gradio)": "Giao diện web bằng Gradio",
  "oauth2": "OAuth2",
  "nginx": "nginx",
- "workflow 4: cross-prompt activation sharing": "Quy trình 4. Chia sẻ trạng thái kích hoạt giữa các lời nhắc",
+ "workflow 4: cross-prompt activation sharing": "Quy trình 4. Chia sẻ trạng thái kích hoạt giữa các prompt",
  "qm (quantum mechanics)": "Cơ học lượng tử",
  "dti (drug-target interaction)": "Tương tác giữa thuốc và đích tác động",
  "ddi (drug-drug interaction)": "Tương tác giữa các thuốc",
@@ -1218,7 +1218,7 @@ window.anatomyVI=(text,name)=>{
 };
 // Hand-written Vietnamese, fetched once: section headings, and one line for each skill inside a collection.
 let hand;
-window.anatomyVietnamese=()=>hand??=fetch('anatomy-vi.json?v=1').then(r=>{
+window.anatomyVietnamese=()=>hand??=fetch('anatomy-vi.json?v=2').then(r=>{
  if(!r.ok)throw Error('translation file');
  return r.json();
 }).then(d=>{window.anatomyHeads=d.heads;return d.skills}).catch(()=>{hand=null;return null});

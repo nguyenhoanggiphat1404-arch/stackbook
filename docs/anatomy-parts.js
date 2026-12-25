@@ -58,8 +58,8 @@ how to use this skill|usage|usage instructions|working with this skill|how to us
 advanced usage=Cách dùng nâng cao
 usage examples|examples|quick examples|sample prompts|example=Ví dụ
 complete example|complete examples=Ví dụ đầy đủ
-sample prompts (verified to produce strong results)|representative prompts=Câu lệnh mẫu
-prompting — what actually works=Viết câu lệnh thế nào cho hiệu quả
+sample prompts (verified to produce strong results)|representative prompts=Prompt mẫu
+prompting — what actually works=Viết prompt thế nào cho hiệu quả
 common use cases|use cases|related use cases=Tình huống thường gặp
 output|outputs|deliverables|outputs and deliverables|outputs / deliverables|outputs/deliverables=Kết quả nhận được
 output format|output formats|report format|response format|format|output structure|output shape|final response=Kết quả trình bày thế nào
