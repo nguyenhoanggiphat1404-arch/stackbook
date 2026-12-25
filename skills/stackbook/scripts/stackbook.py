@@ -452,7 +452,7 @@ def write_page(skills, out, plugins=(), usage=None):
             f.write(PAGE.replace("__LOGO__", LOGO).replace("__POPUP__", popup_demo(skills)).replace("__DATA__", data))
 
 
-WEB = "https://nguyenhoanggiphat1404-arch.github.io/stackbook/"
+WEB = "https://phatnguyen16.github.io/stackbook/"
 
 
 def open_in_web(json_path):

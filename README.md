@@ -8,7 +8,7 @@
 <p align="center"><em>You installed 300 skills. You remember six. StackBook remembers the rest.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/nguyenhoanggiphat1404-arch/stackbook?style=flat" alt="Stars">
+  <img src="https://img.shields.io/github/stars/phatnguyen16/stackbook?style=flat" alt="Stars">
   <img src="https://img.shields.io/badge/works%20with-Claude%20%C2%B7%20Codex%20%C2%B7%20ChatGPT%20%C2%B7%20Antigravity%20%C2%B7%20Gemini-26251e" alt="Works with Claude, Codex, ChatGPT, Antigravity, Gemini">
   <img src="https://img.shields.io/badge/license-MIT-f54e00" alt="MIT license">
 </p>
@@ -20,18 +20,18 @@ It comes in two parts:
 - **A website**, in English or Vietnamese. Nothing to install.
 - **A small plugin** for your AI tool. It lists the skills you have, and asks which one to use before a task.
 
-**[Open StackBook on the web](https://nguyenhoanggiphat1404-arch.github.io/stackbook/)**
+**[Open StackBook on the web](https://phatnguyen16.github.io/stackbook/)**
 
 ![The Community page: a search box, role shortcuts, and ready-made sets for meetings, email, slides, Excel and documents](docs/readme/community.png)
 
 ## Start here
 
-**Just looking?** [Open the website](https://nguyenhoanggiphat1404-arch.github.io/stackbook/). Type a task in the search box, or start from one of the ready-made sets.
+**Just looking?** [Open the website](https://phatnguyen16.github.io/stackbook/). Type a task in the search box, or start from one of the ready-made sets.
 
 **Want your own skills in it?** In Claude Code, send these one at a time:
 
 ```
-/plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
+/plugin marketplace add phatnguyen16/stackbook
 ```
 
 ```
@@ -89,8 +89,8 @@ You can also paste a `SKILL.md` or open one from your computer. Your browser rea
 
 Two pages worth a look:
 
-- [Freefall](https://nguyenhoanggiphat1404-arch.github.io/stackbook/#anatomy/community%3Agh%3Awalidboulanouar%2Ffreefall), a voice and screen app, explained with a short 3D film.
-- [vnlogos](https://nguyenhoanggiphat1404-arch.github.io/stackbook/#anatomy/community%3Agh%3ARinNguyens%2Fvnlogos%2Fvnlogos), a searchable library of almost 3,000 Vietnamese bank, brand, food, province and tech logos and icons.
+- [Freefall](https://phatnguyen16.github.io/stackbook/#anatomy/community%3Agh%3Awalidboulanouar%2Ffreefall), a voice and screen app, explained with a short 3D film.
+- [vnlogos](https://phatnguyen16.github.io/stackbook/#anatomy/community%3Agh%3ARinNguyens%2Fvnlogos%2Fvnlogos), a searchable library of almost 3,000 Vietnamese bank, brand, food, province and tech logos and icons.
 
 ## The popup
 
@@ -119,7 +119,7 @@ If the hook breaks or Python is missing, your prompt still goes through.
 **Codex and the ChatGPT desktop app:**
 
 ```
-codex plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
+codex plugin marketplace add phatnguyen16/stackbook
 ```
 
 Then install StackBook from the Plugins directory, open `/hooks`, trust the StackBook hook, and start a new thread.
@@ -127,19 +127,19 @@ Then install StackBook from the Plugins directory, open `/hooks`, trust the Stac
 **Antigravity** (App, CLI and IDE):
 
 ```
-agy plugin install https://github.com/nguyenhoanggiphat1404-arch/stackbook
+agy plugin install https://github.com/phatnguyen16/stackbook
 ```
 
 **Gemini CLI:**
 
 ```
-gemini extensions install https://github.com/nguyenhoanggiphat1404-arch/stackbook
+gemini extensions install https://github.com/phatnguyen16/stackbook
 ```
 
 **Any other agent** (Cursor, GitHub Copilot, Windsurf, Cline, OpenCode, Kiro and 70+ more):
 
 ```
-npx skills add nguyenhoanggiphat1404-arch/stackbook
+npx skills add phatnguyen16/stackbook
 ```
 
 For the popup without a hook, copy your agent's rule file from this repo. **[INSTALL.md](INSTALL.md)** has the steps for every agent.
@@ -154,7 +154,7 @@ For the popup without a hook, copy your agent's rule file from this repo. **[INS
 **No plugin at all:** you need Python 3.8+, nothing else.
 
 ```bash
-git clone https://github.com/nguyenhoanggiphat1404-arch/stackbook.git
+git clone https://github.com/phatnguyen16/stackbook.git
 cd stackbook
 python3 skills/stackbook/scripts/stackbook.py -o ~/.stackbook/stackbook.json
 ```
@@ -180,7 +180,7 @@ claude plugin uninstall stackbook@stackbook
 
 Then delete `~/.stackbook`, `~/.cache/stackbook` and `~/.config/stackbook` if you want no trace left.
 
-Only install StackBook from `nguyenhoanggiphat1404-arch/stackbook` on GitHub.
+Only install StackBook from `phatnguyen16/stackbook` on GitHub.
 
 ## Where the data comes from
 
@@ -190,7 +190,7 @@ Only install StackBook from `nguyenhoanggiphat1404-arch/stackbook` on GitHub.
 
 On 24 December 2026 every listed skill was compared with its file on GitHub. Skills that were empty, broken or copied were taken out and stay out: the list, with a reason for each, is in [`removed-skills.json`](scripts/data/removed-skills.json).
 
-StackBook does not check these skills for safety. An Anatomy page explains a skill, it doesn't vouch for it. Read a skill before you install it, and [report one](https://github.com/nguyenhoanggiphat1404-arch/stackbook/issues/new/choose) that looks wrong.
+StackBook does not check these skills for safety. An Anatomy page explains a skill, it doesn't vouch for it. Read a skill before you install it, and [report one](https://github.com/phatnguyen16/stackbook/issues/new/choose) that looks wrong.
 
 ## Privacy
 
@@ -243,7 +243,7 @@ python3 scripts/build_catalog.py scripts/data/skills-sh-leaderboard.json --picks
 python3 scripts/update_repo_stars.py
 ```
 
-Found a wrong description, a broken install command or a skill that looks unsafe? [Open an issue](https://github.com/nguyenhoanggiphat1404-arch/stackbook/issues/new/choose). For a code change, run the tests first.
+Found a wrong description, a broken install command or a skill that looks unsafe? [Open an issue](https://github.com/phatnguyen16/stackbook/issues/new/choose). For a code change, run the tests first.
 
 ## Licence
 

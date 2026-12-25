@@ -15,7 +15,7 @@ Build the handbook and give it to the user.
    With no folder arguments it scans the usual skill folders (`~/.claude/skills`, `~/.claude/plugins`, `~/.codex/skills`, `~/.agents/skills`, `.claude/skills`). If the user keeps skills elsewhere, pass those folders as arguments.
    It also counts how often each skill ran, from Claude Code's own records on this machine (`~/.claude.json` and `~/.claude/projects`): names, counts and dates only, never message text. The website uses this to suggest what to switch off.
 2. If it prints "No SKILL.md files found", go to the fallback below.
-3. Reply in at most 3 short lines, nothing more: the numbers the script printed (plugins, single skills, total, look-alikes, biggest jobs, and skills with no recorded use if it printed that), then one line: "StackBook is open in your browser." (or, after `--no-open`: "Drop `stackbook.json` into the Personal tab: https://nguyenhoanggiphat1404-arch.github.io/stackbook/"). No file list, no table.
+3. Reply in at most 3 short lines, nothing more: the numbers the script printed (plugins, single skills, total, look-alikes, biggest jobs, and skills with no recorded use if it printed that), then one line: "StackBook is open in your browser." (or, after `--no-open`: "Drop `stackbook.json` into the Personal tab: https://phatnguyen16.github.io/stackbook/"). No file list, no table.
 4. If you run in a cloud sandbox the user cannot open (claude.ai, a web or phone chat), also send `stackbook.json` to the user as a downloadable file. First compare it with your own list of available skills: add any the file misses to its `skills` array (`name`, `description`, and `plugin` when the listed name has a `plugin:` prefix).
 
 ## Fallback without a shell

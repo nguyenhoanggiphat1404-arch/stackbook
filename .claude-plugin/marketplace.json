@@ -2,7 +2,7 @@
   "name": "stackbook",
   "owner": {
     "name": "Phat Nguyen",
-    "url": "https://github.com/nguyenhoanggiphat1404-arch"
+    "url": "https://github.com/phatnguyen16"
   },
   "metadata": {
     "description": "StackBook: find the right skill without remembering it."
@@ -12,7 +12,7 @@
       "name": "stackbook",
       "source": "./",
       "description": "See what's inside your AI stack: a handbook of every installed skill and plugin, and a popup that offers the 3 best skills for each task.",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "category": "productivity"
     }
   ]

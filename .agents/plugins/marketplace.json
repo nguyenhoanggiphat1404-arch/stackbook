@@ -8,7 +8,7 @@
       "name": "stackbook",
       "source": {
         "source": "url",
-        "url": "https://github.com/nguyenhoanggiphat1404-arch/stackbook.git",
+        "url": "https://github.com/phatnguyen16/stackbook.git",
         "ref": "main"
       },
       "policy": {

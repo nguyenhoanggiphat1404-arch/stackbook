@@ -13,14 +13,14 @@ Pick your agent below. Everything comes from this one repo.
 **Claude Code**
 
 ```
-/plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
+/plugin marketplace add phatnguyen16/stackbook
 /plugin install stackbook
 ```
 
 **Codex and the ChatGPT desktop app**
 
 ```
-codex plugin marketplace add nguyenhoanggiphat1404-arch/stackbook
+codex plugin marketplace add phatnguyen16/stackbook
 ```
 
 Install StackBook from the Plugins directory, open `/hooks`, trust the StackBook hook, then start a new thread.
@@ -28,13 +28,13 @@ Install StackBook from the Plugins directory, open `/hooks`, trust the StackBook
 **Antigravity** (App, CLI and IDE)
 
 ```
-agy plugin install https://github.com/nguyenhoanggiphat1404-arch/stackbook
+agy plugin install https://github.com/phatnguyen16/stackbook
 ```
 
 **Gemini CLI**
 
 ```
-gemini extensions install https://github.com/nguyenhoanggiphat1404-arch/stackbook
+gemini extensions install https://github.com/phatnguyen16/stackbook
 ```
 
 **GitHub Copilot CLI**: this repo ships `.github/plugin/`. Add it as a plugin marketplace in Copilot CLI, or use the skills route below.
@@ -46,7 +46,7 @@ gemini extensions install https://github.com/nguyenhoanggiphat1404-arch/stackboo
 Works in 70+ agents, Cursor, Windsurf, Cline, OpenCode and Kiro included:
 
 ```
-npx skills add nguyenhoanggiphat1404-arch/stackbook
+npx skills add phatnguyen16/stackbook
 ```
 
 ## Always-on rule
@@ -70,7 +70,7 @@ All of these are copies of `rules/AGENTS.md`. To change the rule, edit that file
 You need Python 3.8+, nothing else:
 
 ```bash
-git clone https://github.com/nguyenhoanggiphat1404-arch/stackbook.git
+git clone https://github.com/phatnguyen16/stackbook.git
 cd stackbook
 python3 skills/stackbook/scripts/stackbook.py -o ~/.stackbook/stackbook.json
 ```

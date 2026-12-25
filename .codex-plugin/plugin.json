@@ -1,16 +1,16 @@
 {
   "name": "stackbook",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "See what's inside your AI stack: a handbook of every installed skill and plugin, and a popup that offers the 3 best skills for each task.",
   "author": {
     "name": "Phat Nguyen",
-    "url": "https://github.com/nguyenhoanggiphat1404-arch"
+    "url": "https://github.com/phatnguyen16"
   },
   "license": "MIT",
   "skills": "./skills/",
   "hooks": "./hooks/claude-codex-hooks.json",
-  "homepage": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
-  "repository": "https://github.com/nguyenhoanggiphat1404-arch/stackbook",
+  "homepage": "https://github.com/phatnguyen16/stackbook",
+  "repository": "https://github.com/phatnguyen16/stackbook",
   "interface": {
     "displayName": "StackBook",
     "shortDescription": "Find the right skill without remembering it",
