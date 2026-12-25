@@ -38,12 +38,10 @@ SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 
 
 def read_skill(path):
-    with open(path, encoding="utf-8", errors="ignore") as f:
+    with open(path, encoding="utf-8-sig", errors="ignore") as f:
         text = f.read()
     m = re.match(r"---\s*\n(.*?)\n---", text, re.S)
-    if not m:
-        return None
-    meta, lines, i = {}, m.group(1).splitlines(), 0
+    meta, lines, i = {}, m.group(1).splitlines() if m else [], 0
     while i < len(lines):
         k, _, v = lines[i].partition(":")
         i += 1
@@ -57,10 +55,14 @@ def read_skill(path):
                 i += 1
             v = " ".join(b for b in block if b)
         meta[k.strip()] = v.strip('"').strip("'").replace("\\n", " ").replace('\\"', '"').replace("''", "'")
+    # same fallbacks as Claude Code: the folder is the name, the first paragraph is the description
+    if not meta.get("description"):
+        body = (p.strip() for p in re.split(r"\n\s*\n", re.sub(r"(?m)^#.*$", "", text[m.end():] if m else text)))
+        meta["description"] = " ".join(next((p for p in body if p), "").split())[:300]
     # names from other people's files reach Claude's context: allow plain names only
-    if not SAFE_NAME.fullmatch(meta.get("name", "")) or not meta.get("description"):
-        return None
-    return meta
+    if not SAFE_NAME.fullmatch(meta.get("name", "")):
+        meta["name"] = os.path.basename(os.path.dirname(os.path.abspath(path)))
+    return meta if SAFE_NAME.fullmatch(meta["name"]) and meta["description"] else None
 
 
 MANIFESTS = (".claude-plugin", ".codex-plugin")
