@@ -1179,7 +1179,7 @@
 
 .ai-stage .df7-next{display:block;width:fit-content;margin:auto;background:#a8d6ff;color:#102539;font-weight:650;padding:15px 20px;border-radius:14px}.df7-next:focus-visible,.df7-next:hover{text-decoration:underline}
 
-.art36{--a:#92ead1;--p:#ffc992;--b:#a5cfff;--n:#10293e;--paper:#fff9e9;max-width:660px;margin:auto;text-align:center;position:relative;line-height:1.55}
+.art36{--a:#92ead1;--p:#ffc992;--b:#a5cfff;--n:#10293e;--paper:#fff9e9;max-width:780px;margin:auto;text-align:center;position:relative;line-height:1.55}
 .art36 output{display:block;margin:21px auto 0;color:var(--a);font-weight:560;max-width:58ch;animation:v36in .38s both}
 .ai-stage .art36 button{margin:4px}.ai-stage .art36 button.lit{background:var(--a);color:var(--n);border-color:#acffed}
 @keyframes v36in{from{opacity:.1;translate:0 7px}}@keyframes v36wide{from{transform:scaleX(.04)}}@keyframes v36up{from{transform:scaleY(0)}}@keyframes v36fly{from{opacity:0;translate:-28px 0}}@keyframes v36rise{from{opacity:.4;translate:0 26px}}@keyframes v36pulse{50%{filter:brightness(1.27)}}@keyframes v36turn{from{rotate:-9deg;scale:1.1;opacity:.25}}@keyframes v36light{from{background-position:110% 0}to{background-position:-10% 0}}
@@ -1310,7 +1310,7 @@
 .reel37 i{position:absolute;left:50%;translate:-50%;bottom:calc(22% + var(--h));width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 24%,#fff4bb,#ff8a30 48%,#b13b23);animation:v36rise .48s}.reel37 span{position:absolute;bottom:1%;left:50%;translate:-50%}
 .ai-stage .art36 .peak37 button{margin:0}.ai-stage .art36 .peak37 button:hover{transform:none}.ai-stage .art36 .lever37 button,.ai-stage .art36 .car37 button{margin:0}.ai-stage .art36 .reel37 button.lit{background:linear-gradient(#274963 78%,var(--a) 78%)}
 
-.draw37{max-width:580px;aspect-ratio:2;position:relative;margin:auto}.draw37 svg{width:100%;height:100%;display:block;overflow:visible}.ai-stage .art36 .draw37 button{position:absolute;display:block;border:0;padding:0;margin:0;background:none;border-radius:8px;transition:filter .18s,transform .18s}.ai-stage .art36 .draw37 button:hover{box-shadow:none;filter:brightness(1.12) drop-shadow(0 0 7px #7ce9fe45);transform:translateY(-2px)}.draw37 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.draw37{max-width:760px;aspect-ratio:2;position:relative;margin:auto}.draw37 svg{width:100%;height:100%;display:block;overflow:visible}.ai-stage .art36 .draw37 button{position:absolute;display:block;border:0;padding:0;margin:0;background:none;border-radius:8px;transition:filter .18s,transform .18s}.ai-stage .art36 .draw37 button:hover{box-shadow:none;filter:brightness(1.12) drop-shadow(0 0 7px #7ce9fe45);transform:translateY(-2px)}.draw37 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .mov37{transform-box:fill-box;transform-origin:center;animation:v36in .46s ease-out both}.slide37{animation-name:v36fly}.stamp37{animation-name:v36turn}.drop37{animation-name:v36rise}.grow37{animation-name:v36up;transform-origin:bottom}.sweep37{animation-name:v36wide;transform-origin:left}.tick37{animation:tick37 .65s both}.sway37{animation:sway37 3s ease-in-out infinite}.dash37{stroke-dasharray:6 8;animation:dash37 1s linear infinite}
 @keyframes tick37{from{transform:rotate(-110deg)}75%{transform:rotate(9deg)}}@keyframes sway37{50%{translate:0 -4px}}
 .swing37{animation:swing37 1.5s ease-in-out infinite alternate}@keyframes swing37{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
@@ -1703,3 +1703,4 @@
 }
 /* Labels drawn inside wide pictures stay readable on phones. */
 @media(max-width:600px){.gc7 svg text[font-size="17"]{font-size:23px}.ai-stage .gn22 svg text{font-size:19px}}
+.ai-scene .ai-more{margin-top:20px}

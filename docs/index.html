@@ -2426,10 +2426,10 @@
   <link rel="stylesheet" href="anatomy-workflows.css?v=1">
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=3"></script>
-  <link rel="stylesheet" href="anatomy-interactions.css?v=7d671c03e3">
-  <script defer src="anatomy-official.js?v=3"></script>
-  <script defer src="anatomy-official-data.js?v=4"></script>
-  <script defer src="anatomy-interactions.js?v=official3"></script>
+  <link rel="stylesheet" href="anatomy-interactions.css?v=e2de4e569a">
+  <script defer src="anatomy-official.js?v=5"></script>
+  <script defer src="anatomy-official-data.js?v=5"></script>
+  <script defer src="anatomy-interactions.js?v=official4"></script>
   <script defer src="anatomy-home.js?v=pixel1"></script>
   <script defer src="anatomy-structure.js?v=whole2"></script>
 <!-- Pixel icons: pixelarticons, MIT License, Copyright (c) 2019 Gerrit Halfmann. Pixel font: Handjet, SIL Open Font License 1.1, Copyright 2018 The Handjet Project Authors. Full texts: licenses.txt -->
@@ -2727,7 +2727,7 @@ button#setup-drop#setup-drop:focus-visible{outline:3px solid var(--accent)!impor
 .w-stage:not(.w-drawn){color-scheme:dark;--bg-paper:#02194c;--surface-putty:#0d2c6b;--surface-card:#07255f;--surface-control:#1d4087;--surface-stage:#041f56;--border-subtle:#294c91;--border-strong:#5d85ce;--glass:#0d2c6b;--ink:#f3f7fe;--ink-secondary:#bfd2f3;--ink-muted:#a9bfe5;--ink-inverse:#1d1d1f;--link-blue:#8fb8ff;--personal:#00d959;--personal-hover:#3be57f;--personal-ink:#03200e;--personal-soft:#163f21;--personal-soft-ink:#ade9b8;--personal-border:#337344;--community:#ff7a3d;--community-hover:#ff9563;--community-ink:#1a0a02;--community-soft:#532816;--community-soft-ink:#fecab6;--community-border:#924e33;--state-safe:#3ddc84;--state-safe-soft:#0f5140;--state-safe-ink:#9ff3c4;--state-safe-border:rgba(0, 217, 89, 0.34);--state-review:#ffc94d;--state-review-soft:#4b4148;--state-review-border:#9c8149;--disabled-bg:#1c1c1e;--disabled-ink:#6e6e73;--disabled-border:#2c2c2e;--shadow-popup:0 28px 72px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--border-subtle);--sheet:#02194c;--grid-a:#799ee324;--grid-b:#799ee310;--px:#799ee3;--drop:#00000073;--lit:#ffffff1f;--dim:#0000004d;--line:#294c91;--lab:#8fb8ff;--lab-wash:#213459;--lab-hover:#adcaff;--lab-ink:#071743;--lab-soft:#213459;--lab-soft-ink:#c3d8ff;--lab-border:#43629c;--face:#193b7e;--hi:#4c73ba;--lo:#000a31;--bar:#2458cf;--bar-ink:#fff;--glow:#0000;--accent-ink:#071743;--accent-hover:#adcaff;--accent-soft-ink:#c3d8ff;--accent-border:#43629c;--o2:0 -2px 0 0 #799ee3,0 2px 0 0 #799ee3,2px 0 0 0 #799ee3,-2px 0 0 0 #799ee3;--o3:0 -3px 0 0 #799ee3,0 3px 0 0 #799ee3,3px 0 0 0 #799ee3,-3px 0 0 0 #799ee3;--sr-blue:var(--lab);--sr-teal:#6bd8bd;--sr-violet:#bea3ff;--sr-amber:#f4ba79;--sr-red:#ff929c;--sr-line:var(--border-subtle);--sr-paper:var(--surface-putty);--sr-wire:#595c66;--sr-muted:#b5b5bc;--ex-bg:var(--surface-putty);--ex-muted:var(--sr-muted)}
 /* the six colours of the drawing */
 [data-world] .draw37 [fill="#fff5dc" i]{fill:var(--w-paper)}[data-world] .draw37 [fill="#8dbffd" i]{fill:var(--w-sky)}[data-world] .draw37 [fill="#ffc58a" i]{fill:var(--w-sun)}[data-world] .draw37 [fill="#8de3c6" i]{fill:var(--w-sea)}[data-world] .draw37 [fill="#ff988f" i]{fill:var(--w-rose)}[data-world] .draw37 [fill="#142842" i]{fill:var(--w-ink)}
-[data-world] .draw37 [stroke="#fff5dc" i]{stroke:var(--w-on)}[data-world] .draw37 [stroke="#8dbffd" i]{stroke:var(--w-sky)}[data-world] .draw37 [stroke="#ffc58a" i]{stroke:var(--w-sun)}[data-world] .draw37 [stroke="#8de3c6" i]{stroke:var(--w-sea)}[data-world] .draw37 [stroke="#ff988f" i]{stroke:var(--w-rose)}[data-world] .draw37 [stroke="#142842" i]{stroke:var(--w-ink)}
+[data-world] .draw37 [stroke="#fff5dc" i]{stroke:var(--w-paper)}[data-world] .draw37 [stroke="#fff5db" i]{stroke:var(--w-on)}[data-world] .draw37 [stroke="#8dbffd" i]{stroke:var(--w-sky)}[data-world] .draw37 [stroke="#ffc58a" i]{stroke:var(--w-sun)}[data-world] .draw37 [stroke="#8de3c6" i]{stroke:var(--w-sea)}[data-world] .draw37 [stroke="#ff988f" i]{stroke:var(--w-rose)}[data-world] .draw37 [stroke="#142842" i]{stroke:var(--w-ink)}
 [data-world] .draw37 text[fill="#fff5dc" i]{fill:var(--w-on)}
 [data-world] .draw37 rect{rx:0;ry:0;shape-rendering:crispEdges}
 [data-world] .draw37 :is(.w-dot,line){shape-rendering:crispEdges}
@@ -2944,7 +2944,7 @@ const W={
   top:c=>'<span><em>1UP</em> '+two(c.n%90)+'0'+c.n%10+'0</span><span><em>HI</em> 99990</span><span>'+pix('ship',{w:'#e9e9ff',b:'#4cc3ff',r:'#ff5470',o:'#ffb02e'},2).repeat(2)+'</span>'},
  lcd:{light:1,tones:[['#bfcc80','#dce6a8 #8ba052 #b3c36e #9db15e #6d823d #1f2a0c','#1f2a0c','#2f3d12'],['#b4d8de','#def3f3 #7badb9 #a0ccd2 #8cbcc5 #5b8f9c #0d2127','#0d2127','#1d434d']],look:'d',
   top:c=>'<span>'+c.time+'</span><b>'+c.name+'</b><span class="w-bat"><i></i><i></i><i></i></span>'},
- sheet:{light:1,tones:[['#ffffff','#e4f3e4 #bfe0ff #ffe29a #a9dfb4 #ffc0b5 #102117','#102117','#1d6b3d'],['#fbfdff','#e7eefc #a9ccff #ffdf9e #b3e6cf #ffbfcb #101a33','#101a33','#2a55a8']],look:'f',
+ sheet:{light:1,tones:[['#ffffff','#e9f4e9 #86bdff #ffcb57 #78d193 #ff9486 #102117','#102117','#1d6b3d'],['#fbfdff','#e9effc #86b3ff #ffca6b #78d3aa #ff94a9 #101a33','#101a33','#2a55a8']],look:'f',
   top:c=>'<span class="w-cell">'+'BCDEF'[c.n%5]+(c.n%8+2)+'</span><em>fx</em><b>='+c.name.toUpperCase().replace(/[^A-Z0-9]+/g,'_')+'()</b>',grid:1,bot:c=>'<span class="on">'+c.name+'</span><span>'+say('Trang 2','Sheet 2')+'</span><span>+</span>'},
  note:{light:1,tones:[['#fff9d8','#ffffff #bcdcff #ffc96b #bfe8a8 #ffb3a7 #22304f','#22304f','#22304f'],['#f6f1ff','#ffffff #c4d1ff #ffd08a #c5ecc9 #ffbcd0 #2d2350','#2d2350','#2d2350'],['#e9f6ff','#ffffff #aed4ff #ffd58a #b9e8c5 #ffbdb3 #14324d','#14324d','#14324d']],look:'s',
   top:()=>'<i></i>'.repeat(14)},
@@ -2960,7 +2960,7 @@ const W={
   top:c=>'<b>'+c.name+'</b><span class="w-knobs"><i></i><i></i><i></i></span>'},
  synth:{tones:[['#241018','#fff0e4 #8ec5ff #ffb84d #7ee8b0 #ff7a8a #1d0b12','#fff0e4','#0d0407'],['#101820','#ecf6ff #7fc4ff #ffc861 #7cecc0 #ff8c9a #0a1118','#ecf6ff','#04080c']],look:'k',
   top:c=>'<b>'+c.name+'</b><span class="w-eq">'+Array.from({length:18},(_,i)=>'<i style="--v:'+(2+(c.n%97*(i+3)>>2)%6)+'"></i>').join('')+'</span>',bot:()=>'<span class="w-pads">'+'<i></i>'.repeat(16)+'</span>'},
- press:{light:1,tones:[['#efe8d8','#fbf7ec #cfc9bb #e2d9c2 #d8d3c6 #e6b8a8 #17140f','#17140f','#17140f'],['#e6ebe6','#f8fbf6 #bccfd6 #ddd6b8 #c6d8c4 #e3b9ae #10201b','#10201b','#10201b']],look:'p',
+ press:{light:1,tones:[['#efe8d8','#fbf7ec #a9c0d2 #e6c878 #aecba6 #e29a86 #17140f','#17140f','#17140f'],['#e6ebe6','#f8fbf6 #a3c2d4 #e3cf7e #a9cfa6 #e39c8d #10201b','#10201b','#10201b']],look:'p',
   top:c=>'<b>'+c.name.replace(/-/g,' ')+'</b><span>'+say('Số','No.')+' '+(c.n%300+1)+'</span><span>'+say('Bản sáng','Morning edition')+'</span>'},
  mine:{light:1,tones:[['#c6c9d2','#ffffff #a9c4ff #ffd66b #a8e0ae #ff9d9d #14151c','#14151c','#5b5f6d'],['#cfc6ba','#fffaf0 #b2cdf5 #ffcf6b #b4dca0 #ffa394 #1b140d','#1b140d','#6e6252']],look:'b',
   top:c=>led(c.n%90+10)+'<span class="w-smile">'+pix('face',{k:'#151515',y:'#ffdd2e'},2)+'</span>'+led(c.n%700+100)},

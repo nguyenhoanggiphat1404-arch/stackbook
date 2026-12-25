@@ -2347,11 +2347,11 @@ for (const [oldName,successor,titleVI,titleEN] of [
  add(oldName,renamed,({t})=>[t('Skill này đã được thay thế','This skill has been replaced'),t('Google đã chuyển hướng dẫn sang mục mới. Bạn có thể mở hình tương tác ở đó.','Google moved the instructions to a new entry. Open its interactive illustration below.'),'<a class="df7-next" href="#anatomy/'+encodeURIComponent('community:gh:google/skills/'+successor)+'">'+t(titleVI,titleEN)+' →</a>',renamed]);
 }
 
-const sceneForDocument=(d,listing)=>{
+const sceneForDocument=(d,listing,older=listing?.older)=>{
  const local=listing?.localScene;
  const source=listing?.remote?.id||(Array.isArray(local)?local[0]:local?.split("#")[0]);
  if(d.name==="template-skill"&&d.body!=="# Insert instructions below")return;
- const picture=window.officialPicture?.(listing?.remote);if(picture)return picture; // made for exactly this skill
+ const picture=!older&&window.officialPicture?.(listing?.remote);if(picture)return picture; // made for exactly this skill
  const variants=source==="community:gh:elayadesign/skills"?["@elaya","@market","@alternate"]:["@market","@alternate"];
  for(const suffix of variants){
   const alt=scenes.get(d.name+suffix);
@@ -11976,12 +11976,14 @@ window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=sceneForDocument(d,listing);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
  const s=listing.interaction??={mode:0,os:0};
+ const other=!d.whole&&window.officialPictures?.get(listing?.remote?.id)?.[2]&&sceneForDocument(d,listing,true),more=other&&d.lines.some(l=>other.anchor.test(l));
  function render(){
   const [title,desc,html,rx,act,mount]=spec.render({s,t});
   const line=d.lines.findIndex(l=>rx.test(l));
   if(line<0)return false;
-  root.innerHTML='<section class="ai-scene"><small>'+t('MINH HỌA TƯƠNG TÁC','INTERACTIVE EXAMPLE')+'</small><h2>'+title+'</h2><p>'+desc+'</p><div class="ai-stage">'+html+'</div>'+(d.whole?'':'<details><summary>SKILL.md · '+t('Dòng ','Line ')+(line+1)+'</summary><pre>'+esc(d.lines[line])+'</pre></details>')+'</section>';
-  const stage=root.querySelector('.ai-stage');
+  root.innerHTML='<section class="ai-scene"><small>'+t('MINH HỌA TƯƠNG TÁC','INTERACTIVE EXAMPLE')+'</small><h2>'+title+'</h2><p>'+desc+'</p><div class="ai-stage">'+html+'</div>'+(more?'<button type="button" class="btn btn-sm ai-more">'+(listing.older?t('← Về hình chính','← Back to the picture'):t('Thử một ví dụ bấm được →','Try a hands-on example →'))+'</button>':'')+(d.whole?'':'<details><summary>SKILL.md · '+t('Dòng ','Line ')+(line+1)+'</summary><pre>'+esc(d.lines[line])+'</pre></details>')+'</section>';
+  const stage=root.querySelector('.ai-stage'),swap=root.querySelector('.ai-more');
+  if(swap)swap.onclick=()=>{listing.older=!listing.older;delete listing.interaction;window.interactiveAnatomy(root,d,t,esc,listing);root.querySelector('.ai-more')?.focus({preventScroll:true})};
   fitDrawing(stage,s);
   tapCue(stage,s);
   if(mount){mount(stage);return true}
