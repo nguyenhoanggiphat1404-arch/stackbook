@@ -169,6 +169,31 @@ class CollectTest(unittest.TestCase):
             self.assertEqual(s, {"youtube-tool": "Plans videos.", "plain": "Sorts my receipts."})
 
 
+class LookAlikeTest(unittest.TestCase):
+    CSV = "Load the spreadsheet, remove duplicate rows, trim blank cells, fix date formats, split merged columns, flag missing totals, save a clean copy, list every change made. "
+    MAIL = "Read the inbox thread, find the open question, draft a polite reply, keep the sender's tone, propose two meeting slots, attach the agenda, ask before sending anything. "
+
+    def scan(self, *rows):
+        with tempfile.TemporaryDirectory() as root:
+            for folder, desc, body in rows:
+                skill(root, folder, folder, desc)
+                with open(os.path.join(root, folder, "SKILL.md"), "a", encoding="utf-8") as f:
+                    f.write("\n" + body)
+            return {s["name"]: s for s in stackbook.collect([root])}
+
+    def test_reads_the_instructions_not_only_the_description(self):
+        s = self.scan(("tidy-table", "Cleans messy exports.", self.CSV * 2), ("row-fixer", "Makes ugly sheets nice.", self.CSV),
+                      ("answer-mail", "Replies for me.", self.MAIL))
+        self.assertEqual(s["tidy-table"]["overlaps"], ["personal:row-fixer"])
+        self.assertGreater(s["tidy-table"]["alike"]["personal:row-fixer"], 80)
+        self.assertEqual(s["answer-mail"]["overlaps"], [])
+        self.assertNotIn("remove duplicate rows", str(s))  # the text itself is never saved
+
+    def test_a_shared_word_in_the_name_is_not_enough(self):
+        s = self.scan(("research-synthesis", "Research interviews and studies into themes.", self.MAIL), ("synthesia", "Makes avatar video clips and audio.", self.CSV))
+        self.assertEqual(s["synthesia"]["overlaps"], [])
+
+
 class AutoRefreshTest(unittest.TestCase):
     def test_new_skill_rebuilds_handbook_and_notes_it(self):
         import suggest

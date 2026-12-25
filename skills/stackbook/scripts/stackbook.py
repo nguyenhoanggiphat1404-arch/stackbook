@@ -3,7 +3,8 @@
 Usage: python3 stackbook.py [root ...] [-o stackbook.json] [--no-open]
 With no roots, scans the usual skill folders of Claude Code, Codex and other agents.
 """
-import argparse, datetime, glob, html, json, os, re, unicodedata, webbrowser
+import argparse, datetime, glob, html, json, math, os, re, unicodedata, webbrowser
+from collections import Counter
 
 # Keep in step with JOB_RULES in docs/index.html (a test compares them).
 JOB_RULES = [
@@ -31,7 +32,7 @@ JOB_RULES = [
 STOP = set("a an and or the to of for in on with when use this that is are be it as by from your you any into its their them like such who what which user users skill skills claude".split())
 
 
-GENERIC = {"create", "design", "use", "check", "review", "edit", "make", "build", "write", "writer", "growth", "post", "script", "page", "test", "product", "claude", "content", "social", "media", "skills", "canva", "figma", "remotion", "image", "video", "creator", "instagram", "tiktok", "youtube", "linkedin", "pinterest", "threads", "facebook", "doc"}
+GENERIC = {"create", "generate", "implement", "development", "builder", "writing", "planning", "design", "use", "check", "review", "edit", "make", "build", "write", "writer", "growth", "post", "script", "page", "test", "product", "claude", "content", "social", "media", "skills", "canva", "figma", "remotion", "image", "video", "creator", "instagram", "tiktok", "youtube", "linkedin", "pinterest", "threads", "facebook", "doc"}
 
 
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
@@ -303,8 +304,69 @@ def upkeep(path, meta):
     return out
 
 
+def content_words(path):
+    """How often each word appears in a skill's instructions, in any language."""
+    with open(path, encoding="utf-8-sig", errors="ignore") as f:
+        text = re.sub(r"\A---\s*\n.*?\n---", "", f.read(), flags=re.S)
+    return Counter(w for w in re.findall(r"[^\W\d_]{3,}", text.lower()) if w not in STOP)
+
+
+def content_likeness(skills, counts):
+    """{(id, id): 0..1} for skills whose instructions share words (TF-IDF cosine).
+
+    Words that over a quarter of a plugin's skills use are its house template, not what one skill does, so they don't count."""
+    plugins = {}
+    for s in skills:
+        if s["plugin"] != "personal":
+            plugins.setdefault(s["plugin"], []).append(s["id"])
+    template = {}
+    for name, ids in plugins.items():
+        if len(ids) > 3:
+            used = Counter(w for i in ids for w in counts[i])
+            template[name] = {w for w, n in used.items() if n > len(ids) / 4}
+    own = {s["id"]: {w: n for w, n in counts[s["id"]].items() if w not in template.get(s["plugin"], ())} for s in skills}
+    spread, index, out, judged = Counter(w for c in own.values() for w in c), {}, {}, set()
+    for i, c in own.items():
+        vec = {w: (1 + math.log(n)) * math.log(1 + len(own) / spread[w]) for w, n in c.items()}
+        size = math.sqrt(sum(x * x for x in vec.values()))
+        if len(c) < 20 or not size:  # too short to judge
+            continue
+        judged.add(i)
+        for w, x in vec.items():
+            for j, y in index.get(w, ()):
+                out[j, i] = out.get((j, i), 0) + x / size * y
+            index.setdefault(w, []).append((i, x / size))
+    return out, judged
+
+
+def find_overlaps(skills, counts):
+    """Flag skills that do the same job, judged by name, description and instructions.
+    `alike` keeps how much of the instructions match, in percent, for the website."""
+    content, judged = content_likeness(skills, counts)
+    desc = {s["id"]: words(s["name"].replace("-", " ") + " " + s["description"]) for s in skills}
+    for s in skills:
+        sims = []
+        for o in skills:
+            a, b = s["id"], o["id"]
+            if a == b:
+                continue
+            known = a in judged and b in judged
+            c = content.get((a, b)) or content.get((b, a)) or 0
+            d = len(desc[a] & desc[b]) / (len(desc[a] | desc[b]) or 1)
+            same_job = s["job"] == o["job"]
+            by_text = d >= 0.22 and (same_job or s["plugin"] != o["plugin"]) and (not known or c >= 0.1)
+            by_name = (same_job or c >= 0.05) and bool(stems(s["name"]) & stems(o["name"]))
+            if c >= 0.36 or c >= 0.25 and d >= 0.12 or by_text or by_name:
+                sims.append((c + d, b, round(c * 100) if known else None))
+        sims = sorted(sims, key=lambda x: (-x[0], x[1]))[:3]
+        s["overlaps"] = [b for _, b, _ in sims]
+        alike = {b: c for _, b, c in sims if c is not None}
+        if alike:
+            s["alike"] = alike
+
+
 def collect(roots):
-    seen, skills = set(), []
+    seen, skills, counts = set(), [], {}
     for root in (d for r in roots for d in installed_dirs(r)):
         for path in glob.glob(os.path.join(root, "**", "SKILL.md"), recursive=True):
             meta = read_skill(path) if is_active(path) else None
@@ -318,21 +380,10 @@ def collect(roots):
             what, when = split_desc(meta["description"])
             skills.append({"id": f"{plug}:{meta['name']}", "name": meta["name"], "plugin": plug,
                            "description": meta["description"], "what": what, "when": when, **upkeep(path, meta)})
+            counts[skills[-1]["id"]] = content_words(path)
     for s in skills:
         s["job"] = job_of(s)
-        s["_w"] = words(s["name"].replace("-", " ") + " " + s["description"])
-    for s in skills:  # overlap = high word overlap (same plugin only counts within one job)
-        sims = []
-        for o in skills:
-            if o is s or o["plugin"] == s["plugin"] and o["job"] != s["job"]:
-                continue
-            j = len(s["_w"] & o["_w"]) / (len(s["_w"] | o["_w"]) or 1)
-            same_name = stems(s["name"]) & stems(o["name"])
-            if j >= 0.22 or same_name:
-                sims.append((j, o["id"]))
-        s["overlaps"] = [i for _, i in sorted(sims, reverse=True)[:3]]
-    for s in skills:
-        del s["_w"]
+    find_overlaps(skills, counts)
     return sorted(skills, key=lambda s: (s["job"], s["id"]))
 
 

@@ -72,10 +72,11 @@ How it works:
 1. **Scan:** follows `~/.claude/plugins/installed_plugins.json` so only installed plugins count (not everything in a marketplace), skips draft folders, then finds every active SKILL.md under the given roots and reads the frontmatter `name` and `description`. The plugin name comes from the nearest `.claude-plugin/plugin.json`; if there is none, the plugin is "personal". Duplicates are removed by (plugin, name).
 2. **Split the description:** "what it does" is the text before "Use when..."; "when to use" is the "Use when..." part.
 3. **Job grouping:** a keyword map with 21 jobs (Documents & writing; Email & meetings; Data & charts; Product & projects; Marketing & social; Sales & support; Finance & accounting; Legal & compliance; HR & careers; Operations; Design & UI; Images, video & audio; Research & learning; Science & health; Web, app & game dev; Testing & code review; Cloud & databases; Security; AI models & apps; Agents & automation; Everyday & other). Every job is scored: the name counts most, then "what it does", the plugin name and "when to use". The best score wins. The website shows the same jobs in two levels (`JOB_TREE` in `docs/index.html`); community skills carry a job that was set by hand.
-4. **Look-alikes:** two skills are flagged as look-alikes when either is true:
-   - Word-overlap (Jaccard) of their descriptions is at least 0.22.
-   - Their names share a stem of 5+ letters that is not on a generic-word list (e.g. "brainstorm" and "brainstorming").
-   - Each skill shows at most 3 look-alikes. Two skills from the same plugin only count when they are in the same job.
+4. **Look-alikes** (`find_overlaps`): names, descriptions and the instructions in SKILL.md are compared. Two skills are flagged when any of these is true:
+   - Their instructions match by 36% or more (TF-IDF cosine), or by 25% with some overlap in the descriptions. Words that over a quarter of a plugin's skills use are its template and are ignored.
+   - Word-overlap (Jaccard) of their descriptions is at least 0.22, unless less than 10% of the instructions match. Two skills from the same plugin must also be in the same job.
+   - Their names share a stem of 5+ letters that is not on a generic-word list (e.g. "brainstorm" and "brainstorming"), and they are in the same job or their instructions are a little alike.
+   - Each skill shows at most 3. `alike` in the JSON holds the instruction match in percent, never the text.
 5. **Personal:** The script saves `{version: 2, skills, plugins}` in `~/.stackbook/stackbook.json`. `plugins` holds names only (commands, agents, hook events, MCP servers), never their settings, which can contain keys. The site still accepts the older plain array. A local `open.html` redirect opens the site with gzip-compressed, base64url-encoded data in the URL fragment. The browser imports the list, switches to Personal and clears the fragment.
 6. **Manual import:** Use `--no-open` in a cloud sandbox and send the JSON file to the user. Without a shell, the agent can supply an array of objects containing `name`, `description` and `job`.
 

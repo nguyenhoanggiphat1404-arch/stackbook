@@ -9,7 +9,7 @@ import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META = {
     "name": "stackbook",
-    "version": "0.2.9",
+    "version": "0.2.10",
     "description": "See what's inside your AI stack: a handbook of every installed skill and plugin, and a popup that offers the 3 best skills for each task.",
     "author": {"name": "Phat Nguyen", "url": "https://github.com/phatnguyen16"},
     "repo": "https://github.com/phatnguyen16/stackbook",

@@ -1899,6 +1899,7 @@
     .scan-section .drawer-lbl{display:flex;gap:7px;align-items:center}
     .scan-section .drawer-box{font-size:13.5px}
     .drawer .platform-tag,.drawer .look-pill{font:500 13px var(--font-sans);padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:none;gap:7px}
+    .drawer .look-pill small{margin-left:8px;font-size:12px;color:var(--ink-secondary)}
     .drawer .look-pill:hover{background:var(--personal-soft);color:var(--personal)}
     .drawer .skill-tags{gap:8px}
     .drawer .plat-ico,.drawer .plat-ico svg{width:16px;height:16px}
@@ -5772,6 +5773,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           platforms: Array.isArray(item.platforms) ? item.platforms : [],
           scan: item.scan || 'unscanned',
           overlaps: Array.isArray(item.overlaps) ? item.overlaps : [],
+          alike: item.alike && typeof item.alike === 'object' ? item.alike : {},
           tokens: Number(item.tokens) || 0,
           listed: item.listed !== false,
           // Goes into a command the user pastes, so only plain names pass.
@@ -5780,6 +5782,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         };
       }
       const DAY = 86400000;
+      // How close two skills' instructions are (0-100, from the scan). Older handbooks have no number.
+      const alikeText = (s, id) => {
+        const n = Object.hasOwn(s.alike || {}, id) ? Number(s.alike[id]) : NaN;
+        return !Number.isFinite(n) ? '' : n < 15 ? words('cùng việc, hướng dẫn khác nhau', 'same job, different instructions') : words('hướng dẫn giống ' + n + '%', n + '% alike inside');
+      };
       // [skill in the catalog, plugin, times used, days since last use, looks like]
       const SAMPLE = [
         ['gh:anthropics/skills/pptx', 'document-skills', 24, 1], ['gh:anthropics/skills/xlsx', 'document-skills', 17, 2], ['gh:anthropics/skills/docx', 'document-skills', 31, 0], ['gh:anthropics/skills/pdf', 'document-skills', 9, 6],
@@ -6019,7 +6026,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           body += '<div class="similar-flag"><span>' + esc(t('similarFlag')) + ' <code>' + esc(displaySkillName(match.id)) + '</code></span><button type="button" class="btn btn-sm" id="drawer-jump-match">' + esc(t('drawerOpenLocal')) + '</button></div>';
         }
         if (kind === 'personal' && (s.overlaps || []).length) {
-          body += '<div><div class="drawer-lbl">' + esc(t('drawerLookAlikes')) + '</div><div class="look-pills">' + s.overlaps.map((o) => '<button type="button" class="look-pill" data-drawer-personal="' + esc(o) + '">↔ ' + esc(displaySkillName(o)) + '</button>').join('') + '</div></div>';
+          body += '<div><div class="drawer-lbl">' + esc(t('drawerLookAlikes')) + '</div><div class="look-pills">' + s.overlaps.map((o) => '<button type="button" class="look-pill" data-drawer-personal="' + esc(o) + '">↔ ' + esc(displaySkillName(o)) + (alikeText(s, o) ? '<small>' + esc(alikeText(s, o)) + '</small>' : '') + '</button>').join('') + '</div></div>';
         }
 
         const bodyEl = document.getElementById('drawer-body');
