@@ -288,6 +288,10 @@ class PartsTest(unittest.TestCase):
     def test_a_file_without_headings_is_one_part(self):
         self.assertEqual(self.run_js("console.log(JSON.stringify(window.skillParts({lines:['a','b'],end:-1,sections:[]})))"), [{"heading": "", "text": "a\nb"}])
 
+    def test_a_part_with_only_a_divider_is_left_out(self):
+        got = self.run_js("console.log(JSON.stringify(window.skillParts({lines:['---','## One','a','## Two','','---'],end:-1,sections:[[2,'One'],[4,'Two']]})))")
+        self.assertEqual(got, [{"heading": "One", "text": "a"}])
+
     def test_text_is_shown_never_run(self):
         got = self.run_js("console.log(JSON.stringify(window.partHtml('**Hi** <img src=x onerror=1> `a<b`\\n- [link](javascript:1)\\n```\\n<script>\\n```')))")
         self.assertEqual(got, '<p><b>Hi</b> &lt;img src=x onerror=1&gt; <code>a&lt;b</code></p><p class="li" style="--in:0">link</p><pre tabindex="0">&lt;script&gt;</pre>')

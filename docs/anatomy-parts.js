@@ -10,7 +10,7 @@ window.skillParts=d=>{
  const rows=all.filter(s=>s.level<=levels[title?1:0]);
  const first=title&&rows[0].level===levels[0]?rows.shift():null,next=i=>rows[i]?.line??last;
  const intro=[cut(d.end+2,first?first.line:next(0)),first&&cut(first.line+1,next(0))].filter(Boolean).join('\n\n');
- return [{heading:'',text:intro},...rows.map((r,i)=>({heading:r.heading,text:cut(r.line+1,next(i+1))}))].filter(p=>p.text);
+ return [{heading:'',text:intro},...rows.map((r,i)=>({heading:r.heading,text:cut(r.line+1,next(i+1))}))].filter(p=>/[^\s*_-]/.test(p.text));
 };
 
 // Markdown to plain reading text. Everything is escaped first, links become words, nothing is loaded or run.
