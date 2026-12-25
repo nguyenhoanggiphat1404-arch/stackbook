@@ -2350,6 +2350,7 @@ for (const [oldName,successor,titleVI,titleEN] of [
 const sceneForDocument=(d,listing,older=listing?.older)=>{
  const local=listing?.localScene;
  const source=listing?.remote?.id||(Array.isArray(local)?local[0]:local?.split("#")[0]);
+ if(listing?.auto&&!older)return listing.auto;
  if(d.name==="template-skill"&&d.body!=="# Insert instructions below")return;
  const picture=!older&&window.officialPicture?.(listing?.remote);if(picture)return picture; // made for exactly this skill
  const variants=source==="community:gh:elayadesign/skills"?["@elaya","@market","@alternate"]:["@market","@alternate"];
@@ -11976,7 +11977,7 @@ window.interactiveAnatomy=(root,d,t,esc,listing)=>{
  const spec=sceneForDocument(d,listing);
  if(!spec||!d.lines.some(l=>spec.anchor.test(l)))return false;
  const s=listing.interaction??={mode:0,os:0};
- const other=!d.whole&&window.officialPictures?.get(listing?.remote?.id)?.[2]&&sceneForDocument(d,listing,true),more=other&&d.lines.some(l=>other.anchor.test(l));
+ const other=!d.whole&&(listing?.auto?listing.remote:window.officialPictures?.get(listing?.remote?.id)?.[2])&&sceneForDocument(d,listing,true),more=other&&d.lines.some(l=>other.anchor.test(l));
  function render(){
   const [title,desc,html,rx,act,mount]=spec.render({s,t});
   const line=d.lines.findIndex(l=>rx.test(l));

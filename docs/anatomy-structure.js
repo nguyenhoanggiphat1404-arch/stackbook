@@ -779,7 +779,14 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const version=root.renderVersion=(root.renderVersion||0)+1;
  if(remote?.id==='community:gh:walidboulanouar/freefall'&&window.freefallAnatomy){window.freefallAnatomy(root,v,esc);return}
  if(remote?.id==='community:gh:RinNguyens/vnlogos/vnlogos'&&window.vnlogosAnatomy){window.vnlogosAnatomy(root,v,esc);return}
- if(d&&window.interactiveAnatomy?.(root,d,v,esc,listing))return;
+ // A pasted file gets a ready-made picture only when Community has that same skill, not just the same name.
+ const pasted=listing.raw&&!remote&&!listing.localScene;
+ // One file inside a collection is not the collection: it gets its own drawing, not the collection's.
+ const flat=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'),inside=remote&&listing.path&&listing.tree?.files.length>1&&flat(listing.path.split('/').at(-2))!==flat(remote.name);
+ listing.inside=!!inside;
+ const own=h=>v(window.anatomyHeading?.(h),'')||h; // only headings translated by hand, anything else keeps the author's words
+ if(d&&(inside||pasted&&!listing.twin)&&window.autoAnatomy?.(root,d,v,esc,listing,own))return;
+ if(d&&!inside&&window.interactiveAnatomy?.(root,d,v,esc,pasted?{...listing,remote:listing.twin}:listing))return;
  if(d&&window.workflowAnatomy?.(root,d,v,esc,listing,remote))return;
  if(!remote&&listing.localScene){
   const [id,path]=listing.localScene,matched={id,name:d.name},source={...listing,path};
@@ -820,10 +827,15 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
   const own=remote||listing.twin;
   if(window.officialPicture?.(own)&&window.interactiveAnatomy?.(root,{name:own.name,lines:['description:'],whole:true},v,esc,remote?listing:{...listing,remote:own}))return;
   const labels=[['file',v('Chức năng','Purpose'),data.layers[0][2]],['input',v('Khi sử dụng','When to use'),data.layers[1][2]],['files','SKILL.md',v('Mở tệp gốc để xem cách xử lý và đầu ra.','Open the source file to inspect its actions and outputs.')]];
-  root.innerHTML='<div class="sr-intro"><div><small>'+v('Tóm tắt từ danh mục','Catalog summary')+'</small><h2>'+esc(data.name)+'</h2></div></div><div class="sr-nodes sr-free" style="--cols:3">'+labels.map(([icon,label,note])=>'<div class="sr-node"><svg aria-hidden="true" viewBox="0 0 120 72">'+glyphs[icon]+'</svg><strong>'+label+'</strong><span class="sr-note">'+esc(short(clean(note),190))+'</span></div>').join('')+'</div>'+
-   (listing.twin?'<p><a class="btn btn-sm" href="#anatomy/'+encodeURIComponent(own.id)+'">'+v('Xem hình minh họa đầy đủ','See the full picture')+' →</a></p>':'');
+  const twin=listing.twin?'<p><a class="btn btn-sm" href="#anatomy/'+encodeURIComponent(own.id)+'">'+v('Xem hình minh họa đầy đủ','See the full picture')+' →</a></p>':'';
+  // A skill of your own that Community does not have: draw it from its description.
+  const mine=remote?null:listing.skill;
+  if(mine?.description&&window.autoAnatomy?.(root,{name:mine.name,fields:{description:v(mine.whatVi,'')||mine.description},ask:mine.when||mine.description},v,esc,listing)){root.insertAdjacentHTML('beforeend',twin);return}
+  root.innerHTML='<div class="sr-intro"><div><small>'+v('Tóm tắt từ danh mục','Catalog summary')+'</small><h2>'+esc(data.name)+'</h2></div></div><div class="sr-nodes sr-free" style="--cols:3">'+labels.map(([icon,label,note])=>'<div class="sr-node"><svg aria-hidden="true" viewBox="0 0 120 72">'+glyphs[icon]+'</svg><strong>'+label+'</strong><span class="sr-note">'+esc(short(clean(note),190))+'</span></div>').join('')+'</div>'+twin;
   return;
  }
+ // Nothing was drawn by hand for it: the page draws one from the file.
+ if(!build(d,v,heading,remote).scene&&window.autoAnatomy?.(root,d,v,esc,listing,own,remote?.whatVi&&v(remote.whatVi,'')))return;
  const translate=remote&&v(true,false)&&window.anatomyText
   ?(text,fallback)=>window.anatomyText(listing,text,fallback):null;
  if(translate&&listing.viRequested&&!('viPack' in listing)){
@@ -831,7 +843,6 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  }
  const local=!remote&&listing.raw;
  const model=build(d,v,local||translate?x=>x:heading,remote);
- if(local&&!model.scene&&window.instantAnatomy?.(root,d,v,esc,listing))return;
  if(translate&&!model.scene){
   const name=d.name||remote.name;
   const key=remote.id+(listing.tree&&listing.path?'#'+listing.path:'');

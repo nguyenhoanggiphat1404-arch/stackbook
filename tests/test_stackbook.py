@@ -292,6 +292,26 @@ class PartsTest(unittest.TestCase):
         got = self.run_js("console.log(JSON.stringify(window.skillParts({lines:['---','## One','a','## Two','','---'],end:-1,sections:[[2,'One'],[4,'Two']]})))")
         self.assertEqual(got, [{"heading": "One", "text": "a"}])
 
+    def draw(self, text):
+        docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+        js = ("globalThis.window={drawPicture:(spec,_,o)=>({spec,title:o.title}),interactiveAnatomy:(r,d,t,e,l)=>{console.log(JSON.stringify(l.auto));return true}};"
+              "(0,eval)(require('fs').readFileSync(process.argv[1]+'/anatomy-instant.js','utf8'));const lines=" + json.dumps(text) + ".split('\\n'),end=lines.indexOf('---',1);"
+              "const f=k=>lines.find(l=>l.startsWith(k+': '))?.slice(k.length+2);window.autoAnatomy(null,{name:f('name'),lines,end,fields:{description:f('description')}},(a,b)=>b,x=>x,{})")
+        out = subprocess.run(["node", "-e", js, docs], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stderr[-800:])
+        return json.loads(out.stdout)
+
+    def test_a_skill_with_no_picture_is_drawn_from_its_own_words(self):
+        got = self.draw("---\nname: chaser\ndescription: Finds unpaid invoices. Use when the user asks who still owes money.\n---\n1. Read the invoice table\n2. **Sort** by days overdue\n3. Draft one email per customer: be polite")
+        self.assertEqual(got["title"], "Finds unpaid invoices.")
+        self.assertEqual(got["spec"][0], ["chat", ["Who still owes money?"]])
+        self.assertEqual(got["spec"][1][1][1:], [["coin", "Read the invoice table", ""], ["sort", "Sort by days overdue", ""], ["letter", "Draft one email per customer", "Be polite"]])
+
+    def test_without_steps_the_description_is_split_into_its_actions(self):
+        got = self.draw("---\nname: hoa\ndescription: Nhắc lịch tưới, đoán bệnh qua ảnh lá và gợi ý phân bón cho cây. Dùng khi người dùng hỏi vì sao lá vàng.\n---\nXin chào")
+        self.assertEqual(got["spec"][0][1], ["Vì sao lá vàng?"])
+        self.assertEqual([r[0] for r in got["spec"][1][1][1:]], ["calendar", "photo", "plant"])
+
     def test_text_is_shown_never_run(self):
         got = self.run_js("console.log(JSON.stringify(window.partHtml('**Hi** <img src=x onerror=1> `a<b`\\n- [link](javascript:1)\\n```\\n<script>\\n```')))")
         self.assertEqual(got, '<p><b>Hi</b> &lt;img src=x onerror=1&gt; <code>a&lt;b</code></p><p class="li" style="--in:0">link</p><pre tabindex="0">&lt;script&gt;</pre>')

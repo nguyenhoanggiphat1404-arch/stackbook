@@ -84,7 +84,7 @@ Most people never read the file behind a skill. Anatomy turns it into a small an
 - **SKILL.md** shows the file itself.
 - **Look inside SKILL.md** opens the file part by part, in the author's own words.
 
-You can also paste a `SKILL.md` or open one from your computer. Anatomy reads the text and never runs it. Skills from your own handbook show a short summary only, because `stackbook.json` doesn't carry the full files.
+You can also paste a `SKILL.md` or open one from your computer. Your browser reads the text, picks a small drawing for each step and never runs or uploads the file. Skills from your own handbook are drawn from their description, because `stackbook.json` doesn't carry the full files.
 
 Two pages worth a look:
 

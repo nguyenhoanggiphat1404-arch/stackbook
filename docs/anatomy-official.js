@@ -12,7 +12,7 @@ const xml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 // Text sizes itself to the room it has. The page font is about .56 em wide.
 const wide=(s,size)=>[...''+s].reduce((n,c)=>n+(/[\u3000-\ud7a3\uff00-\uffef]/.test(c)?1.05:/[MWmw@%]/.test(c)?.9:/[iljtf.,:;'| \u00a0]/.test(c)?.32:/[A-ZĐ0-9]/.test(c)?.68:.575),0)*size;
 const T=(x,y,s,w,{c=ink,size=15,at='start',bold=600}={})=>{while(size>9.5&&wide(s,size)>w)size-=.5;return '<text x="'+x+'" y="'+y+'" text-anchor="'+at+'" font-size="'+size+'" font-weight="'+bold+'" fill="'+c+'">'+xml(s)+'</text>'};
-const wrap=(s,w,size,max)=>{const out=[''];for(const word of s.split(' ')){const next=(out.at(-1)+' '+word).trim();if(wide(next,size)>w&&out.at(-1)&&out.length<max)out.push(word);else out[out.length-1]=next}return out};
+const wrap=(s,w,size,max)=>{const out=[''];for(const word of s.split(' '))(wide(word,size)>w?word.split(/(?<=\w[-_/])|(?<=[\u3000-\ud7a3\uff00-\uffef])/):[word]).forEach((part,i)=>{const next=i?out.at(-1)+part:(out.at(-1)+' '+part).trim();if(wide(next,size)>w&&out.at(-1)&&out.length<max)out.push(part);else out[out.length-1]=next});return out};
 const para=(x,y,s,w,max,o={})=>{const size=o.size||15;return wrap(s,w,size,max).map((l,i)=>T(x,y+i*(size+4),l,w,o)).join('')};
 // The largest type size at which every text fits its room, so short words are not left small in a big card.
 const best=(all,w,max,big,low=12,tall=1e3)=>{let z=big;while(z>low&&all.some(s=>{const l=wrap(s,w,z,99);return l.length>max||l.length*(z+4)>tall||l.some(v=>wide(v,z)>w)}))z-=.5;return z};
@@ -130,12 +130,49 @@ Object.assign(OUT,{
  route:l=>{const n=Math.min(5,l.length),g=w/n;return base()+P('M'+(x+g/2)+' '+(Y+94)+'H'+(x+w-g/2),soft,8)+l.slice(0,5).map((s,i)=>{const [k,t]=sign(s),cx=x+g*(i+.5),up=i%2===0,room=Math.min(w-16,g*1.75),r=wrap(t,room,15,3),half=Math.max(...r.map(v=>wide(v,15)))/2,tx=Math.max(x+8+half,Math.min(x+w-8-half,cx));return M(P('M'+cx+' '+(Y+94)+'v'+(up?-32:32),soft,3)+C(cx,Y+94,15,{'+':sea,'-':rose,'!':sun,' ':sky}[k])+(k===' '?T(cx,Y+99,i+1,20,{at:'middle',bold:800}):mark(cx,Y+94,k))+r.map((v,j)=>T(tx,Y+(up?54-(r.length-1-j)*19:142+j*19),v,room,{at:'middle',bold:700})).join(''),i*1.3,'pop')}).join('')},
  pie:l=>{const v=l.slice(0,4).map(s=>after(s)),sum=v.reduce((a,b)=>a+ +b[1],0),cx=x+74,cy=Y+94;let a0=-Math.PI/2;return base()+v.map(([n,q],i)=>{const a1=a0+2*Math.PI*q/sum,p=(a,r)=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1),big=+(a1-a0>Math.PI),d='M'+p(a0,60)+'A60 60 0 '+big+' 1 '+p(a1-.03,60)+'L'+p(a1-.03,28)+'A28 28 0 '+big+' 0 '+p(a0,28)+'z',y=Y+94+(i-(v.length-1)/2)*38;a0=a1;return M(S(d,lane[i]),i,'pop')+M(R(x+146,y-8,14,14,lane[i])+para(x+166,y+(wrap(n,w-176,14,2).length>1?-1:4),n,w-176,2,{size:14}),i)}).join('')+T(cx,cy+6,Math.round(v[0][1]*100/sum)+'%',50,{at:'middle',size:18,bold:800})},
  // 7,10 = seven of ten people.
+ // rows of [motif, words, small words]; the first item says whether the rows are numbered, a row with no motif is the closing strip
+ story:([num,...l])=>{const end=l.at(-1)[0]?null:l.at(-1),q=end?l.slice(0,-1):l,n=q.length,all=H-4-(end?24:0),h=Math.min(75.6,(all-(n-1)*5)/n),k=h/56,tw=68*k,tx=x+tw+12,ww=w-tw-20,top=Y+2+(all-n*h-(n-1)*5)/2,z=best(q.map(v=>v[1]),ww,2,n<3?19:17,12,h-2);
+  return q.map(([m,s,small],i)=>{const y=top+i*(h+5),a=wrap(s,ww,z,2),room=h-6-a.length*(z+3),b=small&&room>=14?wrap(small,ww,12.5,room>=30?2:1):[],b1=b.map(v=>wide(v,12.5)>ww?v.slice(0,Math.floor(ww/7.2)).replace(/[\s,;:]+\S*$/,'')+'…':v).filter(v=>v.length>11||!v.endsWith('…')),tall=a.length*(z+3)+b1.length*15,ty=y+(h-tall)/2+z-2;
+   return M(R(x,y,w,h,paper)+'<g transform="translate('+x+' '+y.toFixed(1)+') scale('+k.toFixed(3)+')">'+R(0,0,68,56,(/^(?:coin|gear|basket|lock|folder|note|branch|slides|ask|book|send|pen)$/.test(m)?[sky,sea,rose]:/^(?:chat|table|flask|tick|sort|people|term)$/.test(m)?[sky,sun,rose]:[sky,sea,sun])[i%3])+(FILM[m]||FILM.page)(0,0)+'</g>'+(num?C(x+9,y+9,9,ink)+T(x+9,y+14,String(i+1),16,{at:'middle',size:13,bold:800,c:paper}):'')+a.map((v,j)=>T(tx,ty+j*(z+3),v,ww,{size:z,bold:b1.length?800:undefined})).join('')+b1.map((v,j)=>T(tx,ty+a.length*(z+3)+j*15-2,v,ww,{size:12.5})).join(''),i,'drop')}).join('')+(end?M(R(x,Y+H-24,w,22,sea)+T(x+w/2,Y+H-8,end[1],w-16,{at:'middle',size:14,bold:800}),n,'pop'):'')},
  pict:([q,a,b])=>{const [n,all]=q.split(',').map(Number),per=all>12?7:Math.ceil(all/2),rows=Math.ceil(all/per),s=Math.min((w-16)/per,122/rows/1.05);return base()+many(all,i=>{const cx=x+w/2+((i%per)-(per-1)/2)*s,cy=Y+66+(Math.floor(i/per)-rows/2)*s*1.05,c=i<n?sea:rose,u=s/40;return M(C(cx.toFixed(1),(cy+9*u).toFixed(1),(8*u).toFixed(1),c)+S('M'+(cx-13*u)+' '+(cy+37*u)+'v'+-10*u+'q0'+' '+-9*u+' '+13*u+' '+-9*u+'t'+13*u+' '+9*u+'v'+10*u+'z',c),i*.4,'pop')})+T(x+w/2,Y+152,a,w-20,{at:'middle',size:17,bold:800})+T(x+w/2,Y+174,b||'',w-20,{at:'middle',size:14})},
  wave:l=>base()+R(x,Y+2,w,54,ink)+many(30,i=>{const h=8+34*Math.abs(Math.sin(i*1.7+seed(l[0]))*Math.cos(i*.37+seed(l[0])/3));return M(R(x+10+i*8,(Y+29-h/2).toFixed(1),5,h.toFixed(1),i%5?sky:sun),i/12,'grow')})+l.slice(0,4).map((s,i)=>{const [t,v]=after(s),n=Math.min(4,l.length),h=(H-66)/n,y=Y+62+(i+.5)*h;return M(R(x+8,y-11,46,22,lane[i])+T(x+31,y+5,t,42,{at:'middle',size:13,bold:800})+para(x+62,y+(wrap(v,w-72,14,2).length>1&&n<4?-3:5),v,w-72,n<4?2:1,{size:14}),i+1)}).join(''),
  dash:([h,...l])=>{const k=l.slice(0,3).map(s=>after(s)),b=(w-20-6*(k.length-1))/k.length;return base()+R(x,Y+2,w,26,ink)+T(x+12,Y+20,h,w-24,{c:paper,bold:800})+k.map(([n,v],i)=>M(R(x+10+i*(b+6),Y+36,b,56,[sky,sea,sun][i])+T(x+10+i*(b+6)+b/2,Y+62,v,b-8,{at:'middle',size:20,bold:800})+T(x+10+i*(b+6)+b/2,Y+82,n,b-8,{at:'middle',size:13}),i,'pop')).join('')+many(7,i=>{const v=18+dust(seed(h)+i*7)*46;return M(R(x+14+i*16,(Y+176-v).toFixed(1),11,v.toFixed(1),i===6?rose:'#c9bd9b'),i*.5,'grow')})+(q=>M(P('M'+q.join('L'),ink,4),3,'sweep')+C(...q[5].split(' '),6,rose))(many6(i=>(x+138+i*20)+' '+(Y+170-dust(seed(h)*3+i*5)*58).toFixed(1)))}
 });
-// one motif per film frame, drawn in a 68 by 56 box
+// one motif per film frame or step, drawn in a 68 by 56 box
 const land=(a,b,c=sea)=>S('M'+a+' '+(b+56)+'v-14q34-12 68 0v14z',c),FILM={
+ calendar:(a,b)=>R(a+14,b+10,40,38,paper)+R(a+14,b+10,40,11,rose)+R(a+21,b+6,4,8,ink)+R(a+43,b+6,4,8,ink)+many(6,i=>R(a+19+(i%3)*11,b+26+(i>2)*10,7,6,i===4?sun:soft)),
+ table:(a,b)=>R(a+10,b+10,48,36,paper)+R(a+10,b+10,48,10,sea)+P('M'+(a+26)+' '+(b+20)+'v26m16-26v26M'+(a+10)+' '+(b+33)+'h48',ink,2),
+ base:(a,b)=>R(a+16,b+8,36,40,paper,8)+R(a+16,b+8,36,11,sun,6)+P('M'+(a+16)+' '+(b+30)+'h36m-36 9h36',ink,2.5),
+ bug:(a,b)=>P('M'+(a+20)+' '+(b+20)+'l-9-5m9 15h-11m11 9l-9 7M'+(a+48)+' '+(b+20)+'l9-5m-9 15h11m-11 9l9 7',ink,3)+R(a+21,b+16,26,33,rose,12)+C(a+34,b+14,8,ink)+P('M'+(a+34)+' '+(b+22)+'v26',ink,2.5),
+ branch:(a,b)=>P('M'+(a+22)+' '+(b+14)+'v28m0-6q24 0 24-18',ink,4)+C(a+22,b+13,7,sun)+C(a+22,b+44,7,sun)+C(a+46,b+16,7,sea),
+ lock:(a,b)=>P('M'+(a+24)+' '+(b+28)+'v-8q0-10 10-10t10 10v8',ink,5)+R(a+17,b+26,34,23,sun,4)+C(a+34,b+36,4,ink)+R(a+32.5,b+36,3,8,ink),
+ rocket:(a,b)=>S('M'+(a+34)+' '+(b+4)+'q13 12 11 32h-22q-2-20 11-32z',paper)+C(a+34,b+21,5,sky)+S('M'+(a+23)+' '+(b+26)+'l-9 14 10-2zM'+(a+45)+' '+(b+26)+'l9 14-10-2z',rose)+S('M'+(a+28)+' '+(b+38)+'h12l-6 14z',sun),
+ film:(a,b)=>R(a+9,b+18,50,30,ink)+S('M'+(a+9)+' '+(b+16)+'l48-9 1 8-48 9z',paper)+S('M'+(a+29)+' '+(b+25)+'l14 8-14 8z',sun),
+ mic:(a,b)=>R(a+26,b+6,16,27,rose,8)+P('M'+(a+19)+' '+(b+25)+'q0 16 15 16t15-16m-15 16v8m-9 0h18',ink,3.5),
+ note:(a,b)=>P('M'+(a+27)+' '+(b+41)+'v-29l22-4v28',ink,4)+C(a+21,b+42,7,sun)+C(a+43,b+37,7,sun),
+ photo:(a,b)=>R(a+9,b+9,50,38,paper)+R(a+13,b+13,42,30,sky)+C(a+44,b+21,5,sun)+S('M'+(a+13)+' '+(b+43)+'l13-17 10 11 6-6 13 12z',sea),
+ palette:(a,b)=>S('M'+(a+34)+' '+(b+8)+'c26 0 30 22 14 24-8 1-8 6-5 10 3 5-3 7-9 7-14 0-24-9-24-21s10-20 24-20z',paper)+C(a+23,b+25,4.5,rose)+C(a+33,b+17,4.5,sun)+C(a+45,b+20,4.5,sea)+C(a+25,b+37,4.5,'#5f7fae'),
+ slides:(a,b)=>P('M'+(a+34)+' '+(b+6)+'v6M'+(a+34)+' '+(b+40)+'l-12 12m12-12l12 12',ink,3)+R(a+10,b+11,48,30,paper)+R(a+17,b+27,8,9,sea)+R(a+29,b+21,8,15,sun)+R(a+41,b+17,8,19,rose),
+ globe:(a,b)=>R(a+7,b+8,54,40,paper)+R(a+7,b+8,54,10,ink)+C(a+13,b+13,2,rose)+C(a+20,b+13,2,sun)+C(a+34,b+33,11,sky)+P('M'+(a+23)+' '+(b+33)+'h22m-11-11q-9 11 0 22q9-11 0-22',ink,2),
+ robot:(a,b)=>P('M'+(a+34)+' '+(b+7)+'v8',ink,3)+C(a+34,b+7,3.5,rose)+R(a+14,b+15,40,30,paper,6)+C(a+26,b+28,4,ink)+C(a+42,b+28,4,ink)+P('M'+(a+27)+' '+(b+37)+'h14',ink,3)+R(a+8,b+25,5,11,sun)+R(a+55,b+25,5,11,sun),
+ chat:(a,b)=>R(a+8,b+8,36,22,paper,6)+S('M'+(a+14)+' '+(b+28)+'h10l-10 9z',paper)+R(a+26,b+26,34,20,sea,6)+S('M'+(a+44)+' '+(b+44)+'h10v8z',sea)+many(3,i=>C(a+18+i*8,b+19,2.3,ink)),
+ people:(a,b)=>C(a+18,b+22,7,sea)+S('M'+(a+5)+' '+(b+50)+'q0-18 13-18t13 18z',sea)+C(a+50,b+22,7,sun)+S('M'+(a+37)+' '+(b+50)+'q0-18 13-18t13 18z',sun)+C(a+34,b+18,9,paper)+S('M'+(a+18)+' '+(b+54)+'q0-24 16-24t16 24z',paper),
+ basket:(a,b)=>P('M'+(a+22)+' '+(b+22)+'l8-14m16 14l-8-14',ink,3.5)+S('M'+(a+10)+' '+(b+21)+'h48l-7 27h-34z',sun)+P('M'+(a+26)+' '+(b+28)+'v13m8-13v13m8-13v13',ink,3),
+ flask:(a,b)=>S('M'+(a+28)+' '+(b+8)+'h12v15l14 25h-40l14-25z',paper)+S('M'+(a+22)+' '+(b+34)+'h24l8 14h-40z',sea)+R(a+25,b+5,18,5,ink)+C(a+31,b+41,3,paper)+C(a+40,b+38,2,paper),
+ heart:(a,b)=>S('M'+(a+34)+' '+(b+48)+'c-46-26-20-52 0-32 20-20 46 6 0 32z',rose)+P('M'+(a+16)+' '+(b+28)+'h10l4-8 7 15 4-7h11',paper,3),
+ pin:(a,b)=>land(a,b)+S('M'+(a+34)+' '+(b+46)+'c-22-24-14-40 0-40s22 16 0 40z',rose)+C(a+34,b+20,6,paper),
+ game:(a,b)=>R(a+8,b+16,52,28,paper,12)+P('M'+(a+22)+' '+(b+24)+'v12m-6-6h12',ink,4)+C(a+44,b+34,4,rose)+C(a+51,b+26,4,sea),
+ book:(a,b)=>S('M'+(a+34)+' '+(b+16)+'q-13-9-27-5v31q14-4 27 5z',paper)+S('M'+(a+34)+' '+(b+16)+'q13-9 27-5v31q-14-4-27 5z',sun)+P('M'+(a+14)+' '+(b+20)+'q7-1 13 2m-13 7q7-1 13 2M'+(a+34)+' '+(b+16)+'v31',ink,2.5),
+ term:(a,b)=>R(a+7,b+9,54,38,ink)+P('M'+(a+15)+' '+(b+20)+'l8 7-8 7',sea,4)+R(a+30,b+32,16,4,sun),
+ folder:(a,b)=>S('M'+(a+9)+' '+(b+12)+'h18l5 6h27v30h-50z','#d98f4f')+R(a+17,b+16,30,14,paper)+S('M'+(a+9)+' '+(b+25)+'h50v23h-50z',sun),
+ ask:(a,b)=>R(a+10,b+5,48,38,paper,8)+S('M'+(a+20)+' '+(b+41)+'h14l-14 11z',paper)+P('M'+(a+27)+' '+(b+18)+'q0-7 7-7t7 6q0 5-7 9v3',ink,4.5)+C(a+34,b+36,2.8,ink),
+ lens:(a,b)=>P('M'+(a+40)+' '+(b+34)+'l13 14',ink,7)+C(a+29,b+23,17,ink)+C(a+29,b+23,12,paper)+P('M'+(a+22)+' '+(b+21)+'q2-6 8-5',sky,3.5),
+ pen:(a,b)=>R(a+8,b+9,40,40,paper)+P('M'+(a+14)+' '+(b+18)+'h26m-26 9h18m-18 9h12',ink,2.5)+S('M'+(a+31)+' '+(b+45)+'l3-11 21-21 8 8-21 21z',sun)+S('M'+(a+31)+' '+(b+45)+'l3-11 8 8z',ink),
+ sort:(a,b)=>R(a+10,b+10,46,9,rose)+R(a+10,b+24,32,9,sun)+R(a+10,b+38,19,9,sea)+P('M'+(a+58)+' '+(b+24)+'v20m-5-5l5 6 5-6',ink,3),
+ send:(a,b)=>S('M'+(a+8)+' '+(b+28)+'l52-20-16 40-12-14z',paper)+S('M'+(a+60)+' '+(b+8)+'l-28 26-2 13 7-8z',sun),
+ law:(a,b)=>P('M'+(a+34)+' '+(b+8)+'v38m-11 0h22M'+(a+13)+' '+(b+15)+'h42',ink,3.5)+S('M'+(a+4)+' '+(b+30)+'h20q-2 9-10 9t-10-9zM'+(a+44)+' '+(b+30)+'h20q-2 9-10 9t-10-9z',sun)+P('M'+(a+14)+' '+(b+15)+'l-8 15m8-15l8 15M'+(a+54)+' '+(b+15)+'l-8 15m8-15l8 15',ink,2),
+ gear:(a,b)=>many(8,i=>{const q=i*Math.PI/4;return P('M'+(a+34+Math.cos(q)*12).toFixed(1)+' '+(b+28+Math.sin(q)*12).toFixed(1)+'L'+(a+34+Math.cos(q)*19).toFixed(1)+' '+(b+28+Math.sin(q)*19).toFixed(1),sun,7)})+C(a+34,b+28,14,sun)+C(a+34,b+28,6,ink),
+ page:(a,b)=>R(a+18,b+6,32,44,paper)+R(a+23,b+12,14,5,rose)+P('M'+(a+23)+' '+(b+25)+'h22m-22 8h22m-22 8h13',ink,2.5),
  hills:(a,b)=>S('M'+a+' '+(b+44)+'l22-26 16 18 12-12 18 20z','#5f7fae')+land(a,b)+C(a+54,b+14,6,sun),
  dawn:(a,b)=>R(a,b,68,56,sun)+C(a+34,b+40,13,rose)+land(a,b),
  boat:(a,b)=>R(a,b+38,68,18,sea)+S('M'+(a+16)+' '+(b+36)+'h36l-7 10h-22z',rose)+S('M'+(a+33)+' '+(b+8)+'v25h-15z',paper)+S('M'+(a+36)+' '+(b+13)+'l13 20h-13z',sun),
@@ -201,25 +238,26 @@ const SPECS=new Map();
 // more: the older hands-on example of these skills stays one tap away.
 window.addOfficialPictures=(repo,text,more)=>{for(const line of text.trim().split('\n')){const [name,give,get]=line.split('|');SPECS.set('community:'+(repo?'gh:'+repo+'/':'')+name.trim(),[give,get,more])}};
 window.officialPictures=SPECS;
-window.officialPicture=remote=>{
- const spec=SPECS.get(remote?.id);if(!spec)return;
- return {anchor:/^/,render:({s,t})=>{
+window.officialPicture=remote=>{const spec=SPECS.get(remote?.id);return spec&&picture(spec,remote)};
+// auto: drawn by the page from the file itself, as [kind, items] on each side
+const picture=(spec,remote,auto)=>({anchor:/^/,render:({s,t})=>{
   // A sentence keeps its commas and colons; a grid is read cell by cell.
   const say=v=>{const [a,b]=v.split('¦');if(b===undefined)return v;const k=a.trim().match(/^(?:~+[+!-]?|[+!>-])/)?.[0]||'';return t(a.trim(),(k&&!b.trim().startsWith(k)?k:'')+b.trim())};
   const at=(v,c,f)=>{const k=v.indexOf(c);return k<0?say(v):say(v.slice(0,k))+c+f(v.slice(k+1))},grid=v=>v.split(',').map(say).join(',');
   const pair=v=>at(v,',',say),list=v=>at(v,':',grid);
   const cell={table:grid,rank:grid,bars:grid,same:grid,pie:grid,time:pair,cal:pair,gauge:pair,scale:pair,dash:pair,wave:pair,code:v=>v.match(/^ */)[0].replace(/ /g,'\u00a0')+say(v), // code keeps its indent
    tokens:(v,i)=>i?grid(v):say(v),slides:v=>at(v,':',say),bins:list,vs:list,erd:list};
-  const read=v=>{const [kind,items]=split(v);return [kind,items.map(cell[kind]||say)]},[a,av]=read(spec[0]),[b,bv]=read(spec[1]);
+  const read=v=>{if(auto)return v;const [kind,items]=split(v);return [kind,items.map(cell[kind]||say)]},[a,av]=read(spec[0]),[b,bv]=read(spec[1]);
   const what=(remote.what||remote.description||'').split(/(?<=[.!?])\s|\s—\s/)[0];
   const head=(px,wd,c,s)=>R(px,10,wd,24,c)+T(px+wd/2,27,s,wd-12,{at:'middle',size:15,bold:800});
   // Phones: one card above the other, so the words stay readable.
   const tall=matchMedia('(max-width:600px)').matches,gap=a==='file'?94-31*Math.min(3,av.length):0,inH=188-2*gap,down=46+inH,all=down+252;
   const place=tall?`left:23.9%;top:${4000/all}%;width:52.2%;height:${inH*100/all}%`:'left:2.5%;top:16.7%;width:30.4%;height:78.3%';
   const left='<button data-act="again" type="button" aria-label="'+t('Xem lại từ đầu','Play again')+'" style="'+place+'"><svg aria-hidden="true" viewBox="'+(tall?`12 ${40+gap} 146 ${inH}`:'12 40 146 188')+'">'+IN[a](av)+'</svg></button>';
-  const give=head(12,146,sky,t('Bạn đưa','You give')),get=head(214,256,sea,t('Bạn nhận lại','You get'))+OUT[b](bv);
+  const give=head(12,146,sky,t('Bạn đưa','You give')),get=head(214,256,sea,auto?t('Skill sẽ làm','The skill will')+(bv[0]?t(' theo thứ tự',', in order'):''):t('Bạn nhận lại','You get'))+OUT[b](bv);
   const svg=tall?`<g transform="translate(55 0)">${give}</g>`+P(`M140 ${down}v10`,sun,7)+S(`M126 ${down+8}h28l-14 18z`,sun)+`<g transform="translate(-202 ${down+22})">${get}</g>`:give+arrow+get;
-  return [xml(t(remote.whatVi||what,what)),tall?t('Ví dụ minh họa. Chạm khung trên để xem lại.','A made-up example. Tap the top card to play it again.'):t('Ví dụ minh họa. Chạm khung bên trái để xem lại.','A made-up example. Tap the left side to play it again.'),'<div class="art36 art36-official"><div class="draw37" data-calm'+(tall?` style="aspect-ratio:280/${all};max-width:340px"`:'')+'><svg role="img" aria-label="'+xml(av.concat(bv).join('. ')).replace(/"/g,'&quot;')+'" viewBox="'+(tall?'0 0 280 '+all:'0 0 480 240')+'">'+svg+'</svg>'+left+'</div></div>',/^description:/,()=>{s.again=!s.again}];
- }};
-};
+  const again=tall?t('Chạm khung trên để xem lại.','Tap the top card to play it again.'):t('Chạm khung bên trái để xem lại.','Tap the left side to play it again.');
+  return [xml(auto?.title||t(remote.whatVi||what,what)),(auto?(auto.file?t('Trang tự vẽ từ SKILL.md. ','Drawn by this page from SKILL.md. '):t('Trang tự vẽ từ mô tả của skill. ','Drawn by this page from the skill’s description. ')):t('Ví dụ minh họa. ','A made-up example. '))+again,'<div class="art36 art36-official"><div class="draw37" data-calm'+(tall?` style="aspect-ratio:280/${all};max-width:340px"`:'')+'><svg role="img" aria-label="'+xml((auto?[av[0],...bv.slice(1).map(v=>v[1])]:av.concat(bv)).join('. ')).replace(/"/g,'&quot;')+'" viewBox="'+(tall?'0 0 280 '+all:'0 0 480 240')+'">'+svg+'</svg>'+left+'</div></div>',auto?.source||/^description:/,()=>{s.again=!s.again}];
+ }});
+window.drawPicture=picture;
 })();
