@@ -709,110 +709,6 @@
     .sec-title { margin: 0; font-size: var(--text-h1); font-weight: 600; letter-spacing: -0.02em; line-height: 1.14; }
     .sec-title span { color: var(--ink-secondary); font-weight: 400; }
 
-    .stage {
-      background: var(--surface-stage);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-stage);
-      padding: var(--space-8) var(--space-6);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-5);
-    }
-    .scenario-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px;
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      max-width: 100%;
-    }
-    .popup-win {
-      width: 100%;
-      max-width: 820px;
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-stage);
-      overflow: hidden;
-    }
-    .popup-bar {
-      height: 36px;
-      background: var(--surface-putty);
-      border-bottom: 1px solid var(--border-subtle);
-      display: grid;
-      grid-template-columns: 70px 1fr 70px;
-      align-items: center;
-      padding: 0 var(--space-4);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-    .win-dots { display: flex; gap: 5px; }
-    .win-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-control); border: 1px solid var(--border-subtle); }
-    .popup-body { padding: var(--space-5); }
-    .popup-prompt-row {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2-5);
-      background: var(--bg-paper);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      margin-bottom: var(--space-3);
-    }
-    #popup-input { flex: 1; min-width: 0; border: none; background: transparent; font-size: var(--text-sm); font-weight: 500; outline: none; }
-    .popup-status { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-xs); color: var(--ink-secondary); margin-bottom: 8px; }
-    .popup-list { display: grid; gap: 6px; }
-    .popup-opt {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--surface-card);
-      text-align: left;
-      cursor: pointer;
-      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
-    }
-    .popup-opt:active { transform: scale(0.995); }
-    .popup-opt-main { display: flex; align-items: center; gap: var(--space-2-5); min-width: 0; flex: 1; }
-    .direct-main { display: flex; align-items: center; gap: var(--space-3); min-width: 0; flex: 1; }
-    .popup-opt:hover { border-color: var(--border-strong); background: var(--surface-putty); }
-    .popup-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .popup-opt[aria-checked="true"] { background: var(--personal-soft); border-color: var(--personal-border); }
-    .popup-radio { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--ink-muted); flex: none; }
-    .popup-opt[aria-checked="true"] .popup-radio { border: 4.5px solid var(--personal); }
-    .popup-opt-title { font-size: var(--text-sm); font-weight: 600; }
-    .popup-opt-desc { font-size: var(--text-xs); color: var(--ink-secondary); margin-top: 2px; }
-    .popup-foot {
-      margin-top: var(--space-3);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-      font-size: var(--text-xs);
-      color: var(--ink-secondary);
-    }
-    .direct-banner {
-      padding: var(--space-3) var(--space-4);
-      border-radius: var(--radius-sm);
-      background: var(--personal-soft);
-      border: 1px solid var(--personal-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
 
     /* ==========================================================================
        COMMUNITY "FOR YOU" SPLIT (OUT OF HERO, MAX 3 ROWS, HAIRLINE DIVIDERS)
@@ -1685,13 +1581,6 @@
       .foryou-tabs { display: flex; }
       .foryou-split { grid-template-columns: 1fr; }
       .foryou-col.is-mobile-hidden { display: none; }
-      .stage { padding: var(--space-4) var(--space-3); border-radius: var(--radius-card); }
-      .scenario-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-      .scenario-bar::-webkit-scrollbar { display: none; }
-      .scenario-bar .chip { flex: none; }
-      .popup-win { border-radius: var(--radius-card); }
-      .popup-body { padding: var(--space-3); }
-      .popup-bar { grid-template-columns: 52px 1fr 20px; }
     }
     @media (max-width: 639px) {
       .cards-grid, .cards-grid.is-three, .role-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1867,9 +1756,6 @@
     #view-anatomy .ai-scene output{text-wrap:balance}
     #view-anatomy .ai-scene pre{font:13px/1.65 var(--font-mono);margin:12px 0 0}
 
-    .popup-win{border-color:var(--line)}
-    .popup-opt-from{font-size:12px;font-weight:400;color:var(--ink-secondary)}
-    .popup-opt{transition:background .2s,border-color .2s,transform .18s}
     footer{background:var(--surface-card);border-color:var(--line)}
     .eco-strip{border-color:var(--line)}
     .eco-item{font:500 13px var(--font-sans);gap:8px}
@@ -1935,21 +1821,12 @@
       .cards-grid.list-mode .skill-facts{grid-area:1/2/3/3}
       .cards-grid.list-mode .skill-foot{grid-area:1/3/3/4;gap:18px;min-width:250px;max-width:320px}
       .cards-grid.list-mode .foot-link{max-width:155px}
-      .stage{display:grid;grid-template-columns:clamp(220px,21%,310px) minmax(0,1fr);padding:26px;gap:30px;align-items:start;background:radial-gradient(var(--line) .85px,transparent 1px) 0 0/18px 18px,var(--surface-putty);border-color:var(--line)}
-      .scenario-bar{display:grid;justify-content:stretch;counter-reset:scenario;padding:8px;border-radius:18px;gap:4px;border-color:var(--line)}
-      .scenario-bar .chip{display:flex;justify-content:start;gap:12px;align-items:center;border-radius:11px;height:auto;min-height:46px;font-size:13px;padding:9px 12px;white-space:normal;text-align:left;transition:background .25s}
-      .scenario-bar .chip:before{counter-increment:scenario;content:counter(scenario,decimal-leading-zero);font:12px var(--font-mono);opacity:.75}
-      .scenario-bar .chip:not([aria-pressed=true]){border-color:transparent}
-      .scenario-bar .chip:hover{background:var(--surface-putty)}
-      .scenario-bar .chip[aria-pressed=true],.scenario-bar .chip[aria-pressed=true]:hover{background:var(--personal-soft);border-color:transparent;color:var(--personal-soft-ink);font-weight:600}
-      .popup-win{justify-self:center;max-width:960px;border-radius:18px}
-      .popup-opt:active{transform:scale(.992)}
       footer{padding:30px 0}
       .eco-group{gap:24px}
       #return-top{width:32px;height:32px;flex:none;align-items:center;justify-content:center;border-radius:9px;background:var(--surface-card);color:var(--ink);border:1px solid var(--line);cursor:pointer;transition:translate .22s}
       #return-top:hover{translate:0 -3px;color:var(--accent);border-color:var(--accent)}
       #return-top[hidden]{display:none}
-      :is(.popup-opt,.filter-heading,#return-top):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      :is(.filter-heading,#return-top):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     }
     @media(min-width:960px) and (prefers-reduced-motion:no-preference){
       @keyframes rise{from{opacity:0;translate:0 10px}}
@@ -1959,11 +1836,10 @@
       @keyframes expand{from{opacity:0;scale:.975;translate:0 10px}}
       @keyframes levitate{50%{translate:0 -6px}}
       @keyframes signal{to{stroke-dashoffset:-112}}
-      .hero-head,.hero-focal,.metrics-strip,.dropzone,.stage,.foryou-split,.modal-body{animation:rise .45s var(--glide) backwards}
+      .hero-head,.hero-focal,.metrics-strip,.dropzone,.foryou-split,.modal-body{animation:rise .45s var(--glide) backwards}
       .hero-focal{animation-delay:60ms}
-      .foryou-split,.stage{animation-delay:100ms}
+      .foryou-split{animation-delay:100ms}
       .filter-heading[aria-expanded=true]+.comm-filter-list{animation:rise .25s var(--glide)}
-      .popup-list,.direct-banner{animation:rise .27s var(--glide)}
       .stack-art .plate,.stack-art .agent{animation:assemble .65s var(--glide) var(--delay) backwards}
       .stack-art .hovering{animation:levitate 5s ease-in-out infinite}
       .stack-art .signal{animation:signal 4.2s linear infinite}
@@ -2154,7 +2030,7 @@
       .cards-grid.list-mode :is(.skill-desc,.foot-note,.foot-link){display:none}
     }
     @media(max-width:639px){
-      .search-input,#palette-input,#popup-input,.text-input,.text-area{font-size:16px}
+      .search-input,#palette-input,.text-input,.text-area{font-size:16px}
       .search-kbd{display:none}
       .search-input{padding-left:44px}
       .search-ico{left:16px}
@@ -2171,9 +2047,6 @@
       .palette{top:12px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
       .palette-list{max-height:none;min-height:0}
       .palette-item .badge-pill{display:none}
-      .popup-prompt-row .kbd{display:none}
-      .direct-main{flex:1 1 100%}
-      #popup-input{text-overflow:ellipsis}
       .toast{bottom:18px}
       body:has(#detail-drawer:not(.hidden)) .toast{bottom:88px}
       .toolbar>div:has(>select){flex:1 1 100%}
@@ -2468,7 +2341,7 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 :is(.hero h1,.sec-title,#drawer-title,.metric-val,.brand-wordmark){letter-spacing:.03em!important}
 
 /* ---- panels ---- */
-:is(.pack,.foryou-col,.sidebar,#comm-sidebar,.skill-card,.metrics-strip,.tidy-facts>div,.tidy-list,.stage,#scenario-bar,.popup-win,#lab-content,.setup-cmd,#sample-bar,.role-card,.rising,.comm-rising,#comm-rising,.plugin-panel,.setup-step>div:empty){border-color:#0000!important;box-shadow:var(--panel)!important;background-color:var(--surface-card)}
+:is(.pack,.foryou-col,.sidebar,#comm-sidebar,.skill-card,.metrics-strip,.tidy-facts>div,.tidy-list,#lab-content,.setup-cmd,#sample-bar,.role-card,.rising,.comm-rising,#comm-rising,.plugin-panel,.setup-step>div:empty){border-color:#0000!important;box-shadow:var(--panel)!important;background-color:var(--surface-card)}
 .skill-card{transition:translate .12s steps(2)!important}
 .skill-card:hover{translate:-2px -2px;box-shadow:var(--o3),12px 12px 0 0 var(--drop),inset 0 -5px 0 0 var(--accent)!important;transform:none!important}
 .packs,.cards-grid{gap:22px!important}
@@ -2517,8 +2390,6 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 .drawer-lbl{font-size:19px!important;font-weight:500!important}
 #drawer-title{font-size:32px!important;font-weight:560!important;line-height:1.05!important}
 #lab-content{border:0!important}
-.popup-win :is(.popup-prompt-row,.popup-opt){border-color:#0000!important;box-shadow:inset 0 0 0 2px var(--border-subtle)!important}
-.popup-win .popup-opt[aria-checked="true"],.popup-win .popup-opt.is-selected{box-shadow:inset 0 0 0 3px var(--accent)!important}
 footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 
@@ -2561,12 +2432,12 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 /* ---- windows ---- the desk is the colour of the tab; panels are windows with a title bar and raised edges */
 :root{--ctl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23e9ebf2' d='M0 0h9v9H0zM10 0h9v9h-9zM20 0h9v9h-9z'/%3E%3Cpath fill='%23fff' d='M0 0h9v1H1v8H0zM10 0h9v1h-8v8h-1zM20 0h9v1h-8v8h-1z'/%3E%3Cpath fill='%23777d92' d='M9 1v8H1V8h7V1zM19 1v8h-8V8h7V1zM29 1v8h-8V8h7V1z'/%3E%3Cpath fill='%23141a30' d='M2 6h4v1H2zM12 2h5v2h-1v0h-3v2h3V4h1v3h-5zM22 2h1v1h1v1h1V3h1V2h1v1h-1v1h-1v1h1v1h1v1h-1V6h-1V5h-1v1h-1v1h-1V6h1V5h1V4h-1V3h-1z'/%3E%3C/svg%3E");
  --up:var(--hi) var(--lo) var(--lo) var(--hi);--down:var(--lo) var(--hi) var(--hi) var(--lo)}
-:is(.pack,.foryou-col,.sidebar,#comm-sidebar,.skill-card,.metrics-strip,.tidy-facts>div,.tidy-list,#scenario-bar,.popup-win,#lab-content,.setup-cmd,#sample-bar,.role-card,.rising,#comm-rising,.plugin-panel,#detail-drawer,#palette-modal,.modal,.sort-menu,#toast):not(.ai-stage *){border:3px solid!important;border-color:var(--up)!important;box-shadow:var(--o2),7px 7px 0 0 var(--drop)!important}
+:is(.pack,.foryou-col,.sidebar,#comm-sidebar,.skill-card,.metrics-strip,.tidy-facts>div,.tidy-list,#lab-content,.setup-cmd,#sample-bar,.role-card,.rising,#comm-rising,.plugin-panel,#detail-drawer,#palette-modal,.modal,.sort-menu,#toast):not(.ai-stage *){border:3px solid!important;border-color:var(--up)!important;box-shadow:var(--o2),7px 7px 0 0 var(--drop)!important}
 .skill-card:hover{box-shadow:var(--o2),11px 11px 0 0 var(--drop)!important}
 /* title bars */
-:is(.pack h3,.foryou-head,.drawer-tools,.modal-head,.popup-bar,.lab-bar){background:var(--bar)!important;color:var(--bar-ink)!important}
+:is(.pack h3,.foryou-head,.drawer-tools,.modal-head,.lab-bar){background:var(--bar)!important;color:var(--bar-ink)!important}
 .pack h3,.foryou-head,.sidebar::before,#comm-sidebar::before{position:relative;padding:8px 78px 8px 12px!important;font:500 21px/1.1 var(--font-px)!important;color:var(--bar-ink)!important;border:0!important}
-.pack h3::after,.foryou-head::after,.popup-bar::after{content:"";position:absolute;right:8px;top:50%;width:58px;height:18px;margin-top:-9px;background:var(--ctl) center/100% 100% no-repeat}
+.pack h3::after,.foryou-head::after{content:"";position:absolute;right:8px;top:50%;width:58px;height:18px;margin-top:-9px;background:var(--ctl) center/100% 100% no-repeat}
 .pack{padding:0 16px 18px!important}
 .pack h3{margin:0 -16px 6px!important}
 .foryou-col{padding:0 20px 20px!important}
@@ -2584,9 +2455,6 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 :is(.drawer-tools,.modal-head) .dialog-x:active{border-color:var(--down)!important}
 .modal-progress{height:14px!important;padding:3px;background:var(--surface-card)!important;border-bottom:2px solid var(--lo)}
 .modal-progress-bar{background:repeating-linear-gradient(90deg,var(--bar) 0 10px,#0000 10px 13px)!important}
-.popup-bar{position:relative;font-family:var(--font-px)!important;font-size:18px!important;border:0!important}
-.popup-bar *{color:var(--bar-ink)!important;font:inherit!important}
-.popup-bar .win-dots{visibility:hidden}
 .lab-bar{padding:8px 12px!important;border:0!important}
 .lab-bar :is(strong,h2,b){color:var(--bar-ink)!important}
 .lab-bar :is(p,small,.lab-path,span):not(.lab-switch *,.skill-ico *){color:var(--bar-ink)!important}
@@ -2607,7 +2475,7 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 /* fields are sunk */
 .search-input,.palette-head input[type=search]{border:3px solid!important;border-color:var(--down)!important;box-shadow:var(--o2)!important;background:var(--surface-card)!important}
 .search-input:focus{box-shadow:0 -3px 0 0 var(--accent),0 3px 0 0 var(--accent),3px 0 0 0 var(--accent),-3px 0 0 0 var(--accent)!important}
-:is(.search-input,.text-input,.text-area,#palette-input,#popup-input){font-family:var(--font-px)!important;font-weight:500!important;font-size:21px!important;letter-spacing:.045em!important}
+:is(.search-input,.text-input,.text-area,#palette-input){font-family:var(--font-px)!important;font-weight:500!important;font-size:21px!important;letter-spacing:.045em!important}
 :is(#community-hits,#personal-hits){font-family:var(--font-px)!important;font-weight:500!important;font-size:18px!important;letter-spacing:.045em!important}
 /* Small words around the skills (notes, counts, links, empty states) wear the pixel letters too. font-size-adjust keeps them easy to read. Only skill descriptions and code keep the reading letters. */
 :is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,#lab-outline,#lab-deep summary,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a),.ex-top>:is(p,small),.sample-bar>:first-child):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
@@ -2635,7 +2503,7 @@ footer{background:var(--face)!important}
  :is(a,button,select,summary,label):not(.ai-stage *){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='32' viewBox='0 0 13 16' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v1h1v4h2v1h2v1h1v1h1v5h-1v2h-1v1H4v-1H3v-1H2v-2H1v-1H0V8h1V7h2V1h1z' fill='%23111831'/%3E%3Cpath d='M4 1h2v5h1v2h1V6h1v2h1V7h1v1h1v5h-1v2H4v-1H3v-2H2v-1H1V8h2v2h1z' fill='%23fff'/%3E%3C/svg%3E") 8 0,pointer!important}
 }
 /* the desk in the header */
-.pack h3,.foryou-head,.sidebar::before,#comm-sidebar::before,.drawer-back,.popup-bar *{letter-spacing:.05em!important;word-spacing:.08em}
+.pack h3,.foryou-head,.sidebar::before,#comm-sidebar::before,.drawer-back{letter-spacing:.05em!important;word-spacing:.08em}
 .stack-art text{letter-spacing:.05em;font:500 15px var(--font-px);fill:var(--ink)}
 .stack-art .t{fill:var(--bar-ink);font-size:16px}
 @media(prefers-reduced-motion:no-preference){
@@ -2662,9 +2530,9 @@ body,.topbar,.topbar *,.hero *,.pack *,.foryou-col *{transition:none!important}
 .rising li>a:focus-visible{outline-offset:0}
 
 /* one voice for names: a skill or repo is always written in the pixel letters, in lists as on the cards */
-:is(.foryou-row-title,.tidy-list strong,.popup-opt-title,.suggest-text strong,.suggest-title,.suggest-all,.rising li>a,.repo-gain,.lab-name,.palette-left strong,.eco-item span,.eco-label,.pack [data-pack-skill] span:last-child):not(.ai-stage *){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.045em!important}
+:is(.foryou-row-title,.tidy-list strong,.suggest-text strong,.suggest-title,.suggest-all,.rising li>a,.repo-gain,.lab-name,.palette-left strong,.eco-item span,.eco-label,.pack [data-pack-skill] span:last-child):not(.ai-stage *){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.045em!important}
 :is(.foryou-row-title,.tidy-list strong,.rising li>a){font-size:20px!important;line-height:1.15}
-:is(.popup-opt-title,.suggest-text strong,.lab-name,.palette-left strong){font-size:18.5px!important;line-height:1.2}
+:is(.suggest-text strong,.lab-name,.palette-left strong){font-size:18.5px!important;line-height:1.2}
 .pack [data-pack-skill] span:last-child,.eco-item span,.eco-label,.suggest-title,.suggest-all,.repo-gain{font-size:17px!important;line-height:1.2!important}
 /* a heading that receives the focus from a script is not a control */
 :is(h1,h2,h3)[tabindex="-1"]:focus,:is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:0!important}
@@ -3392,31 +3260,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         </div>
       </section>
 
-      <section class="section" id="popup-demo">
-        <div class="sec-head">
-          <div>
-            <div class="sec-kicker" id="popup-kicker"></div>
-            <h2 class="sec-title" id="popup-heading"></h2>
-          </div>
-        </div>
-        <div class="stage">
-          <div id="scenario-bar" class="scenario-bar"></div>
-          <div class="popup-win">
-            <div class="popup-bar">
-              <div class="win-dots"><i></i><i></i><i></i></div>
-              <div id="popup-win-title"></div>
-              <div></div>
-            </div>
-            <div class="popup-body">
-              <div class="popup-prompt-row">
-                <span class="kbd">PROMPT</span>
-                <input id="popup-input" type="text" value="help me build a web widget or artifact" aria-label="Test prompt in skill-popup" />
-              </div>
-              <div id="popup-output"></div>
-            </div>
-          </div>
-        </div>
-      </section>
     </section>
 
     <!-- ======================================================================
@@ -3789,7 +3632,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             { q: "widget", label: "widget" },
             { q: "writing style", label: "writing style" }
           ],
-          popupDefaultPrompt: "help me build a web widget or artifact",
           pDropTitle: "Drop your <code>stackbook.json</code> here",
           pDropSub: "Load your own generated handbook to inspect skills and update Community recommendations.",
           browseFile: "Browse file",
@@ -3802,19 +3644,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           metricReview: "review",
           metricUnscanned: "unscanned",
           metricOverlapsShort: "look-alike",
-          popupKicker: "Interactive skill-popup",
-          popupHeading: "3 options max. <span>Quiet on small talk, helpful when skills compete.</span>",
-          popupWinTitle: "skill-popup · live preview",
-          popupQuiet: "Stays quiet — short question or small talk, no popup needed.",
-          popupDirect: "1 clear match — runs directly without popup",
-          popupCompeting: "skills fit this. Pick one:",
-          popupMax3: "max 3",
-          popupNoSkill: "No skill",
-          popupNoSkillDesc: "Answer normally without loading any skill.",
-          popupFootLeft: "Never more than 3 choices.",
-          popupFootNone: "No skill selected.",
           inspectBtn: "Inspect →",
-          inspectPrefix: "Inspect ",
           pCatKicker: "Your Handbook",
           pCatHeading: "Installed skills. <span>Grouped by job, with look-alikes flagged.</span>",
           jobsTitle: "Jobs",
@@ -3951,7 +3781,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             { q: "widget", label: "widget" },
             { q: "giọng văn", label: "giọng văn" }
           ],
-          popupDefaultPrompt: "giúp mình tạo web widget hoặc giao diện",
           pDropTitle: "Kéo thả file <code>stackbook.json</code> vào đây",
           pDropSub: "Nạp file handbook của bạn để xem toàn bộ skill và gợi ý trên Community.",
           browseFile: "Chọn file",
@@ -3964,19 +3793,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           metricReview: "cần xem",
           metricUnscanned: "chưa quét",
           metricOverlapsShort: "trùng",
-          popupKicker: "Mô phỏng skill-popup",
-          popupHeading: "Tối đa 3 lựa chọn. <span>Im lặng khi câu ngắn, chỉ hiện khi nhiều skill trùng nhau.</span>",
-          popupWinTitle: "skill-popup · xem trước",
-          popupQuiet: "Tự động ẩn — câu chào hoặc hỏi ngắn, không cần bật popup.",
-          popupDirect: "1 skill khớp rõ ràng — chạy thẳng không cần hỏi",
-          popupCompeting: "skill phù hợp với yêu cầu này. Chọn 1:",
-          popupMax3: "tối đa 3",
-          popupNoSkill: "Không dùng skill",
-          popupNoSkillDesc: "Trả lời bình thường như chat mặc định.",
-          popupFootLeft: "Không bao giờ hiện quá 3 lựa chọn.",
-          popupFootNone: "Đang chọn trả lời không dùng skill.",
           inspectBtn: "Chi tiết →",
-          inspectPrefix: "Xem ",
           pCatKicker: "Sổ tay của bạn",
           pCatHeading: "Skill đã cài. <span>Gom theo đầu việc, gắn cờ các skill trùng chức năng.</span>",
           jobsTitle: "Đầu việc",
@@ -4180,8 +3997,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         pOnlyOverlaps: false,
         pSort: 'relevance',
         pView: 'grid',
-        popupIdx: 0,
-        popupPristine: true,
         cQuery: '',
         cRole: 'All',
         cJob: 'All',
@@ -4865,15 +4680,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           });
         });
         renderImportedBanner();
-        if (state.popupPristine) {
-          document.getElementById('popup-input').value = t('popupDefaultPrompt');
-        }
         document.getElementById('p-browse-btn').textContent = t('browseFile');
         document.getElementById('c-load-btn').textContent = t('loadFile');
-
-        document.getElementById('popup-kicker').textContent = t('popupKicker');
-        document.getElementById('popup-heading').innerHTML = t('popupHeading');
-        document.getElementById('popup-win-title').textContent = t('popupWinTitle');
 
         document.getElementById('p-cat-kicker').textContent = t('pCatKicker');
         document.getElementById('p-cat-heading').innerHTML = t('pCatHeading');
@@ -5163,96 +4971,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         ).join('');
       }
 
-      const SCENARIOS = [
-        { en: 'Web page or widget', vi: 'Trang web, widget', prompt: { en: 'help me build a web widget or artifact', vi: 'giúp mình tạo web widget hoặc giao diện' } },
-        { en: 'PDF files', vi: 'Xử lý PDF', prompt: { en: 'extract tables and split a PDF file', vi: 'trích xuất bảng và tách file PDF' } },
-        { en: 'Browser check', vi: 'Kiểm tra trang web', prompt: { en: 'test my web page in a browser', vi: 'mở trình duyệt để kiểm thử trang web' } },
-        { en: 'Slide deck', vi: 'Slide thuyết trình', prompt: { en: 'build a powerpoint slide deck', vi: 'tạo bộ slide thuyết trình powerpoint' } },
-        { en: 'Small talk (stays quiet)', vi: 'Xã giao (tự ẩn)', prompt: { en: 'thanks that looks great!', vi: 'chào bạn, cảm ơn nhé!' } }
-      ];
-
       function skillWhat(s) {
         return (state.lang === 'vi' && s.whatVi) ? s.whatVi : (s.what || s.description);
-      }
-
-      function renderPopup() {
-        const prompt = document.getElementById('popup-input').value.trim();
-        document.getElementById('scenario-bar').innerHTML = SCENARIOS.map((sc) => {
-          const pVal = sc.prompt[state.lang];
-          return '<button type="button" class="chip" aria-pressed="' + (pVal === prompt) + '" data-p="' + esc(pVal) + '">' + esc(sc[state.lang]) + '</button>';
-        }).join('');
-        document.querySelectorAll('#scenario-bar [data-p]').forEach((b) => {
-          b.addEventListener('click', () => {
-            document.getElementById('popup-input').value = b.dataset.p;
-            state.popupPristine = (b.dataset.p === t('popupDefaultPrompt'));
-            state.popupIdx = 0;
-            renderPopup();
-          });
-        });
-
-        const out = document.getElementById('popup-output');
-        // Same search as the boxes above. Small talk has no word worth searching, so the popup stays away.
-        const ranked = extractTokens(fold(prompt)).length ? [...searchHits(PERSONAL_SKILLS, prompt)].map(([s, score]) => ({ s, score })).filter((x) => x.score >= 4) : [];
-
-        if (!prompt || ranked.length === 0) {
-          out.innerHTML = '<div style="padding:14px; border-radius:10px; background:var(--surface-putty); font-size:13.5px; color:var(--ink-secondary);">' + esc(t('popupQuiet')) + '</div>';
-          return;
-        }
-        const close = ranked.slice(0, 3);
-        if (close.length === 1) {
-          const w = close[0].s;
-          out.innerHTML =
-            '<div class="direct-banner">' +
-              '<div class="direct-main">' +
-                renderSkillIcon(w, 32) +
-                '<div style="min-width:0;"><div style="font-size:12px; font-weight:600; color:var(--personal);">' + esc(t('popupDirect')) + '</div>' +
-                '<div style="font-size:14.5px; font-weight:600; margin-top:2px;">' + esc(w.name) + ' <span class="popup-opt-from">· ' + esc(pluginLabel(w.plugin)) + '</span></div>' +
-                '<div style="font-size:13px; color:var(--ink-secondary);">' + esc(skillWhat(w)) + '</div></div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-sm" id="popup-open-one">' + esc(t('inspectBtn')) + '</button>' +
-            '</div>';
-          document.getElementById('popup-open-one').addEventListener('click', () => openDrawer('personal', w.id));
-          return;
-        }
-
-        if (state.popupIdx > close.length) state.popupIdx = 0;
-        let html = '<div class="popup-status"><span><strong>' + close.length + '</strong> ' + esc(t('popupCompeting')) + '</span><span>' + esc(t('popupMax3')) + '</span></div><div class="popup-list" role="radiogroup">';
-        close.forEach((x, idx) => {
-          html +=
-            '<button type="button" class="popup-opt" role="radio" aria-checked="' + (state.popupIdx === idx) + '" data-pidx="' + idx + '">' +
-              '<span class="popup-radio"></span>' +
-              '<span class="popup-opt-main">' +
-                renderSkillIcon(x.s, 28) +
-                '<span style="min-width:0;"><div class="popup-opt-title">' + esc(x.s.name) + ' <span class="popup-opt-from">· ' + esc(pluginLabel(x.s.plugin)) + '</span></div><div class="popup-opt-desc">' + esc(skillWhat(x.s)) + '</div></span>' +
-              '</span>' +
-            '</button>';
-        });
-        html +=
-          '<button type="button" class="popup-opt" role="radio" aria-checked="' + (state.popupIdx === close.length) + '" data-pidx="' + close.length + '">' +
-            '<span class="popup-radio"></span>' +
-            '<span class="popup-opt-main">' +
-              '<span class="skill-ico is-glyph tone-ink" style="width:27px;height:27px" aria-hidden="true">' + pixelTile('no-skill') + '</span>' +
-              '<span style="min-width:0;"><div class="popup-opt-title">' + esc(t('popupNoSkill')) + '</div><div class="popup-opt-desc">' + esc(t('popupNoSkillDesc')) + '</div></span>' +
-            '</span>' +
-          '</button></div>';
-
-        const chosen = close[state.popupIdx] ? close[state.popupIdx].s : null;
-        html += '<div class="popup-foot"><span>' + esc(t('popupFootLeft')) + '</span>' +
-          (chosen ? '<button type="button" class="btn btn-sm btn-personal" id="popup-inspect-chosen">' + esc(t('inspectPrefix') + chosen.name) + ' →</button>' : '<span>' + esc(t('popupFootNone')) + '</span>') +
-          '</div>';
-        out.innerHTML = html;
-
-        out.querySelectorAll('[data-pidx]').forEach((b) => {
-          b.addEventListener('click', () => { state.popupIdx = Number(b.dataset.pidx); renderPopup(); out.querySelector('[aria-checked=true]')?.focus({preventScroll:true}); });
-        });
-        out.querySelector('.popup-list').addEventListener('keydown',e=>{
-          if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;
-          e.preventDefault();
-          const choices=out.querySelectorAll('[data-pidx]');
-          choices[(state.popupIdx+choices.length+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))%choices.length].click();
-        });
-        const ib = document.getElementById('popup-inspect-chosen');
-        if (ib && chosen) ib.addEventListener('click', () => openDrawer('personal', chosen.id));
       }
 
       const tally = (list, key) => {
@@ -6564,11 +6284,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         document.getElementById('personal-only-overlaps').checked = false;
         renderPersonalCatalog();
       });
-      document.getElementById('popup-input').addEventListener('input', () => {
-        state.popupPristine = false;
-        state.popupIdx = 0;
-        renderPopup();
-      });
 
       const cSearch = document.getElementById('community-search');
       cSearch.addEventListener('input', () => { state.cQuery = cSearch.value; state.cLimit = 60; renderCommunity(); });
@@ -6642,7 +6357,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         if (typeof renderSetup === 'function') renderSetup();
         updateNavCta();
         renderPersonalMetrics();
-        renderPopup();
         renderTidy();
         renderPersonalCatalog();
         renderCommunity();
@@ -6729,7 +6443,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         if(e.key==='Enter'&&!e.isComposing&&!e.defaultPrevented&&input.value.trim())document.querySelector(i?'#foryou-section + .section':'#personal-catalog').scrollIntoView({behavior:allowMotion.matches?'smooth':'instant'});
       }));
       // Animate changed results only. Leave the list still during text entry.
-      for(const list of document.querySelectorAll('#community-cards,#personal-cards,#popup-output,.modal-body')){
+      for(const list of document.querySelectorAll('#community-cards,#personal-cards,.modal-body')){
         const animateItems=()=>{
           if(!allowMotion.matches||!list.getClientRects().length||document.activeElement.matches('input,textarea'))return;
           const items=list.querySelectorAll('.skill-card,.role-card,.usecase-chip');
