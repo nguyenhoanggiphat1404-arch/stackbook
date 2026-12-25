@@ -1,0 +1,312 @@
+{
+ "builtin/diff": {
+  "icon": "diff",
+  "vi": "Gõ /diff để mở khung bên cạnh, xem Claude vừa thêm và bớt dòng nào trong từng file.",
+  "en": "Type /diff to open a side pane with every line Claude added or removed, file by file."
+ },
+ "builtin/easel": {
+  "icon": "bars",
+  "vi": "Claude vẽ biểu đồ ngay trong khung chat, và tự vẽ khi MCP trả về số liệu theo thời gian.",
+  "en": "Claude draws charts right in the chat, and does it by itself when an MCP tool returns numbers over time."
+ },
+ "builtin/agents-md": {
+  "icon": "doc-text",
+  "vi": "Dự án không có CLAUDE.md thì Claude đọc AGENTS.md thay vào, để dùng chung một file luật với công cụ khác.",
+  "en": "When a project has no CLAUDE.md, Claude reads AGENTS.md instead, so one rules file works across tools."
+ },
+ "builtin/privacy": {
+  "icon": "mask",
+  "vi": "Chặn các lệnh gửi email đăng nhập hoặc email git của bạn ra ngoài để xưng danh.",
+  "en": "Stops calls that would send your sign-in or git email address out as an identity."
+ },
+ "builtin/telemetry": {
+  "icon": "metric-tree",
+  "vi": "Cho plugin chính thức ghi số liệu sử dụng. Plugin bạn tự cài thì bị từ chối, tắt analytics thì không gửi gì.",
+  "en": "Lets official plugins log usage numbers. Plugins you install are refused, and nothing is sent when analytics are off."
+ },
+ "builtin/sec-default": {
+  "icon": "shield",
+  "vi": "Giữ luật bảo mật của công ty nằm ngoài tầm với của những plugin mà từng người tự cài.",
+  "en": "Keeps a company’s security rules out of reach of the plugins people install themselves."
+ },
+ "builtin/hipaa-default": {
+  "icon": "clipboard-spec",
+  "vi": "Cho tổ chức theo luật HIPAA (dữ liệu y tế ở Mỹ): từ chối plugin gọi những công cụ mà quản trị viên đã cấm.",
+  "en": "For organizations under HIPAA: refuses plugin calls to tools an administrator has blocked."
+ },
+ "enterprise/admin-capability-lockdown": {
+  "icon": "lock",
+  "vi": "Quản trị viên chọn plugin nào được chạy. Plugin lạ không ra được mạng, và lệnh Bash bị tắt.",
+  "en": "Admins choose which plugins may run. Others get no network access, and the Bash tool is off."
+ },
+ "enterprise/policy-ceiling": {
+  "icon": "sliders",
+  "vi": "Công ty đặt mức trần cho cài đặt của từng người, như mô hình, mức suy nghĩ và số ngày lưu chat. Gõ /policy để xem.",
+  "en": "Sets company limits on each person’s settings: model, effort, how long chats are kept. Type /policy to see them."
+ },
+ "games/2048": {
+  "icon": "two",
+  "vi": "Gộp các ô số giống nhau cho tới 2048, trong lúc chờ Claude làm việc.",
+  "en": "Merge equal number tiles up to 2048 while Claude works."
+ },
+ "games/cc-arcade": {
+  "icon": "gamepad",
+  "vi": "Chín trò chơi nhỏ và một thú cưng trong một mod: rắn, xếp khối, dò mìn, 2048, bóng bàn…",
+  "en": "Nine small games and a pet in one mod: snake, falling blocks, Minesweeper, 2048, Pong and more."
+ },
+ "games/chess": {
+  "icon": "pawn",
+  "vi": "Đánh cờ vua với Claude ở khung bên cạnh. Có hiện mỗi nước đi tốn bao nhiêu token.",
+  "en": "Play chess against Claude in a side pane. It shows the tokens each move cost."
+ },
+ "games/diff-invaders": {
+  "icon": "braces",
+  "vi": "Bắn chính dòng code Claude vừa viết: mỗi dòng mới thành một hàng quái.",
+  "en": "Shoot the code Claude just wrote: every new line becomes a row of invaders."
+ },
+ "games/doom": {
+  "icon": "target",
+  "vi": "Đi trong hành lang tối và bắn quái, lấy cảm hứng từ Doom. Chơi lúc chờ, không tốn token.",
+  "en": "A corridor shooter inspired by Doom. Play while you wait, at zero tokens."
+ },
+ "games/flappy": {
+  "icon": "plane",
+  "vi": "Bay qua khe giữa các ống. Tự dừng khi Claude làm xong và nhớ điểm cao nhất.",
+  "en": "Fly through the gaps between pipes. Pauses when Claude is done and keeps your best score."
+ },
+ "games/invaders": {
+  "icon": "ufo",
+  "vi": "Bắn hết đợt quái trước khi chúng hạ cánh, ngay phía trên ô nhập.",
+  "en": "Shoot each wave before it lands, right above the prompt."
+ },
+ "games/minesweeper": {
+  "icon": "mine",
+  "vi": "Dò mìn phía trên ô nhập: mở hết ô không có mìn trong lúc chờ Claude.",
+  "en": "Minesweeper above the prompt: open every safe cell while Claude works."
+ },
+ "games/pacman": {
+  "icon": "maze",
+  "vi": "Ăn hết chấm trong mê cung và né bốn con đuổi theo. Có ba mạng, càng chơi càng nhanh.",
+  "en": "Eat every dot in a maze and dodge four chasers. Three lives, and it speeds up."
+ },
+ "games/pet": {
+  "icon": "paw",
+  "vi": "Thú cưng nhỏ lớn lên theo việc của Claude: test đạt thì vui, test lỗi hoặc bỏ lâu thì buồn.",
+  "en": "A small pet that grows as Claude works: happy when tests pass, sad when they fail or you leave."
+ },
+ "games/pong": {
+  "icon": "paddle",
+  "vi": "Bóng bàn đấu với máy, ai được 5 điểm trước thì thắng.",
+  "en": "Pong against the computer. First to 5 points wins."
+ },
+ "games/snake": {
+  "icon": "snake",
+  "vi": "Rắn săn mồi phía trên ô nhập: ăn để dài ra, đừng đâm vào tường.",
+  "en": "Snake above the prompt: eat to grow and keep off the walls."
+ },
+ "games/tetris": {
+  "icon": "blocks",
+  "vi": "Xếp khối rơi cho kín hàng, trong lúc chờ Claude.",
+  "en": "Fit the falling pieces and clear lines while Claude works."
+ },
+ "games/tool-defense": {
+  "icon": "tower",
+  "vi": "Trò thủ thành mà quái là các lệnh Claude đang chạy. Đặt trụ và giữ nhà tới hết lượt.",
+  "en": "Tower defense where the enemies are Claude’s own tool calls. Build towers and hold the base through the turn."
+ },
+ "games/typing-test": {
+  "icon": "keyboard",
+  "vi": "Gõ lại một dòng code thật nhanh, rồi xem tốc độ và độ chính xác.",
+  "en": "Retype a line of code as fast as you can, then see your speed and accuracy."
+ },
+ "integrations/bluesky-feed": {
+  "icon": "bubble",
+  "vi": "Đọc, viết và thích bài trên Bluesky ở khung bên cạnh. Cần mật khẩu ứng dụng của Bluesky.",
+  "en": "Read, write and like Bluesky posts in a side pane. Needs a Bluesky app password.",
+  "org": "bluesky-social"
+ },
+ "integrations/linear-tickets": {
+  "icon": "task",
+  "vi": "Xem việc của bạn trên Linear theo trạng thái, kèm biểu đồ tiến độ. Chỉ đọc. Cần khóa API của Linear.",
+  "en": "Your Linear tickets by status, with progress charts. Read-only. Needs a Linear API key.",
+  "org": "linear"
+ },
+ "integrations/neon-branch-per-session": {
+  "icon": "database",
+  "vi": "Mỗi phiên có một bản sao database riêng trên Neon, Claude thử thoải mái mà không đụng dữ liệu thật. Cần khóa API.",
+  "en": "Each session gets its own copy of a Neon database, so Claude can try things without touching real data. Needs an API key.",
+  "org": "neondatabase"
+ },
+ "integrations/pi-agent-for-claude": {
+  "icon": "bot",
+  "vi": "Dùng agent pi như một agent phụ của Claude Code, chạy được nhiều mô hình khác. Cần cài pi trước.",
+  "en": "Run pi agents as Claude Code subagents, on any model pi can reach. Needs the pi CLI."
+ },
+ "integrations/rex-tty": {
+  "icon": "terminal",
+  "vi": "Lệnh cần bạn gõ mật khẩu sẽ mở trong khung riêng của terminal Rex. Claude không thấy mật khẩu gõ ở ô ẩn.",
+  "en": "Commands that need you to type open in a Rex terminal pane. Claude never sees a password typed at a hidden prompt."
+ },
+ "integrations/vercel-deploys": {
+  "icon": "globe-research",
+  "vi": "Xem các web trên Vercel đang chạy, đang build hay bị lỗi, và báo khi deploy xong. Cần token Vercel.",
+  "en": "See which Vercel sites are live, building or failed, with a notice when a deploy ends. Needs a Vercel token.",
+  "org": "vercel"
+ },
+ "integrations/websearch-to-exa": {
+  "icon": "search-doc",
+  "vi": "Đổi công cụ tìm web của Claude sang Exa, lỗi thì tự quay về bản có sẵn. Cần khóa API của Exa.",
+  "en": "Sends Claude’s web searches to Exa and falls back to the built-in search if it fails. Needs an Exa API key.",
+  "org": "exa-labs"
+ },
+ "observability/prompt-cache-control": {
+  "icon": "gauge",
+  "vi": "Đếm ngược tới lúc cache hết hạn và gợi ý nên chat tiếp, nén hay xóa để đỡ tốn token.",
+  "en": "Counts down to when the prompt cache expires and tells you whether to go on, compact or clear."
+ },
+ "observability/universal-audit-log": {
+  "icon": "scroll",
+  "vi": "Ghi lại mọi việc Claude và các plugin đã làm vào một file nhật ký, kể cả lệnh bị chặn.",
+  "en": "Writes everything Claude and its plugins did to a log file, blocked calls included."
+ },
+ "productivity/aitmpl": {
+  "icon": "shop",
+  "vi": "Gõ /aitmpl để tìm và cài skill, agent, lệnh và mod từ aitmpl.com mà không rời Claude Code.",
+  "en": "Type /aitmpl to browse and install skills, agents, commands and mods from aitmpl.com inside Claude Code."
+ },
+ "productivity/jev-model-router": {
+  "icon": "split",
+  "vi": "Tự chọn mô hình và mức suy nghĩ cho từng việc: việc nhỏ dùng mô hình nhỏ. Không có khóa Jev thì dùng bộ phân loại có sẵn.",
+  "en": "Picks the model and effort for each task, so small jobs use small models. Without a Jev key it uses the built-in classifier."
+ },
+ "productivity/jev-skill-suggestion": {
+  "icon": "bulb",
+  "vi": "Mỗi câu hỏi chỉ nạp tối đa một skill hợp nhất, để danh sách skill không chiếm chỗ của Claude.",
+  "en": "Loads at most one best-fitting skill per prompt, so the skill list stays out of Claude’s context."
+ },
+ "productivity/jev-skill-typeahead": {
+  "icon": "keyhint",
+  "vi": "Trong lúc bạn gõ, hiện sẵn skill và agent mà Claude nhiều khả năng sẽ gọi.",
+  "en": "While you type, shows the skills and subagents Claude will probably call."
+ },
+ "productivity/npm-to-pnpm-rewriter": {
+  "icon": "swap",
+  "vi": "Đổi lệnh npm sang pnpm, yarn hoặc bun trước khi chạy, và báo lại cho Claude biết.",
+  "en": "Turns npm commands into pnpm, yarn or bun before they run, and tells Claude what ran."
+ },
+ "productivity/session-chats": {
+  "icon": "users",
+  "vi": "Vẽ sơ đồ các phiên Claude Code nhắn cho nhau, và phiên nào còn chờ trả lời.",
+  "en": "Maps which Claude Code sessions messaged each other and which still wait for a reply."
+ },
+ "productivity/session-time-machine": {
+  "icon": "rewind",
+  "vi": "Gõ /timemachine để quay lại một điểm trong phiên và thử hướng khác. Phiên cũ vẫn còn nguyên.",
+  "en": "Type /timemachine to go back to a point in the session and try another way. The old session stays."
+ },
+ "productivity/subagent-tuner": {
+  "icon": "users-gear",
+  "vi": "Gợi ý mô hình và mức suy nghĩ cho từng agent phụ, và nhớ lựa chọn của bạn.",
+  "en": "Suggests a model and effort for each subagent, and remembers your choice."
+ },
+ "productivity/ultra-config": {
+  "icon": "sliders",
+  "vi": "Năm bộ cài đặt chọn sẵn: tiết kiệm token, làm nhanh, chất lượng cao, cẩn thận, tự chạy. Đổi rồi vẫn hoàn tác được.",
+  "en": "Five ready-made setting profiles: token saver, fast, max quality, guarded, autopilot. Every change can be undone."
+ },
+ "productivity/webfetch-cache": {
+  "icon": "bolt",
+  "vi": "Đọc lại cùng một trang web trong phiên thì lấy bản đã lưu, không tải lại lần nữa.",
+  "en": "Reuses a web page already fetched in the session instead of downloading it again."
+ },
+ "security/block-destructive-commands": {
+  "icon": "stop",
+  "vi": "Chặn những lệnh phá dữ liệu trước khi chạy, như xóa cả ổ đĩa, git push --force, xóa bảng SQL.",
+  "en": "Blocks destructive commands before they run: wiping folders, force pushes, dropping SQL tables."
+ },
+ "security/human-gate": {
+  "icon": "hand",
+  "vi": "Việc không rút lại được, như deploy, chuyển tiền, gửi tin, luôn phải chờ bạn bấm duyệt.",
+  "en": "Holds actions that can’t be undone, such as deploys, payments and messages, until a person approves."
+ },
+ "security/jev-auto-mode": {
+  "icon": "clipboard-spec",
+  "vi": "Bạn viết luật cho phép, hỏi hoặc chặn từng loại lệnh. Claude không sửa được file luật này.",
+  "en": "You write the rules: allow, ask or deny for each kind of call. Claude can’t edit the rules file."
+ },
+ "security/jev-guardrails": {
+  "icon": "funnel",
+  "vi": "Soi câu hỏi và câu trả lời, gặp nội dung nguy hiểm thì hỏi lại hoặc chặn.",
+  "en": "Checks every prompt and reply for harmful content, then asks you or blocks it."
+ },
+ "security/jev-vercel-sandbox": {
+  "icon": "cube",
+  "vi": "Đưa việc nặng hoặc code lạ sang máy ảo của Vercel, rồi trả về bản vá để bạn duyệt. Cần token Vercel.",
+  "en": "Sends heavy or untrusted work to a Vercel sandbox and brings back a patch for you to approve. Needs a Vercel token."
+ },
+ "security/large-edit-confirmation": {
+  "icon": "doc-edit",
+  "vi": "Hỏi bạn trước khi Claude sửa hoặc ghi đè một file dài hơn mức bạn đặt.",
+  "en": "Asks before Claude edits or overwrites a file longer than the limit you set."
+ },
+ "security/protected-paths-guard": {
+  "icon": "lock",
+  "vi": "Không cho Claude sửa file nhạy cảm như .env, khóa riêng và cấu hình CI.",
+  "en": "Stops Claude from editing sensitive files such as .env, private keys and CI workflows."
+ },
+ "security/secret-redactor": {
+  "icon": "redact",
+  "vi": "Che khóa API, token và mật khẩu trong kết quả lệnh trước khi Claude đọc.",
+  "en": "Hides API keys, tokens and passwords in tool results before Claude reads them."
+ },
+ "ui/agent-flow": {
+  "icon": "tree",
+  "vi": "Vẽ trực tiếp các agent đang chạy: ai giao việc gì, làm tới đâu và trả về gì.",
+  "en": "Draws the running agents live: who was given what, how far along they are and what came back."
+ },
+ "ui/console-viewer": {
+  "icon": "monitor",
+  "vi": "Xem agent, phiên và deployment trong Claude Console ngay ở khung bên. Chỉ đọc. Cần CLI ant của Anthropic.",
+  "en": "Browse the agents, sessions and deployments in your Claude Console. Read-only. Needs Anthropic’s ant CLI."
+ },
+ "ui/gallery": {
+  "icon": "flashcards",
+  "vi": "Gõ /gallery để xem kho aitmpl.com dạng thẻ hình, với mục đang lên trong tuần. Cần Claude Code 2.1.337 trở lên.",
+  "en": "Type /gallery to browse aitmpl.com as picture cards, with this week’s risers. Needs Claude Code 2.1.337 or later."
+ },
+ "ui/git-sidebar": {
+  "icon": "branch",
+  "vi": "Danh sách nhánh và worktree của git ở khung bên, bấm để xem commit hoặc chuyển nhánh.",
+  "en": "Your git branches and worktrees in a side pane. Click to see commits or switch."
+ },
+ "ui/live-preview": {
+  "icon": "camera",
+  "vi": "Chụp lại trang web đang làm sau mỗi lần Claude sửa giao diện, có cả cỡ điện thoại.",
+  "en": "Takes a new screenshot of your dev site after every front-end edit, phone size included."
+ },
+ "ui/spooky-season": {
+  "icon": "pumpkin",
+  "vi": "Trang trí Halloween phía trên ô nhập, với bí ngô và chữ “ma ám”. Tắt lúc nào cũng được.",
+  "en": "A Halloween band above the prompt, with a pumpkin and haunted words. Turn it off any time."
+ },
+ "ui/stack-viewer": {
+  "icon": "layers",
+  "vi": "Liệt kê mọi thứ phiên này đang nạp: skill, agent, hook, MCP, mod. Cho biết cái nào bật, cái nào bị bản khác che.",
+  "en": "Lists everything the session loads: skills, agents, hooks, MCP servers, mods. Shows what is on and what is shadowed."
+ },
+ "ui/tool-timing-badge": {
+  "icon": "clock",
+  "vi": "Gắn thời gian chạy cạnh mỗi lệnh, để biết bước nào chậm.",
+  "en": "Puts a time badge on every tool call, so you can see which step is slow."
+ },
+ "ui/turn-inspector": {
+  "icon": "contrast-eye",
+  "vi": "Xem từng lượt gửi gì cho Claude, tốn bao nhiêu token và ngữ cảnh đầy tới đâu.",
+  "en": "Shows what each turn sent to Claude, its token count and how full the context is."
+ },
+ "ui/wrapped": {
+  "icon": "gift",
+  "vi": "Gõ /wrapped để xem lại một năm dùng Claude Code bằng các trang hoạt hình. Dữ liệu không rời máy. Cần bản 2.1.337 trở lên.",
+  "en": "Type /wrapped for your year with Claude Code as animated slides. Nothing leaves your computer. Needs 2.1.337 or later."
+ }
+}

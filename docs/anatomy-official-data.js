@@ -2352,3 +2352,66 @@ gh:wyattblue/auto-editor/auto-editor-transcribe|file:Clip 6 giây¦A 6 s clip|ta
 gh:xtieume/testcase/docs-review|file:Spec.docx;Hướng dẫn.docx¦Guide.docx|table:Ý trong spec¦Spec says,Tài liệu¦Guide;Đặt lịch¦Book,+Có · trang 2¦Yes · page 2;Đổi lịch¦Change,!Thiếu bước¦Step missing;Hủy lịch¦Cancel,-Mâu thuẫn¦Contradicts
 gh:xtieume/testcase/testcase|doc:Yêu cầu¦Requirement;Mỗi đơn đặt từ 1 đến 9 món¦1 to 9 items per order|table:Ca¦Case,Nhập¦Input,Mong đợi¦Expect;Hợp lệ¦Valid,5,+Nhận¦Accept;Sát biên¦Edge,9,+Nhận¦Accept;Quá biên¦Over,10,-Từ chối¦Reject;Bỏ trống¦Empty,—,-Báo lỗi¦Error
 gh:zc277584121/marketing-skills/raw-video-processing|file:Quay màn hình 14 phút¦A 14 min screen video|bars:Gốc¦Raw,95,14:00;Bỏ lặng¦No silence,62,9:10;Nhanh 1.2×¦1.2× speed,51,7:38`,true);
+// Mods of Claude Code (docs/mods.json)
+addOfficialPictures("",`
+mod:builtin/diff|chat:/diff|code:cart.js;- tong = gia¦- total = price;+ tong = gia * soLuong¦+ total = price * qty;size.css;+ .nut { color: green }¦+ .button { color: green }
+mod:builtin/easel|chat:Doanh thu 4 tuần qua thế nào?¦How did the last 4 weeks sell?|bars:Tuần 1¦Week 1,45,12 tr¦$450;Tuần 2¦Week 2,60,16 tr¦$600;Tuần 3¦Week 3,52,14 tr¦$520;Tuần 4¦Week 4,92,25 tr¦$920
+mod:builtin/agents-md|file:AGENTS.md|check:+Dự án không có CLAUDE.md¦The project has no CLAUDE.md;+Đọc AGENTS.md thay vào¦Reads AGENTS.md instead;+Làm theo luật trong đó¦Follows the rules inside
+mod:builtin/privacy|code:curl api.la.com;  -H "lan@…"|flag:-Lệnh có email của bạn¦Your email is in the call;-Dừng lại trước khi gửi¦Stopped before it is sent;+Lệnh khác vẫn chạy¦Other calls still run
+mod:builtin/telemetry|chat:Plugin nào được ghi số liệu dùng?¦Which plugins may log usage?|check:+Plugin có sẵn và chính thức¦Built-in and official ones;-Plugin bạn tự cài: từ chối¦Ones you install: refused;+Tắt analytics thì không gửi gì¦Analytics off: nothing is sent
+mod:builtin/sec-default|file:Plugin cá nhân¦A personal plugin|art:shield;Luật của công ty không đổi được¦Company rules stay as they are;Chưa được phép thì chưa chạy¦Nothing runs before approval
+mod:builtin/hipaa-default|chat:Plugin gọi công cụ bệnh án¦A plugin calls a medical records tool|flag:-Quản trị viên đã cấm công cụ này¦An admin blocked this tool;-Từ chối luôn, không hỏi lại¦Refused with no prompt;+Hook của công ty vẫn chạy¦Company hooks still run
+mod:enterprise/admin-capability-lockdown|file:Plugin lạ¦Unknown plugin|flag:-Chưa được duyệt: chặn¦Not approved: blocked;-Không ra được mạng¦No network access;!Lệnh Bash bị tắt¦The Bash tool is off;+Đã duyệt: vẫn chạy¦Approved: still runs
+mod:enterprise/policy-ceiling|chat:/policy|table:Luật¦Rule,Xin¦Asked,Được¦Gets;Lưu chat¦Keep chats,90 ngày¦90 days,!30 ngày¦30 days;Mức nghĩ¦Effort,Cao¦High,+Cao¦High;Sandbox,Tắt¦Off,-Bật¦On
+mod:games/2048|chat:Claude đang chạy test, chờ 2 phút¦Claude is running tests for 2 minutes|art:play=tiles;Gộp số giống nhau tới 2048¦Merge equal tiles up to 2048;Claude xong thì tự dừng¦Pauses when Claude is done
+mod:games/cc-arcade|chat:Chờ Claude lâu quá, có gì chơi không?¦Waiting for Claude, anything to play?|app:Chọn trò¦Pick one;Rắn săn mồi¦Snake;Xếp khối¦Tetris;Dò mìn¦Minesweeper;6 trò nữa¦6 more
+mod:games/chess|chat:Đi mã lên f3¦Knight to f3|art:play=chess;Claude đi lại một nước¦Claude answers with a move;Hiện số token mỗi nước¦Shows the tokens each move cost
+mod:games/diff-invaders|code:+ let total = 0;+ return total|art:play=shoot;Mỗi dòng code là một hàng quái¦Each line of code is a row;3 mạng, không tốn token¦3 lives, zero tokens
+mod:games/doom|chat:Claude đang build¦Claude is building|art:play=hall;Đi trong hành lang, bắn quái¦Walk the corridor, shoot;Không tốn token¦Zero tokens
+mod:games/flappy|chat:Claude đang cài thư viện¦Claude is installing packages|art:play=flap;Bay qua khe giữa các ống¦Fly through the gaps;Giữ điểm cao nhất¦Keeps your best score
+mod:games/invaders|chat:Claude đang đọc 40 file¦Claude is reading 40 files|art:play=waves;Bắn hết trước khi chúng hạ cánh¦Clear them before they land;Không tốn token¦Zero tokens
+mod:games/minesweeper|chat:Claude đang nghĩ…¦Claude is thinking…|art:play=mines;Mở hết ô không có mìn¦Open every safe cell;Số cho biết quanh đó mấy quả¦Numbers count the mines nearby
+mod:games/pacman|chat:Claude đang sửa 12 file¦Claude is editing 12 files|art:play=maze;Ăn hết chấm trong mê cung¦Eat every dot in the maze;Né 4 con đuổi theo, 3 mạng¦Four chasers, three lives
+mod:games/pet|code:npm test;+ 42 đạt¦+ 42 passed;git commit|art:pet;Test đạt thì vui và lên cấp¦Passing tests make it level up;Bỏ lâu thì buồn¦Leave it idle and it gets sad
+mod:games/pong|chat:Claude đang tải dữ liệu¦Claude is fetching data|art:play=pong;Ai được 5 điểm trước thì thắng¦First to 5 wins;Đấu với máy¦You against the computer
+mod:games/snake|chat:Claude đang viết test¦Claude is writing tests|art:play=snake;Ăn để dài ra¦Eat to grow;Đừng đâm vào tường hay chính mình¦Avoid walls and yourself
+mod:games/tetris|chat:Claude đang deploy¦Claude is deploying|art:play=blocks;Xếp kín hàng để xóa¦Fill a row to clear it;Không tốn token¦Zero tokens
+mod:games/tool-defense|code:Bash npm test;Edit cart.js;WebFetch …|art:play=tower;Mỗi lệnh của Claude là một con quái¦Each tool call is an enemy;Đặt trụ, giữ nhà đến hết lượt¦Build towers, hold the base
+mod:games/typing-test|code:const tong = gia * sl¦const total = price * n|big:68 từ/phút¦68 wpm;Gõ lại đúng một dòng code¦Retype one line of code;Chính xác 97%¦97% accurate
+mod:integrations/bluesky-feed|chat:/bsky|talk:Lan: quán mới mở ở Huế!¦Lan: a new cafe in Hue!;Minh: ảnh đẹp quá¦Minh: lovely photo;>Bạn: cuối tuần mình ghé¦You: see you this weekend
+mod:integrations/linear-tickets|chat:/linear|bins:Đang làm¦Doing:Sửa giỏ hàng¦Fix cart;Sắp làm¦To do:Trang giá¦Pricing,Email;Xong¦Done:Đăng nhập¦Sign in
+mod:integrations/neon-branch-per-session|chat:Thử đổi bảng đơn hàng¦Try changing the orders table|route:Database thật¦Real database;+Bản sao riêng¦Your own copy;Claude thử ở đây¦Claude tries here;Tự xóa¦Deleted
+mod:integrations/pi-agent-for-claude|chat:Nhờ agent pi soi đoạn này¦Ask a pi agent to check this|hub:Claude Code;Agent của Claude¦Claude agent;Agent pi¦pi agent;Agent pi khác¦Another pi agent
+mod:integrations/rex-tty|code:sudo apt update|route:Claude gọi sudo¦Claude runs sudo;!Khung Rex mở ra¦A Rex pane opens;Bạn gõ mật khẩu¦You type the password;+Claude chỉ thấy kết quả¦Claude sees the result
+mod:integrations/vercel-deploys|chat:/vercel|table:Web¦Site,Trạng thái¦State,Lúc¦When;shop,+Chạy¦Live,9:02;blog,!Đang build¦Building,9:14;docs,-Lỗi¦Failed,8:40
+mod:integrations/websearch-to-exa|chat:Tìm bài mới về pin xe điện¦Find news on EV batteries|route:Claude tìm web¦Claude searches;Exa trả lời¦Exa answers;!Exa lỗi?¦Exa fails?;+Dùng bản có sẵn¦Built-in search
+mod:observability/prompt-cache-control|chat:Đi ăn trưa rồi quay lại chat tiếp¦Back from lunch, same chat|dash:Cache còn 12 phút¦Cache: 12 min left;Đọc¦Read,92k;Ghi¦Written,3k;Trượt¦Missed,1k
+mod:observability/universal-audit-log|chat:Hôm nay Claude đã làm những gì?¦What did Claude do today?|code:audit.jsonl;9:02 Edit cart.js · 40 ms;9:03 Bash npm test · 12 s;- 9:04 Bash rm · bị chặn¦- 9:04 Bash rm · denied;9:05 plugin gọi mạng¦9:05 plugin used network
+mod:productivity/aitmpl|chat:/aitmpl|rank:frontend-design,92,cài¦add;code-reviewer,70,cài¦add;stack-viewer,48,đã có¦added
+mod:productivity/jev-model-router|chat:Đổi tên một biến¦Rename one variable|table:Việc¦Task,Mô hình¦Model,Nghĩ¦Effort;Đổi tên biến¦Rename,+Nhỏ¦Small,Ít¦Low;Sửa lỗi khó¦Hard bug,!Lớn¦Large,Nhiều¦High
+mod:productivity/jev-skill-suggestion|chat:Làm slide báo cáo quý¦Make the quarterly slides|rank:pptx,94,dùng¦use;xlsx,38,bỏ¦no;pdf,21,bỏ¦no
+mod:productivity/jev-skill-typeahead|chat:sửa giúp mình file ex…¦fix my ex…|rank:xlsx,90,sẽ gọi¦likely;data-analyst,46,có thể¦maybe;csv,20,ít¦unlikely
+mod:productivity/npm-to-pnpm-rewriter|code:npm install react|code:- npm install react;+ pnpm add react;→ báo lại cho Claude biết¦→ Claude is told what ran
+mod:productivity/session-chats|chat:Phiên nào đang chờ trả lời?¦Which session is waiting for a reply?|tree:Phiên chính/¦Main session/;~+Phiên test: đã trả lời¦Test session: answered;~!Phiên thiết kế: đang chờ¦Design session: waiting;~Phiên viết tài liệu¦Docs session
+mod:productivity/session-time-machine|chat:/timemachine|time:9:00,Bạn: làm trang giá¦You: build the pricing page;9:12,!Quay lại đúng chỗ này¦Go back to this point;Mới¦New,+Thử hướng khác¦Try another way;Cũ¦Old,Vẫn còn nguyên¦Kept as it was
+mod:productivity/subagent-tuner|chat:Giao 3 việc cho agent phụ¦Give 3 jobs to subagents|table:Việc¦Job,Mô hình¦Model,Nghĩ¦Effort;Tìm file¦Find files,+Nhỏ¦Small,Ít¦Low;Viết test¦Write tests,Vừa¦Medium,Vừa¦Medium;Soi bảo mật¦Security check,!Lớn¦Large,Nhiều¦High
+mod:productivity/ultra-config|chat:Tháng này sắp hết hạn mức¦I am close to my limit|app:Chọn bộ¦Pick a set;Tiết kiệm token¦Token saver;Làm nhanh¦Fast flow;Chất lượng cao¦Max quality;Cẩn thận¦Guarded
+mod:productivity/webfetch-cache|web:docs.shop.vn/gia¦docs.shop.com/price|bars:Lần 1¦1st time,92,2.4 s;Lần 2¦2nd time,6,0 s
+mod:security/block-destructive-commands|code:rm -rf /;git push --force|flag:-Xóa cả ổ đĩa: chặn¦Wiping the disk: blocked;-Ghi đè nhánh chung: chặn¦Force push: blocked;+Lệnh thường vẫn chạy¦Normal commands still run
+mod:security/human-gate|chat:Deploy rồi gửi mail cho khách¦Deploy and email the customers|route:Chạy test¦Run tests;+Đạt¦Pass;!Chờ bạn duyệt¦Waits for you;Deploy
+mod:security/jev-auto-mode|code:npm test;git push;curl la.com¦curl odd.com|table:Lệnh¦Command,Luật¦Rule;npm test,+Cho chạy¦Allow;git push,!Hỏi bạn¦Ask you;curl la.com¦curl odd.com,-Chặn¦Deny
+mod:security/jev-guardrails|chat:Một câu hỏi bất kỳ¦Any message|bins:Qua¦Pass:Hỏi về code¦Code question;Hỏi lại¦Review:Liều thuốc¦A drug dosage;Chặn¦Block:Nội dung gây hại¦Harmful request
+mod:security/jev-vercel-sandbox|code:npm test --all;  # 20 phút¦  # 20 minutes|route:Claude có việc nặng¦A heavy job;!Hỏi: chạy ở đâu?¦Ask: run where?;Máy ảo Vercel¦Vercel sandbox;+Nhận bản vá¦Patch to review
+mod:security/large-edit-confirmation|code:Edit app.js;  # 2.400 dòng¦  # 2,400 lines|app:File dài¦Large file;2.400 dòng¦2400 lines;Cho sửa¦Allow;Không¦No
+mod:security/protected-paths-guard|code:Edit .env;Edit cart.js|tree:shop/;~-.env: khóa¦.env: locked;~-ci.yml: khóa¦ci.yml: locked;~+cart.js: sửa được¦cart.js: can edit;~+size.css: sửa được¦size.css: can edit
+mod:security/secret-redactor|file:config.json|code:- key: sk-live-83f…;+ key: [đã che]¦+ key: [redacted];- postgres://lan:123@db;+ [chuỗi kết nối đã che]¦+ [connection string redacted]
+mod:ui/agent-flow|chat:Đang có mấy agent chạy?¦How many agents are running?|tree:Claude/;~Tìm file/¦Find files/;~~+Xong: 12 file¦Done: 12 files;~Viết test/¦Write tests/;~~!Đang chạy, bước 4¦Running, step 4
+mod:ui/console-viewer|chat:Console đang có gì?¦What is in my Console?|tree:Claude Console/;~Agent: 3¦Agents: 3;~Phiên: 12¦Sessions: 12;~+Deploy: 2¦Deployments: 2;~File: 48¦Files: 48
+mod:ui/gallery|chat:/gallery|slides:Đang lên¦Rising:stack-viewer +40%;Tuần này¦This week:chess +22%;Skill:frontend-design;Mod:prompt-cache
+mod:ui/git-sidebar|chat:Chuyển sang nhánh giỏ hàng¦Switch to the cart branch|tree:shop/;~+main: đang mở¦main: open;~gio-hang: 3 commit¦cart: 3 commits;~trang-gia: 1 commit¦pricing: 1 commit
+mod:ui/live-preview|chat:Đổi nút sang màu xanh¦Make the button green|web:localhost:3000;Nút xanh¦Green button;Bản điện thoại¦Phone view;Chụp mới¦New shot
+mod:ui/spooky-season|chat:/halloween on|art:play=pumpkin;“Ma ám 4 giây”¦“Haunted for 4s”;Tắt lúc nào cũng được¦Turn it off any time
+mod:ui/stack-viewer|chat:/stack|tree:Phiên này/¦This session/;~Skill: 21¦Skills: 21;~~+pdf-tools: đang bật¦pdf-tools: on;~~!deploy: bị bản khác che¦deploy: shadowed;~MCP: 3;~Hook: 7¦Hooks: 7
+mod:ui/tool-timing-badge|chat:Sao lượt này lâu vậy?¦Why was this turn so slow?|rank:npm test,95,12 s;Read 8 file¦Read 8 files,20,1.4 s;Edit cart.js,5,40 ms
+mod:ui/turn-inspector|chat:Ngữ cảnh đầy tới đâu rồi?¦How full is my context?|bars:Hệ thống¦System,30,18k;Lượt cũ¦Earlier,85,62k;Câu mới¦New,8,1k;Trả lời¦Reply,14,4k
+mod:ui/wrapped|chat:/wrapped|dash:Năm của bạn¦Your year;Phiên¦Sessions,412;Token,38M;Ngày¦Days,196`);

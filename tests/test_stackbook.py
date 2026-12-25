@@ -388,5 +388,34 @@ console.log(JSON.stringify({ found: Object.fromEntries(JSON.parse(queries).map((
         self.assertEqual(mod.rank(now, found, history), [(200, "d/old-tracked", False), (150, "b/two-weeks", True), (100, "a/day-old", True)])
 
 
+class ModsTest(unittest.TestCase):
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+    def read(self, *path):
+        with open(os.path.join(self.root, *path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_every_mod_has_words_an_icon_a_picture_and_a_plain_command(self):
+        mods, page, pictures = json.loads(self.read("docs", "mods.json"))["mods"], self.read("docs", "index.html"), self.read("docs", "anatomy-official-data.js")
+        rx = re.compile(re.search(r"const MOD_RX = /(.+)/;", page)[1].replace("\\/", "/"))
+        art = page.split("const PIXEL_ART = {")[1].split("\n      };")[0]
+        self.assertEqual(len({m["id"] for m in mods}), len(mods))
+        self.assertEqual([m["id"] for m in mods if not (m["vi"] and m["en"] and "'" + m["icon"] + "': '" in art and "\nmod:" + m["id"] + "|" in pictures)], [])
+        self.assertEqual([m["id"] for m in mods if (m["group"] != "builtin") != bool(rx.match(m.get("install", "")))], [])
+
+    def test_a_command_that_is_not_plain_is_refused(self):
+        sys.path.insert(0, os.path.join(self.root, "scripts"))
+        try:
+            import update_mods
+        finally:
+            sys.path.pop(0)
+        row = lambda command: {"path": "ui/a", "author": "x", "description": "d", "downloads": 3, "install": {"command": command}}
+        text = {"ui/a": {"vi": "a"}, "ui/gone": {"vi": "b"}}
+        mods, gone, new = update_mods.build([row("npx claude-code-templates@latest --mod ui/a"), {**row(""), "path": "ui/b"}], text)
+        self.assertEqual(([m["installs"] for m in mods], gone, new), ([3], ["ui/gone"], ["ui/b"]))
+        with self.assertRaises(ValueError):
+            update_mods.build([row("npx claude-code-templates@latest --mod ui/a; rm -rf ~")], text)
+
+
 if __name__ == "__main__":
     unittest.main()

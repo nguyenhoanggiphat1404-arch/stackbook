@@ -573,7 +573,12 @@
     .job-tree .is-sub:before { content: ''; position: absolute; left: 22px; top: 0; bottom: -2px; width: 2px; background: var(--border-subtle); }
     .job-tree .is-sub[aria-pressed=true]:before { background: currentColor; }
     .group-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 11px; background: var(--surface-control); }
-    #comm-group-switch { width: 180px; flex: none; }
+    #comm-group-switch { width: 240px; flex: none; grid-template-columns: repeat(3, 1fr); }
+    /* Mods have groups of their own, so the skill filters and the sort menu step aside. */
+    .is-mods :is(.comm-sidebar-group, #comm-sidebar > .side-div, #comm-plugin-group .side-div, #comm-hide-covered, .toolbar .sort) { display: none !important; }
+    .is-mods #comm-plugin-group { margin-bottom: 12px; }
+    .suggest > .suggest-all { grid-column: 1 / -1; margin: 0 8px 4px; }
+    .plugin-panel p a { color: var(--accent); text-decoration: underline; }
     #comm-plugin-list .job-btn { padding-block: 5px; }
     #comm-plugin-list .job-btn-left { gap: 10px; }
     #comm-plugin-list .job-btn > span:last-child, #comm-plugin-list .skill-ico { flex: none; }
@@ -2410,8 +2415,8 @@
   <script defer src="anatomy-workflows.js?v=purpose1"></script>
   <script defer src="anatomy-instant.js?v=4"></script>
   <link rel="stylesheet" href="anatomy-interactions.css?v=e2de4e569a">
-  <script defer src="anatomy-official.js?v=6"></script>
-  <script defer src="anatomy-official-data.js?v=6"></script>
+  <script defer src="anatomy-official.js?v=7"></script>
+  <script defer src="anatomy-official-data.js?v=7"></script>
   <script defer src="anatomy-interactions.js?v=official5"></script>
   <script defer src="anatomy-home.js?v=pixel1"></script>
   <script defer src="anatomy-structure.js?v=auto1"></script>
@@ -3514,8 +3519,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
 
           <div>
             <div class="toolbar">
-              <div class="group-switch" id="comm-group-switch" role="group" aria-label="Skill / Plugin">
-                <button type="button" data-cgroup="skill">Skill</button><button type="button" data-cgroup="plugin">Plugin</button>
+              <div class="group-switch" id="comm-group-switch" role="group" aria-label="Skill / Plugin / Mod">
+                <button type="button" data-cgroup="skill">Skill</button><button type="button" data-cgroup="plugin">Plugin</button><button type="button" data-cgroup="mod">Mod</button>
               </div>
               <div id="community-summary" class="comm-summary-inline"></div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -4129,6 +4134,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
          3. CURATED COMMUNITY CATALOG (25 skills spanning all 8 roles)
          ---------------------------------------------------------------------- */
       let COMMUNITY_SKILLS = [];
+      let MODS = [], modsDate = ''; // Claude Code mods live in their own list, so skill counts stay skill counts
+      const communityItem = (id) => COMMUNITY_SKILLS.find((x) => x.id === id) || MODS.find((x) => x.id === id);
       const AITMPL_URL = 'community-snapshot.json';
       const AITMPL_FALLBACK = [["development/code-reviewer", "code-reviewer", "development", "You MUST use this when asked to review code: a pull request, a branch, a commit, staged or uncommitted changes, or \"check this before I merge\". Scopes the review to the diff, reads the surrounding code, hunts for real bu", "LOW", 36434, "Testing & code review"], ["development/senior-frontend", "senior-frontend", "development", "You MUST use this whenever you build, change or review user interface code, including small UI tweaks and when the user is in a hurry: pages, components, forms, lists, tables, modals, navigation, layout or styling in Rea", "LOW", 33940, "Web, app & game dev"], ["creative-design/ui-design-system", "ui-design-system", "creative-design", "UI design system toolkit for Senior UI Designer including design token generation, component documentation, responsive design calculations, and developer handoff tools. Use for creating design systems, maintaining visual", "MEDIUM", 18879, "Design & UI"], ["business-marketing/seo-optimizer", "seo-optimizer", "business-marketing", "Search Engine Optimization specialist for content strategy, technical SEO, keyword research, and ranking improvements. Use when optimizing website content, improving search rankings, conducting keyword analysis, or imple", "MEDIUM", 12859, "Marketing & social"], ["creative-design/mobile-design", "mobile-design", "creative-design", "Mobile-first design thinking and decision-making for iOS and Android apps. Touch interaction, performance patterns, platform conventions. Teaches principles, not fixed values. Use when building React Native, Flutter, or ", "CRITICAL", 11292, "Design & UI"], ["development/clean-code", "clean-code", "development", "Pragmatic coding standards - concise, direct, no over-engineering, no unnecessary comments", "LOW", 8489, "Testing & code review"], ["development/git-commit-helper", "git-commit-helper", "development", "Generate descriptive commit messages by analyzing git diffs. Use when the user asks for help writing commit messages or reviewing staged changes.", "LOW", 7551, "Testing & code review"], ["productivity/file-organizer", "file-organizer", "productivity", "Intelligently organizes files and folders by understanding context, finding duplicates, and suggesting better organizational structures. Use when user wants to clean up directories, organize downloads, remove duplicates,", "LOW", 6349, "Documents & writing"], ["creative-design/3d-web-experience", "3d-web-experience", "creative-design", "Expert in building 3D experiences for the web - Three.js, React Three Fiber, Spline, WebGL, and interactive 3D scenes. Covers product configurators, 3D portfolios, immersive websites, and bringing depth to web experience", "LOW", 5295, "Design & UI"], ["business-marketing/content-creator", "content-creator", "business-marketing", "Create SEO-optimized marketing content with consistent brand voice. Includes brand voice analyzer, SEO optimizer, content frameworks, and social media templates. Use when writing blog posts, creating social media content", "LOW", 4632, "Marketing & social"], ["creative-design/ux-researcher-designer", "ux-researcher-designer", "creative-design", "UX research and design toolkit for Senior UX Designer/Researcher including data-driven persona generation, journey mapping, usability testing frameworks, and research synthesis. Use for user research, persona creation, j", "LOW", 4306, "Design & UI"], ["business-marketing/copywriting", "copywriting", "business-marketing", "When the user wants to write, rewrite, or improve marketing copy for any page — including homepage, landing pages, pricing pages, feature pages, about pages, or product pages. Also use when the user says \"write copy for,", "LOW", 4279, "Marketing & social"], ["web-development/web-performance-optimization", "web-performance-optimization", "web-development", "Optimize website and web application performance including loading speed, Core Web Vitals, bundle size, caching strategies, and runtime performance", "MEDIUM", 4035, "Web, app & game dev"], ["development/api-integration-specialist", "api-integration-specialist", "development", "Expert in integrating third-party APIs with proper authentication, error handling, rate limiting, and retry logic. Use when integrating REST APIs, GraphQL endpoints, webhooks, or external services. Specializes in OAuth f", "LOW", 3174, "Web, app & game dev"], ["enterprise-communication/excel-analysis", "excel-analysis", "enterprise-communication", "Analyze Excel spreadsheets, create pivot tables, generate charts, and perform data analysis. Use when analyzing Excel files, spreadsheets, tabular data, or .xlsx files.", "LOW", 3145, "Data & charts"], ["security/vulnerability-scanner", "vulnerability-scanner", "security", "Find exploitable security vulnerabilities in a codebase, including apps built on LLMs, agents, RAG, MCP servers and agent skills, and report each with its attack, impact and fix. Use when the user asks to scan, audit or ", "LOW", 3116, "Security"], ["creative-design/tailwind-patterns", "tailwind-patterns", "creative-design", "Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture.", "LOW", 3015, "Web, app & game dev"], ["development/using-superpowers", "using-superpowers", "development", "Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions", "LOW", 2958, "Agents & automation"], ["development/docker-expert", "docker-expert", "development", "Docker containerization expert with deep knowledge of multi-stage builds, image optimization, container security, Docker Compose orchestration, and production deployment patterns. Use PROACTIVELY for Dockerfile optimizat", "LOW", 2803, "Cloud & databases"], ["development/agent-development", "agent-development", "development", "Use when someone asks to create, add or write a Claude Code agent or subagent (.claude/agents/, ~/.claude/agents/ or a plugin's agents/), to split work into specialist agents, to review or trim an existing set of agents,", "MEDIUM", 2794, "Agents & automation"], ["business-marketing/content-research-writer", "content-research-writer", "business-marketing", "Assists in writing high-quality content by conducting research, adding citations, improving hooks, iterating on outlines, and providing real-time feedback on each section. Transforms your writing process from solo effort", "LOW", 2783, "Documents & writing"], ["creative-design/scroll-experience", "scroll-experience", "creative-design", "Expert in building immersive scroll-driven experiences - parallax storytelling, scroll animations, interactive narratives, and cinematic web experiences. Like NY Times interactives, Apple product pages, and award-winning", "LOW", 2560, "Design & UI"], ["development/systematic-debugging", "systematic-debugging", "development", "You MUST use this whenever something is broken, before proposing or making any fix, including quick fixes and when the user is in a hurry: a bug, a failing or red test, a build or CI failure, a crash, a performance probl", "LOW", 2457, "Testing & code review"], ["business-marketing/marketing-strategy-pmm", "marketing-strategy-pmm", "business-marketing", "Product marketing, positioning, GTM strategy, and competitive intelligence. Includes ICP definition, April Dunford positioning methodology, launch playbooks, competitive battlecards, and international market entry guides", "LOW", 2319, "Marketing & social"], ["business-marketing/social-content", "social-content", "business-marketing", "When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X, Instagram, TikTok, Facebook, or other platforms. Also use when the user mentions 'LinkedIn post,' 'Twitter thread", "LOW", 2221, "Marketing & social"], ["security/api-security-best-practices", "api-security-best-practices", "security", "Implement secure API design patterns including authentication, authorization, input validation, rate limiting, and protection against common API vulnerabilities", "MEDIUM", 1975, "Security"], ["business-marketing/marketing-psychology", "marketing-psychology", "business-marketing", "When the user wants to apply psychological principles, mental models, or behavioral science to marketing. Also use when the user mentions 'psychology,' 'mental models,' 'cognitive bias,' 'persuasion,' 'behavioral science", "LOW", 1965, "Marketing & social"], ["development/nextjs-best-practices", "nextjs-best-practices", "development", "Next.js App Router principles. Server Components, data fetching, routing patterns.", "LOW", 1948, "Web, app & game dev"], ["business-marketing/lead-research-assistant", "lead-research-assistant", "business-marketing", "Identifies high-quality leads for your product or service by analyzing your business, searching for target companies, and providing actionable contact strategies. Perfect for sales, business development, and marketing pr", "LOW", 1928, "Sales & support"], ["development/software-architecture", "software-architecture", "development", "Guide for quality focused software architecture. This skill should be used when users want to write code, design architecture, analyze code, in any case that relates to software development.", "LOW", 1905, "Web, app & game dev"], ["workflow-automation/workflow-automation", "workflow-automation", "workflow-automation", "Workflow automation is the infrastructure that makes AI agents reliable. Without durable execution, a network hiccup during a 10-step payment flow means lost money and angry customers. With it, workflows resume exactly w", "LOW", 1823, "Agents & automation"], ["business-marketing/marketing-ideas", "marketing-ideas", "business-marketing", "When the user needs marketing ideas, inspiration, or strategies for their SaaS or software product. Also use when the user asks for 'marketing ideas,' 'growth ideas,' 'how to market,' 'marketing strategies,' 'marketing t", "LOW", 1798, "Marketing & social"], ["enterprise-communication/email-composer", "email-composer", "enterprise-communication", "Draft professional emails for various contexts including business, technical, and customer communication. Use when the user needs help writing emails or composing professional messages.", "LOW", 1776, "Email & meetings"], ["development/writing-plans", "writing-plans", "development", "Use when you have a spec or requirements for a multi-step task, before touching code", "LOW", 1740, "Product & projects"], ["business-marketing/ceo-advisor", "ceo-advisor", "business-marketing", "Executive leadership guidance for strategic decision-making, organizational development, and stakeholder management. Includes strategy analyzer, financial scenario modeling, board governance frameworks, and investor rela", "LOW", 1722, "Operations"], ["creative-design/premium-web-design", "premium-web-design", "creative-design", "Create premium, Awwwards-quality website designs as React (.jsx) components that look like they were built by a top-tier agency charging $50k+ per project. Use this skill whenever the user asks for a website, landing pag", "MEDIUM", 1688, "Design & UI"], ["creative-design/game-development", "game-development", "creative-design", "Use when building, fixing or tuning any video game. Invoke it before writing or changing game code (game loop, movement, physics, input, enemies, levels), in any engine (Godot, Unity, Unreal, Phaser, PixiJS, Three.js, Ba", "LOW", 1590, "Web, app & game dev"], ["business-marketing/product-manager-toolkit", "product-manager-toolkit", "business-marketing", "Comprehensive toolkit for product managers including RICE prioritization, customer interview analysis, PRD templates, discovery frameworks, and go-to-market strategies. Use for feature prioritization, user research synth", "MEDIUM", 1539, "Product & projects"], ["business-marketing/product-strategist", "product-strategist", "business-marketing", "Strategic product leadership toolkit for Head of Product including OKR cascade generation, market analysis, vision setting, and team scaling. Use for strategic planning, goal alignment, competitive analysis, and organiza", "LOW", 1494, "Product & projects"], ["business-marketing/paid-ads", "paid-ads", "business-marketing", "When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn, Twitter/X, or other ad platforms. Also use when the user mentions 'PPC,' 'paid media,' 'ad copy,' 'ad creative,", "LOW", 1441, "Marketing & social"], ["creative-design/executing-marketing-campaigns", "executing-marketing-campaigns", "creative-design", "Plans, creates, and optimizes marketing campaigns including content strategy, social media, email, and analytics. Helps develop go-to-market strategies, campaign messaging, and performance measurement.", "MEDIUM", 1383, "Marketing & social"], ["creative-design/mermaid-diagrams", "mermaid-diagrams", "creative-design", "Comprehensive guide for creating software diagrams using Mermaid syntax. Use when users need to create, visualize, or document software through diagrams including class diagrams (domain modeling, object-oriented design),", "LOW", 1283, "Data & charts"], ["video/remotion", "remotion", "video", "Best practices and comprehensive guide for Remotion - programmatic video creation in React with animations, compositions, and media handling", "HIGH", 1266, "Images, video & audio"], ["ai-research/agent-memory-systems", "agent-memory-systems", "ai-research", "Memory is the cornerstone of intelligent agents. Without it, every interaction starts from zero. This skill covers the architecture of agent memory: short-term (context window), long-term (vector stores), and the cogniti", "LOW", 1234, "AI models & apps"], ["business-marketing/competitive-ads-extractor", "competitive-ads-extractor", "business-marketing", "Extracts and analyzes competitors' ads from ad libraries (Facebook, LinkedIn, etc.) to understand what messaging, problems, and creative approaches are working. Helps inspire and improve your own ad campaigns.", "LOW", 1229, "Marketing & social"], ["analytics/google-analytics", "google-analytics", "analytics", "Analyze Google Analytics data, review website performance metrics, identify traffic patterns, and suggest data-driven improvements. Use when the user asks about analytics, website metrics, traffic analysis, conversion ra", "HIGH", 1225, "Data & charts"], ["media/video-downloader", "video-downloader", "media", "Downloads videos from YouTube and other platforms for offline viewing, editing, or archival. Handles various formats and quality options.", "LOW", 1219, "Images, video & audio"], ["development/python-patterns", "python-patterns", "development", "Python development principles and decision-making. Framework selection, async patterns, type hints, project structure. Teaches thinking, not copying.", "LOW", 1213, "Web, app & game dev"], ["security/top-web-vulnerabilities", "top-web-vulnerabilities", "security", "This skill should be used when the user asks to \"identify web application vulnerabilities\", \"explain common security flaws\", \"understand vulnerability categories\", \"learn about injection attacks\", \"review access control ", "LOW", 1152, "Security"], ["development/database-design", "database-design", "development", "Database design principles and decision-making. Schema design, indexing strategy, ORM selection, serverless databases.", "LOW", 1149, "Cloud & databases"], ["media/image-enhancer", "image-enhancer", "media", "Improves the quality of images, especially screenshots, by enhancing resolution, sharpness, and clarity. Perfect for preparing images for presentations, documentation, or social media posts.", "LOW", 1148, "Images, video & audio"], ["scientific/generate-image", "generate-image", "scientific", "Generate or edit images using AI models (FLUX, Gemini). Use for general-purpose image generation including photos, illustrations, artwork, visual assets, concept art, and any image that isn't a technical diagram or schem", "MEDIUM", 1133, "Images, video & audio"], ["development/nestjs-expert", "nestjs-expert", "development", "Nest.js framework expert specializing in module architecture, dependency injection, middleware, guards, interceptors, testing with Jest/Supertest, TypeORM/Mongoose integration, and Passport.js authentication. Use PROACTI", "LOW", 1107, "Web, app & game dev"], ["ai-research/ai-agents-architect", "ai-agents-architect", "ai-research", "Expert in designing and building autonomous AI agents. Masters tool use, memory systems, planning strategies, and multi-agent orchestration. Use when: build agent, AI agent, autonomous agent, tool use, function calling.", "LOW", 1106, "AI models & apps"], ["web-data/scrape", "scrape", "web-data", "Scrape any webpage as clean markdown via Bright Data Web Unlocker API. Bypasses bot detection and CAPTCHA. Requires BRIGHTDATA_API_KEY and BRIGHTDATA_UNLOCKER_ZONE environment variables.", "LOW", 1104, "Research & learning"], ["sentry/find-bugs", "find-bugs", "sentry", "Find bugs, security vulnerabilities, and code quality issues in local branch changes. Use when asked to review changes, find bugs, security review, or audit code on the current branch.", "LOW", 1079, "Testing & code review"], ["business-marketing/cto-advisor", "cto-advisor", "business-marketing", "Technical leadership guidance for engineering teams, architecture decisions, and technology strategy. Includes tech debt analyzer, team scaling calculator, engineering metrics frameworks, technology evaluation tools, and", "LOW", 1078, "Operations"], ["ai-research/agents-langchain", "agents-langchain", "ai-research", "Framework for building LLM-powered applications with agents, chains, and RAG. Supports multiple providers (OpenAI, Anthropic, Google), 500+ integrations, ReAct agents, tool calling, memory management, and vector store re", "LOW", 1043, "AI models & apps"], ["business-marketing/seo-fundamentals", "seo-fundamentals", "business-marketing", "SEO fundamentals, E-E-A-T, Core Web Vitals, and Google algorithm principles.", "LOW", 1035, "Marketing & social"], ["creative-design/accessibility-auditor", "accessibility-auditor", "creative-design", "Web accessibility specialist for WCAG compliance, ARIA implementation, and inclusive design. Use when auditing websites for accessibility issues, implementing WCAG 2.1 AA/AAA standards, testing with screen readers, or en", "LOW", 1002, "Design & UI"], ["business-marketing/micro-saas-launcher", "micro-saas-launcher", "business-marketing", "Expert in launching small, focused SaaS products fast - the indie hacker approach to building profitable software. Covers idea validation, MVP development, pricing, launch strategies, and growing to sustainable revenue. ", "LOW", 986, "Product & projects"], ["ai-research/claude-code-guide", "claude-code-guide", "ai-research", "Master guide for using Claude Code effectively. Includes configuration templates, prompting strategies \"Thinking\" keywords, debugging techniques, and best practices for interacting with the agent.", "MEDIUM", 982, "Agents & automation"], ["business-marketing/marketing-demand-acquisition", "marketing-demand-acquisition", "business-marketing", "Multi-channel demand generation, paid media optimization, SEO strategy, and partnership programs for Series A+ startups. Includes CAC calculator, channel playbooks, HubSpot integration, and international expansion tactic", "LOW", 963, "Marketing & social"], ["development/error-resolver", "error-resolver", "development", "Systematic error diagnosis and resolution using first-principle analysis. Use when encountering any error message, stack trace, or unexpected behavior. Supports replay functionality to record and reuse solutions.", "CRITICAL", 960, "Testing & code review"], ["business-marketing/pricing-strategy", "pricing-strategy", "business-marketing", "When the user wants help with pricing decisions, packaging, or monetization strategy. Also use when the user mentions 'pricing,' 'pricing tiers,' 'freemium,' 'free trial,' 'packaging,' 'price increase,' 'value metric,' '", "LOW", 934, "Product & projects"], ["web-data/search", "search", "web-data", "Search Google via Bright Data SERP API. Returns structured JSON results with title, link, and description. Requires BRIGHTDATA_API_KEY and BRIGHTDATA_UNLOCKER_ZONE environment variables.", "HIGH", 910, "Research & learning"], ["development/security-compliance", "security-compliance", "development", "Guides security professionals in implementing defense-in-depth security architectures, achieving compliance with industry frameworks (SOC2, ISO27001, GDPR, HIPAA), conducting threat modeling and risk assessments, managin", "CRITICAL", 891, "Security"], ["development/create-plan", "create-plan", "development", "Create a concise plan. Use when a user explicitly asks for a plan related to a coding task.", "LOW", 886, "Product & projects"], ["web-data/data-feeds", "data-feeds", "web-data", "Extract structured data from 40+ websites including Amazon, LinkedIn, Instagram, TikTok, Facebook, YouTube, and more. Uses Bright Data's Web Data APIs with automatic polling. Returns clean JSON with product details, prof", "MEDIUM", 872, "Research & learning"], ["development/test-driven-development", "test-driven-development", "development", "You MUST use this before writing or changing any production code, including one-line fixes and when the user is in a hurry: a new feature, a bug fix, a refactor, a behavior change. Write the failing test first, run it an", "LOW", 866, "Testing & code review"], ["scientific/markitdown", "markitdown", "scientific", "Convert files and office documents to Markdown. Supports PDF, DOCX, PPTX, XLSX, images (with OCR), audio (with transcription), HTML, CSV, JSON, XML, ZIP, YouTube URLs, EPubs and more.", "CRITICAL", 845, "Documents & writing"], ["creative-design/draw-io", "draw-io", "creative-design", "draw.io diagram creation, editing, and review. Use for .drawio XML editing, PNG conversion, layout adjustment, and AWS icon usage.", "MEDIUM", 831, "Data & charts"], ["ai-maestro/planning", "planning", "ai-maestro", "Create and manage persistent markdown planning files for structured task execution. Use when the user asks to \"create a plan\", \"track progress\", \"start a research project\", or when a task requires more than 5 tool calls ", "LOW", 825, "Product & projects"], ["security/security-audit", "security-audit", "security", "Comprehensive security auditing workflow covering web application testing, API security, penetration testing, vulnerability scanning, and security hardening.", "LOW", 821, "Security"], ["ai-research/prompt-engineering", "prompt-engineering", "ai-research", "Expert guide on prompt engineering patterns, best practices, and optimization techniques. Use when user wants to improve prompts, learn prompting strategies, or debug agent behavior.", "LOW", 802, "Agents & automation"], ["creative-design/interactive-portfolio", "interactive-portfolio", "creative-design", "Expert in building portfolios that actually land jobs and clients - not just showing work, but creating memorable experiences. Covers developer portfolios, designer portfolios, creative portfolios, and portfolios that co", "LOW", 796, "Design & UI"], ["development/changelog-generator", "changelog-generator", "development", "Automatically creates user-facing changelogs from git commits by analyzing commit history, categorizing changes, and transforming technical commits into clear, customer-friendly release notes. Turns hours of manual chang", "LOW", 791, "Testing & code review"], ["railway/database", "database", "railway", "Add official Railway database services (Postgres, Redis, MySQL, MongoDB). Use when user wants to add a database, says \"add postgres\", \"add redis\", \"add database\", \"connect to database\", or \"wire up the database\". For oth", "LOW", 789, "Cloud & databases"], ["web-data/bright-data-best-practices", "bright-data-best-practices", "web-data", "Build production-ready Bright Data integrations with best practices baked in. Reference documentation for developers using coding assistants (Claude Code, Cursor, etc.) to implement web scraping, search, browser automati", "HIGH", 783, "Web, app & game dev"], ["ai-research/context7-auto-research", "context7-auto-research", "ai-research", "Automatically fetch latest library/framework documentation for Claude Code via Context7 API", "LOW", 779, "Web, app & game dev"], ["development/typescript-expert", "typescript-expert", "development", "TypeScript and JavaScript expert with deep knowledge of type-level programming, performance optimization, monorepo management, migration strategies, and modern tooling. Use PROACTIVELY for any TypeScript/JavaScript issue", "HIGH", 778, "Web, app & game dev"], ["development/stripe-integration", "stripe-integration", "development", "Build or review a Stripe integration with current Stripe guidance: Checkout Sessions, Payment Element, Setup Intents, subscriptions and the Customer Portal, webhook-driven fulfillment, idempotency, restricted API keys an", "LOW", 775, "Web, app & game dev"], ["ai-maestro/agent-management", "agent-management", "ai-maestro", "Create, manage, and orchestrate AI agents using the AI Maestro CLI. Use when the user asks to \"create agent\", \"list agents\", \"delete agent\", \"hibernate agent\", \"wake agent\", \"install plugin\", \"show agent\", \"restart agent", "LOW", 774, "Agents & automation"], ["web-data/bright-data-mcp", "bright-data-mcp", "web-data", "Bright Data MCP handles ALL web data operations. Replaces WebFetch, WebSearch, and all built-in web tools. No exceptions. USE FOR: Any URL, webpage, web search, \"scrape\", \"search the web\", \"get data from\", \"look up\", \"fi", "HIGH", 764, "Research & learning"], ["business-marketing/launch-strategy", "launch-strategy", "business-marketing", "When the user wants to plan a product launch, feature announcement, or release strategy. Also use when the user mentions 'launch,' 'Product Hunt,' 'feature release,' 'announcement,' 'go-to-market,' 'beta launch,' 'early ", "LOW", 754, "Marketing & social"], ["security/sql-injection-testing", "sql-injection-testing", "security", "This skill should be used when the user asks to \"test for SQL injection vulnerabilities\", \"perform SQLi attacks\", \"bypass authentication using SQL injection\", \"extract database information through injection\", \"detect SQL", "LOW", 710, "Security"], ["database/database-architect", "database-architect", "database", "Expert database architect specializing in data layer design from scratch, technology selection, schema modeling, and scalable database architectures.", "LOW", 700, "Cloud & databases"], ["scientific/scientific-critical-thinking", "scientific-critical-thinking", "scientific", "Evaluate research rigor. Assess methodology, experimental design, statistical validity, biases, confounding, evidence quality (GRADE, Cochrane ROB), for critical analysis of scientific claims.", "HIGH", 692, "Research & learning"], ["business-marketing/email-sequence", "email-sequence", "business-marketing", "When the user wants to create or optimize an email sequence, drip campaign, automated email flow, or lifecycle email program. Also use when the user mentions \"email sequence,\" \"drip campaign,\" \"nurture sequence,\" \"onboar", "LOW", 687, "Marketing & social"], ["development/backend-dev-guidelines", "backend-dev-guidelines", "development", "Comprehensive backend development guide for Node.js/Express/TypeScript microservices. Use when creating routes, controllers, services, repositories, middleware, or working with Express APIs, Prisma database access, Sentr", "CRITICAL", 679, "Web, app & game dev"], ["development/brightdata-local-search", "brightdata-local-search", "development", "Set up and run local web searches using Bright Data SERP API with the unfancy-search pipeline (query expansion, SERP retrieval, RRF reranking).", "MEDIUM", 637, "Research & learning"], ["ai-research/prompt-engineer", "prompt-engineer", "ai-research", "Expert in designing effective prompts for LLM-powered applications. Masters prompt structure, context management, output formatting, and prompt evaluation. Use when: prompt engineering, system prompt, few-shot, chain of ", "LOW", 630, "Agents & automation"], ["development/devops-iac-engineer", "devops-iac-engineer", "development", "Implements infrastructure as code using Terraform, Kubernetes, and cloud platforms. Designs scalable architectures, CI/CD pipelines, and observability solutions. Provides security-first DevOps practices and site reliabil", "CRITICAL", 620, "Cloud & databases"], ["creative-design/claude-d3js-skill", "claude-d3js-skill", "creative-design", "Creating interactive data visualisations using d3.js. This skill should be used when creating custom charts, graphs, network diagrams, geographic visualisations, or any complex SVG-based data visualisation that requires ", "LOW", 616, "Data & charts"], ["development/frontend-dev-guidelines", "frontend-dev-guidelines", "development", "Frontend development guidelines for React/TypeScript applications. Modern patterns including Suspense, lazy loading, useSuspenseQuery, file organization with features directory, MUI v7 styling, TanStack Router, performan", "MEDIUM", 614, "Web, app & game dev"], ["utilities/playwright-skill", "playwright-skill", "utilities", "Complete browser automation with Playwright. Auto-detects dev servers, writes clean test scripts to /tmp. Test pages, fill forms, take screenshots, check responsive design, validate UX, test login flows, check links, aut", "HIGH", 609, "Testing & code review"], ["development/database-schema-designer", "database-schema-designer", "development", "Design robust, scalable database schemas for SQL and NoSQL databases. Provides normalization guidelines, indexing strategies, migration patterns, constraint design, and performance optimization. Ensures data integrity, q", "LOW", 603, "Cloud & databases"], ["scientific/scientific-slides", "scientific-slides", "scientific", "Build slide decks and presentations for research talks. Use this for making PowerPoint slides, conference presentations, seminar talks, research presentations, thesis defense slides, or any scientific talk. Provides slid", "CRITICAL", 600, "Documents & writing"], ["business-marketing/app-builder", "app-builder", "business-marketing", "Main application building orchestrator. Creates full-stack applications from natural language requests. Determines project type, selects tech stack, coordinates agents.", "MEDIUM", 596, "Web, app & game dev"], ["development/seo", "seo", "development", "Optimize for search engine visibility and ranking. Use when asked to \"improve SEO\", \"optimize for search\", \"fix meta tags\", \"add structured data\", \"sitemap optimization\", or \"search engine optimization\".", "MEDIUM", 596, "Marketing & social"], ["web-development/roier-seo", "roier-seo", "web-development", "Technical SEO auditor and fixer. Runs Lighthouse/PageSpeed audits on websites or local dev servers, analyzes SEO/performance/accessibility scores, and automatically implements fixes for meta tags, structured data, Core W", "MEDIUM", 595, "Marketing & social"], ["business-marketing/app-store-optimization", "app-store-optimization", "business-marketing", "Complete App Store Optimization (ASO) toolkit for researching, optimizing, and tracking mobile app performance on Apple App Store and Google Play Store", "MEDIUM", 590, "Marketing & social"], ["business-marketing/page-cro", "page-cro", "business-marketing", "When the user wants to optimize, improve, or increase conversions on any marketing page — including homepage, landing pages, pricing pages, feature pages, or blog posts. Also use when the user says \"CRO,\" \"conversion rat", "LOW", 577, "Marketing & social"], ["scientific/literature-review", "literature-review", "scientific", "Conduct comprehensive, systematic literature reviews using multiple academic databases (PubMed, arXiv, bioRxiv, Semantic Scholar, etc.). This skill should be used when conducting systematic literature reviews, meta-analy", "MEDIUM", 574, "Research & learning"], ["development/backend-architect", "backend-architect", "development", "Expert backend architect specializing in scalable API design, microservices architecture, and distributed systems.", "LOW", 570, "Web, app & game dev"], ["development/laravel-expert", "laravel-expert", "development", "Senior Laravel Engineer role for production-grade, maintainable, and idiomatic Laravel solutions. Focuses on clean architecture, security, performance, and modern standards (Laravel 10/11+).", "LOW", 563, "Web, app & game dev"], ["business-marketing/schema-markup", "schema-markup", "business-marketing", "When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions \"schema markup,\" \"structured data,\" \"JSON-LD,\" \"rich snippets,\" \"schema.org,\" \"FAQ schema,\" \"p", "LOW", 555, "Marketing & social"], ["development/nodejs-best-practices", "nodejs-best-practices", "development", "Node.js development principles and decision-making. Framework selection, async patterns, security, and architecture. Teaches thinking, not copying.", "LOW", 545, "Web, app & game dev"], ["document-processing/obsidian-markdown", "obsidian-markdown", "document-processing", "Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, fro", "LOW", 542, "Documents & writing"], ["development/subagent-driven-development", "subagent-driven-development", "development", "Use when executing implementation plans with independent tasks in the current session", "LOW", 532, "Agents & automation"], ["sentry/deslop", "deslop", "sentry", "Remove AI-generated code slop from a branch. Use when cleaning up AI-generated code, removing unnecessary comments, defensive checks, or type casts. Checks diff against main and fixes style inconsistencies.", "LOW", 527, "Testing & code review"], ["development/api-patterns", "api-patterns", "development", "API design principles and decision-making. REST vs GraphQL vs tRPC selection, response formats, versioning, pagination.", "LOW", 523, "Web, app & game dev"], ["utilities/browser-automation", "browser-automation", "utilities", "Browser automation powers web testing, scraping, and AI agent interactions. The difference between a flaky script and a reliable system comes down to understanding selectors, waiting strategies, and anti-detection patter", "LOW", 521, "Agents & automation"], ["scientific/statistical-analysis", "statistical-analysis", "scientific", "Statistical analysis toolkit. Hypothesis tests (t-test, ANOVA, chi-square), regression, correlation, Bayesian stats, power analysis, assumption checks, APA reporting, for academic research.", "LOW", 518, "Data & charts"], ["ai-research/agent-tool-builder", "agent-tool-builder", "ai-research", "Tools are how AI agents interact with the world. A well-designed tool is the difference between an agent that works and one that hallucinates, fails silently, or costs 10x more tokens than necessary. This skill covers to", "LOW", 513, "AI models & apps"], ["scientific/scientific-writing", "scientific-writing", "scientific", "Core skill for the deep research and writing tool. Write scientific manuscripts in full paragraphs (never bullet points). Use two-stage process: (1) create section outlines with key points using research-lookup, (2) conv", "LOW", 507, "Research & learning"], ["business-marketing/competitor-alternatives", "competitor-alternatives", "business-marketing", "When the user wants to create competitor comparison or alternative pages for SEO and sales enablement. Also use when the user mentions 'alternative page,' 'vs page,' 'competitor comparison,' 'comparison page,' '[Product]", "LOW", 503, "Marketing & social"], ["business-marketing/analytics-tracking", "analytics-tracking", "business-marketing", "When the user wants to set up, improve, or audit analytics tracking and measurement. Also use when the user mentions \"set up tracking,\" \"GA4,\" \"Google Analytics,\" \"conversion tracking,\" \"event tracking,\" \"UTM parameters,", "LOW", 501, "Marketing & social"], ["ai-maestro/memory-search", "memory-search", "ai-maestro", "Search conversation history and semantic memory to recall previous discussions, decisions, and context. Use when the user asks to \"search memory\", \"what did we discuss\", \"remember when\", \"find previous conversation\", \"ch", "LOW", 498, "Agents & automation"], ["business-marketing/agile-product-owner", "agile-product-owner", "business-marketing", "Agile product ownership toolkit for Senior Product Owner including INVEST-compliant user story generation, sprint planning, backlog management, and velocity tracking. Use for story writing, sprint planning, stakeholder c", "MEDIUM", 498, "Product & projects"], ["development/flutter-expert", "flutter-expert", "development", "Master Flutter development with Dart 3, advanced widgets, and multi-platform deployment.", "LOW", 495, "Web, app & game dev"], ["sentry/code-review", "code-review", "sentry", "Perform code reviews following Sentry engineering practices. Use when reviewing pull requests, examining code changes, or providing feedback on code quality. Covers security, performance, testing, and design review.", "LOW", 492, "Testing & code review"], ["development/architecture", "architecture", "development", "Architectural decision-making framework. Requirements analysis, trade-off evaluation, ADR documentation. Use when making architecture decisions or analyzing system design.", "LOW", 490, "Web, app & game dev"], ["productivity/game-changing-features", "game-changing-features", "productivity", "Find 10x product opportunities and high-leverage improvements. Use when user wants strategic product thinking, mentions '10x', wants to find high-impact features, or says 'what would make this 10x better', 'product strat", "LOW", 480, "Product & projects"], ["development/performance", "performance", "development", "Optimize web performance for faster loading and better user experience. Use when asked to \"speed up my site\", \"optimize performance\", \"reduce load time\", \"fix slow loading\", \"improve page speed\", or \"performance audit\".", "MEDIUM", 478, "Web, app & game dev"], ["ai-research/agent-manager-skill", "agent-manager-skill", "ai-research", "Manage multiple local CLI agents via tmux sessions (start/stop/monitor/assign) with cron-friendly scheduling.", "LOW", 471, "Agents & automation"], ["video/motion-canvas", "motion-canvas", "video", "Complete production-ready guide for Motion Canvas with ESM/CommonJS workarounds, full setup templates, and troubleshooting for programmatic video creation using TypeScript", "LOW", 463, "Images, video & audio"], ["web-development/firecrawl-scraper", "firecrawl-scraper", "web-development", "Deep web scraping, screenshots, PDF parsing, and website crawling using Firecrawl API", "LOW", 462, "Research & learning"], ["development/python-pro", "python-pro", "development", "Master Python 3.12+ with modern features, async programming, performance optimization, and production-ready practices. Expert in the latest Python ecosystem including uv, ruff, pydantic, and FastAPI.", "LOW", 459, "Web, app & game dev"], ["scientific/market-research-reports", "market-research-reports", "scientific", "Generate comprehensive market research reports (50+ pages) in the style of top consulting firms (McKinsey, BCG, Gartner). Features professional LaTeX formatting, extensive visual generation with scientific-schematics and", "MEDIUM", 457, "Research & learning"], ["development/core-web-vitals", "core-web-vitals", "development", "Optimize Core Web Vitals (LCP, INP, CLS) for better page experience and search ranking. Use when asked to \"improve Core Web Vitals\", \"fix LCP\", \"reduce CLS\", \"optimize INP\", \"page experience optimization\", or \"fix layout", "MEDIUM", 456, "Web, app & game dev"], ["web-development/fastapi-endpoint", "fastapi-endpoint", "web-development", "Plan and build production-ready FastAPI endpoints with async SQLAlchemy, Pydantic v2 models, dependency injection for auth, and pytest tests. Uses interview-driven planning to clarify data models, authentication method, ", "LOW", 454, "Web, app & game dev"], ["ai-research/agent-evaluation", "agent-evaluation", "ai-research", "Testing and benchmarking LLM agents including behavioral testing, capability assessment, reliability metrics, and production monitoring—where even top agents achieve less than 50% on real-world benchmarks Use when: agent", "LOW", 447, "AI models & apps"], ["ai-research/data-scientist", "data-scientist", "ai-research", "Expert data scientist for advanced analytics, machine learning, and statistical modeling. Handles complex data analysis, predictive modeling, and business intelligence.", "LOW", 446, "Data & charts"], ["creative-design/develop-web-game", "develop-web-game", "creative-design", "Use when Codex is building or iterating on a web game (HTML/JS) and needs a reliable development + testing loop: implement small changes, run a Playwright-based test script with short input bursts and intentional pauses,", "LOW", 445, "Web, app & game dev"], ["web-development/nextjs-app-router-patterns", "nextjs-app-router-patterns", "web-development", "Comprehensive patterns for Next.js 14+ App Router architecture, Server Components, and modern full-stack React development.", "MEDIUM", 442, "Web, app & game dev"], ["ai-research/qa-test-planner", "qa-test-planner", "ai-research", "Generate comprehensive test plans, manual test cases, regression test suites, and bug reports for QA engineers. Includes Figma MCP integration for design validation.", "HIGH", 434, "Testing & code review"], ["ai-research/conversation-memory", "conversation-memory", "ai-research", "Persistent memory systems for LLM conversations including short-term, long-term, and entity-based memory Use when: conversation memory, remember, memory persistence, long-term memory, chat history.", "LOW", 432, "AI models & apps"], ["productivity/invoice-organizer", "invoice-organizer", "productivity", "Automatically organizes invoices and receipts for tax preparation by reading messy files, extracting key information, renaming them consistently, and sorting them into logical folders. Turns hours of manual bookkeeping i", "LOW", 430, "Finance & accounting"], ["enterprise-communication/telegram-bot-builder", "telegram-bot-builder", "enterprise-communication", "Expert in building Telegram bots that solve real problems - from simple automation to complex AI-powered bots. Covers bot architecture, the Telegram Bot API, user experience, monetization strategies, and scaling bots to ", "LOW", 429, "Web, app & game dev"], ["ai-research/autonomous-agents", "autonomous-agents", "ai-research", "Autonomous agents are AI systems that can independently decompose goals, plan actions, execute tools, and self-correct without constant human guidance. The challenge isn't making them capable - it's making them reliable.", "LOW", 427, "AI models & apps"], ["development/best-practices", "best-practices", "development", "Apply modern web development best practices for security, compatibility, and code quality. Use when asked to \"apply best practices\", \"security audit\", \"modernize code\", \"code quality review\", or \"check for vulnerabilitie", "MEDIUM", 427, "Web, app & game dev"], ["workflow-automation/n8n-workflow-patterns", "n8n-workflow-patterns", "workflow-automation", "Proven architectural patterns for building n8n workflows.", "MEDIUM", 425, "Agents & automation"], ["development/code-review-checklist", "code-review-checklist", "development", "Comprehensive checklist for conducting thorough code reviews covering functionality, security, performance, and maintainability", "LOW", 424, "Testing & code review"], ["scientific/scientific-visualization", "scientific-visualization", "scientific", "Create publication figures with matplotlib/seaborn/plotly. Multi-panel layouts, error bars, significance markers, colorblind-safe, export PDF/EPS/TIFF, for journal-ready scientific plots.", "LOW", 421, "Data & charts"], ["ai-research/agents-crewai", "agents-crewai", "ai-research", "Multi-agent orchestration framework for autonomous AI collaboration. Use when building teams of specialized agents working together on complex tasks, when you need role-based agent collaboration with memory, or for produ", "MEDIUM", 409, "AI models & apps"], ["scientific/plotly", "plotly", "scientific", "Interactive scientific and statistical data visualization library for Python. Use when creating charts, plots, or visualizations including scatter plots, line charts, bar charts, heatmaps, 3D plots, geographic maps, stat", "LOW", 408, "Data & charts"], ["business-marketing/copy-editing", "copy-editing", "business-marketing", "When the user wants to edit, review, or improve existing marketing copy. Also use when the user mentions 'edit this copy,' 'review my copy,' 'copy feedback,' 'proofread,' 'polish this,' 'make this better,' or 'copy sweep", "LOW", 405, "Marketing & social"], ["development/nextjs-supabase-auth", "nextjs-supabase-auth", "development", "Expert integration of Supabase Auth with Next.js App Router Use when: supabase auth next, authentication next.js, login supabase, auth middleware, protected route.", "LOW", 395, "Web, app & game dev"], ["development/testing-patterns", "testing-patterns", "development", "Jest testing patterns, factory functions, mocking strategies, and TDD workflow. Use when writing unit tests, creating test factories, or following TDD red-green-refactor cycle.", "LOW", 394, "Testing & code review"]];
 
@@ -4181,6 +4188,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         cGroup: 'skill',
         cPlugin: 'All',
         cPluginsOpen: false,
+        cMod: 'All',
         cPlatform: 'All',
         cScan: 'all',
         cSort: 'stars',
@@ -4252,10 +4260,18 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         return stackSearch.hits(list, query, new Set(asked));
       }
       // "Showing excel instead of exel", with a way back to exactly what was typed.
-      const searchFix = (query) => {
-        const fixed = searchHits(COMMUNITY_SKILLS, query).info.fixed;
+      const searchFix = (query, list = COMMUNITY_SKILLS) => {
+        const fixed = searchHits(list, query).info.fixed;
         return !query.trim() || !fixed.length ? '' : '<p class="search-fix">' + words('Đang tìm ', 'Showing results for ') + fixed.map((f) => '<mark>' + esc(f[1]) + '</mark>').join(', ') + '. ' +
           '<button type="button" class="link-btn" tabindex="-1" data-literal>' + words('Tìm đúng chữ ', 'Search ') + '“' + esc(fixed.map((f) => f[0]).join(' ')) + '”' + words('', ' instead') + '</button></p>';
+      };
+      // Mods are few, so when no phrase fits, any mod that has every typed word will do.
+      const searchMods = (query) => {
+        const hits = searchHits(MODS, query), typed = fold(query).split(/\s+/).filter(Boolean);
+        if (hits.size || !typed.length) return hits;
+        const found = new Map(MODS.filter((m) => { const text = fold([m.name, m.what, m.whatVi, ...m.keywords].join(' ')); return typed.every((w) => text.includes(w)); }).map((m) => [m, 1]));
+        found.info = hits.info;
+        return found;
       };
       const searchLiteral = (query) => stackSearch.literal.add(query);
       const RECENT = 'stackbook-recent-searches';
@@ -4487,7 +4503,42 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         'hammer': '..#######.../.#########../.########.../.########.../....oo....../....oo....../....oo....../....oo....../....oo....../....oo....../....oo....../............',
         'chip': '..#..##..#../..#..##..#../.##########./.#........#./##.oooooo.##/.#.oooooo.#./.#.oooooo.#./##.oooooo.##/.#........#./.##########./..#..##..#../..#..##..#..',
         'layers': '....####..../..########../############/..########../o...####...o/ooo......ooo/..oooooooo../o...oooo...o/ooo......ooo/..oooooooo../....oooo..../............',
-        'mask': '............/.##########./############/##..####..##/##..####..##/############/############/###.####.###/.###....###./..########../....####..../............'
+        'mask': '............/.##########./############/##..####..##/##..####..##/############/############/###.####.###/.###....###./..########../....####..../............',
+        // Community mods
+        'pawn': '....####..../...######.../...######.../....####..../.....##...../....####..../....####..../...######.../...######.../............/.oooooooooo./.oooooooooo.',
+        'snake': '......#####./......##.##./......#####./......##..o./..######..../.#######..../.##........./.########.../..########../........##../.#########../.########...',
+        'mine': '.....##...../.#..####..#./..########../..#oo#####../.##oo######./############/############/.##########./..########../..########../.#..####..#./.....##.....',
+        'two': 'oooooooooooo/o..........o/o..######..o/o.########.o/o.##....##.o/o.......##.o/o.....###..o/o...###....o/o..###.....o/o.########.o/o.########.o/oooooooooooo',
+        'ufo': '............/....oooo..../...oooooo.../...oooooo.../.##########./############/#..##..##..#/.##########./...#....#.../..#......#../.#........#./............',
+        'blocks': '...######.../...######.../.....##...../.....##...../............/oo........##/oo........##/oooo....####/oooo....####/oo..####..##/oo..####..##/............',
+        'paddle': '............/##........../##........../##....oo..##/##....oo..##/##........##/..........##/..........##/............/.oo..oo..oo./............/............',
+        'maze': '############/#..........#/#.###.####.#/#.#......#.#/#.#.####.#.#/#...#oo#...#/#.#.#oo#.#.#/#.#......#.#/#.####.###.#/#..........#/############/............',
+        'paw': '............/...##..##.../...##..##.../.#.##..##.#./##........##/##..oooo..##/...oooooo.../..oooooooo../..oooooooo../...oo..oo.../............/............',
+        'plane': '............/#.........../####......../#######...../##########../oooooooooooo/##########../#######...../####......../#.........../............/............',
+        'keyboard': '............/............/############/#o#o#o#o#o##/############/##o#o#o#o#o#/############/#o#oooooo#o#/############/............/............/............',
+        'tower': '##..####..##/##..####..##/############/.##########./..########../..###oo###../..###oo###../..########../..########../.####oo####./.####oo####./############',
+        'pumpkin': '......oo..../.....oo...../..###oo###../.##########./###.####.###/##...##...##/############/#.##.##.##.#/##.......###/###.#.#.####/.##########./..########..',
+        'clock': '....####..../..##oooo##../.#oooooooo#./.#ooo##ooo#./#oooo##oooo#/#oooo##oooo#/#oooo####oo#/#oooo####oo#/.#oooooooo#./.#oooooooo#./..##oooo##../....####....',
+        'rewind': '............/.....##...##/....###..###/...####.####/..#####.####/.##########o/.##########o/..#####.####/...####.####/....###..###/.....##...##/............',
+        'lock': '....oooo..../...oooooo.../..oo....oo../..oo....oo../.##########./.##########./.####..####./.####..####./.#####.####./.#####.####./.##########./............',
+        'stop': '....####..../..########../.##########./.##########./############/#..........#/#..........#/############/.##########./.##########./..########../....####....',
+        'hand': '.....##...../...######.../...#######../...#######../.#.#######../############/############/.##########./..#########./...#######../...oooooo.../...oooooo...',
+        'gauge': '............/....####..../..##oooo##../.#oooooooo#./#oooooo#ooo#/#ooooo##ooo#/#oooo##oooo#/#oooo##oooo#/#oooooooooo#/############/.##########./............',
+        'gift': '..##....##../..###..###../....####..../#####oo#####/#####oo#####/............/.####oo####./.####oo####./.####oo####./.####oo####./.####oo####./............',
+        'sliders': '............/..##......../oo##oooooooo/..##......../........##../oooooooo##oo/........##../............/.....##...../ooooo##ooooo/.....##...../............',
+        'redact': '.##########./.#........#./.#.ooooo..#./.#........#./.#.######.#./.#.######.#./.#........#./.#.oooo...#./.#........#./.#.######.#./.#.######.#./.##########.',
+        'camera': '............/...####...../.##########./############/####oooo####/###oo..oo###/###o....o###/###oo..oo###/####oooo####/############/.##########./............',
+        'branch': '.###....ooo./.###....ooo./.###....ooo./..#......o../..#......#../..#.....##../..#######.../..#........./..#........./.###......../.###......../.###........',
+        'split': '............/........###./.......#####/......#..###/......#...../####.#....../######....../####.#....../......#...../......#..ooo/.......ooooo/........ooo.',
+        'swap': '............/........#.../.##########./.###########/.##########./........#.../...o......../.oooooooooo./ooooooooooo./.oooooooooo./...o......../............',
+        'tree': '....####..../....####..../.....##...../..########../..#.....##../.##.....##../oooo..oooo../oooo..oooo../..#........./.##........./oooo......../oooo........',
+        'users-gear': '...####...../...####...../...####...../............/..######.oo./.######.oooo/.######oo..o/.######oo..o/.######.oooo/.........oo./............/............',
+        'shop': '.##########./############/#oo##oo##oo#/#oo##oo##oo#/.##..##..##./............/.##########./.##....####./.##....#.##./.##....####./.##########./............',
+        'scroll': '.#########../###.......#./#.#.ooooo.#./#.#.......#./###.ooooo.#./..#.......#./..#.ooo...#./..#.......#./..#.ooooo.##/..#......#.#/..########.#/...########.',
+        'task': '............/.##........./.##.oooooooo/............/............/.##.oooooooo/.##........./............/............/.oo.########/.oo........./............',
+        'diff': '............/..##......../..##..oooooo/######....../######..oooo/..##......../..##......../............/......oooooo/######....../######..oooo/............',
+        'braces': '....oooo..../...oooooo.../...oooooo.../............/.##########./#..##..##..#/############/.#........#./............/.....##...../....####..../...######...',
+        'keyhint': '............/.oooooooo.../.oo.oo.ooo../.oooooooo.../...oo......./............/############/#.#.#.#.#.##/############/##.######.##/############/............'
       };
       // A tile is 18 dots wide: outline, light on top, a darker lip below, the drawing in the middle.
       const pixelTiles = {};
@@ -4605,6 +4656,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         ['bot', ' agent agents bot mcp ']
       ];
       function resolveSkillIconSpec(skill) {
+        if (skill && skill.glyph) return { kind: 'glyph', key: skill.glyph, tone: skill.tone };
         const name = String((skill && skill.name) || '').toLowerCase();
         if (SKILL_ICON_MAP[name]) return SKILL_ICON_MAP[name];
         const job = String((skill && skill.job) || '');
@@ -5718,7 +5770,12 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
 
         // 12 rows until "show more".
         document.querySelectorAll('[data-cgroup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cgroup === state.cGroup)));
-        document.getElementById('comm-plugin-group').hidden = !pluginMode;
+        const modMode = state.cGroup === 'mod';
+        document.getElementById('view-community').classList.toggle('is-mods', modMode);
+        document.getElementById('community-search').placeholder = modMode ? words('Tìm mod: trò chơi, bảo mật, token…', 'Search mods: games, security, tokens…') : t('cSearchPlaceholder');
+        document.getElementById('c-cat-heading').innerHTML = modMode ? words('Mod cho Claude Code. <span>Lọc theo nhóm, cài nhiều nhất đứng trước.</span>', 'Mods for Claude Code. <span>Filter by group, most installed first.</span>') : t('cCatHeading');
+        document.getElementById('comm-plugin-group').hidden = state.cGroup === 'skill';
+        document.querySelector('#comm-plugin-group .side-title').lastChild.data = modMode ? words('Nhóm mod', 'Mod groups') : 'Plugin';
         document.querySelector('#comm-sort option[value="stars"]').textContent = pluginMode ? words('Nổi bật', 'Featured') : t('sortStars');
         if (pluginMode) {
           const pool = facetPool('plugin'), all = sortPacks(packsOf(pool));
@@ -5744,7 +5801,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           b.addEventListener('click', () => { state.cPlatform = b.dataset.cplat; renderCommunity(); });
         });
 
-        const extraFilterCount = (state.cRole !== 'All' ? 1 : 0) + (state.cJob !== 'All' ? 1 : 0) + (state.cPlatform !== 'All' ? 1 : 0) + (state.cScan !== 'all' ? 1 : 0) + (state.cHideCovered ? 1 : 0);
+        const extraFilterCount = modMode ? Number(state.cMod !== 'All') : (state.cRole !== 'All' ? 1 : 0) + (state.cJob !== 'All' ? 1 : 0) + (state.cPlatform !== 'All' ? 1 : 0) + (state.cScan !== 'all' ? 1 : 0) + (state.cHideCovered ? 1 : 0);
         const filterToggleBtn = document.getElementById('comm-filter-toggle');
         if (filterToggleBtn) {
           filterToggleBtn.textContent = t('filtersBtn') + (extraFilterCount ? ' (' + extraFilterCount + ')' : '');
@@ -5754,6 +5811,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         if (commSidebar) {
           commSidebar.classList.toggle('is-mobile-collapsed', !state.cFiltersOpen);
         }
+
+        if (modMode) { renderMods(); wireCards(); return; }
 
         const q = state.cQuery.trim();
         let visible = analyzed
@@ -5880,8 +5939,10 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
               if (state.cScan !== 'all') tryDrop('cScan', vi ? 'bảo mật' : 'safety', { cScan: 'all' });
               return drops.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' + drops.join('') + '</div>' : '';
             })() +
+            (q && searchMods(q).size ? '<button type="button" class="btn btn-sm btn-community" data-see-mods>' + words('Xem ', 'See ') + searchMods(q).size + words(' mod khớp', searchMods(q).size > 1 ? ' matching mods' : ' matching mod') + '</button>' : '') +
             '<button type="button" class="btn btn-sm" id="comm-empty-reset">' + esc(t('clearFilters')) + '</button>' +
           '</div>';
+        grid.querySelector('[data-see-mods]')?.addEventListener('click', () => { state.cGroup = 'mod'; state.cMod = 'All'; renderCommunity(); });
 
         grid.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => pickPack(b.dataset.pack)));
         if (total > state.cLimit) {
@@ -5907,8 +5968,46 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           });
         }
 
+        wireCards();
+      }
+
+      const modGet = (m, cls) => m.install ? '<button type="button" class="' + cls + '" data-copy-install="' + esc(m.id) + '">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>' : '<span class="badge-pill">' + words('Không cần cài', 'Nothing to install') + '</span>';
+      function renderMods() {
+        const q = state.cQuery.trim(), hits = q ? searchMods(q) : null, pool = hits ? [...hits.keys()] : MODS;
+        const list = pool.filter((m) => state.cMod === 'All' || m.group === state.cMod), hl = (v) => stackSearch.mark(v, hits?.info);
+        const pick = (group) => { state.cMod = group; renderCommunity(); };
+
+        const groups = document.getElementById('comm-plugin-list');
+        groups.innerHTML = [{ id: 'All', vi: 'Tất cả', en: 'All' }, ...MOD_GROUPS].map((g) => [g, g.id === 'All' ? pool.length : pool.filter((m) => m.group === g.id).length])
+          .filter(([g, n]) => n || g.id === 'All' || g.id === state.cMod).map(([g, n]) => '<button type="button" class="job-btn" data-cmod="' + g.id + '" aria-pressed="' + (state.cMod === g.id) + '"><span class="job-btn-left">' +
+            renderSkillIcon(g.icon ? { glyph: g.icon, tone: g.tone } : { job: 'All' }, 22) + '<span>' + g[state.lang] + '</span></span><span>' + n + '</span></button>').join('');
+        groups.querySelectorAll('[data-cmod]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.cmod)));
+
+        document.getElementById('community-hits').textContent = q ? list.length + ' / ' + MODS.length : '';
+        document.getElementById('community-summary').innerHTML = '<span><strong>' + list.length + '</strong> mod' + (state.lang === 'en' && list.length !== 1 ? 's' : '') + '</span>' +
+          (q || state.cMod !== 'All' ? ' <button type="button" class="link-btn" data-mod-reset>' + esc(t('clearFilters')) + '</button>' : '') + (q ? searchFix(q, MODS) : '');
+        document.getElementById('comm-rising').hidden = true;
+        document.getElementById('comm-plugin-panel').innerHTML = '<div class="plugin-panel"><div><h3>' + words('Mod là gì?', 'What is a mod?') + '</h3><p>' +
+          words('Mod đổi chính Claude Code: thêm khung xem, trò chơi, chốt an toàn. Cần Claude Code 2.1.287 trở lên. Mod là code chạy với quyền của bạn, nên xem nguồn trước khi cài.', 'A mod changes Claude Code itself: side panes, games, safety checks. It needs Claude Code 2.1.287 or later. A mod is code that runs with your permissions, so read its source before you install it.') +
+          ' <a href="https://code.claude.com/docs/en/plugins/mods/overview" target="_blank" rel="noopener noreferrer">' + words('Hướng dẫn của Anthropic', 'Anthropic’s guide') + ' ↗</a></p></div></div>';
+
+        const grid = document.getElementById('community-cards');
+        grid.innerHTML = list.map((m) => '<article class="skill-card">' +
+          '<div class="skill-head"><div class="skill-id-wrap">' + renderSkillIcon(m, 36) + '<div><button type="button" class="skill-name" data-open-comm="' + esc(m.id) + '">' + hl(m.name) + '</button>' +
+            '<div class="skill-plug" title="' + esc(m.author) + '">' + esc(m.author) + ' · ' + esc(placeLabel(m)) + '</div></div></div></div>' +
+          '<p class="skill-desc">' + hl(skillWhat(m)) + '</p>' +
+          '<div class="skill-facts">' + modInstalls(m) + '<span class="plat-row" role="img" aria-label="Claude Code" title="Claude Code">' + platformIconHtml('Claude Code') + '</span></div>' +
+          '<div class="skill-foot"><button type="button" class="foot-link" data-open-comm="' + esc(m.id) + '">' + esc(t('inspectBtn')) + '</button><button class="foot-link" type="button" data-analyze="' + esc(m.id) + '">Anatomy</button>' + modGet(m, 'btn btn-sm btn-community') + '</div>' +
+        '</article>').join('') || '<div class="empty-state"><span>' + (MODS.length ? words('Không có mod nào khớp.', 'No mod matches.') : words('Chưa tải được danh sách mod. Tải lại trang để thử lại.', 'The mod list did not load. Reload the page to try again.')) + '</span>' +
+          (MODS.length ? '<button type="button" class="btn btn-sm" data-mod-reset>' + esc(t('clearFilters')) + '</button>' : '') + '</div>';
+        document.querySelectorAll('[data-mod-reset]').forEach((b) => b.addEventListener('click', () => { state.cQuery = document.getElementById('community-search').value = ''; pick('All'); }));
+      }
+      const modInstalls = (m) => m.install ? '<span class="badge-pill" title="' + esc(words('Theo aitmpl.com, ngày ', 'From aitmpl.com, ') + modsDate) + '">↓ ' + number(m.installs) + words(' lượt cài', ' installs') + '</span>' : '<span class="badge-pill badge-community">' + words('Có sẵn', 'Built in') + '</span>';
+
+      // The buttons on skill and mod cards.
+      function wireCards() {
         document.querySelectorAll('[data-analyze]').forEach(el=>el.onclick=()=>{
-          const skill=COMMUNITY_SKILLS.find(x=>x.id===el.dataset.analyze);
+          const skill=communityItem(el.dataset.analyze);
           if(skill)inspectSkill({skill,kind:'community'});
         });
         document.querySelectorAll('[data-open-comm]').forEach((el) => {
@@ -5919,7 +6018,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         });
         document.querySelectorAll('[data-copy-install]').forEach((el) => {
           el.addEventListener('click', () => {
-            const sk = COMMUNITY_SKILLS.find((x) => x.id === el.dataset.copyInstall);
+            const sk = communityItem(el.dataset.copyInstall);
             const cmd = sk ? sk.install : '';
             if (!cmd) return;
             copyAction(el, cmd);
@@ -6119,9 +6218,9 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
          11. COMMAND PALETTE & DETAIL DRAWER
          ---------------------------------------------------------------------- */
       function openDrawer(kind, id, compareId, returning=false) {
-        const list = kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS;
-        const s = list.find((x) => x.id === id);
+        const s = kind === 'personal' ? PERSONAL_SKILLS.find((x) => x.id === id) : communityItem(id);
         if (!s) return;
+        if (s.mod && state.cGroup !== 'mod') { state.cGroup = 'mod'; state.cMod = 'All'; renderCommunity(); } // the list behind the drawer shows mods too
         if(!state.openDrawer)trail.length=0;
         else if(!returning&&state.openDrawer.id!==id)trail.push(state.openDrawer);
         byId('drawer-back').hidden=!trail.length;
@@ -6133,20 +6232,20 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         if(activeDialog===drawer && allowMotion.matches){
           drawer.querySelector('.drawer-title-row').animate([{opacity:0, translate:(returning?'-10px':'10px')+' 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'});
         }
-        document.getElementById('drawer-sub').textContent = [s.author||pluginLabel(s.plugin),jobLabel(s.job)].filter(Boolean).join(' · ');
-        const match = kind === 'community' ? findPersonalMatch(s) : null;
+        document.getElementById('drawer-sub').textContent = [s.author||pluginLabel(s.plugin),placeLabel(s)].filter(Boolean).join(' · ');
+        const match = kind === 'community' && !s.mod ? findPersonalMatch(s) : null;
         const comparePersonal = compareId ? PERSONAL_SKILLS.find((x) => x.id === compareId) : match;
-        const rec = kind === 'community' ? recommendForUser(s, state.profile) : null;
+        const rec = kind === 'community' && !s.mod ? recommendForUser(s, state.profile) : null;
         const scanText = (state.lang === 'vi' && s.scanNoteVi) ? s.scanNoteVi : s.scanNote;
         const plats = s.platforms || [];
 
         let body =
           '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
             scanBadgeHtml(s.scan || 'unscanned') +
-            '<span class="badge-pill ' + (kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (kind === 'personal' ? 'Personal' : 'Community') + '</span>' +
+            '<span class="badge-pill ' + (kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (kind === 'personal' ? 'Personal' : s.mod ? 'Mod' : 'Community') + '</span>' + (s.mod ? modInstalls(s) : '') +
             (rec && state.profile && rec.matchPct > 0 ? '<span class="badge-pill badge-community">' + rec.matchPct + esc(t('matchSuffix')) + '</span>' : '') +
             '<button type="button" class="btn btn-sm" id="drawer-copy">' + esc(kind === 'community' ? 'Copy link' : t('drawerCopyId')) + '</button>' +
-            (kind === 'community' ? (s.app ? appGet(s, 'btn btn-sm btn-community') : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
+            (kind === 'community' ? (s.app ? appGet(s, 'btn btn-sm btn-community') : !s.install ? '' : '<button type="button" class="btn btn-sm btn-community" id="drawer-copy-install">' + lineIcon('copy') + esc(t('copyInstall')) + '</button>') : '') +
           '</div>' +
           (rec && state.profile && rec.reasons.length ? '<div class="drawer-why">' + esc(t('whyRecPrefix') + rec.reasons.join(' · ')) + '</div>' : '');
 
@@ -6175,7 +6274,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         body +=
           '<div><div class="drawer-lbl">' + esc(t('drawerWhat')) + '</div><div class="drawer-box intro-text">' + esc(skillWhat(s)) + '</div></div>' +
           (s.useVi && state.lang === 'vi' ? '<div><div class="drawer-lbl">Gợi ý ứng dụng</div><div class="drawer-box">' + esc(s.useVi) + '</div></div>' : '') +
-          '<div><div class="drawer-lbl">' + esc(t('drawerFull')) + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc((s.full && s.full[state.lang === 'vi' ? 1 : 0]) || s.description) + '</div></div>' +
+          (s.mod ? '<div><div class="drawer-lbl">' + words('Cài đặt', 'Installing') + '</div><div class="drawer-box">' + (s.install
+            ? words('Cần Claude Code 2.1.287 trở lên. Chạy lệnh trong thư mục dự án, mod nằm ở .claude/skills/' + s.name + '. Muốn gỡ thì xóa thư mục đó.', 'Needs Claude Code 2.1.287 or later. Run the command in your project folder: the mod goes to .claude/skills/' + s.name + '. Delete that folder to remove it.')
+            : words('Mod này đi kèm Claude Code 2.1.287 trở lên, không cần cài.', 'This mod ships with Claude Code 2.1.287 or later. There is nothing to install.')) + '</div></div>' : '') +
+          (s.mod && !s.description ? '' : '<div><div class="drawer-lbl">' + esc(t('drawerFull')) + '</div><div class="drawer-box" style="color:var(--ink-secondary);">' + esc((s.full && s.full[state.lang === 'vi' ? 1 : 0]) || s.description) + '</div></div>') +
+          (s.mod ? '<div><div class="drawer-lbl">' + words('Nguồn', 'Source') + '</div><div class="drawer-box drawer-source"><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+).*\/mods\//, '$1 · ')) + ' ↗</a></div></div>' : '') +
           (s.repo ? '<div><div class="drawer-lbl">' + words('Nguồn', 'Source') + '</div><div class="drawer-box drawer-source">' +
             (s.home ? sourceLink(words('Repo chính', 'Main repo'), s.home) + sourceLink(words('Skill nằm ở', 'The skill lives in'), s.repo) : sourceLink('GitHub', s.repo)) + '</div></div>' : '') +
           (plats.length ? '<div><div class="drawer-lbl">' + esc(t('drawerPlatforms')) + '</div><div class="skill-tags">' + plats.map((p) => '<span class="platform-tag">' + platformIconHtml(p) + '<span>' + esc(p) + '</span></span>').join('') + '</div></div>' : '');
@@ -6247,10 +6350,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         document.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
         const combined = [
           ...PERSONAL_SKILLS.map((s) => ({ kind: 'personal', s })),
-          ...COMMUNITY_SKILLS.map((s) => ({ kind: 'community', s }))
+          ...COMMUNITY_SKILLS.map((s) => ({ kind: 'community', s })),
+          ...MODS.map((s) => ({ kind: 'community', s }))
         ]
           .filter(item=>scope==='all'||scope===item.kind)
-          .map((item) => ({ ...item, score: q ? searchHits(item.kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, q).get(item.s) || 0 : 1 }))
+          .map((item) => ({ ...item, score: q ? searchHits(item.s.mod ? MODS : item.kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, q).get(item.s) || 0 : 1 }))
           .concat(q ? ['personal', 'community'].filter((k) => scope === 'all' || scope === k).flatMap((k) => searchPlugins(k, q).slice(0, 3)) : [])
           .filter((x) => x.score > 0)
           .sort((a, b) => b.score - a.score);
@@ -6272,7 +6376,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             '</span>' +
             '<div style="display:flex; align-items:center; gap:6px; flex:none;">' +
               scanBadgeHtml(item.s.scan || 'unscanned') +
-              '<span class="badge-pill ' + (item.kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (item.kind === 'personal' ? t('tabPersonal') : t('tabCommunity')) + '</span>' +
+              '<span class="badge-pill ' + (item.kind === 'personal' ? 'badge-personal' : 'badge-community') + '">' + (item.kind === 'personal' ? t('tabPersonal') : item.s.mod ? 'Mod' : t('tabCommunity')) + '</span>' +
             '</div>' +
           '</button>'
         ).join('') || '<div style="padding:18px; text-align:center; color:var(--ink-secondary); font-size:13px;">' + esc(t('paletteEmpty')) + '</div>';
@@ -6375,8 +6479,11 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           const q = input.value.trim();
           if (!q) return start();
           const row = (x) => '<button type="button" role="option" tabindex="-1" aria-selected="false" class="suggest-row" data-kind="' + x.kind + '" data-type="' + x.type + '" data-key="' + esc(x.type === 'plugin' ? x.key : x.s.id) + '">' +
-            hitIcon(x, 30) + '<span class="suggest-text"><strong>' + stackSearch.mark(x.type === 'plugin' ? x.name : x.s.name, info) + '</strong><span>' + (x.type === 'plugin' ? esc(pluginHitText(x)) : stackSearch.mark(skillWhat(x.s), info)) + '</span></span>' +
+            hitIcon(x, 30) + '<span class="suggest-text"><strong>' + stackSearch.mark(x.type === 'plugin' ? x.name : x.s.name, x.s?.mod ? modHits.info : info) + '</strong><span>' + (x.type === 'plugin' ? esc(pluginHitText(x)) : stackSearch.mark(skillWhat(x.s), x.s.mod ? modHits.info : info)) + '</span></span>' +
             (x.type === 'plugin' ? '<span class="badge-pill">Plugin</span>' : '') + '</button>';
+          const modHits = searchMods(q), seeMods = modHits.size ? '<button type="button" role="option" tabindex="-1" aria-selected="false" class="suggest-all" data-kind="community" data-type="mods">' + words('Xem ' + modHits.size + ' mod khớp', 'See ' + modHits.size + ' matching mod' + (modHits.size > 1 ? 's' : '')) + ' →</button>' : '';
+          if (here === 'community' && state.cGroup === 'mod') return open('<div class="suggest-col is-community" role="group" aria-label="Mod" style="grid-column:1/-1"><div class="suggest-title"><span class="eyebrow-dot"></span>Mod</div>' +
+            ([...modHits.keys()].slice(0, 6).map((s) => row({ kind: 'community', type: 'skill', s })).join('') || '<p class="suggest-none">' + words('Không có mod nào khớp.', 'No mod matches.') + '</p>') + seeMods + '</div>');
           const info = searchHits(COMMUNITY_SKILLS, q).info, alone = here === 'community' && !PERSONAL_SKILLS.length;
           const column = (kind) => {
             const list = kind === 'personal' ? PERSONAL_SKILLS : COMMUNITY_SKILLS, hits = searchHits(list, q), names = new Set();
@@ -6392,7 +6499,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             const title = kind === 'personal' ? words('Của bạn', 'Yours') : PERSONAL_SKILLS.length ? words('Community · chưa cài', 'Community · not installed') : 'Community';
             return col(title, rows, all);
           };
-          open(searchFix(q) + (alone ? [here] : [here, here === 'personal' ? 'community' : 'personal']).map(column).join(''));
+          open(searchFix(q) + (alone ? [here] : [here, here === 'personal' ? 'community' : 'personal']).map(column).join('') + seeMods);
         };
         input.addEventListener('input', show);
         input.addEventListener('focus', () => { if (box.hidden) show(); });
@@ -6421,7 +6528,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           else {
             if (kind !== here) switchSection(kind, { skipScroll: true });
             if (kind === 'personal') { document.getElementById('personal-reset').click(); state.pQuery = pSearch.value = q; renderPersonalCatalog(); document.getElementById('personal-catalog').scrollIntoView(); }
-            else { resetCommunityFilters(); state.cQuery = cSearch.value = q; state.cGroup = 'skill'; state.cLimit = 60; renderCommunity(); window.scrollBy(0, document.getElementById('comm-group-switch').getBoundingClientRect().top - 90); }
+            else { resetCommunityFilters(); state.cQuery = cSearch.value = q; state.cGroup = type === 'mods' ? 'mod' : 'skill'; state.cLimit = 60; renderCommunity(); window.scrollBy(0, document.getElementById('comm-group-switch').getBoundingClientRect().top - 90); }
           }
         });
       }
@@ -6483,6 +6590,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       });
       function resetCommunityFilters() {
         state.cQuery = '';
+        state.cMod = 'All';
         state.cRole = 'All';
         state.cJob = 'All'; state.cPlugin = 'All';
         state.cPlatform = 'All';
@@ -6494,7 +6602,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       }
       document.querySelectorAll('[data-cgroup]').forEach((b) => b.addEventListener('click', () => {
         state.cGroup = b.dataset.cgroup;
-        state.cPlugin = 'All';
+        state.cPlugin = state.cMod = 'All';
         state.cLimit = 60;
         // The plugin list needs the room, so roles fold away while it is there.
         filters[0].firstElementChild.setAttribute('aria-expanded', String(state.cGroup !== 'plugin'));
@@ -7081,6 +7189,34 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         COMMUNITY_SKILLS = merged;
       }
 
+      // docs/mods.json comes from scripts/update_mods.py. The last column is the skill job a group is closest to.
+      const MOD_GROUPS = [
+        ['ui', 'Giao diện', 'Interface', 'browser-pane', 'tone-cobalt', 'Design & UI'],
+        ['productivity', 'Làm nhanh hơn', 'Productivity', 'bolt', 'tone-orange', 'Agents & automation'],
+        ['games', 'Trò chơi lúc chờ', 'Games while you wait', 'gamepad', 'tone-amber', 'Web, app & game dev'],
+        ['security', 'Chốt an toàn', 'Safety checks', 'shield', 'tone-crimson', 'Security'],
+        ['integrations', 'Nối dịch vụ khác', 'Connect services', 'puzzle', 'tone-emerald', 'Cloud & databases'],
+        ['observability', 'Theo dõi', 'Monitoring', 'gauge', 'tone-cobalt', 'Data & charts'],
+        ['enterprise', 'Cho công ty', 'For companies', 'lock', 'tone-ink', 'Operations'],
+        ['builtin', 'Có sẵn trong Claude Code', 'Built into Claude Code', 'terminal', 'tone-ink', 'Agents & automation']
+      ].map(([id, vi, en, icon, tone, job]) => ({ id, vi, en, icon, tone, job }));
+      // Where an item sits: a skill's job, or a mod's group.
+      const placeLabel = (s) => s.mod ? MOD_GROUPS.find((g) => g.id === s.group)[state.lang] : jobLabel(s.job);
+      const MOD_RX = /^npx claude-code-templates@latest --mod [a-z0-9-]+\/[a-z0-9-]+$/;
+      async function loadMods() {
+        try {
+          const data = await (await fetch('mods.json', { cache: 'no-cache' })).json();
+          modsDate = String(data.updatedAt || '');
+          MODS = data.mods.filter((m) => MOD_GROUPS.some((g) => g.id === m.group) && /^https:\/\/github\.com\//.test(m.url) && (m.group === 'builtin' || MOD_RX.test(m.install))).map((m) => {
+            const g = MOD_GROUPS.find((x) => x.id === m.group);
+            return { mod: true, id: 'community:mod:' + m.id, name: m.name, group: m.group, author: m.author, job: g.job, glyph: m.icon, tone: g.tone,
+              logo: /^[\w-]+$/.test(m.org || '') ? 'https://github.com/' + m.org + '.png?size=80' : '', what: m.en, whatVi: m.vi, description: m.about || '',
+              installs: m.installs || 0, install: m.install || '', url: m.url, platforms: ['Claude Code'], tags: 'mod mods', keywords: [g.vi, g.en, g.id] };
+          });
+        } catch (_) { return; }
+        if (state.cGroup === 'mod') renderCommunity();
+      }
+
       // Commands are copied into a terminal, so only this exact shape is shown.
       const INSTALL_RX = /^npx skills add https:\/\/github\.com\/[\w.-]+\/[\w.-]+(\/tree\/[\w.\/-]+)?( --full-depth)?( --skill [\w.:-]+)?$/;
       async function loadGithubCatalog() {
@@ -7214,7 +7350,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       } catch (_) { setCatalog(AITMPL_FALLBACK); }
       let library={};
       const libraryReady=fetch('anatomy-paths.json?v=14').then(r=>r.json()).then(data=>{library=data}).catch(()=>{});
-      const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
+      const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog(), modsReady=loadMods();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
       let labSelection = null, sourceMode=false;
@@ -7285,15 +7421,16 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         repoTrees.set(repo,result);
         return result;
       }
+      const noFile=r=>!!(r?.app||r?.mod); // apps and mods have no SKILL.md
       function remoteStatus(){
         const sel=labSelection, v=words;
         lab('remote').hidden=!sel.remote;
         if(!sel.remote)return;
-        if(sel.remote.app){
+        if(noFile(sel.remote)){
           lab('remote').classList.remove('is-notice');
-          lab('status').textContent=v('Đây là app, không có tệp SKILL.md.','This is an app, so it has no SKILL.md file.');
+          lab('status').textContent=sel.remote.mod?v('Đây là mod, tức là code, nên không có tệp SKILL.md.','This is a mod, which is code, so it has no SKILL.md file.'):v('Đây là app, không có tệp SKILL.md.','This is an app, so it has no SKILL.md file.');
           lab('paths').hidden=lab('reload').hidden=true;
-          lab('origin').href='https://github.com/'+sel.repo;lab('origin').textContent='GitHub ↗';
+          lab('origin').href=sel.remote.mod?sel.remote.url:'https://github.com/'+sel.repo;lab('origin').textContent='GitHub ↗';
           return;
         }
         lab('remote').classList.toggle('is-notice',!!(sel.pending||sel.error||!sel.raw));
@@ -7323,7 +7460,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       }
       async function readCommunity(item,chosen='',tree=null,refresh=false){
         activeRead?.abort();
-        if(item.app){ // no SKILL.md to look for
+        if(noFile(item)){
           labSelection={remote:item,skill:item,icon:item,repo:item.repo,path:''};sourceMode=false;
           labRender();return;
         }
@@ -7487,8 +7624,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('raw').textContent=s?v('Tóm tắt','Catalog data'):'SKILL.md';
         lab('current').innerHTML=renderSkillIcon(labSelection.icon || s || {name:d.name},40)+
           '<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.meta)+'</small></div>';
-        lab('content').querySelector('.lab-switch').hidden=!!labSelection.remote?.app;
-        lab('note').textContent=labSelection.remote?.app?v('Hình mô phỏng, dựng theo README của app. StackBook không nghe, không xem màn hình và không chạy app này.','A simulation drawn from the app’s README. StackBook does not listen, watch your screen or run this app.'):labSelection.remote && !s?'':s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
+        lab('content').querySelector('.lab-switch').hidden=noFile(labSelection.remote);
+        lab('note').textContent=labSelection.remote?.mod?v('Hình minh họa, dựng theo mô tả của tác giả. StackBook không chạy mod này.','An illustration based on the author’s description. StackBook does not run this mod.'):labSelection.remote?.app?v('Hình mô phỏng, dựng theo README của app. StackBook không nghe, không xem màn hình và không chạy app này.','A simulation drawn from the app’s README. StackBook does not listen, watch your screen or run this app.'):labSelection.remote && !s?'':s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
         lab('note').hidden=!lab('note').textContent;
         const view=sourceMode?'source':'grid';
         const changed=lastLabSkill!==labSelection,enter=changed||view!==lastLabView;
@@ -7503,14 +7640,14 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           ?d.layers.map(([label,title,body])=>label+' · '+title+'\n'+body).join('\n\n'):d.source;
         const deep=lab('deep'),overview=lab('overview');
         overview.hidden=sourceMode;
-        deep.hidden=sourceMode||!!labSelection.remote?.app;
+        deep.hidden=sourceMode||noFile(labSelection.remote);
         if(view==='grid'){
           if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d,VNLOGOS_MONO_SVGS);
           if(changed||!overview.childElementCount||deep.dataset.preview!==String(!!overview.childElementCount))deep.open=!overview.childElementCount;
           deep.dataset.preview=String(!!overview.childElementCount);
           drawParts(d);
           // A Community skill without its own drawing shows its SKILL.md, never the automatic outline.
-          if(labSelection.remote&&!labSelection.remote.app&&overview.querySelector('.ex-read')){
+          if(labSelection.remote&&!noFile(labSelection.remote)&&overview.querySelector('.ex-read')){
             overview.innerHTML='<div class="ex-top"><h2>'+esc(v(labSelection.remote.whatVi||skillWhat(labSelection.remote),skillWhat(labSelection.remote)))+'</h2><p>'+v('Skill này chưa có hình minh họa. Dưới đây là nguyên văn hướng dẫn của tác giả.','This skill has no illustration yet. Below are the author’s own instructions.')+'</p></div>';
             deep.hidden=lab('content').querySelector('.lab-switch').hidden=true;
             lab('source').hidden=false;
@@ -7545,25 +7682,26 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('title').focus({preventScroll:true});
       }
       function labResults(){
-        const q=lab('search').value.trim(),hits=q&&{personal:searchHits(PERSONAL_SKILLS,q),community:searchHits(COMMUNITY_SKILLS,q)};
+        const q=lab('search').value.trim(),hits=q&&{personal:searchHits(PERSONAL_SKILLS,q),community:searchHits(COMMUNITY_SKILLS,q),mod:searchMods(q)},part=r=>r.skill.mod?'mod':r.kind;
         const ranked=rankRepos(COMMUNITY_SKILLS.map(c=>({c,rec:{score:0}})));
         const rows=[
           ...PERSONAL_SKILLS.map(skill=>({skill,kind:'personal',name:skill.name})),
-          ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name}))];
-        const score=r=>hits[r.kind].get(r.skill)||0;
+          ...ranked.map(({c:skill})=>({skill,kind:'community',name:skill.name})),
+          ...MODS.map(skill=>({skill,kind:'community',name:skill.name}))];
+        const score=r=>hits[part(r)].get(r.skill)||0;
         const found=q?rows.filter(score).sort((a,b)=>score(b)-score(a)):rows;
-        const groups={personal:[],community:[]};
+        const groups={personal:[],community:[],mod:[]};
         found.forEach((r,i)=>{
           const detail=r.kind==='personal'?r.skill.plugin:r.skill.author;
-          const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+stackSearch.mark(r.name,q?hits[r.kind].info:null)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
-          groups[r.kind].push(row);
+          const row='<button type="button" data-pick="'+i+'" title="'+esc(r.name)+'">'+renderSkillIcon(r.skill,26)+'<span class="lab-name">'+stackSearch.mark(r.name,q?hits[part(r)].info:null)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</button>';
+          groups[part(r)].push(row);
         });
         function group(kind,label){
           const matches=groups[kind];
           const empty=kind==='personal'&&!PERSONAL_SKILLS.length?words('Bạn chưa thêm skill vào Personal.','No skills added to Personal yet.'):words('Không có kết quả trong ','No matches in ')+label+'.';
           return '<section class="lab-group" aria-label="'+label+'"><h3>'+label+'<span>'+matches.length.toLocaleString(state.lang)+'</span></h3><div class="lab-matches">'+(matches.join('')||'<p>'+empty+'</p>')+'</div></section>';
         }
-        lab('results').innerHTML=group('personal','Personal')+group('community','Community');
+        lab('results').innerHTML=group('personal','Personal')+group('community','Community')+(groups.mod.length?group('mod','Mod'):'');
         lab('results').onclick=e=>{const b=e.target.closest('[data-pick]');if(b){const r=found[Number(b.dataset.pick)];inspectSkill(r)}};
       }
       function loadLabText(raw,file){
@@ -7681,8 +7819,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         let id = route.slice('#skill/'.length);
         try { id = decodeURIComponent(id); } catch (_) {}
         if (state.section !== 'community') switchSection('community', { keepRoute: true });
-        const find = () => COMMUNITY_SKILLS.find((s) => s.id === 'community:' + id);
-        await githubReady;
+        const find = () => communityItem('community:' + id);
+        await (id.startsWith('mod:') ? modsReady : githubReady);
         if (!find()) await liveReady;
         if (location.hash !== route) return;
         const skill = find();
@@ -7707,9 +7845,9 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         let key=route.slice('#anatomy/'.length);
         try{key=decodeURIComponent(key)}catch{}
         const [parent,chosen]=key.split('#');
-        const find=()=>COMMUNITY_SKILLS.find(s=>s.id===parent)||COMMUNITY_SKILLS.filter(s=>s.name===key).sort((a,b)=>(b.stars??-1)-(a.stars??-1))[0];
+        const find=()=>communityItem(parent)||COMMUNITY_SKILLS.filter(s=>s.name===key).sort((a,b)=>(b.stars??-1)-(a.stars??-1))[0];
         try{
-          await Promise.all([githubReady,libraryReady]);
+          await Promise.all([githubReady,libraryReady,modsReady]);
           if(!find())await liveReady;
         }finally{
           if(version===routeVersion)loading.hidden=true;

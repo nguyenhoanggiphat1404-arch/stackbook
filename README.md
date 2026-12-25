@@ -53,6 +53,7 @@ Three sections, each with its own colour. The buttons at the top switch between 
 - **Ready-made sets** for common office work: meetings, email, slides, Excel and reports, documents and translation. One button copies the install command for all three skills in a set.
 - **Filters** by role, job and platform. Jobs come in two levels: pick a group such as Business, then a job inside it. Set up a profile and the list is ranked for your work.
 - **Plugin view** groups skills by the repo they come from, with the big AI companies first. **Look inside** lists what a plugin holds.
+- **Mod view** lists 61 mods for Claude Code: side panes, small games, safety checks. 54 come from [claude-code-templates](https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/mods), with their install counts, and 7 ship inside Claude Code. A mod is code that runs with your permissions, so open its source before you install it.
 - **Source** on every GitHub skill links to the repo it lives in. When a company keeps its skills in a small side repo, the product's main repo and its stars are shown too.
 - **Hot this week** sorts by GitHub stars gained in the last seven days. It also shows **Breaking out this week**, a board of fast-rising repos that StackBook has not listed or checked. Look before you install.
 - **Compare**: load your handbook, and Community marks the skills you already cover and can hide them.
@@ -227,6 +228,8 @@ The popup test uses the skills installed on your machine, so your score may diff
 python3 scripts/update_repo_stars.py
 python3 scripts/update_trending.py
 ```
+
+**Refresh the mods:** `python3 scripts/update_mods.py` reads the install counts again and names any new mod. Our own words and icons for each mod are in `scripts/data/mods-text.json`; its picture is a line in `docs/anatomy-official-data.js`.
 
 **Add a repo to Community:**
 
