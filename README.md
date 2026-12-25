@@ -82,7 +82,7 @@ Most people never read the file behind a skill. Anatomy turns it into a small an
 
 - **Structure** shows what the skill does. The line of `SKILL.md` it came from is linked below, so you can check.
 - **SKILL.md** shows the file itself.
-- **File details and resources** breaks the file into identity, trigger, instructions and resources.
+- **Look inside SKILL.md** opens the file part by part, in the author's own words.
 
 You can also paste a `SKILL.md` or open one from your computer. Anatomy reads the text and never runs it. Skills from your own handbook show a short summary only, because `stackbook.json` doesn't carry the full files.
 

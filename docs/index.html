@@ -2314,7 +2314,7 @@
     #lab-play svg{display:block;width:16px;height:16px;fill:currentColor}
     #lab-advance{margin-left:auto}
     @media(prefers-reduced-motion:no-preference){
-      .flow-point,.flow-point svg,.lab-switch button,#lab-layers button{transition:color .2s,background-color .2s,box-shadow .2s,transform .24s}
+      .flow-point,.flow-point svg,.lab-switch button{transition:color .2s,background-color .2s,box-shadow .2s,transform .24s}
       .flow-point::after{transition:transform .36s ease}
       .flow-point:hover svg{transform:translateY(-2px)}
       .scene-link circle{animation:transfer .8s ease-in-out both}
@@ -2335,49 +2335,32 @@
     .idea-fan{display:grid;gap:6px;margin:0 0 15px}
     .idea-fan div{display:flex;gap:6px;animation:labOpen .32s ease-out calc(var(--row)*70ms) backwards}
     .idea-fan i{flex:1;background:hsl(calc(165 + var(--row)*15) 74% 73%);height:9px;border-radius:3px}
-    .lab-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-    .lab-stage{min-width:0;display:flex;flex-direction:column;gap:20px;background:radial-gradient(#92b8dc29 1px,transparent 1px) 0 0/17px 17px,#101e32;color:#f2f7ff;padding:24px}
-    .lab-scale,.map-pager{display:flex;align-items:center;justify-content:space-between;color:#b2c7df;font:12px var(--font-mono);letter-spacing:.06em}
-    #lab-diagram{flex:1;display:grid;grid-template-columns:29% 1fr;align-items:center;min-height:280px}
-    .map-root{min-width:0;text-align:center;font-weight:600;overflow-wrap:anywhere;font-size:17px}
-    .map-root b{display:grid;place-items:center;margin:0 auto 14px;width:68px;height:68px;border:1px solid var(--tone);border-radius:20px;background:#152c47;color:var(--tone);font:600 24px var(--font-mono);box-shadow:0 0 0 6px #91cef011,0 0 38px #528ed12b}
-    .map-root small{display:block;font:12px var(--font-mono);color:#b2c7df;margin-top:8px}
-    .map-branches{position:relative;padding-left:15%;min-width:0}
-    .map-branches:before,.map-row:before,.map-row:after{content:"";position:absolute;top:50%;width:8%;left:0;border-top:1px solid var(--tone)}
-    .map-row{position:relative;padding:4px 0}
-    .map-row:before{left:-8.24%;width:8.24%}
-    .map-row:after{left:-8.24%;top:0;bottom:0;width:0;border-left:1px solid var(--tone);border-top:0}
-    .map-row:first-child:after{top:50%}.map-row:last-child:after{bottom:50%}
-    .map-node{display:block;position:relative;width:100%;padding:11px 12px 13px;overflow:hidden;border:1px solid #425874;border-radius:9px;background:#192e48;color:#f4f8ff;text-align:left;font-size:14px;line-height:1.35}
-    .map-node span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-    .map-node small{float:right;color:var(--tone);font:12px/19px var(--font-mono);margin-left:8px}
-    .map-node i{position:absolute;bottom:0;left:0;height:3px;background:var(--tone);transform-origin:left}
-    .map-node:hover,.map-node[aria-current=true]{border-color:var(--tone);background:#243e5c}
-    .map-pager button{border:1px solid #49617e;border-radius:8px;color:white;background:#192e48;padding:5px 11px;font-size:16px}
-    .map-pager button:disabled{opacity:.35}
-    #lab-layers{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border-subtle);background:var(--surface-putty)}
-    #lab-layers button{background:none;color:var(--ink-secondary);border:none;border-bottom:3px solid transparent;padding:14px 3px;font-size:14px;font-weight:550}
-    #lab-layers button[aria-pressed=true]{color:var(--lab);border-color:var(--lab);background:var(--lab-wash)}
-    #lab-layers small{font:12px var(--font-mono);margin-right:8px}
-    .map-stats{display:flex;gap:22px;border-block:1px solid var(--border-subtle);padding:15px 0;color:var(--ink-secondary);font-size:13px}
-    .map-stats strong{display:block;font:500 23px var(--font-mono);color:var(--lab);margin-bottom:4px}
-    @media(prefers-reduced-motion:no-preference){
-      .map-node i{animation:growMap .5s ease-out both}
-      .map-node{transition:background .2s,border-color .2s,translate .2s}
-      .map-node:hover{translate:3px 0}
-      @keyframes growMap{from{transform:scaleX(0)}}
-    }
-    @media(max-width:560px){#lab-layers small{display:none}#lab-layers button{font-size:12px}.map-root{font-size:14px}.map-root b{width:48px;height:48px;border-radius:14px}.map-node{font-size:13px;padding-inline:8px}.map-stats{gap:14px}}
-    .lab-info{padding:clamp(20px,3vw,38px);min-width:0;display:flex;flex-direction:column;gap:16px}
-    .lab-info h2{font-size:26px;letter-spacing:-.035em;margin:6px 0 0;line-height:1.22}
-    .lab-info p{margin:0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
-    .lab-info pre,.lab-source{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:310px;background:var(--surface-putty);border:1px solid var(--border-subtle);border-radius:12px;padding:16px;margin:0;font:13px/1.7 var(--font-mono);color:var(--ink);tab-size:2}
+    #lab-deep{border-top:1px solid var(--border-subtle)}
+    #lab-outline{display:flex;align-items:center;gap:12px;padding:8px 20px;cursor:pointer}
+    #lab-outline b{font-size:18px;font-weight:600;color:var(--ink)}
+    #lab-outline small{flex:1;color:var(--ink-secondary)}
+    #lab-outline:hover{background:var(--lab-wash)}
+    #lab-outline:focus-visible{outline:2px solid var(--lab);outline-offset:-4px}
+    #view-anatomy #lab-outline::before,#lab-deep[open] .toc-open,#lab-deep:not([open]) .toc-close{display:none}
+    #lab-outline .btn:after{content:'';width:7px;height:7px;margin-left:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+    #lab-outline .toc-close:after{transform:translateY(2px) rotate(225deg)}
+    #lab-deep #lab-outline .toc-open{background:var(--lab)!important;color:var(--surface-card)!important}
+    #lab-grid{display:grid;grid-template:repeat(var(--n),auto) 1fr/minmax(190px,270px) minmax(0,1fr);column-gap:22px;padding:4px 20px 18px}
+    .toc-row{grid-column:1;padding:7px 12px;border:0;border-left:3px solid var(--border-subtle);background:none;color:var(--ink-secondary);font:500 17px/1.3 var(--font-px);letter-spacing:.04em;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+    .toc-row:hover{color:var(--ink)}
+    .toc-row[aria-current=true]{border-color:var(--lab);background:var(--lab-wash);color:var(--ink)}
+    .toc-body{grid-area:1/2/-1/3;align-self:start;position:sticky;top:84px;max-height:min(60vh,440px);overflow:auto;padding:6px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+    .toc-body>*{max-width:740px;margin:0 0 9px}
+    .toc-body .li{padding-left:calc(16px + var(--in)*18px);position:relative}
+    .toc-body .li:not(.num):before{content:'';position:absolute;left:calc(2px + var(--in)*18px);top:.65em;width:5px;height:5px;background:var(--lab)}
+    .toc-body h4{margin-top:16px;font-size:16px}
+    .toc-body code{padding:0 4px;background:var(--surface-putty);font:.9em var(--font-mono)}
+    .toc-body pre{white-space:pre;overflow:auto;padding:10px 12px;background:var(--surface-putty);font:13px/1.55 var(--font-mono)}
+    .toc-note+p{color:var(--ink-secondary)}
+    @media(max-width:700px){#lab-outline{padding-inline:14px}#lab-outline b{flex:1}#lab-outline small{display:none}#lab-grid{display:block;padding:0 14px 14px}.toc-row{display:block;width:100%;padding-block:9px}.toc-body{position:static;padding:8px 0 8px 15px}}
+    .lab-source{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;background:var(--surface-putty);margin:0;font:13px/1.7 var(--font-mono);color:var(--ink);tab-size:2}
     .lab-source{max-height:620px;border:0;border-radius:0;padding:24px}
-    .lab-entry{display:grid;gap:7px;min-width:0}
-    .lab-entry b,.lab-note{font-size:13px;color:var(--ink-secondary)}
-    .lab-foot{margin-top:auto;border-top:1px solid var(--border-subtle);padding-top:16px}
-    .lab-foot a{font-size:14px;color:var(--lab);overflow-wrap:anywhere}
-    .lab-foot button{color:var(--lab)}
+    .lab-note{font-size:13px;color:var(--ink-secondary)}
     .lab-panel{border:1px solid var(--border-subtle);padding:16px;background:var(--surface-card);border-radius:16px;margin-bottom:16px}
     #lab-text{padding:13px 15px;border:1px solid var(--border-strong);background:var(--surface-putty);border-radius:10px;width:100%;font-size:16px;color:var(--ink)}
     #lab-text{min-height:170px;font:14px/1.5 var(--font-mono);resize:vertical}
@@ -2407,17 +2390,18 @@
     #lab-loading{padding:40px;text-align:center}
     #view-anatomy [hidden]{display:none!important}
     #view-anatomy>.lab-note{margin-top:14px}
-    @media(max-width:800px){.lab-grid{grid-template-columns:1fr}.lab-stage>svg{max-height:330px}.lab-bar{padding:16px}.lab-info{gap:13px}.lab-stage{padding:20px 14px}.lab-layer text{font-size:16px}}
-    @media(max-width:480px){#view-anatomy .btn{padding:0 11px}.lab-switch{width:100%}.lab-switch button{flex:1}.lab-bar{gap:12px}.lab-info h2{font-size:22px}}
+    @media(max-width:800px){.lab-bar{padding:16px}}
+    @media(max-width:480px){#view-anatomy .btn{padding:0 11px}.lab-switch{width:100%}.lab-switch button{flex:1}.lab-bar{gap:12px}}
     /* One arrow for every select, light and dark */
-    :is(.toolbar-select,#lab-paths,#lab-section){appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;text-overflow:ellipsis}
+    :is(.toolbar-select,#lab-paths){appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;text-overflow:ellipsis}
 </style>
-  <link rel="stylesheet" href="anatomy-structure.css?v=b550afadb4">
+  <link rel="stylesheet" href="anatomy-structure.css?v=parts1">
   <link rel="stylesheet" href="anatomy-ecc.css">
   <link rel="stylesheet" href="anatomy-studio.css?v=studio9">
   <script defer src="anatomy-studio.js?v=purpose1"></script>
   <script defer src="anatomy-ecc.js?v=purpose1"></script>
   <script defer src="anatomy-language.js?v=vi13"></script>
+  <script defer src="anatomy-parts.js?v=2"></script>
   <link rel="stylesheet" href="anatomy-freefall.css?v=3">
   <script defer src="anatomy-freefall.js?v=3"></script>
   <link rel="stylesheet" href="anatomy-vnlogos.css?v=1">
@@ -2466,7 +2450,7 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 .icon-px,.icon-px *{shape-rendering:crispEdges}
 
 /* ---- words ---- pixel letters for titles, keys and numbers; Inter stays for reading */
-:is(h1,h2,h3,.sec-title,.modal-title,.brand-wordmark,.skill-name,.btn,.seg-tab,.lang-btn,.kbd,.preset-chip,.drop-toggle-btn,.job-btn,.badge-pill,.repo-stars,.filter-heading,.side-title,.eyebrow,.sec-kicker,.foot-link,.group-switch>button,.sort-btn,.sort-menu b,.chip,.scope-tabs>button,.group-head,.metric-card strong,.metric-val,.modal-step-pill,.role-card-title,.setup-step::before,#ob-header-title,.seg-count,.job-btn span,.foryou-title,.drawer-lbl,.platform-tag,.skill-tag,.lab-switch button,.toolbar-count,.catalog-count,.side-toggle,.hide-covered-row,#drawer-title,#comm-hide-covered,.map-root,.lab-layers button,.lab-line b,.lab-line strong,.tidy-facts strong,.setup-import strong,.setup-import #setup-drop>span,.pack h3,#toast strong):not(.ai-stage *){font-family:var(--font-px)!important;font-weight:500;letter-spacing:.05em!important;word-spacing:.08em;font-variant-numeric:tabular-nums}
+:is(h1,h2,h3,.sec-title,.modal-title,.brand-wordmark,.skill-name,.btn,.seg-tab,.lang-btn,.kbd,.preset-chip,.drop-toggle-btn,.job-btn,.badge-pill,.repo-stars,.filter-heading,.side-title,.eyebrow,.sec-kicker,.foot-link,.group-switch>button,.sort-btn,.sort-menu b,.chip,.scope-tabs>button,.group-head,.metric-card strong,.metric-val,.modal-step-pill,.role-card-title,.setup-step::before,#ob-header-title,.seg-count,.job-btn span,.foryou-title,.drawer-lbl,.platform-tag,.skill-tag,.lab-switch button,.toolbar-count,.catalog-count,.side-toggle,.hide-covered-row,#drawer-title,#comm-hide-covered,.lab-line b,.lab-line strong,.tidy-facts strong,.setup-import strong,.setup-import #setup-drop>span,.pack h3,#toast strong):not(.ai-stage *){font-family:var(--font-px)!important;font-weight:500;letter-spacing:.05em!important;word-spacing:.08em;font-variant-numeric:tabular-nums}
 .hero h1{font-size:clamp(40px,4.45vw,70px)!important;font-weight:560!important;line-height:1.02!important;margin:8px 0 10px!important}
 .sec-title{font-size:clamp(32px,2.9vw,44px)!important;font-weight:560!important;line-height:1.08}
 .sec-title span{font-family:var(--font-sans)!important;font-weight:400;letter-spacing:0!important}
@@ -2489,9 +2473,9 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 .sidebar .job-list,.side-div{border-color:var(--border-subtle)}
 
 /* ---- keys ---- */
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.platform-tag,.map-pager>button,#setup-agent,.role-chip,.usecase-chip):not(.ai-stage *){border-color:#0000!important;background-color:var(--surface-card);color:var(--ink);box-shadow:var(--o2),var(--lip)!important;font-weight:500!important;font-size:18px!important;line-height:1!important;transition:translate .06s!important}
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.map-pager>button):not(.ai-stage *):hover{background-color:var(--surface-putty);filter:none;transform:none!important}
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.map-pager>button):not(.ai-stage *):active{translate:0 2px;box-shadow:var(--o2),inset 0 3px 0 0 var(--dim)!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.platform-tag,#setup-agent,.role-chip,.usecase-chip):not(.ai-stage *){border-color:#0000!important;background-color:var(--surface-card);color:var(--ink);box-shadow:var(--o2),var(--lip)!important;font-weight:500!important;font-size:18px!important;line-height:1!important;transition:translate .06s!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip):not(.ai-stage *):hover{background-color:var(--surface-putty);filter:none;transform:none!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip):not(.ai-stage *):active{translate:0 2px;box-shadow:var(--o2),inset 0 3px 0 0 var(--dim)!important}
 :is(.btn-primary,.btn-accent,.btn-personal,.btn-community:not(.skill-foot *),#banner-open-ob,#drawer-copy-install,#setup-copy,#setup-copy2,.preset-chip[aria-pressed="true"],.chip[aria-pressed="true"],.chip.is-active){background-color:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:var(--o2),inset 0 -4px 0 0 #0a143647,inset 0 2px 0 0 #ffffff59!important}
 :is(.btn-primary,.btn-accent,.btn-personal,.btn-community:not(.skill-foot *),#banner-open-ob,#drawer-copy-install):hover{background-color:var(--accent-hover)!important}
 .topbar .btn-ghost{box-shadow:none!important;background:none!important}
@@ -2510,7 +2494,7 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 #comm-hide-covered{border-color:#0000!important;background:none!important;box-shadow:none!important;padding-inline:6px 4px!important}
 
 /* ---- fields ---- */
-:is(.search-input,.palette-head input[type=search],#setup-drop,.lab-entry>pre,textarea):not(.ai-stage *){border-color:#0000!important}
+:is(.search-input,.palette-head input[type=search],#setup-drop,textarea):not(.ai-stage *){border-color:#0000!important}
 .search-input{background:var(--surface-card)!important;box-shadow:var(--o3),inset 0 4px 0 0 var(--dim)!important;border-radius:0!important}
 .search-input:focus{box-shadow:0 -3px 0 0 var(--accent),0 3px 0 0 var(--accent),3px 0 0 0 var(--accent),-3px 0 0 0 var(--accent),inset 0 4px 0 0 var(--dim)!important}
 #setup-drop{border:0!important;outline:3px dashed var(--accent);outline-offset:-3px;background:var(--personal-soft)!important}
@@ -2529,7 +2513,6 @@ body{background:radial-gradient(min(900px,95vw) 460px at 78% 0,var(--glow),#0000
 .drawer-lbl{font-size:19px!important;font-weight:500!important}
 #drawer-title{font-size:32px!important;font-weight:560!important;line-height:1.05!important}
 #lab-content{border:0!important}
-.map-root>b,.map-node,.lab-entry>pre{border-color:#0000!important;box-shadow:var(--o2),var(--lip)!important}
 .popup-win :is(.popup-prompt-row,.popup-opt){border-color:#0000!important;box-shadow:inset 0 0 0 2px var(--border-subtle)!important}
 .popup-win .popup-opt[aria-checked="true"],.popup-win .popup-opt.is-selected{box-shadow:inset 0 0 0 3px var(--accent)!important}
 footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
@@ -2605,9 +2588,9 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 .lab-bar :is(p,small,.lab-path,span):not(.lab-switch *,.skill-ico *){color:var(--bar-ink)!important}
 .palette-head{background:var(--face)!important}
 /* keys: raised, and pushed in when pressed */
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.platform-tag,.map-pager>button,#setup-agent,.usecase-chip):not(.ai-stage *){border:2px solid!important;border-color:var(--up)!important;background-color:var(--face)!important;box-shadow:var(--o2)!important}
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.map-pager>button):not(.ai-stage *):hover{background-color:var(--surface-putty)!important}
-:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.map-pager>button):not(.ai-stage *):active,.chip[aria-pressed="true"]{border-color:var(--down)!important;translate:0 1px;box-shadow:var(--o2)!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip,.platform-tag,#setup-agent,.usecase-chip):not(.ai-stage *){border:2px solid!important;border-color:var(--up)!important;background-color:var(--face)!important;box-shadow:var(--o2)!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top):not(.ai-stage *):hover{background-color:var(--surface-putty)!important}
+:is(.btn,.preset-chip,.drop-toggle-btn,.sort-btn,#return-top,.chip):not(.ai-stage *):active,.chip[aria-pressed="true"]{border-color:var(--down)!important;translate:0 1px;box-shadow:var(--o2)!important}
 :is(.btn-primary,.btn-accent,.btn-personal,.btn-community:not(.skill-foot *),#banner-open-ob,#drawer-copy-install,#setup-copy,#setup-copy2,.preset-chip[aria-pressed="true"],.chip[aria-pressed="true"]):not(.ai-stage *){background-color:var(--accent)!important;border-color:#ffffff80 #0000004d #0000004d #ffffff80!important;box-shadow:var(--o2)!important}
 :is(.btn-primary,.btn-accent,.btn-personal,.btn-community:not(.skill-foot *),#banner-open-ob):not(.ai-stage *):hover{background-color:var(--accent-hover)!important}
 /* the top bar works like a task bar: the open tab is the pushed-in one */
@@ -2623,7 +2606,7 @@ footer{border-top:3px solid var(--px)!important;background:var(--surface-card)}
 :is(.search-input,.text-input,.text-area,#palette-input,#popup-input){font-family:var(--font-px)!important;font-weight:500!important;font-size:21px!important;letter-spacing:.045em!important}
 :is(#community-hits,#personal-hits){font-family:var(--font-px)!important;font-weight:500!important;font-size:18px!important;letter-spacing:.045em!important}
 /* Small words around the skills (notes, counts, links, empty states) wear the pixel letters too. font-size-adjust keeps them easy to read. Only skill descriptions and code keep the reading letters. */
-:is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,.lab-mono,.lab-entry>b,.lab-scale span,#lab-layers button,#lab-layers small,#lab-outline,#lab-deep summary,.map-pager,.map-pager>*,.map-node span,.map-node small,.map-root small,.map-stats div,.map-stats strong,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a),.ex-top>:is(p,small),.sample-bar>:first-child):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
+:is(.suggest-none,#palette-list>div:not([class]),.empty-state>span,.foryou-empty,.lab-matches p,.lab-matches small,.lab-matches h3 span,#lab-chooser h3 span,.hero-tagline,.sec-title span,.modal-sub,.field-label,.role-card-hint,.usecase-chip,.link-btn,.chip-label,.quick-prompt-btn,.look-pill,.skill-plug,.foot-note,.foryou-row-note,.foryou-row-note code,.comm-summary-inline,.comm-summary-inline span,.toggle-row span,.metric-lbl,.tidy-cost,.tidy-note,.tidy-facts :is(p,span),.tidy-list p,.plugin-panel-head p,.group-head>span,.plugin-names li,.popup-foot span,.popup-status span,.popup-status strong,.palette-foot,.palette-foot span,.sort-menu small,.rising>p,.rising li>b,#toast-msg,#drawer-sub,#setup-privacy,.setup-note,.setup-step p,#setup-drop small,.footer-inner,.footer-inner :is(span,a,strong),.footer-meta,.footer-meta :is(span,a),.lab-bar small,.lab-win small,#lab-content>*>small,#lab-status,#lab-origin,#lab-paths,.lab-note,.lab-line,#lab-outline,#lab-deep summary,.ai-scene>small,.ai-scene>p,.ai-scene>details>summary,.vl-lead,.vl-grid>p,.vl-grid span,.vl-pick p,.vl-pick summary,.vl-note,.drawer-source,.drawer-source :is(span,a),.ex-top>:is(p,small),.sample-bar>:first-child):not(.kbd,.ai-stage *,.skill-desc){font-family:var(--font-px)!important;font-weight:500!important;letter-spacing:.04em!important;word-spacing:normal;font-size-adjust:.61}
 :is(.kbd,.btn,.sort-btn,code,pre):not(.ai-stage *,.foryou-row-note code){font-size-adjust:none}
 :is(.skill-plug,#drawer-sub):not(.kbd,.ai-stage *){font-size-adjust:.56}
 .drawer-box{border:2px solid!important;border-color:var(--down)!important;box-shadow:none!important}
@@ -3589,15 +3572,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           <div class="lab-switch"><button id="lab-map"></button><button id="lab-raw"></button></div>
         </div>
         <section id="lab-overview"></section>
-        <details id="lab-deep"><summary id="lab-outline"></summary>
-        <div id="lab-layers" role="group" aria-label="Anatomy"></div>
-        <div class="lab-grid" id="lab-grid">
-          <div class="lab-stage"><div class="lab-scale"><span id="lab-caption"></span><span id="lab-counter"></span></div>
-            <div id="lab-diagram"></div><div class="map-pager" id="lab-pager"></div>
-          </div>
-          <div id="lab-info" class="lab-info" aria-live="polite"></div>
-        </div>
-        </details>
+        <details id="lab-deep"><summary id="lab-outline"></summary><div id="lab-grid"></div></details>
         <pre class="lab-source" id="lab-source" tabindex="0" hidden></pre>
         <div class="lab-line" id="lab-remote" hidden>
           <span id="lab-status" role="status"></span>
@@ -7243,7 +7218,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
       const githubReady=loadGithubCatalog(), liveReady=loadLiveCatalog();
       const lab = id => document.getElementById('lab-' + id);
       const words = (vi,en) => state.lang === 'vi' ? vi : en;
-      let labSelection = null, labIndex=0, sourceMode=false;
+      let labSelection = null, sourceMode=false;
       window.stackbookWorldName=()=>(labSelection?.icon||labSelection?.remote||labSelection?.skill)?.name||'';window.stackbookWorldJob=()=>(labSelection?.icon||labSelection?.remote||labSelection?.skill)?.job||'';
       // Anatomy opens on StackBook itself, so the first visit is never an empty page.
       const HOME_SKILL = { id: 'community:gh:nguyenhoanggiphat1404-arch/stackbook/stackbook', name: 'stackbook', repo: 'nguyenhoanggiphat1404-arch/stackbook', job: 'Research & learning', roles: [], platforms: [],
@@ -7332,7 +7307,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           network:v('Chưa kết nối được GitHub. Kiểm tra mạng rồi thử lại.','Could not reach GitHub. Check your connection and retry.')
         };
         lab('status').textContent=sel.pending?v('Đang tải tệp nguồn…','Loading source…'):
-          sel.error?(errors[sel.error]||errors.network):sel.raw?v('Đã đọc từ GitHub','Loaded from GitHub'):
+          sel.error?(errors[sel.error]||errors.network):sel.raw?v('Nguyên văn từ GitHub. StackBook không chạy lệnh trong tệp.','The author’s own text, from GitHub. StackBook never runs it.'):
           v('Chọn tệp cần giải phẫu','Select a file to inspect');
         if(sel.tree?.partial)lab('status').textContent+=' · '+errors.partial;
         const options=sel.tree?.files||[];
@@ -7344,13 +7319,13 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('paths').setAttribute('aria-label',v('Các tệp trong kho mã','Repository files'));
         lab('origin').href=sel.url||'https://github.com/'+sel.repo;
         lab('origin').textContent=sel.path?'SKILL.md ↗':'GitHub ↗';
-        lab('reload').hidden=!!sel.pending;
+        lab('reload').hidden=!!sel.pending||(!sel.error&&!!sel.raw);
         lab('reload').textContent=sel.error?v('Thử lại','Retry'):v('Tải lại','Reload');
       }
       async function readCommunity(item,chosen='',tree=null,refresh=false){
         activeRead?.abort();
         if(item.app){ // no SKILL.md to look for
-          labSelection={remote:item,skill:item,icon:item,repo:item.repo,path:''};sourceMode=false;labIndex=0;
+          labSelection={remote:item,skill:item,icon:item,repo:item.repo,path:''};sourceMode=false;
           labRender();return;
         }
         const controller=new AbortController(),signal=controller.signal;
@@ -7361,7 +7336,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         const selected=chosen&&packed?.files?packed.files[chosen]:packed;
         if(!tree&&packed?.files)tree={files:Object.keys(packed.files),ref:'HEAD'};
         const sel={packed:selected,remote:item,skill:item,icon:item,repo:item.repo||'davila7/claude-code-templates',tree,path:chosen,pending:true};
-        labSelection=sel;sourceMode=false;labIndex=0;
+        labSelection=sel;sourceMode=false;
         // Fetch translations concurrently with GitHub, scoped to this selection.
         if(state.lang==='vi')loadLabLanguage(sel);
         const timer=setTimeout(()=>controller.abort(),20000);
@@ -7434,19 +7409,14 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         const s=labSelection.skill, v=words;
         if(!s){
           const d=labSelection.parsed??=parseSkill(labSelection.raw);
-          const manual=d.fields['disable-model-invocation']==='true';
-          const idx=d.sections.findIndex(([,h])=>/^(when to (use|run|invoke)|triggers?\b|activation\b|pre-flight\b|usage\b|khi nào|kích hoạt)/i.test(h));
-          const trigger=idx<0?'':d.lines.slice(d.sections[idx][0]-1,d.sections[idx+1]?.[0]-1 || d.lines.length).join('\n').trim();
-          const description=d.fields.description||'';
-          const cue=description.match(/\b(?:use (?:this skill )?(?:when|for|if|on)|trigger(?:s)? (?:on|when)|invoke when)\b.*/i)?.[0];
-          const range=(a,b)=>v('Dòng ','Lines ')+a+'–'+b;
+          const manual=d.fields['disable-model-invocation']==='true',remote=labSelection.remote,child=labSelection.tree&&labSelection.path;
+          const summary=remote&&labSelection.viPack?.['@'+remote.id+(child?'#'+labSelection.path:'')],note=state.lang==='vi'&&remote?(!child&&remote.useVi)||summary||(!child&&remote.whatVi)||'':'';
           return {name:d.name||labSelection.file,meta:labSelection.file+' · '+d.lines.length+v(' dòng',' lines'),source:labSelection.raw,
-            layers:[
-              [v('Nhận diện','Identity'),d.name||labSelection.file,(state.lang==='vi'&&labSelection.remote&&(labSelection.viPack?.['@'+labSelection.remote.id+(labSelection.tree&&labSelection.path?'#'+labSelection.path:'')]||labSelection.remote.whatVi||'Chưa có bản dịch. Xem nội dung gốc trong SKILL.md.'))||(state.lang==='vi'&&!labSelection.remote?'Nội dung được đọc trực tiếp từ tệp bạn cung cấp.':d.fields.description)||d.name||labSelection.file,d.header||v('Không tìm thấy phần khai báo đầu tệp.','No front matter found.'),d.end>0?range(1,d.end+1):'Markdown'],
-              [v('Kích hoạt','Trigger'),v('Khi nào nên dùng?','When should it run?'),(manual?v('Chỉ gọi thủ công theo khai báo của tác giả.','The author requires manual invocation.'):trigger?v('Điều kiện sử dụng trong phần hướng dẫn.','Usage guidance from the instructions.'):v('Điều kiện sử dụng trong mô tả của tác giả.','Usage guidance from the author’s description.')),[manual?'disable-model-invocation: true':'',trigger?[cue,trigger].filter(Boolean).join('\n\n'):cue||description].filter(Boolean).join('\n\n')||v('Tệp chưa khai báo description.','No description field in this file.'),trigger?'SKILL.md':'description'],
-              [v('Hướng dẫn','Instructions'),v('Trợ lý thực hiện những bước nào?','What does the agent do?'),v('Nội dung sau phần khai báo, giữ nguyên thứ tự trong tệp.','Instructions in their original order after the front matter.'),d.body||v('Chưa có nội dung hướng dẫn.','No instruction body.'),d.body?range(d.end+2,d.lines.length):'Markdown'],
-              [v('Tài nguyên','Resources'),v('Mục lục và tệp liên quan','Outline and resources'),v('Các đường dẫn được nhắc đến trong văn bản. Trang không mở hay chạy các tệp này.','Paths mentioned in the text. Referenced files are never opened or run.'),[d.sections.map(([i,h])=>i+'   '+outlineHeading(h)).join('\n'),d.refs.join('\n')||v('Không thấy đường dẫn tài nguyên.','No resource paths found.')].filter(Boolean).join('\n\n'),d.refs.length+v(' đường dẫn',' paths')]
-            ]};
+            rows:[
+              {title:v('Khi nào AI dùng skill này','When the AI uses it'),note:[manual&&v('Chỉ chạy khi bạn tự gọi tên skill.','Runs only when you call it by name.'),note].filter(Boolean).join(' '),text:d.fields.description},
+              ...window.skillParts(d).map(({heading,text})=>({title:translatedHeading(heading)||v('Giới thiệu','Introduction'),heading,text})),
+              {title:v('Tệp đi kèm','Files that come with it'),note:d.refs.length?v('Hướng dẫn có nhắc đến các tệp này. Trang không mở hay chạy chúng.','The instructions mention these files. This page never opens or runs them.'):'',text:d.refs.map(x=>'- `'+x+'`').join('\n')}
+            ].filter(r=>r.note||r.text)};
         }
         const local=labSelection.kind==='personal', inVietnamese=!local&&state.lang==='vi';
         const purpose=inVietnamese?(labSelection.viPack?.['@'+s.id]||s.whatVi||'Chọn tệp SKILL.md để xem nội dung của kỹ năng này.'):skillWhat(s);
@@ -7457,122 +7427,33 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
             [v('Nhận diện','Identity'),v('Skill này làm gì?','What does it do?'),purpose,info.join('\n'),local?'Personal':'Community'],
             [v('Ứng dụng','Usage'),v('Khi nào nên dùng?','When is it useful?'),(inVietnamese?s.useVi:(s.when||s.use))||v('Xem mô tả của tác giả để đối chiếu với việc bạn cần làm.','Compare the original description with your task.'),desc,v('Mô tả','description')],
             [v('Hướng dẫn','Instructions'),'SKILL.md',v('Danh mục chỉ có thông tin tóm tắt. Mở hoặc dán SKILL.md để xem các bước thực hiện và tài nguyên của skill.','This listing contains a summary. Open or paste SKILL.md to inspect the instructions and resources.'),'',v('Chưa có tệp','File needed')],
-            [local?v('Liên quan','Related'):v('Cài đặt','Install'),local?v('Skill tương tự','Related skills'):v('Lệnh cài đặt','Install command'),local?v('Các skill tương tự trong sổ tay cá nhân.','Similar skills in your handbook.'):v('Lệnh từ danh mục. Bạn có thể sao chép để dùng sau.','Command from the catalog. Copy it for later use.'),local?(s.overlaps||[]).map(displaySkillName).join('\n')||v('Không có mục tương tự.','No related skills.'):s.install,s.repo||s.plugin||'StackBook']
+            [local?v('Liên quan','Related'):v('Cài đặt','Install'),local?v('Skill tương tự','Related skills'):v('Lệnh cài đặt','Install command'),local?v('Các skill tương tự trong sổ tay cá nhân.','Similar skills in your handbook.'):v('Lệnh từ danh mục. Bạn có thể sao chép để dùng sau.','Command from the catalog. Copy it for later use.'),local?(s.overlaps||[]).map(displaySkillName).join('\n'):s.install,s.repo||s.plugin||'StackBook']
           ]};
       }
-      function drawMap(data){
-        const d=labSelection.parsed,v=words, nodes=[];
-        const add=(name,layer,line,count,index)=>nodes.push({name,layer,line,count,index});
-        if(d){
-          if(d.end>0)add(v('Khai báo đầu tệp','Front matter'),0,1,d.end+1);
-          const call=d.body.match(/call the skill tool with ["'`“]([^"'`”\n]+)["'`”]/i);
-          if(call)add('→ '+call[1],2,d.lines.findIndex(l=>l.includes(call[0]))+1,1);
-          if(!d.sections.length&&d.body&&!call)add(v('Hướng dẫn','Instructions'),2,d.end+2,d.lines.length-d.end-1);
-          d.sections.forEach(([line,h],j)=>{
-            const count=(d.sections[j+1]?.[0]??d.lines.length+1)-line;
-            add(outlineHeading(h).replace(/[*_`]/g,'').slice(0,180),2,line,count,j);
-          });
-          if(d.refs.length)add(v('Tệp liên quan','References'),3,null,d.refs.length);
-        }
-        if(!nodes.length)data.layers.forEach(([name],i)=>add(name,i,null,1));
-        const max=nodes.reduce((m,n)=>Math.max(m,n.count),1);
-        const pages=Math.ceil(nodes.length/6),page=Math.min(labSelection.page||0,pages-1);
-        const tone=['#7ae0cb','#ffbe82','#98bfff','#cab1ff'][Array.from(data.name).reduce((a,c)=>a+c.charCodeAt(0),0)%4];
-        lab('diagram').style.setProperty('--tone',tone);
-        lab('diagram').innerHTML='<div class="map-root"><b>'+(renderSkillIcon(labSelection.icon || labSelection.skill || {name:data.name},42))+'</b>'+esc(data.name.slice(0,45))+'<small>'+(d?d.lines.length+v(' dòng',' lines'):v('Danh mục','Catalog'))+'</small></div><div class="map-branches">'+
-          nodes.slice(page*6,page*6+6).map(({name,line,count,layer,index},j)=>'<div class="map-row"><button class="map-node" data-node="'+(page*6+j)+'" data-part="'+layer+'" data-index="'+(index??'')+'" title="'+esc(name)+'">'+
-            '<small>'+(line?'L'+line:'')+'</small><span>'+esc(name)+'</span>'+(line?'<i style="width:'+Math.max(3,count/max*100)+'%"></i>':'')+'</button></div>').join('')+'</div>';
-        lab('caption').textContent=d?v('CẤU TRÚC TỆP','FILE STRUCTURE'):v('DANH MỤC','CATALOG');
-        lab('pager').innerHTML='<span>'+(d?v('Độ dài thanh theo số dòng','Bar length by line count'):v('Dữ liệu danh mục','Catalog data'))+'</span>'+
-          (pages>1?'<button data-move="-1" aria-label="'+v('Trang trước','Previous page')+'" '+(!page?'disabled':'')+'>←</button> '+(page+1)+' / '+pages+' <button data-move="1" aria-label="'+v('Trang sau','Next page')+'" '+(page===pages-1?'disabled':'')+'>→</button>':'');
-        lab('pager').onclick=e=>{
-          const b=e.target.closest('[data-move]');if(!b)return;
-          labSelection.page=page+Number(b.dataset.move);drawMap(data);markNode();
+      // A slim bar with an open button. Inside: the parts on the left, the one you picked on the right (right under it on a phone).
+      function drawParts(data){
+        const d=labSelection.parsed,v=words,own=labSelection.kind==='personal',grid=lab('grid');
+        const rows=data.rows||data.layers.map(([,title,note,code],i)=>({title,note,add:i===2,copy:i===3&&!own&&code,text:i!==3||!code?'':own?code.replace(/^/gm,'- '):'```\n'+code+'\n```'})).filter((r,i)=>i!==3||r.text);
+        lab('outline').innerHTML='<b>'+(d?v('Xem bên trong SKILL.md','Look inside SKILL.md'):own?v('Xem chi tiết skill này','See this skill’s details'):v('Xem cách dùng và cài đặt','See usage and install'))+'</b><small>'+rows.length+v(' phần',' parts')+'</small>'+
+          '<span class="btn btn-sm toc-open">'+v('Mở ra','Open')+'</span><span class="btn btn-sm toc-close">'+v('Thu gọn','Close')+'</span>';
+        grid.style.setProperty('--n',rows.length);
+        grid.innerHTML=rows.map(({title,heading},i)=>'<button type="button" class="toc-row" data-part="'+i+'" title="'+esc(heading||title)+'">'+esc(title)+'</button>').join('')+'<div class="toc-body" tabindex="0"></div>';
+        const body=grid.lastChild,show=b=>{
+          const r=rows[b.dataset.part];
+          grid.querySelectorAll('.toc-row').forEach(x=>x.setAttribute('aria-current',String(x===b)));
+          body.innerHTML=(r.note?'<p class="toc-note">'+esc(r.note)+'</p>':'')+window.partHtml(r.text||'')+
+            (r.copy?'<button type="button" class="btn btn-sm" data-copy>'+v('Sao chép','Copy')+'</button>':'')+(r.add?'<button type="button" class="btn btn-sm" id="lab-add">＋ SKILL.md</button>':'');
+          b.after(body);body.scrollTop=0;
         };
-        lab('diagram').onclick=e=>{
-          const b=e.target.closest('[data-node]');if(!b)return;
-          const n=nodes[Number(b.dataset.node)];
-          showLayer(n.layer);
-          const header=lab('info').querySelector('details');
-          if(header&&state.lang!=='vi')header.open=true;
-          if(n.index!=null&&lab('section')){lab('section').value=String(n.index);lab('section').onchange()}
-          if(matchMedia('(max-width:800px)').matches)lab('info').scrollIntoView({block:'nearest'});
+        show(grid.firstChild);
+        grid.onclick=e=>{
+          const b=e.target.closest('button');if(!b)return;
+          if(b.dataset.part)show(b);
+          else if(b.id==='lab-add')lab('file').click();
+          else copyAction(b,rows.find(r=>r.copy).copy);
         };
       }
-      function markNode(){
-        lab('diagram').querySelectorAll('[data-node]').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.part)===labIndex && b.dataset.index===(lab('section')?.value||''))));
-      }
-      function showLayer(i,focus=false){
-        const layerDir=Math.sign(i-labIndex);
-        labIndex=i;
-        const data=labParts(), [label,title,description,code,tag]=data.layers[i];
-        lab('counter').textContent='0'+(i+1)+' / 04';
-        lab('layers').querySelectorAll('[data-layer]').forEach(el=>{
-          const active=Number(el.dataset.layer)===i;
-          el.setAttribute('aria-pressed',String(active));
-
-          if(active&&focus)el.focus();
-        });
-        const s=labSelection.skill;
-        const link=s && /^https:\/\/(github\.com|www\.aitmpl\.com)\//.test(s.url||'');
-        lab('info').innerHTML='<div><div class="lab-mono">0'+(i+1)+' / '+esc(label)+'</div><h2>'+esc(title)+'</h2></div>'+
-          '<p>'+esc(data.layers[i][2])+'</p>'+(code?'<div class="lab-entry"><b>'+esc(tag)+'</b><pre tabindex="0">'+esc(code)+'</pre></div>':'')+
-          (s&&i===2?'<div class="lab-actions"><button class="btn" id="lab-add">＋ SKILL.md</button></div>':'')+
-          '<div class="lab-line lab-foot">'+(link?'<a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+words('Xem nguồn','Source')+' ↗</a>':'<span class="lab-note">'+esc(tag)+'</span>')+
-          '<div class="lab-actions">'+(code?'<button id="lab-copy" class="btn">'+words('Sao chép','Copy')+'</button>':'')+
-          '<button id="lab-next" class="btn">'+(i===3?words('Về đầu','Start'):words('Tiếp','Next'))+' →</button></div></div>';
-        const parsed=labSelection.parsed;
-        if(i<=2&&parsed&&state.lang==='vi'){
-          const entry=lab('info').querySelector('.lab-entry');
-          const details=document.createElement('details');
-          details.innerHTML='<summary style="cursor:pointer">'+(i===0?'Xem khai báo gốc trong SKILL.md':i===1?'Xem điều kiện kích hoạt gốc':'Xem hướng dẫn gốc')+'</summary>';
-          entry.replaceWith(details);details.appendChild(entry);
-        }
-        if(i===2 && parsed?.sections.length){
-          const menu=document.createElement('select'), pre=lab('info').querySelector('pre');
-          menu.id='lab-section';
-          menu.setAttribute('aria-label',words('Chọn mục hướng dẫn','Choose instruction section'));
-          menu.innerHTML='<option value="">'+words('Toàn bộ hướng dẫn','All instructions')+'</option>'+
-            parsed.sections.map(([line,h],j)=>'<option value="'+j+'">'+line+' · '+esc(outlineHeading(h))+'</option>').join('');
-          menu.onchange=()=>{
-            const j=Number(menu.value);
-            const start=parsed.sections[j][0], end=(parsed.sections[j+1]?.[0]??(parsed.lines.length+1))-1;
-            pre.textContent=menu.value===''?code:parsed.lines.slice(start-1,end).join('\n').trim();
-            const details=pre.closest('details');
-            if(details)details.open=true;
-            pre.scrollTop=0;markNode();
-            lab('info').querySelector('.lab-entry b').textContent=menu.value===''?tag:words('Dòng ','Lines ')+start+'–'+end;
-          };
-          pre.parentNode.insertBefore(menu,pre);
-        }
-        markNode();
-        if(parsed && i===0){
-          const stats=document.createElement('div');stats.className='map-stats';
-          stats.innerHTML=[[parsed.lines.length,words('Dòng','Lines')],[parsed.sections.length,words('Đề mục','Headings')],[parsed.refs.length,words('Tài nguyên','Resources')]].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join('');
-          const entry=lab('info').querySelector('.lab-entry');
-          const details=document.createElement('details');
-          details.innerHTML='<summary style="cursor:pointer;font-size:14px;margin-bottom:8px">'+words('Xem khai báo gốc','Front matter')+'</summary>';
-          entry.replaceWith(stats,details);details.appendChild(entry);
-          lab('copy').onclick=e=>copyAction(e.currentTarget,code);
-        }
-        if(lab('add'))lab('add').onclick=()=>lab('file').click();
-        if(lab('copy')&&!(parsed&&i===0))lab('copy').onclick=e=>copyAction(e.currentTarget,lab('info').querySelector('pre').textContent);
-        lab('next').onclick=()=>{showLayer((i+1)%4);lab('next').focus({preventScroll:true})};
-        if(layerDir)labEnter(lab('info'),layerDir*16,0);
-      }
-      // Each stage contains a label, explanation, optional example and a source cue.
-      function translatedHeading(h){
-        if(state.lang!=='vi')return h;
-        const map=labSelection.packed?.headings;
-        if(map&&Object.hasOwn(map,h)&&/[ạ-ỹđĐơưă]/i.test(map[h]))return map[h];
-        if(window.anatomyText){
-          const ix=labSelection.parsed?.sections.findIndex(([,label])=>label===h);
-          return window.anatomyText(labSelection,h,ix>=0?'Đề mục '+(ix+1):'Nội dung trong tệp');
-        }
-        const headings={'Pre-flight (run before Phase 1)':'Kiểm tra trước giai đoạn 1','The loop':'Vòng xử lý','Phase 1 — Diverge (no critic)':'Giai đoạn 1 — Mở rộng ý tưởng','Phase 2 — Focus (critic on)':'Giai đoạn 2 — Đánh giá và chọn lọc','Frames':'Các góc nhìn','Picking frames':'Chọn góc nhìn','Output shape':'Cấu trúc kết quả','Anti-patterns':'Các lỗi nên tránh','Calibration':'Hiệu chỉnh','Cost':'Chi phí','Companion library and CLI':'Thư viện và dòng lệnh','Source spec':'Đặc tả gốc','Instructions':'Hướng dẫn','Workflow':'Quy trình','Overview':'Tổng quan','Examples':'Ví dụ','Output':'Đầu ra','Input':'Đầu vào','When to use':'Khi nào nên dùng'};
-        return Object.hasOwn(headings,h)?headings[h]:(window.anatomyVI?.(h,labSelection.parsed?.name) ?? h);
-      }
-      const outlineHeading=h=>{const x=translatedHeading(h);return /^(Đề mục \d+|Nội dung trong tệp)$/.test(x)?h:x};
+      const translatedHeading=h=>(state.lang==='vi'&&window.anatomyHeading?.(h))||h.replace(/[*`]/g,'');
       const motionOK=matchMedia('(prefers-reduced-motion:no-preference)');
       function labEnter(el,x=0,y=0,delay=0){
         if(!el||!motionOK.matches||!el.animate)return;
@@ -7608,7 +7489,8 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('current').innerHTML=renderSkillIcon(labSelection.icon || s || {name:d.name},40)+
           '<div><strong>'+esc(d.name)+'</strong><small>'+esc(d.meta)+'</small></div>';
         lab('content').querySelector('.lab-switch').hidden=!!labSelection.remote?.app;
-        lab('note').textContent=labSelection.remote?.app?v('Hình mô phỏng, dựng theo README của app. StackBook không nghe, không xem màn hình và không chạy app này.','A simulation drawn from the app’s README. StackBook does not listen, watch your screen or run this app.'):labSelection.remote && !s?v('Đọc trực tiếp từ GitHub. StackBook không chạy lệnh trong tệp.','Read from GitHub. StackBook never executes file contents.'):s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
+        lab('note').textContent=labSelection.remote?.app?v('Hình mô phỏng, dựng theo README của app. StackBook không nghe, không xem màn hình và không chạy app này.','A simulation drawn from the app’s README. StackBook does not listen, watch your screen or run this app.'):labSelection.remote && !s?'':s?v('Đang xem dữ liệu danh mục. Để đọc hướng dẫn đầy đủ, mở SKILL.md của skill này.','Showing catalog data. Open the skill’s SKILL.md for its full instructions.'):v('Tệp được đọc ngay trên máy. StackBook không gửi nội dung đi hoặc thực thi lệnh trong tệp.','Files stay on this device. StackBook never runs commands from the file.');
+        lab('note').hidden=!lab('note').textContent;
         const view=sourceMode?'source':'grid';
         const changed=lastLabSkill!==labSelection,enter=changed||view!==lastLabView;
         const direction=['grid','source'].indexOf(view)-['grid','source'].indexOf(lastLabView);
@@ -7620,17 +7502,14 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         lab('source').hidden=!sourceMode;
         lab('source').textContent=state.lang==='vi'&&s&&labSelection.remote
           ?d.layers.map(([label,title,body])=>label+' · '+title+'\n'+body).join('\n\n'):d.source;
-        lab('layers').hidden=sourceMode;
-        lab('layers').innerHTML=d.layers.map(([label],i)=>'<button data-layer="'+i+'"><small>0'+(i+1)+'</small>'+esc(label)+'</button>').join('');
         const deep=lab('deep'),overview=lab('overview');
         overview.hidden=sourceMode;
         deep.hidden=sourceMode||!!labSelection.remote?.app;
-        lab('outline').textContent=v('Chi tiết tệp và tài nguyên','File details and resources');
         if(view==='grid'){
           if(window.structureReader)window.structureReader(overview,labSelection.parsed,v,translatedHeading,labSelection.remote,esc,labSelection,d,VNLOGOS_MONO_SVGS);
           if(changed||!overview.childElementCount||deep.dataset.preview!==String(!!overview.childElementCount))deep.open=!overview.childElementCount;
           deep.dataset.preview=String(!!overview.childElementCount);
-          drawMap(d);showLayer(labIndex);
+          drawParts(d);
           // A Community skill without its own drawing shows its SKILL.md, never the automatic outline.
           if(labSelection.remote&&!labSelection.remote.app&&overview.querySelector('.ex-read')){
             overview.innerHTML='<div class="ex-top"><h2>'+esc(v(labSelection.remote.whatVi||skillWhat(labSelection.remote),skillWhat(labSelection.remote)))+'</h2><p>'+v('Skill này chưa có hình minh họa. Dưới đây là nguyên văn hướng dẫn của tác giả.','This skill has no illustration yet. Below are the author’s own instructions.')+'</p></div>';
@@ -7659,7 +7538,7 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
         }
         lab('loading').hidden=true;
         activeRead?.abort();
-        labSelection=selection;labIndex=0;sourceMode=false;labPanel('');
+        labSelection=selection;sourceMode=false;labPanel('');
         switchSection('anatomy',{skipScroll:state.section==='anatomy'});
         if(selection.kind==='community')void readCommunity(selection.skill,selection.chosen||'');
         lab('title').focus({preventScroll:true});
@@ -7703,13 +7582,6 @@ document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start
           if(f.size>1000000||!/[.](md|markdown|txt)$/i.test(f.name))throw Error();
           loadLabText(await f.text(),f.name);
         }catch{lab('alert').textContent=words('Không đọc được tệp. Chọn .md hoặc .txt tối đa 1 MB.','Cannot read file. Choose a .md or .txt file up to 1 MB.')}
-      };
-      lab('layers').onclick=e=>{const layer=e.target.closest('[data-layer]');if(layer)showLayer(Number(layer.dataset.layer))};
-      lab('layers').onkeydown=e=>{
-        if(!e.target.hasAttribute('data-layer'))return;
-        const i=Number(e.target.dataset.layer);
-        const delta={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1,Enter:0,' ':0}[e.key];
-        if(delta!==undefined){e.preventDefault();showLayer((i+4+delta)%4,true)}
       };
       lab('pick').onclick=()=>labPanel(lab('chooser').hidden?'chooser':'');
       lab('paste').onclick=()=>labPanel(lab('editor').hidden?'editor':'');

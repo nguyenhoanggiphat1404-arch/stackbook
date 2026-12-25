@@ -269,6 +269,35 @@ class PlatformFilesTest(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("node"), "needs node")
+class PartsTest(unittest.TestCase):
+    """The list under an Anatomy picture: SKILL.md cut into its main parts."""
+    def run_js(self, body):
+        docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+        js = ("globalThis.window={};const fs=require('fs');for(const f of ['anatomy-language.js','anatomy-parts.js'])"
+              "(0,eval)(fs.readFileSync(process.argv[1]+'/'+f,'utf8'));" + body)
+        out = subprocess.run(["node", "-e", js, docs], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(out.returncode, 0, out.stderr[-800:])
+        return json.loads(out.stdout)
+
+    def test_main_headings_become_parts_and_small_ones_stay_inside(self):
+        text = "---\nname: x\n---\n# Title\nHello\n## One\na\n### Small\nb\n## Empty\n## Two\nc"
+        got = self.run_js("const lines=" + json.dumps(text) + ".split('\\n');"
+                          "console.log(JSON.stringify(window.skillParts({lines,end:2,sections:[[4,'Title'],[6,'One'],[8,'Small'],[10,'Empty'],[11,'Two']]})))")
+        self.assertEqual(got, [{"heading": "", "text": "Hello"}, {"heading": "One", "text": "a\n### Small\nb"}, {"heading": "Two", "text": "c"}])
+
+    def test_a_file_without_headings_is_one_part(self):
+        self.assertEqual(self.run_js("console.log(JSON.stringify(window.skillParts({lines:['a','b'],end:-1,sections:[]})))"), [{"heading": "", "text": "a\nb"}])
+
+    def test_text_is_shown_never_run(self):
+        got = self.run_js("console.log(JSON.stringify(window.partHtml('**Hi** <img src=x onerror=1> `a<b`\\n- [link](javascript:1)\\n```\\n<script>\\n```')))")
+        self.assertEqual(got, '<p><b>Hi</b> &lt;img src=x onerror=1&gt; <code>a&lt;b</code></p><p class="li" style="--in:0">link</p><pre tabindex="0">&lt;script&gt;</pre>')
+
+    def test_headings_are_translated_only_when_the_words_are_known(self):
+        got = self.run_js("console.log(JSON.stringify(['Workflow','Step 2: Workflow','3. Tips','Step 4: Zorble it','Zorble'].map(window.anatomyHeading)))")
+        self.assertEqual(got, ["Quy trình", "Bước 2: Quy trình", "3. Mẹo", "Bước 4: Zorble it", ""])
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
 class WebSearchTest(unittest.TestCase):
     def test_search_finds_the_right_skill(self):
         js = (open(os.path.join(os.path.dirname(__file__), "..", "docs", "search.js"), encoding="utf-8").read() + """

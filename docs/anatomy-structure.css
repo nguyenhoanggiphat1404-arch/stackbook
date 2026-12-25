@@ -34,8 +34,6 @@
 #sr-source>div{display:flex;justify-content:space-between;align-items:center}
 #sr-source button{font-size:23px;line-height:1;background:none;border:0;color:var(--ink);padding:4px 8px}
 #sr-source pre{max-height:188px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 var(--font-mono);margin:6px 0;color:var(--ink)}
-#lab-deep>summary{cursor:pointer;padding:17px 24px;font-size:15px;font-weight:550;color:var(--lab);border-top:1px solid var(--border-subtle)}
-#lab-deep>summary:focus-visible{outline:2px solid var(--lab);outline-offset:-4px}
 .sr-intro{align-items:center;margin-bottom:12px}
 .sr-retrace{display:flex;align-items:center;gap:8px;border:1px solid var(--sr-line);background:var(--sr-paper);color:var(--ink);border-radius:22px;font:inherit;font-size:13px;font-weight:500;padding:8px 14px}
 .sr-retrace svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -118,11 +116,6 @@
 }
 .sr-node[aria-expanded=true]:has(+ #sr-source:not([hidden])):before{visibility:hidden}
 
-#lab-deep .lab-stage{background:var(--surface-putty);color:var(--ink)}
-#lab-deep :is(.lab-scale,.map-pager,.map-root small){color:var(--ink-secondary)}
-#lab-deep :is(.map-node,.map-pager button,.map-root b){background:var(--surface-card);border-color:var(--border-subtle);color:var(--ink);box-shadow:none}
-#lab-deep .map-node:is(:hover,[aria-current=true]){background:var(--lab-wash);border-color:var(--lab)}
-#lab-deep #lab-diagram{--tone:var(--lab)!important}
 #lab-overview{--ex-bg:var(--surface-putty);--ex-muted:var(--sr-muted)}
 .ex-top small,.ex-rules small{color:var(--lab);font:550 11px/1.5 var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
 .ex-work{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);align-items:center;gap:clamp(24px,4cqw,54px);margin-top:24px}
