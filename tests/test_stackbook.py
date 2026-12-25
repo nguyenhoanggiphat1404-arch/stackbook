@@ -292,11 +292,12 @@ class PartsTest(unittest.TestCase):
         got = self.run_js("console.log(JSON.stringify(window.skillParts({lines:['---','## One','a','## Two','','---'],end:-1,sections:[[2,'One'],[4,'Two']]})))")
         self.assertEqual(got, [{"heading": "One", "text": "a"}])
 
-    def draw(self, text):
+    def draw(self, text, say="(a,b)=>b", line=None):
         docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
         js = ("globalThis.window={drawPicture:(spec,_,o)=>({spec,title:o.title}),interactiveAnatomy:(r,d,t,e,l)=>{console.log(JSON.stringify(l.auto));return true}};"
-              "(0,eval)(require('fs').readFileSync(process.argv[1]+'/anatomy-instant.js','utf8'));const lines=" + json.dumps(text) + ".split('\\n'),end=lines.indexOf('---',1);"
-              "const f=k=>lines.find(l=>l.startsWith(k+': '))?.slice(k.length+2);window.autoAnatomy(null,{name:f('name'),lines,end,fields:{description:f('description')}},(a,b)=>b,x=>x,{})")
+              "const fs=require('fs');for(const f of ['anatomy-language.js','anatomy-parts.js','anatomy-instant.js'])(0,eval)(fs.readFileSync(process.argv[1]+'/'+f,'utf8'));"
+              "window.anatomyHeads=JSON.parse(fs.readFileSync(process.argv[1]+'/anatomy-vi.json','utf8')).heads;const lines=" + json.dumps(text) + ".split('\\n'),end=lines.indexOf('---',1);"
+              "const f=k=>lines.find(l=>l.startsWith(k+': '))?.slice(k.length+2);window.autoAnatomy(null,{name:f('name'),lines,end,fields:{description:f('description')}}," + say + ",x=>x,{},h=>" + ("window.anatomyHeading(h)||" if line else "") + "h," + json.dumps(line) + ")")
         out = subprocess.run(["node", "-e", js, docs], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(out.returncode, 0, out.stderr[-800:])
         return json.loads(out.stdout)
@@ -306,6 +307,15 @@ class PartsTest(unittest.TestCase):
         self.assertEqual(got["title"], "Finds unpaid invoices.")
         self.assertEqual(got["spec"][0], ["chat", ["Who still owes money?"]])
         self.assertEqual(got["spec"][1][1][1:], [["coin", "Read the invoice table", ""], ["sort", "Sort by days overdue", ""], ["letter", "Draft one email per customer", "Be polite"]])
+
+    def test_a_translated_skill_gets_a_vietnamese_picture(self):
+        file = "---\nname: chaser\ndescription: Finds unpaid invoices. Use when the user asks who still owes money.\n---\n%s\nUse the table.\n1. Read the invoice table\n2. Sort by days overdue\n%s\nBe polite."
+        picture = lambda one, two: self.draw(file % (one, two), "(a,b)=>a", "Tìm hóa đơn quá hạn, rồi soạn thư nhắc.")
+        got = picture("## Data Sources", "## Best practices for prompts")
+        self.assertEqual((got["title"], got["spec"][0][1]), ("Tìm hóa đơn quá hạn, rồi soạn thư nhắc.", ["Dùng skill chaser giúp mình"]))
+        self.assertEqual([r[1:] for r in got["spec"][1][1][1:]], [["Tìm hóa đơn quá hạn", ""], ["Soạn thư nhắc", ""]])
+        got = picture("## Data sources", "## Error handling")
+        self.assertEqual([r[1:] for r in got["spec"][1][1][1:]], [["Nguồn dữ liệu", ""], ["Xử lý khi có lỗi", ""]])
 
     def test_without_steps_the_description_is_split_into_its_actions(self):
         got = self.draw("---\nname: hoa\ndescription: Nhắc lịch tưới, đoán bệnh qua ảnh lá và gợi ý phân bón cho cây. Dùng khi người dùng hỏi vì sao lá vàng.\n---\nXin chào")
@@ -319,6 +329,29 @@ class PartsTest(unittest.TestCase):
     def test_headings_are_translated_only_when_the_words_are_known(self):
         got = self.run_js("console.log(JSON.stringify(['Workflow','Step 2: Workflow','3. Tips','Step 4: Zorble it','Zorble'].map(window.anatomyHeading)))")
         self.assertEqual(got, ["Quy trình", "Bước 2: Quy trình", "3. Mẹo", "Bước 4: Zorble it", ""])
+
+    def test_handwritten_vietnamese_covers_every_skill_inside_a_collection(self):
+        load = lambda n: json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", n), encoding="utf-8"))
+        hand, paths = load("anatomy-vi.json"), load("anatomy-paths.json")
+        inside = {i + "#" + f for i, p in paths.items() for f in p.get("files", {})}
+        self.assertEqual((inside - set(hand["skills"]), len(inside) > 1000), (set(), True))
+        self.assertEqual([k for part in hand.values() for k, line in part.items() if not line.strip()], [])
+        got = self.run_js("window.anatomyHeads=JSON.parse(fs.readFileSync(process.argv[1]+'/anatomy-vi.json','utf8')).heads;"
+                          "console.log(JSON.stringify(['Common Pitfalls & Solutions','Step 2: Interpret the response','constructor','Zorble'].map(window.anatomyHeading)))")
+        self.assertEqual(got, ["Lỗi hay gặp và cách giải", "Bước 2: Đọc hiểu phản hồi", "", ""])
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class PictureLanguageTest(unittest.TestCase):
+    def test_english_pictures_have_no_vietnamese_words(self):
+        """In "Việt¦English" text a stray comma splits the pair, and the Vietnamese half then shows on the English page."""
+        text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "anatomy-official-data.js"), encoding="utf-8").read()
+        self.assertNotIn("Ngày 3, 9:00¦", text)
+
+    def test_every_label_read_aloud_has_both_languages(self):
+        html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "index.html"), encoding="utf-8").read()
+        for field in ("personal-search", "personal-sort", "community-search", "comm-sort", "comm-sidebar", "personal-dropzone", "community-dropzone"):
+            self.assertRegex(html, '<[^>]*id="%s"[^>]*data-vi-label="[^"]+"' % field)
 
 
 @unittest.skipUnless(shutil.which("node"), "needs node")

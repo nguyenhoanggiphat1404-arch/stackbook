@@ -313,7 +313,8 @@ const brief=(s,max)=>{
 };
 const halves=s=>{s=plain(s).replace(/\s*\([^()]*\)/g,'').replace(/^(?:\d+[.)]|[-•–—:.,])\s*/,'');const k=s.search(/\s[–—-]\s|:\s|(?<=[^\s.]{2})[.!?]\s/);return k>3?[s.slice(0,k+(s[k]==='?'?1:0)),s.slice(k+1).trim()]:[s,'']};
 const DULL=/^(?:overview|introduction|when (?:not )?to use.*|references?|resources?|examples?.*|notes?|troubleshooting|faq|license|table of contents|contents|installation|requirements|prerequisites|best practices|quick ?start.*|getting started|usage|limitations?|tips.*|summary|see also|related.*|changelog|about.*|anti-?patterns?.*|common (?:mistakes|pitfalls|issues).*|key (?:principles|concepts).*|important.*|tổng quan|giới thiệu|khi nào.*|ví dụ.*|ghi chú|lưu ý|tài liệu.*)$/i;
-const readSteps=(d,tr)=>{
+const actions=s=>s.split(/\s*(?:;|→|,\s*(?:and|then|rồi|sau đó|và)?\s+|\s(?:and then|then|and|rồi|sau đó|và)\s)\s*/i).map(p=>p.replace(/^(?:or|and|plus|hoặc|và)\s+/i,'')).filter(p=>/\S\s+\S/.test(p));
+const readSteps=(d,tr,line)=>{
  const heads=[],lists=[],bullets=[],words=[];let fence='',group='',list=null;
  for(let i=Math.max(0,d.end+1);i<d.lines.length;i++){
   const raw=d.lines[i].slice(0,600),mark=raw.match(/^\s*(`{3,}|~{3,})/)?.[1];
@@ -328,12 +329,18 @@ const readSteps=(d,tr)=>{
  const under=h=>{let out='',f=0;for(let i=h.line;i<d.lines.length&&out.length<400;i++){const l=d.lines[i].slice(0,600);if(/^\s*(?:`{3}|~{3})/.test(l)){f^=1;continue}if(/^#{1,6}\s/.test(l))break;if(!f&&l.trim()&&!/^(?: {4}|\t)|^\s*(?:\||<!--|---)|:[*_\s]*$/.test(l))out+=plain(l.replace(/^\s*>?\s*(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[ xX]\]\s*)?/,'')).replace(/^(?:step|bước)\s*\d+\s*[:.–—-]\s*/i,'').replace(/([^.:!?])$/,'$1.')+' '}return out};
  const small=s=>{const n=brief(s,72);return /\s/.test(n)&&(n.match(/[()]/g)||[]).length%2===0?n:''};
  const ok=l=>l.map(s=>{const [a,b]=halves(tr?.(s.text)||s.text),more=b||(s.level?under(s):'');return {line:s.line,text:brief(a,46),note:small(more),all:a+' '+b,near:more}}).filter(s=>/\p{L}{2}/u.test(s.text));
+ // line: a hand-written Vietnamese sentence about this skill. The picture then stays in Vietnamese: translated section names, or that sentence cut into its actions.
+ const at=Math.max(1,d.lines.findIndex(l=>/^description:/.test(l))+1);
+ if(line){
+  const own=heads.filter(h=>tr(h.text)!==h.text&&!DULL.test(h.text)),top=Math.min(...own.map(h=>h.level)),sect=own.filter(h=>h.level===top),parts=sect.length>1?sect:actions(line.replace(/\.$/,'').replace(/:\s/,', ')).map(text=>({line:at,text}));
+  return {ordered:false,items:ok(parts.length?parts:[{line:at,text:line}]).map(s=>({...s,note:''}))};
+ }
  const numbered=heads.filter(h=>h.num!=null&&h.text),run=[];for(const h of numbered)if(!run.length||h.level===run[0].level&&h.num>run.at(-1).num)run.push(h);
  const best=lists.filter(l=>l.length>1&&l[0].k<2&&!/when|trigger|example|reference|resource|khi nào|ví dụ/i.test(l.group)).sort((a,b)=>(/workflow|step|process|instruction|how|procedure|quy trình|bước|cách/i.test(b.group)-/workflow|step|process|instruction|how|procedure|quy trình|bước|cách/i.test(a.group))||(b.length>2)-(a.length>2)||a[0].line-b[0].line)[0];
  if(run.length>1)return {ordered:true,items:ok(run)};
  if(best)return {ordered:true,items:ok(best)};
- const desc=plain((d.fields.description||'').slice(0,1500)).replace(/\s*\([^()]*\)/g,''),at=Math.max(1,d.lines.findIndex(l=>/^description:/.test(l))+1);
- const first=desc.replace(/^(?:this skill|skill này)\s+(?:should be used|helps?(?: you)?(?: to)?|is used to|will|giúp(?: bạn)?)?\s*/i,'').split(/(?<=[.!?])\s|\.\s*$/)[0],parts=/^use\s+(?:this|when|it)/i.test(first)?[]:first.split(/\s*(?:;|→|,\s*(?:and|then|rồi|sau đó|và)?\s+|\s(?:and then|then|and|rồi|sau đó|và)\s)\s*/i).map(p=>p.replace(/^(?:or|and|plus|hoặc|và)\s+/i,'')).filter(p=>/\S\s+\S/.test(p));
+ const desc=plain((d.fields.description||'').slice(0,1500)).replace(/\s*\([^()]*\)/g,'');
+ const first=desc.replace(/^(?:this skill|skill này)\s+(?:should be used|helps?(?: you)?(?: to)?|is used to|will|giúp(?: bạn)?)?\s*/i,'').split(/(?<=[.!?])\s|\.\s*$/)[0],parts=/^use\s+(?:this|when|it)/i.test(first)?[]:actions(first);
  if(parts.length>1&&parts.length<6)return {ordered:false,items:ok(parts.map(text=>({line:at,text})))};
  const depth=Math.min(...heads.filter(h=>h.level>1).map(h=>h.level)),sect=heads.filter(h=>h.level===depth&&!DULL.test(h.text)&&h.text.length>3);
  if(sect.length>1)return {ordered:false,items:ok(sect)};
@@ -351,12 +358,12 @@ const askFor=(desc,name)=>{
  return s+(/^(?:who|what|how|why|which|when|where|is|can|does|should|ai|gì|sao|làm sao|vì sao)\s/i.test(s)&&!/[?…]$/.test(s)?'?':'');
 };
 const autoPicture=(d,t,tr,named)=>{
- const desc=(d.fields.description||'').slice(0,1500),{ordered,items}=readSteps(d,tr);if(!items.length)return;
+ const desc=(d.fields.description||'').slice(0,1500),{ordered,items}=readSteps(d,tr,named);if(!items.length)return;
  const used=new Set(),pick=s=>{const free=MOTIF.filter(m=>!used.has(m[0])),k=free.find(m=>m[1].test(s.all))||free.map(m=>[m[0],s.near.match(m[2])?.length||0]).sort((a,b)=>b[1]-a[1]).find(m=>m[1]);if(!k)return 'page';used.add(k[0]);return k[0]};
  const left=items.length-3,rows=items.slice(0,left>1?3:4).map(s=>[pick(s),s.text,s.note]);
  if(left>1)rows.push(['',t('Còn '+left+' '+(ordered?'bước':'phần')+' nữa ở bên dưới','And '+left+' more '+(ordered?'steps':'parts')+' below')]);
  const title=named||plain(desc).split(/(?<=[.!?])\s/)[0]||d.name||'SKILL.md';
- return {spec:[['chat',[askFor(d.ask||desc,d.name||'skill')]],['story',[ordered,...rows]]],title:title.length>150?title.slice(0,150).replace(/\s\S*$/,'')+'…':title,line:items[0].line};
+ return {spec:[['chat',[named?'Dùng skill '+d.name+' giúp mình':askFor(d.ask||desc,d.name||'skill')]],['story',[ordered,...rows]]],title:title.length>150?title.slice(0,150).replace(/\s\S*$/,'')+'…':title,line:items[0].line};
 };
 // file: a parsed SKILL.md, or just a name and a description when the file itself is not here
 window.autoAnatomy=(root,file,t,esc,listing,tr,title)=>{

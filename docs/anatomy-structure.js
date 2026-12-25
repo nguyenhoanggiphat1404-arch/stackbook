@@ -785,7 +785,9 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const flat=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'),inside=remote&&listing.path&&listing.tree?.files.length>1&&flat(listing.path.split('/').at(-2))!==flat(remote.name);
  listing.inside=!!inside;
  const own=h=>v(window.anatomyHeading?.(h),'')||h; // only headings translated by hand, anything else keeps the author's words
- if(d&&(inside||pasted&&!listing.twin)&&window.autoAnatomy?.(root,d,v,esc,listing,own))return;
+ const waiting=()=>{const status=document.createElement('p');status.textContent='Đang tải bản tiếng Việt…';root.replaceChildren(status)};
+ if(d&&inside&&v(true,false)&&listing.viRequested&&!('viPack' in listing)){waiting();return}
+ if(d&&(inside||pasted&&!listing.twin)&&window.autoAnatomy?.(root,d,v,esc,listing,own,inside&&v(listing.viPack?.[remote.id+'#'+listing.path],'')))return;
  if(d&&!inside&&window.interactiveAnatomy?.(root,d,v,esc,pasted?{...listing,remote:listing.twin}:listing))return;
  if(d&&window.workflowAnatomy?.(root,d,v,esc,listing,remote))return;
  if(!remote&&listing.localScene){
@@ -839,21 +841,20 @@ window.structureReader=function(root,d,v,heading,remote,esc,listing,data,logos){
  const translate=remote&&v(true,false)&&window.anatomyText
   ?(text,fallback)=>window.anatomyText(listing,text,fallback):null;
  if(translate&&listing.viRequested&&!('viPack' in listing)){
-  const status=document.createElement('p');status.textContent='Đang tải bản tiếng Việt…';root.replaceChildren(status);return;
+  waiting();return;
  }
  const local=!remote&&listing.raw;
  const model=build(d,v,local||translate?x=>x:heading,remote);
  if(translate&&!model.scene){
   const name=d.name||remote.name;
-  const key=remote.id+(listing.tree&&listing.path?'#'+listing.path:'');
-  const summary=listing.viPack?.['@'+key]||remote.whatVi||'';
+  const summary=(listing.tree&&listing.path&&listing.viPack?.[remote.id+'#'+listing.path])||remote.whatVi||'';
   model.title=summary||translate(model.title,name);
   for(const a of model.nodes){
    if(a.label!==name){
     const full=d.sections.find(([line])=>line===a.line)?.[1];
     a.label=translate(a.label,'')||translate(full,'')||a.label;
    }
-   if(a.note)a.note=translate(a.note,a.icon==='input'?(remote.useVi||summary):'')||a.note;
+   if(a.note)a.note=translate(a.note,a.icon==='input'?(remote.useVi||summary):'');
   }
  }
  if(!model.nodes.length){root.replaceChildren();return}

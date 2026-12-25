@@ -45,7 +45,7 @@ analysis workflow=Quy trình phân tích
 quick start workflow|quick start|quickstart|quick start guide|start here|getting started|quick start examples=Bắt đầu nhanh
 overview|overview of the workflow=Tổng quan
 introduction=Giới thiệu
-when to use this skill|when to use|use this skill when|use when|when to apply|when to activate|use this when|when to use this workflow|when this skill activates=Khi nào nên dùng
+when to use this skill|when to use|use this skill when|use when|when to apply|use this when|when to use this workflow|when this skill activates=Khi nào nên dùng
 do not use this skill when|when not to use|when not to use this skill|do not use|do not use when=Khi nào không nên dùng
 when to use vs alternatives|when to pick this model (vs siblings)|comparison to alternatives=Dùng khi nào, so với lựa chọn khác
 when invoked=Khi được gọi
@@ -80,12 +80,12 @@ initial assessment|initial response=Đánh giá ban đầu
 before starting|before you start|before you begin|before planning|preflight|pre-flight=Trước khi bắt đầu
 before writing|before you write=Trước khi viết
 before any command=Trước khi chạy lệnh
-load context|gather context|context gathering|matter context|user context|context=Nắm bối cảnh
+load context|gather context|context gathering|user context|context=Nắm bối cảnh
 ground=Bám vào dữ liệu thật
 then=Tiếp theo
 after the run=Sau khi chạy xong
 closing offer=Gợi ý cuối
-close with the next-steps decision tree|next steps|recommended next steps|follow-up=Bước tiếp theo
+next steps|recommended next steps|follow-up=Bước tiếp theo
 handoff|handoffs|hand off|the handoff=Bàn giao
 delivery|deliver=Giao kết quả
 core capabilities|capabilities|key capabilities=Khả năng chính
@@ -105,7 +105,7 @@ guidelines|core guidelines|key guidelines=Hướng dẫn chung
 best practices|best practices summary=Cách làm nên theo
 security best practices|security and privacy|security notes|security and safety notes=Lưu ý bảo mật
 security checklist=Danh sách kiểm tra bảo mật
-anti-patterns|anti-patterns to avoid|antipatterns|common mistakes|common mistakes to avoid|mistakes to avoid|common pitfalls|common pitfalls to avoid|pitfalls|known pitfalls|common gotchas|gotchas|critical gotchas|pitfalls to check explicitly|common failures=Lỗi hay gặp
+anti-patterns|antipatterns|common mistakes|common mistakes to avoid|mistakes to avoid|common pitfalls|common pitfalls to avoid|pitfalls|known pitfalls|common gotchas|critical gotchas|pitfalls to check explicitly|common failures=Lỗi hay gặp
 what not to do|do not|don'ts=Điều không nên làm
 sharp edges=Chỗ dễ sai
 red flags=Dấu hiệu cần dừng lại
@@ -118,7 +118,7 @@ quick reference|reference=Tra cứu nhanh
 cheat sheet=Bảng tóm tắt
 patterns|common patterns|key patterns|implementation patterns|common patterns and best practices=Các mẫu thường dùng
 common tasks|common operations|core operations=Việc thường làm
-reference files|bundled resources|files in this skill|detailed references|references|reference documentation|additional resources|resources|external resources|reference guides|reference docs|reference materials|reference material|reference documents|references and resources|references and examples|detailed documentation|documentation|official documentation|detailed reference|reference guide|more sources|links|further reading|external documentation|resources and references=Tài liệu tham khảo
+files in this skill|references|reference docs|reference material|reference documents|references and resources|references and examples|official documentation|reference guide|links|further reading|external documentation|resources and references=Tài liệu tham khảo
 reference map|index|selective reading rule=Cần gì thì đọc tệp nào
 api reference|api resources=Tra cứu API
 cli reference|command syntax and reference|full command surface|cli options=Tra cứu lệnh
@@ -132,8 +132,7 @@ configuration|skill configuration|configuration reference=Cấu hình
 customization=Tùy chỉnh
 environment|environment variables=Biến môi trường
 dependencies|dependencies (install if missing)=Thành phần cần cài thêm
-authentication|authentication and setup|authorization=Đăng nhập và cấp quyền
-commands|core commands|helper commands|essential commands|discovering commands=Các lệnh
+commands|core commands|essential commands=Các lệnh
 flags|global flags=Tùy chọn của lệnh
 exit codes|exit codes to branch on here=Mã kết quả khi chạy lệnh
 scripts|script|key scripts|helper scripts|available scripts=Các script đi kèm
@@ -147,11 +146,11 @@ checklist|checklists|decision checklist=Danh sách kiểm tra
 quality checklist|quality standards|quality bar|quality gates|quality checks=Tiêu chuẩn chất lượng
 review checklist|code review checklist=Danh sách khi review
 verification checklist|testing checklist|implementation checklist|pre-deployment checklist=Danh sách kiểm tra
-verification|verify|validation|validation rules|self-check=Kiểm tra lại
+verify|validation|validation rules|self-check=Kiểm tra lại
 definition of done|done criteria|success criteria|acceptance criteria=Khi nào được coi là xong
 success metrics|measuring success|measurement=Đo kết quả
 approval gates|approval gates (must hold)=Chỗ phải chờ bạn duyệt
-troubleshooting|common issues|common issues and solutions|troubleshooting common issues|debugging=Xử lý lỗi
+troubleshooting|common issues|common issues and solutions|troubleshooting common issues=Xử lý lỗi
 error handling|errors=Xử lý khi có lỗi
 degradation|config-dependent fallbacks|connector failures=Khi thiếu dữ liệu hoặc kết nối
 performance|performance optimization|performance considerations|performance notes=Hiệu năng
@@ -177,7 +176,7 @@ confidence discipline=Nói rõ mức chắc chắn
 sources|retrieval sources|citations|citation=Nguồn dẫn
 report|the summary=Báo cáo
 architecture|architecture overview|solution architecture=Kiến trúc
-file structure|directory structure|structure|file organization|folder structure=Cách sắp xếp tệp
+file structure|directory structure|structure|folder structure=Cách sắp xếp tệp
 file format=Định dạng tệp
 implementation=Triển khai
 production deployment|deployment=Đưa vào sử dụng thật
@@ -212,12 +211,40 @@ frequently asked questions|faq=Câu hỏi thường gặp
 the loop=Vòng lặp
 frames=Các góc nhìn
 cost=Chi phí
+authentication=Đăng nhập
+authentication and setup=Đăng nhập và cài đặt
+authorization=Cấp quyền
+resources=Tài nguyên
+additional resources=Tài nguyên thêm
+external resources=Tài nguyên bên ngoài
+bundled resources=Tài nguyên kèm theo
+more sources=Thêm nguồn
+reference files=Tệp tham khảo
+documentation=Tài liệu
+detailed documentation=Tài liệu chi tiết
+detailed references|detailed reference=Tham khảo chi tiết
+when to activate=Khi nào bật skill
+matter context=Bối cảnh vụ việc
+discovering commands=Tìm các lệnh
+helper commands=Lệnh hỗ trợ
+verification=Kiểm chứng
+anti-patterns to avoid=Điều nên tránh
+gotchas=Chỗ dễ sai
+debugging=Gỡ lỗi
+file organization=Tổ chức tệp
+close with the next-steps decision tree=Kết thúc bằng cây quyết định bước tiếp
+reference materials=Tư liệu tham khảo
+reference guides=Hướng dẫn tham khảo
+reference documentation=Tài liệu tham khảo
 `;
 const known=new Map(HEADINGS.trim().split('\n').flatMap(l=>{const i=l.lastIndexOf('=');return l.slice(0,i).split('|').map(k=>[k,l.slice(i+1)])}));
 const COUNT={step:'Bước',phase:'Giai đoạn',stage:'Giai đoạn',part:'Phần',example:'Ví dụ',option:'Cách',rule:'Quy tắc',workflow:'Quy trình',level:'Mức',tip:'Mẹo',principle:'Nguyên tắc'};
 window.anatomyHeading=text=>{
  const h=text.replace(/!?\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*`]/g,'').replace(/^[^\p{L}\p{N}(]+|:\s*$/gu,'').replace(/\s+/g,' ').trim();
- const find=s=>known.get(s.toLowerCase().replace(/ & /g,' and ').replace(/’/g,"'"))||(window.anatomyVI?.(s)!==s&&window.anatomyVI?.(s))||'';
+ const find=s=>{
+  const key=s.toLowerCase().replace(/ & /g,' and ').replace(/’/g,"'"),more=window.anatomyHeads||{},vi=window.anatomyVI?.(s);
+  return known.get(key)||(Object.hasOwn(more,key)&&more[key])||(vi!==s&&vi)||'';
+ };
  const step=h.match(/^(\p{L}+)\s+(\d[\d.]*|[A-Z])(?:\s*[:.—–-]+\s*(.+))?$/u),word=step&&COUNT[step[1].toLowerCase()];
  if(word)return word+' '+step[2]+(step[3]?': '+(find(step[3])||step[3]):'');
  const list=h.match(/^(\d[\d.]*\)?)\s+(.+)/),rest=list&&find(list[2]);

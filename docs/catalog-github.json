@@ -197,7 +197,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/skills --skill frontend-design",
 "url": "https://github.com/anthropics/skills",
-"whatVi": "Hỗ trợ thiết kế, lập trình giao diện web và component UI dùng trong sản phẩm thực tế.",
+"whatVi": "Hỗ trợ thiết kế, lập trình giao diện web và thành phần UI dùng trong sản phẩm thực tế.",
 "useVi": "Xây dựng landing page bán hàng, website công ty và dashboard quản trị có bố cục chỉn chu.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -1300,7 +1300,7 @@
 "install": "npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit",
 "url": "https://github.com/cloudflare/security-audit-skill",
 "job": "Security",
-"whatVi": "Trả lời câu hỏi bảo mật, soát lỗ hổng một thay đổi hoặc kiểm tra bảo mật toàn bộ codebase, API, dịch vụ."
+"whatVi": "Trả lời câu hỏi bảo mật, soát lỗ hổng một thay đổi hoặc kiểm tra bảo mật toàn bộ mã nguồn, API, dịch vụ."
 },
 {
 "path": "juliusbrussee/caveman/surgical-patch",
@@ -1798,7 +1798,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill gws-drive",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Dùng dòng lệnh gws để quản lý file, thư mục và bộ nhớ dùng chung trên Google Drive.",
+"whatVi": "Dùng dòng lệnh gws để quản lý tệp, thư mục và bộ nhớ dùng chung trên Google Drive.",
 "useVi": "Sắp xếp, đồng bộ và thiết lập quyền truy cập kho tài liệu doanh nghiệp trên Drive.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -2957,7 +2957,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/skills --skill xlsx",
 "url": "https://github.com/anthropics/skills",
-"whatVi": "Xây dựng, chỉnh sửa và tự động hóa file Excel (.xlsx), hỗ trợ công thức cùng phân tích dữ liệu.",
+"whatVi": "Xây dựng, chỉnh sửa và tự động hóa tệp Excel (.xlsx), hỗ trợ công thức cùng phân tích dữ liệu.",
 "useVi": "Lập báo cáo thu chi, dòng tiền, quản lý kho và theo dõi KPI cho doanh nghiệp Việt Nam.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3005,7 +3005,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/skills --skill docx",
 "url": "https://github.com/anthropics/skills",
-"whatVi": "Soạn mới, chỉnh sửa và phân tích file Microsoft Word (.docx) với cấu trúc tài liệu hoàn chỉnh.",
+"whatVi": "Soạn mới, chỉnh sửa và phân tích tệp Microsoft Word (.docx) với cấu trúc tài liệu hoàn chỉnh.",
 "useVi": "Chuẩn bị hợp đồng, đề xuất kinh doanh, công văn và báo cáo bằng tiếng Việt.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3053,7 +3053,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/firecrawl/skills --skill firecrawl-build-interact",
 "url": "https://github.com/firecrawl/skills",
-"whatVi": "Thực hiện thao tác trình duyệt liên tiếp, gồm nhấp, điền form, chuyển trang và xử lý bước đăng nhập.",
+"whatVi": "Thực hiện thao tác trình duyệt liên tiếp, gồm nhấp, điền biểu mẫu, chuyển trang và xử lý bước đăng nhập.",
 "useVi": "Đăng nhập cổng đối tác, lấy báo cáo định kỳ và tổng hợp dữ liệu theo quy trình.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3311,7 +3311,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/fal-ai-community/skills --skill fal-prompting",
 "url": "https://github.com/fal-ai-community/skills",
-"whatVi": "Hướng dẫn viết prompt theo từng model ảnh, video như Kling, GPT Image 2 và Happy Horse.",
+"whatVi": "Hướng dẫn viết prompt theo từng mô hình ảnh, video như Kling, GPT Image 2 và Happy Horse.",
 "useVi": "Diễn đạt yêu cầu tạo ảnh, video rõ hơn, giảm các lượt thử API không cần thiết.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3343,7 +3343,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/fal-ai-community/skills --skill fal-workflow",
 "url": "https://github.com/fal-ai-community/skills",
-"whatVi": "Tạo workflow JSON hoặc điều phối CLI genmedia để tự động chạy chuỗi bước sinh ảnh, video.",
+"whatVi": "Tạo quy trình JSON hoặc điều phối CLI genmedia để tự động chạy chuỗi bước sinh ảnh, video.",
 "useVi": "Kết nối n8n và máy chủ nội bộ để vận hành dây chuyền sản xuất nội dung hằng ngày.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3375,8 +3375,8 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/fal-ai-community/skills --skill fal-models-catalog",
 "url": "https://github.com/fal-ai-community/skills",
-"whatVi": "Danh mục chọn lọc model cho 10 nhóm tác vụ, gồm text-to-image, image-to-video, video-to-video, 3D và âm thanh.",
-"useVi": "Hỗ trợ agent chọn model phù hợp yêu cầu, cân nhắc đồng thời chi phí và chất lượng.",
+"whatVi": "Danh mục chọn lọc mô hình cho 10 nhóm tác vụ, gồm text-to-image, image-to-video, video-to-video, 3D và âm thanh.",
+"useVi": "Hỗ trợ agent chọn mô hình phù hợp yêu cầu, cân nhắc đồng thời chi phí và chất lượng.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
 "job": "Images, video & audio"
@@ -3503,7 +3503,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/skills --skill brand-guidelines",
 "url": "https://github.com/anthropics/skills",
-"whatVi": "Áp màu và phông chữ thương hiệu chính thức của Anthropic vào file, trang hoặc hình.",
+"whatVi": "Áp màu và phông chữ thương hiệu chính thức của Anthropic vào tệp, trang hoặc hình.",
 "useVi": "Dùng làm mẫu để viết bộ quy chuẩn cho thương hiệu của bạn: thay màu và phông của Anthropic bằng của bạn.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3631,7 +3631,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/blader/humanizer --skill humanizer",
 "url": "https://github.com/blader/humanizer",
-"whatVi": "Xoá dấu vết văn AI, làm câu chữ Claude viết ra tự nhiên như người viết.",
+"whatVi": "Xóa dấu vết văn AI, làm câu chữ Claude viết ra tự nhiên như người viết.",
 "useVi": "Viết bài, email, caption nghe tự nhiên hơn.",
 "note": "Nhóm FB Claude: top 14 skill nên cài (66 like, 147 bình luận, 26 chia sẻ)",
 "pick": true,
@@ -3883,7 +3883,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/MieMieeeee/comfyui-agent-skill",
 "url": "https://github.com/MieMieeeee/comfyui-agent-skill",
-"whatVi": "Gọi workflow ComfyUI trên máy chủ cục bộ qua CLI và nhận kết quả ở định dạng JSON.",
+"whatVi": "Gọi quy trình ComfyUI trên máy chủ cục bộ qua CLI và nhận kết quả ở định dạng JSON.",
 "useVi": "Chạy hàng loạt ảnh, video bằng GPU tại chỗ với Flux, SDXL, Wan mà không phải trả phí API.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3952,7 +3952,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/czlonkowski/n8n-skills",
 "url": "https://github.com/czlonkowski/n8n-skills",
-"whatVi": "Hướng dẫn viết Custom Code Tool, cấu hình node và xây workflow n8n cho công việc thực tế.",
+"whatVi": "Hướng dẫn viết Custom Code Tool, cấu hình node và xây quy trình n8n cho công việc thực tế.",
 "useVi": "Tự thiết kế quy trình báo cáo, mạng xã hội và CRM trên n8n, gồm môi trường iMac.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -3986,7 +3986,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/tmolavi/n8n-agent-skills",
 "url": "https://github.com/tmolavi/n8n-agent-skills",
-"whatVi": "Hướng dẫn agent thiết kế, lint, debug và vận hành workflow n8n ổn định.",
+"whatVi": "Hướng dẫn agent thiết kế, lint, gỡ lỗi và vận hành quy trình n8n ổn định.",
 "useVi": "Giảm công sức tìm, sửa lỗi trong các luồng tự động hóa n8n nhiều bước.",
 "note": "Top 100 GitHub AI Skills (Phan Đông Giang, 11/2026)",
 "pick": true,
@@ -7554,7 +7554,7 @@
 "install": "npx skills add https://github.com/cathrynlavery/diagram-design --skill diagram-design",
 "url": "https://github.com/cathrynlavery/diagram-design",
 "whatVi": "Vẽ 54 loại sơ đồ đẹp như trong tạp chí: quy trình, swimlane, ERD, Gantt, sơ đồ tổ chức. Xuất HTML, SVG, PNG.",
-"useVi": "Vẽ sơ đồ cho tài liệu hoặc slide, mở được cả file draw.io, Mermaid, Excalidraw.",
+"useVi": "Vẽ sơ đồ cho tài liệu hoặc slide, mở được cả tệp draw.io, Mermaid, Excalidraw.",
 "note": "",
 "pick": true,
 "job": "Data & charts"
@@ -7633,7 +7633,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/kaankiziltug/logo-design-skill --skill logo-design",
 "url": "https://github.com/kaankiziltug/logo-design-skill",
-"whatVi": "Thiết kế logo từ lúc hỏi nhu cầu tới file SVG, có thử ở cỡ nhỏ và bản một màu.",
+"whatVi": "Thiết kế logo từ lúc hỏi nhu cầu tới tệp SVG, có thử ở cỡ nhỏ và bản một màu.",
 "useVi": "Làm logo cho shop, dự án, app hoặc xin góp ý logo đang có.",
 "note": "",
 "pick": true,
@@ -7682,7 +7682,7 @@
 "install": "npx skills add https://github.com/RinNguyens/vnlogos --skill vnlogos",
 "url": "https://github.com/RinNguyens/vnlogos",
 "whatVi": "Kho gần 3.000 logo và icon có sẵn: 78 ngân hàng, 719 thương hiệu, 38 món ăn, 525 icon tỉnh thành, 1.629 logo công nghệ. Đa số là SVG.",
-"useVi": "Cần logo Vietcombank, Highlands, Phúc Long… cho app, web hay slide. Bấm Anatomy để tìm và lấy file ngay.",
+"useVi": "Cần logo Vietcombank, Highlands, Phúc Long… cho app, web hay slide. Bấm Anatomy để tìm và lấy tệp ngay.",
 "note": "",
 "pick": true,
 "tags": "logo logos icon icons svg ngân hàng thương hiệu Vietcombank Techcombank BIDV VietinBank Agribank MB Bank ACB VPBank TPBank MoMo ZaloPay VNPAY Highlands Phúc Long Shopee Grab Vinamilk Viettel Vietjet",
@@ -8604,7 +8604,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-for-legal --skill skill-installer",
 "url": "https://github.com/anthropics/claude-for-legal",
-"whatVi": "Cài skill cộng đồng sau khi cho bạn xem nguyên văn file.",
+"whatVi": "Cài skill cộng đồng sau khi cho bạn xem nguyên văn tệp.",
 "job": "Agents & automation"
 },
 {
@@ -9267,7 +9267,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-plugins-official --full-depth --skill claude-automation-recommender",
 "url": "https://github.com/anthropics/claude-plugins-official",
-"whatVi": "Đọc codebase rồi gợi ý hook, subagent, skill, MCP nên dùng.",
+"whatVi": "Đọc mã nguồn rồi gợi ý hook, subagent, skill, MCP nên dùng.",
 "job": "Agents & automation"
 },
 {
@@ -9488,7 +9488,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-plugins-official --full-depth --skill claude-md-improver",
 "url": "https://github.com/anthropics/claude-plugins-official",
-"whatVi": "Rà và cải thiện file CLAUDE.md trong repo.",
+"whatVi": "Rà và cải thiện tệp CLAUDE.md trong repo.",
 "job": "Agents & automation"
 },
 {
@@ -9657,7 +9657,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-plugins-official --full-depth --skill build-mcpb",
 "url": "https://github.com/anthropics/claude-plugins-official",
-"whatVi": "Đóng gói MCP server chạy trên máy thành một file cài.",
+"whatVi": "Đóng gói MCP server chạy trên máy thành một tệp cài.",
 "job": "Agents & automation"
 },
 {
@@ -9670,7 +9670,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/claude-plugins-official --full-depth --skill playground",
 "url": "https://github.com/anthropics/claude-plugins-official",
-"whatVi": "Tạo trang HTML một file để chỉnh thông số và xem kết quả ngay.",
+"whatVi": "Tạo trang HTML một tệp để chỉnh thông số và xem kết quả ngay.",
 "job": "Design & UI"
 },
 {
@@ -9943,7 +9943,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill audit-xls",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Soi công thức và lỗi thường gặp trong file Excel.",
+"whatVi": "Soi công thức và lỗi thường gặp trong tệp Excel.",
 "job": "Data & charts"
 },
 {
@@ -10047,7 +10047,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill ppt-template-creator",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Biến file PowerPoint mẫu của bạn thành một skill dùng lại.",
+"whatVi": "Biến tệp PowerPoint mẫu của bạn thành một skill dùng lại.",
 "job": "Documents & writing"
 },
 {
@@ -10060,7 +10060,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill pptx-author",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Tạo file .pptx trực tiếp mà không cần mở PowerPoint.",
+"whatVi": "Tạo tệp .pptx trực tiếp mà không cần mở PowerPoint.",
 "job": "Documents & writing"
 },
 {
@@ -10073,7 +10073,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/financial-services --skill xlsx-author",
 "url": "https://github.com/anthropics/financial-services",
-"whatVi": "Tạo file .xlsx trực tiếp mà không cần mở Excel.",
+"whatVi": "Tạo tệp .xlsx trực tiếp mà không cần mở Excel.",
 "job": "Data & charts"
 },
 {
@@ -11789,7 +11789,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill task-management",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Quản lý việc bằng một file TASKS.md chung.",
+"whatVi": "Quản lý việc bằng một tệp TASKS.md chung.",
 "job": "Email & meetings"
 },
 {
@@ -12361,7 +12361,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/knowledge-work-plugins --skill canva-creator",
 "url": "https://github.com/anthropics/knowledge-work-plugins",
-"whatVi": "Biến brief đã duyệt thành lịch đăng và mẫu Canva.",
+"whatVi": "Biến bản yêu cầu đã duyệt thành lịch đăng và mẫu Canva.",
 "job": "Marketing & social"
 },
 {
@@ -12920,7 +12920,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/anthropics/skills --skill claude-api",
 "url": "https://github.com/anthropics/skills",
-"whatVi": "Tra cứu Claude API: mã model, giá, tham số, streaming, dùng công cụ.",
+"whatVi": "Tra cứu Claude API: mã mô hình, giá, tham số, streaming, dùng công cụ.",
 "job": "AI models & apps"
 },
 {
@@ -13037,7 +13037,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/google-labs-code/stitch-skills --skill stitch::react-components",
 "url": "https://github.com/google-labs-code/stitch-skills",
-"whatVi": "Biến thiết kế Stitch thành component React.",
+"whatVi": "Biến thiết kế Stitch thành code React.",
 "job": "Web, app & game dev"
 },
 {
@@ -13050,7 +13050,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/google-labs-code/stitch-skills --skill stitch::react-native",
 "url": "https://github.com/google-labs-code/stitch-skills",
-"whatVi": "Biến thiết kế Stitch thành component React Native.",
+"whatVi": "Biến thiết kế Stitch thành code React Native.",
 "job": "Web, app & game dev"
 },
 {
@@ -13102,7 +13102,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/google-labs-code/stitch-skills --skill stitch::extract-design-md",
 "url": "https://github.com/google-labs-code/stitch-skills",
-"whatVi": "Rút design system từ code thành file DESIGN.md.",
+"whatVi": "Rút design system từ code thành tệp DESIGN.md.",
 "job": "Design & UI"
 },
 {
@@ -13115,7 +13115,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/google-labs-code/stitch-skills --skill stitch::extract-static-html",
 "url": "https://github.com/google-labs-code/stitch-skills",
-"whatVi": "Xuất trang web thành một file HTML tĩnh.",
+"whatVi": "Xuất trang web thành một tệp HTML tĩnh.",
 "job": "Design & UI"
 },
 {
@@ -13323,7 +13323,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill gws-drive-upload",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Tải file lên Google Drive.",
+"whatVi": "Tải tệp lên Google Drive.",
 "job": "Documents & writing"
 },
 {
@@ -13544,7 +13544,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill gws-script-push",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Đẩy file trên máy lên dự án Apps Script.",
+"whatVi": "Đẩy tệp trên máy lên dự án Apps Script.",
 "job": "Web, app & game dev"
 },
 {
@@ -13648,7 +13648,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill gws-workflow-file-announce",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Báo file Drive mới trong phòng Google Chat.",
+"whatVi": "Báo tệp Drive mới trong phòng Google Chat.",
 "job": "Email & meetings"
 },
 {
@@ -13830,7 +13830,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-backup-sheet-as-csv",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Lưu Google Sheets thành file CSV.",
+"whatVi": "Lưu Google Sheets thành tệp CSV.",
 "job": "Data & charts"
 },
 {
@@ -13869,7 +13869,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-bulk-download-folder",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Tải hết file trong một thư mục Drive.",
+"whatVi": "Tải hết tệp trong một thư mục Drive.",
 "job": "Documents & writing"
 },
 {
@@ -13973,7 +13973,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-create-feedback-form",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Tạo form góp ý và gửi qua Gmail.",
+"whatVi": "Tạo biểu mẫu góp ý và gửi qua Gmail.",
 "job": "Documents & writing"
 },
 {
@@ -14077,7 +14077,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-email-drive-link",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Chia sẻ file Drive và gửi link qua email.",
+"whatVi": "Chia sẻ tệp Drive và gửi link qua email.",
 "job": "Email & meetings"
 },
 {
@@ -14103,7 +14103,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-find-large-files",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Tìm file lớn đang chiếm chỗ trên Drive.",
+"whatVi": "Tìm tệp lớn đang chiếm chỗ trên Drive.",
 "job": "Documents & writing"
 },
 {
@@ -14168,7 +14168,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-organize-drive-folder",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Tạo cây thư mục Drive và xếp file vào.",
+"whatVi": "Tạo cây thư mục Drive và xếp tệp vào.",
 "job": "Documents & writing"
 },
 {
@@ -14246,7 +14246,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-save-email-attachments",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Lưu file đính kèm Gmail vào Drive.",
+"whatVi": "Lưu tệp đính kèm Gmail vào Drive.",
 "job": "Email & meetings"
 },
 {
@@ -14350,7 +14350,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/googleworkspace/cli --skill recipe-watch-drive-changes",
 "url": "https://github.com/googleworkspace/cli",
-"whatVi": "Nhận báo khi file Drive thay đổi.",
+"whatVi": "Nhận báo khi tệp Drive thay đổi.",
 "job": "Documents & writing"
 },
 {
@@ -14467,7 +14467,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill swiftui-view-refactor",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Tách file SwiftUI dài thành cấu trúc gọn, dễ test.",
+"whatVi": "Tách tệp SwiftUI dài thành cấu trúc gọn, dễ test.",
 "job": "Web, app & game dev"
 },
 {
@@ -15637,7 +15637,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill google-drive",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Tìm và làm việc với file trên Google Drive.",
+"whatVi": "Tìm và làm việc với tệp trên Google Drive.",
 "job": "Documents & writing"
 },
 {
@@ -16495,7 +16495,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ngs-fastq-qc",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Kiểm chất lượng file FASTQ.",
+"whatVi": "Kiểm chất lượng tệp FASTQ.",
 "job": "Science & health"
 },
 {
@@ -16742,7 +16742,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill ideate",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Tạo nhiều hướng thiết kế bằng hình từ một brief.",
+"whatVi": "Tạo nhiều hướng thiết kế bằng hình từ một bản yêu cầu.",
 "job": "Design & UI"
 },
 {
@@ -16846,7 +16846,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/plugins --full-depth --skill dcf-model-builder",
 "url": "https://github.com/openai/plugins",
-"whatVi": "Dựng file Excel định giá DCF có công thức.",
+"whatVi": "Dựng tệp Excel định giá DCF có công thức.",
 "job": "Finance & accounting"
 },
 {
@@ -17171,7 +17171,7 @@
 "scan": "unscanned",
 "install": "npx skills add https://github.com/openai/skills --skill figma-create-design-system-rules",
 "url": "https://github.com/openai/skills",
-"whatVi": "Viết luật design system cho codebase từ Figma.",
+"whatVi": "Viết luật design system cho mã nguồn từ Figma.",
 "job": "Design & UI"
 },
 {

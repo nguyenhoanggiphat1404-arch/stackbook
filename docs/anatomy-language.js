@@ -1216,22 +1216,12 @@ window.anatomyVI=(text,name)=>{
  const key=text.trim().replace(/[*`]/g,'').replace(/\s+/g,' ');
  return (name==='gemini-api' && gemini.get(key)) || terms.get(key.toLowerCase()) || text;
 };
-// Fetch only the selected Community entry's language bundle. Hashes select
-// files, never translations: a string must match the source before use.
-const packs=new Map();
-window.anatomyVietnamese=async id=>{
- let hash=0;
- for(const ch of id)hash=(Math.imul(hash,31)+ch.codePointAt(0))>>>0;
- const shard=hash%128;
- if(!packs.has(shard)){
-  if(packs.size>=6)packs.delete(packs.keys().next().value);
-  packs.set(shard,fetch('anatomy-vi/'+shard+'.json?v=2').then(r=>{
-   if(!r.ok)throw Error('translation bundle');
-   return r.json();
-  }).catch(()=>{packs.delete(shard);return null}));
- }
- return packs.get(shard);
-};
+// Hand-written Vietnamese, fetched once: section headings, and one line for each skill inside a collection.
+let hand;
+window.anatomyVietnamese=()=>hand??=fetch('anatomy-vi.json?v=1').then(r=>{
+ if(!r.ok)throw Error('translation file');
+ return r.json();
+}).then(d=>{window.anatomyHeads=d.heads;return d.skills}).catch(()=>{hand=null;return null});
 const translated=new Set([...terms.values(),...gemini.values()]);
 window.anatomyText=(listing,text,fallback='')=>{
  if(!text)return '';
@@ -1240,9 +1230,8 @@ window.anatomyText=(listing,text,fallback='')=>{
  const key=String(text).replace(/!?(?:\[([^\]]+)\])\([^)]*\)/g,'$1').replace(/^[\s#>*•-]+|[*`]/g,'').replace(/\s+/g,' ').trim();
  const fixed=window.anatomyVI(key,name);
  if(fixed!==key)return fixed;
- const pack=listing.viPack;
- if(pack&&Object.hasOwn(pack,text))return pack[text];
- if(pack&&Object.hasOwn(pack,key))return pack[key];
+ const head=window.anatomyHeading?.(key);
+ if(head)return head;
  if(!/[a-zA-Z\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(key)||/^(?:[A-Z0-9_+.#:/-]+|[/.@#][$\w./-]+|[\w.-]+\.(?:md|json|css|html|py|tsx?|jsx?|csv|sh|pdf|png|jpg)|https?:\/\/\S+)$/.test(key))return text;
  return fallback;
 };
